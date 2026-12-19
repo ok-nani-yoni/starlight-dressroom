@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="별빛 드레스룸">
 <meta name="theme-color" content="#ffe9f3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
@@ -23,7 +25,8 @@ html{color-scheme:light}
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#fff1f7;color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-family:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-synthesis:none;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 #app{position:relative;height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
@@ -166,6 +169,9 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
 .pzLv small{font-size:9px;letter-spacing:-1px;color:#ffd34d;text-shadow:0 1px 2px rgba(120,60,0,.4)}
 .pzLv.lock{background:#ece6f5;color:#b8a9cf;text-shadow:none;box-shadow:none}
 .pzLv.cur{outline:3px solid #ff8fb6;outline-offset:2px}
+.pzLv.hard{background:linear-gradient(160deg,#ff9cc4,#9b7bff);box-shadow:0 0 0 2px #fff inset,0 4px 10px rgba(155,123,255,.45)}
+.pzLv.hard::after{content:'어려움';position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9px;padding:1px 5px;border-radius:8px;background:#7d55e0;color:#fff;text-shadow:none;white-space:nowrap}
+.pzHardTag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;background:#7d55e0;color:#fff;font-size:12px;vertical-align:2px}
 .pzLv:active{transform:scale(.94)}
 .pzStars{font-size:46px;letter-spacing:6px;margin:6px 0}
 .pzStars span{display:inline-block;filter:grayscale(1);opacity:.28}
@@ -376,6 +382,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
         <img class="layer" id="hair_frontL" alt="">
         <img class="layer" id="headL" alt="">
         <img class="layer" id="handL" alt="">
+        <img class="layer" id="gripL" alt="">
       </div>
       <img class="layer" id="fxL" alt="">
       <div id="sparks"></div>
@@ -435,7 +442,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
    ===================================================================== */
 const ASSET_AUTO = false;
 const CW = 1024, CH = 1536;
-const LAYERS = ['bg','wing','hair_back','body','face','shoes','outfit','hair_front','head','hand','fx'];
+const LAYERS = ['bg','wing','hair_back','body','face','shoes','outfit','hair_front','head','hand','grip','fx'];
 // 안는 소품(pose:'hug')을 들면 body·outfit 은 srcHug(원래 오른손을 지운 그림)로 바뀌어요.
 
 /* ---------------- 임시 그림(SVG) 도우미 ---------------- */
@@ -695,7 +702,7 @@ const PARTS = [
   // 바디 (캐릭터마다 고정)
   {id:'body_ayla',  category:'body', name:'아일라 바디', rarity:'일반', src:'assets/body/body_ayla.png', srcHug:'assets/body/body_ayla_hug.png', thumb:'assets/thumbs/body_ayla.png', unlocked:true, tags:[]},
   {id:'body_hana',  category:'body', name:'하나 바디', rarity:'일반', src:'assets/body/body_hana.png', srcHug:'assets/body/body_hana_hug.png', thumb:'', unlocked:true, tags:[]},
-  {id:'body_sora',  category:'body', name:'소라 바디', rarity:'일반', src:'assets/body/body_sora.png', srcHug:'assets/body/body_sora_hug.png', thumb:'', unlocked:true, tags:[]},
+  {id:'body_sora',  category:'body', name:'헤라 바디', rarity:'일반', src:'assets/body/body_sora.png', srcHug:'assets/body/body_sora_hug.png', thumb:'', unlocked:true, tags:[]},
   {id:'body_luna',  category:'body', name:'루나 바디', rarity:'일반', src:'assets/body/body_luna.png', srcHug:'assets/body/body_luna_hug.png', thumb:'', unlocked:true, tags:[]},
   {id:'body_stella',category:'body', name:'스텔라 바디', rarity:'일반', src:'assets/body/body_stella.png', srcHug:'assets/body/body_stella_hug.png', thumb:'assets/thumbs/body_stella.png', unlocked:true, tags:[]},
   // 배경  → assets/bg/<id>.png
@@ -737,12 +744,12 @@ const PARTS = [
   {id:'head_flower', category:'head', name:'꽃 화관',   rarity:'일반', src:'assets/head/head_flower.png', thumb:'assets/thumbs/head_flower.png', unlocked:true,  tags:['꽃','요정']},
   {id:'head_crown',  category:'head', name:'별 왕관',   rarity:'전설', src:'assets/head/head_crown.png', thumb:'assets/thumbs/head_crown.png', unlocked:false, tags:['밤','반짝','공주','무도회']},
   // 손 소품 → assets/hand/<id>.png
-  {id:'hand_wand',     category:'hand', name:'요술봉',     rarity:'일반', src:'assets/hand/hand_wand.png', thumb:'assets/thumbs/hand_wand.png', unlocked:true,  tags:['마법','반짝']},
-  {id:'hand_basket',   category:'hand', name:'피크닉 바구니', rarity:'일반', src:'assets/hand/hand_basket.png', thumb:'assets/thumbs/hand_basket.png', unlocked:true, tags:['피크닉','딸기','야외']},
-  {id:'hand_book',     category:'hand', name:'마법책',     rarity:'일반', src:'assets/hand/hand_book.png', thumb:'assets/thumbs/hand_book.png', unlocked:true,  tags:['책','마법','학교']},
+  {id:'hand_wand',grip:true,     category:'hand', name:'요술봉',     rarity:'일반', src:'assets/hand/hand_wand.png', thumb:'assets/thumbs/hand_wand.png', unlocked:true,  tags:['마법','반짝']},
+  {id:'hand_basket',grip:true,   category:'hand', name:'피크닉 바구니', rarity:'일반', src:'assets/hand/hand_basket.png', thumb:'assets/thumbs/hand_basket.png', unlocked:true, tags:['피크닉','딸기','야외']},
+  {id:'hand_book',grip:true,     category:'hand', name:'마법책',     rarity:'일반', src:'assets/hand/hand_book.png', thumb:'assets/thumbs/hand_book.png', unlocked:true,  tags:['책','마법','학교']},
   {id:'hand_bouquet',  category:'hand', name:'꽃다발',     rarity:'일반', src:'assets/hand/hand_bouquet.png', pose:'hug', thumb:'assets/thumbs/hand_bouquet.png', unlocked:true,  tags:['꽃']},
   {id:'hand_bear',     category:'hand', name:'곰인형',     rarity:'희귀', src:'assets/hand/hand_bear.png', thumb:'assets/thumbs/hand_bear.png', unlocked:false, tags:['귀여움'], pose:'hug'},
-  {id:'hand_moonstaff',category:'hand', name:'달빛 지팡이', rarity:'전설', src:'assets/hand/hand_moonstaff.png', thumb:'assets/thumbs/hand_moonstaff.png', unlocked:false, tags:['마법','밤','반짝']},
+  {id:'hand_moonstaff',grip:true,category:'hand', name:'달빛 지팡이', rarity:'전설', src:'assets/hand/hand_moonstaff.png', thumb:'assets/thumbs/hand_moonstaff.png', unlocked:false, tags:['마법','밤','반짝']},
   // 날개 → assets/wing/<id>.png
   {id:'wing_fairy',    category:'wing', name:'요정 날개', rarity:'일반', src:'assets/wing/wing_fairy.png', thumb:'assets/thumbs/wing_fairy.png', unlocked:true,  tags:['요정']},
   {id:'wing_angel',    category:'wing', name:'천사 날개', rarity:'일반', src:'assets/wing/wing_angel.png', thumb:'assets/thumbs/wing_angel.png', unlocked:true,  tags:['공주']},
@@ -814,6 +821,19 @@ function faceFixStyle(p){
   const clip = fx.clip ? `clip-path:${fx.clip};` : '';
   return `transform:translate(${fx.tx}%,${fx.ty}%) scale(${fx.s});${clip}`;
 }
+/* 머리·날개 칸 그림: 지금 고른 친구에게 입힌 모습으로 보여 줘요 (머리 구멍·잘린 선 없이) */
+const DOLL_THUMB = {
+  hair: {w:150, l:-25, t:-14},
+  wing: {w:118, l:-9,  t:-17},
+};
+function dollThumbHTML(p){
+  const body=P[char().body], f=DOLL_THUMB[p.category];
+  const im=(src,fb)=>`<img alt="" loading="lazy" src="${src}" data-fb="${fb||''}">`;
+  const under = p.category==='hair' ? im(srcOf(p,true),fbOf(p,true)) : im(srcOf(p),fbOf(p));
+  const over  = p.category==='hair' ? im(srcOf(p),fbOf(p)) : '';
+  return `<div class="faceThumb"><div class="faceFrame" style="width:${f.w}%;left:${f.l}%;top:${f.t}%">${under}${im(srcOf(body),body._ph)}${over}</div></div>`;
+}
+const thumbHTML = (p,lazy=true) => p.category==='face' ? faceThumbHTML(p) : DOLL_THUMB[p.category] ? dollThumbHTML(p) : `<img alt=""${lazy?' loading="lazy"':''} src="${thumbOf(p)}" data-fb="${p._thumb||''}">`;
 function faceThumbHTML(p){
   const body = P[char().body];
   return `<div class="faceThumb"><div class="faceFrame">`
@@ -888,7 +908,7 @@ const CHARS = [
   /* 코인으로 사는 친구들 (기존 인형에서 눈 색을 바꿔 만든 그림) */
   {id:'hana',  name:'하나', body:'body_hana', base:'ayla', price:10, desc:'보랏빛 눈의 친구',
    def:{bg:'bg_garden',hair:'hair_bob',face:'face_smile',outfit:'outfit_strawberry',shoes:'shoes_boots',head:'head_berry',hand:null,wing:null,fx:null}},
-  {id:'sora',  name:'소라', body:'body_sora', base:'ayla', price:10, desc:'하늘빛 눈의 친구',
+  {id:'sora',  name:'헤라', body:'body_sora', base:'ayla', price:10, desc:'하늘빛 눈의 친구',
    def:{bg:'bg_field',hair:'hair_long',face:'face_smile',outfit:'outfit_uniform',shoes:'shoes_mary',head:'head_ribbon',hand:null,wing:null,fx:null}},
   {id:'luna',  name:'루나', body:'body_luna', base:'stella', price:10, desc:'황금빛 눈의 친구',
    def:{bg:'bg_stage',hair:'hair_twin',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_sneaker',head:'head_tiara',hand:null,wing:null,fx:null}}];
@@ -929,7 +949,7 @@ function tone(f,d=.09,type='sine',v=.08,delay=0){if(!S.sound)return;try{AC=AC||n
   const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
 const sfx = {tap:()=>tone(880,.07,'triangle',.06), equip:()=>{tone(784,.08,'triangle');tone(1175,.12,'triangle',.06,.06);},
-  coin:()=>{tone(988,.08,'square',.04);tone(1319,.14,'square',.04,.07);}, fan:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.11)),
+  coin:()=>{tone(988,.08,'sine',.05);tone(1319,.14,'sine',.05,.07);}, fan:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.11)),
   no:()=>tone(220,.15,'sine',.06)};
 
 /* ---------------- 화면 ---------------- */
@@ -963,6 +983,9 @@ function renderStage(changedCat){
       el.style.clipPath = (fx && fx.clip) ? fx.clip : '';
     }
   }
+  /* 손에 쥐는 소품: 소품 그림 위에 친구 자신의 손가락을 한 번 더 얹어서 쥔 모습으로 보여요 */
+  const hp=pick('hand'); const op=pick('outfit'), gb=char().base==='stella'?'stella':'ayla';
+  setLayer('grip', (hp&&hp.grip&&!hug) ? `assets/hand/grip_${gb}${op?'__'+op.id:''}.png` : null);
   $('charName').textContent=char().name;
   $('charDots').innerHTML=CHARS.filter(ownsChar).map(c=>`<i class="${c===CHARS[S.cur]?'on':''}"></i>`).join('');
   renderMission();
@@ -997,7 +1020,7 @@ function renderGrid(){
   for(const p of items){
     const un=isUnlocked(p), eq=L[curTab]===p.id, r=p.rarity==='희귀'?1:p.rarity==='전설'?2:0;
     h+=`<button class="item${eq?' eq':''}${un?'':' lock'}" data-id="${p.id}" aria-label="${p.name}">
-      <div class="thumb${p.category==='bg'?' full':''}">${p.category==='face' ? faceThumbHTML(p) : `<img alt="" loading="lazy" src="${thumbOf(p)}" data-fb="${p._thumb}">`}</div>
+      <div class="thumb${p.category==='bg'?' full':''}">${thumbHTML(p)}</div>
       <div class="nm">${p.name}</div>${r?`<i class="rar r${r}">${p.rarity}</i>`:''}${eq?`<i class="eqmark">${ico('check')}</i>`:''}
       ${un?'':`<div class="lockov">${ico('lock')}<span>${ico('coin')} ${PRICE[p.rarity]||40}</span></div>`}</button>`;
   }
@@ -1058,7 +1081,7 @@ function onItem(id){
   if(look()[curTab]===id && t.opt){equip(curTab,null);return;}
   equip(curTab,id);
 }
-function itemPrev(p){return `<div class="prev ${p.rarity==='전설'?'leg':p.rarity==='희귀'?'rare':''}">${p.category==='face' ? faceThumbHTML(p) : `<img alt="" src="${thumbOf(p)}">`}</div>`;}
+function itemPrev(p){return `<div class="prev ${p.rarity==='전설'?'leg':p.rarity==='희귀'?'rare':''}">${thumbHTML(p,false)}</div>`;}
 function askUnlock(p){
   const price=PRICE[p.rarity]||40, ok=S.coins>=price, r=p.rarity==='전설'?2:p.rarity==='희귀'?1:0;
   modal(`<h2>${ico('lock')} ${p.name}</h2>${itemPrev(p)}
@@ -1173,7 +1196,7 @@ async function composePhoto(){
     }
     ctx.drawImage(im,0,0,CW,CH);}
   const d=new Date(),label=`✦ ${char().name}의 코디 ✦  ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-  ctx.font='bold 40px -apple-system, "Apple SD Gothic Neo", sans-serif';const w=ctx.measureText(label).width+60;
+  ctx.font='44px Jua, -apple-system, "Apple SD Gothic Neo", sans-serif';const w=ctx.measureText(label).width+60;
   ctx.fillStyle='rgba(255,255,255,.85)';const x=(CW-w)/2,y=CH-96;
   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,64,32);else ctx.rect(x,y,w,64);ctx.fill();
   ctx.fillStyle='#7a5aa0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,CW/2,y+33);
@@ -1280,15 +1303,25 @@ function awardGame(coins, keys=0){
    - 레벨 20개: 이동 횟수 안에 점수와 모으기 목표를 채우면 성공, 별 1~3개
    보상: 스테이지를 깰 때마다 코인 1개.
    진행 기록은 S.pz = {max, stars:{레벨:별}} 에 저장해요. */
-const PZ_LEVELS = 20;
+const PZ_LEVELS = 50;
+/* 난이도: 레벨이 오를수록 조금씩 어려워지고, 10·20·30·40·50 레벨은 '어려운 판'이에요 */
+const pzHard = L => L%10===0;
 function pzLevel(L){
-  const colors = L<=4 ? 5 : 6;
-  const moves = Math.max(15, 24 - Math.floor((L-1)/3));
-  const t1 = 1600 + (L-1)*520;
+  const hard = pzHard(L);
+  const colors = L<=5 ? 5 : 6;
+  let moves = Math.max(21, 26 - Math.floor((L-1)/7));
+  let t1 = 1500 + (L-1)*240 + Math.round(Math.pow(L,1.25)*9);
   const goals = [];
-  if(L>=3) goals.push({c:(L*2)%colors, n:Math.min(36, 10+L*2)});
-  if(L>=9) goals.push({c:(L*2+3)%colors, n:Math.min(30, 6+L)});
-  return {L, colors, moves, t1, t2:Math.round(t1*1.6/100)*100, t3:Math.round(t1*2.3/100)*100, goals};
+  if(L>=3)  goals.push({c:(L*2)%colors,   n:Math.min(30, 8+Math.round(L*0.5))});
+  if(L>=14) goals.push({c:(L*2+3)%colors, n:Math.min(22, 6+Math.round(L*0.3))});
+  if(L>=35) goals.push({c:(L*2+1)%colors, n:Math.min(14, 2+Math.round(L*0.22))});
+  if(hard){
+    moves -= 2; t1 = Math.round(t1*1.1);
+    goals.forEach(q=>q.n=Math.round(q.n*1.15));
+    if(goals.length<2) goals.push({c:(L*2+3)%colors, n:Math.round((6+L*0.35)*1.2)});
+  }
+  t1 = Math.round(t1/100)*100;
+  return {L, hard, colors, moves, t1, t2:Math.round(t1*1.6/100)*100, t3:Math.round(t1*2.3/100)*100, goals};
 }
 const PZ_COLORS = [
   {name:'하트',  c1:'#ffd2e4', c2:'#ff5a98', c3:'#c2185b'},
@@ -1368,7 +1401,7 @@ const PZ = (()=>{
   const N=8;
   let el=null, cv=null, ctx=null, dpr=1, boardPx=320, cell=40, raf=0, running=false;
   let g=[], lv=null, moves=0, score=0, collected=[], busy=false, sel=null, ended=false;
-  let tweens=[], parts=[], beams=[], pops=[], lastAct=0, hint=null, uid=1, shakeT=0;
+  let tweens=[], parts=[], beams=[], pops=[], lastAct=0, hint=null, uid=1, shakeT=0, SPEED=1;
 
   function buildDom(){
     el=document.createElement('div'); el.id='pz'; el.hidden=true;
@@ -1430,9 +1463,9 @@ const PZ = (()=>{
   function showMap(){
     const P2=prog(), open=L=>S.admin||L<=P2.max;
     let h=`<h2>반짝 별사탕 퍼즐</h2><div class="walletPill"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>${ico('key')} ${S.keys}</span></div>
-      <p>같은 사탕을 3개 이상 한 줄로 맞춰요!<br>한 판을 깰 때마다 코인 1개를 받아요.</p><div class="pzLevels">`;
+      <p>같은 사탕을 3개 이상 한 줄로 맞춰요!<br>한 판을 깰 때마다 코인 1개를 받아요.<br><small>10단계마다 어려운 판이 있어요.</small></p><div class="pzLevels">`;
     for(let L=1;L<=PZ_LEVELS;L++){const st=P2.stars[L]|0;
-      h+=open(L)?`<button class="pzLv${L===Math.min(P2.max,PZ_LEVELS)?' cur':''}" data-l="${L}">${L}<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small></button>`
+      h+=open(L)?`<button class="pzLv${L===Math.min(P2.max,PZ_LEVELS)?' cur':''}${pzHard(L)?' hard':''}" data-l="${L}">${L}<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small></button>`
                  :`<button class="pzLv lock" data-l="${L}" aria-label="잠긴 레벨">${ico('lock')}</button>`;}
     h+=`</div><div class="pzHow">
       <img alt="" src="${iconCanvas(1,'h',30)}" width="30" height="30"><span>4개를 맞추면 <b>줄무늬 사탕</b>: 한 줄을 싹!</span>
@@ -1454,10 +1487,10 @@ const PZ = (()=>{
   function startLevel(L){
     hidePanel();
     lv=pzLevel(L); moves=lv.moves; score=0; collected=lv.goals.map(()=>0); busy=false; sel=null; ended=false; hint=null; lastAct=0; parts=[]; beams=[]; pops=[];
-    el.querySelector('#pzTitle').textContent=`레벨 ${L}`;
+    el.querySelector('#pzTitle').innerHTML=lv.hard?`레벨 ${L} <span class="pzHardTag">어려운 판</span>`:`레벨 ${L}`; el.classList.toggle('hard',!!lv.hard);
     fillBoard(); updateHud();
     const list=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];list.push({T,x0:T.x,y0:T.y,x1:c,y1:r,d:(N-r)*25+c*8});}
-    busy=true; tween(list,520,'bounce').then(()=>{busy=false;});
+    busy=true; tween(list,680,'settle').then(()=>{busy=false;}); if(lv.hard) setTimeout(()=>float('어려운 판이에요! 힘내요',26),300);
     const goalTxt=lv.goals.length?lv.goals.map(q=>`${PZ_COLORS[q.c].name} ${q.n}개`).join(', ')+' 모으고 ':'';
     float(`${goalTxt}${lv.t1.toLocaleString()}점!`,22);
     sfx.equip();
@@ -1474,9 +1507,11 @@ const PZ = (()=>{
   function float(txt,size){const f=el.querySelector('#pzFloat');f.textContent=txt;f.style.fontSize=(size||30)+'px';f.classList.remove('show');void f.offsetWidth;f.classList.add('show');}
 
   /* ---------- 애니메이션 ---------- */
-  const ease={out:p=>1-Math.pow(1-p,3), bounce:p=>{const n=7.5625,d=2.75;if(p<1/d)return n*p*p;if(p<2/d)return n*(p-=1.5/d)*p+.75;if(p<2.5/d)return n*(p-=2.25/d)*p+.9375;return n*(p-=2.625/d)*p+.984375;}, lin:p=>p};
-  function tween(list,dur,e='out'){return new Promise(res=>{if(!list.length){res();return;}tweens.push({t0:performance.now(),dur,list,e:ease[e]||ease.out,res});});}
-  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const ease={out:p=>1-Math.pow(1-p,3), bounce:p=>{const n=7.5625,d=2.75;if(p<1/d)return n*p*p;if(p<2/d)return n*(p-=1.5/d)*p+.75;if(p<2.5/d)return n*(p-=2.25/d)*p+.9375;return n*(p-=2.625/d)*p+.984375;}, lin:p=>p,
+    soft:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,
+    settle:p=>{const c1=1.25,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2);}};
+  function tween(list,dur,e='out'){return new Promise(res=>{if(!list.length){res();return;}tweens.push({t0:performance.now(),dur:Math.max(1,dur*SPEED),list,e:ease[e]||ease.out,res});});}
+  const wait=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
   function burstAt(r,c,t,n=9){const C=t>=0?PZ_COLORS[t]:null;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*3.5;parts.push({x:c+.5,y:r+.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:1,col:C?(i%3?C.c2:C.c1):['#ff5a98','#ffc529','#45b2ff','#34d08b'][i%4],sz:.06+Math.random()*.07,star:i%4===0});}}
   function scorePop(r,c,v){pops.push({x:c+.5,y:r+.5,v,life:1});}
 
@@ -1493,7 +1528,7 @@ const PZ = (()=>{
   }
   function draw(ts){
     const W=cv.width, cz=W/N; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,W);
-    let sx=0,sy=0; if(shakeT>0){shakeT-=16;sx=(Math.random()-.5)*cz*.08;sy=(Math.random()-.5)*cz*.08;}
+    let sx=0,sy=0; if(shakeT>0){shakeT-=16;sx=(Math.random()-.5)*cz*.035;sy=(Math.random()-.5)*cz*.035;}
     ctx.translate(sx,sy);
     // 판
     ctx.fillStyle='rgba(120,80,180,.22)'; rr(0,0,W,W,cz*.45); ctx.fill();
@@ -1523,7 +1558,7 @@ const PZ = (()=>{
       else{ctx.beginPath();ctx.arc(p.x*cz,p.y*cz,R,0,Math.PI*2);ctx.fill();}}
     ctx.globalAlpha=1;
     // 점수
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${Math.round(cz*.38)}px -apple-system,"Apple SD Gothic Neo",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.round(cz*.42)}px Jua,-apple-system,"Apple SD Gothic Neo",sans-serif`;
     for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.life-=.02;if(p.life<=0){pops.splice(i,1);continue;}const y=(p.y-(1-p.life)*.8)*cz;
       ctx.globalAlpha=Math.min(1,p.life*1.6);ctx.lineWidth=cz*.08;ctx.strokeStyle='#b0408a';ctx.strokeText(p.v,p.x*cz,y);ctx.fillStyle='#fff';ctx.fillText(p.v,p.x*cz,y);}
     ctx.globalAlpha=1;
@@ -1572,7 +1607,7 @@ const PZ = (()=>{
       g[r][c]=B;g[r2][c2]=A;const ok=lineAt(r,c)>=3||lineAt(r2,c2)>=3;g[r][c]=A;g[r2][c2]=B;if(ok)return [{r,c},{r:r2,c:c2}];}
     return null;
   }
-  async function swapAnim(a,b){const A=g[a.r][a.c],B=g[b.r][b.c];await tween([{T:A,x0:a.c,y0:a.r,x1:b.c,y1:b.r},{T:B,x0:b.c,y0:b.r,x1:a.c,y1:a.r}],170);}
+  async function swapAnim(a,b){const A=g[a.r][a.c],B=g[b.r][b.c];await tween([{T:A,x0:a.c,y0:a.r,x1:b.c,y1:b.r},{T:B,x0:b.c,y0:b.r,x1:a.c,y1:a.r}],230,'soft');}
   async function trySwap(a,b){
     if(busy||ended)return; busy=true; hint=null; lastAct=0;
     const A=g[a.r][a.c],B=g[b.r][b.c];
@@ -1616,9 +1651,9 @@ const PZ = (()=>{
     const queue=[...set.values()], seen=new Map(set);
     while(queue.length){const p=queue.shift();const T=g[p.r][p.c];if(!T||!T.s||T._fired)continue;T._fired=true;
       const add=(r,c)=>{if(r>=0&&r<N&&c>=0&&c<N&&g[r][c]&&!seen.has(r*N+c)){seen.set(r*N+c,{r,c});queue.push({r,c});}};
-      if(T.s==='h'){for(let i=0;i<N;i++)add(p.r,i);beams.push({k:'h',r:p.r,c:p.c,life:1});tone(1046,.12,'sawtooth',.03);}
-      else if(T.s==='v'){for(let i=0;i<N;i++)add(i,p.c);beams.push({k:'v',r:p.r,c:p.c,life:1});tone(1046,.12,'sawtooth',.03);}
-      else if(T.s==='w'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)add(p.r+dr,p.c+dc);beams.push({k:'ring',r:p.r,c:p.c,life:1,rad:1.6});shakeT=Math.max(shakeT,220);tone(330,.18,'square',.04);}
+      if(T.s==='h'){for(let i=0;i<N;i++)add(p.r,i);beams.push({k:'h',r:p.r,c:p.c,life:1});tone(1046,.12,'triangle',.03);}
+      else if(T.s==='v'){for(let i=0;i<N;i++)add(i,p.c);beams.push({k:'v',r:p.r,c:p.c,life:1});tone(1046,.12,'triangle',.03);}
+      else if(T.s==='w'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)add(p.r+dr,p.c+dc);beams.push({k:'ring',r:p.r,c:p.c,life:1,rad:1.6});shakeT=Math.max(shakeT,220);tone(330,.18,'sine',.05);}
       else if(T.s==='r'){const cnt=Array(6).fill(0);for(let r=0;r<N;r++)for(let c=0;c<N;c++){const X=g[r][c];if(X&&X.t>=0)cnt[X.t]++;}const col=cnt.indexOf(Math.max(...cnt));
         for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c]&&g[r][c].t===col)add(r,c);beams.push({k:'ring',r:p.r,c:p.c,life:1,rad:4});}
     }
@@ -1630,10 +1665,10 @@ const PZ = (()=>{
       burstAt(p.r,p.c,T.t,T.s?14:8);}
     score+=gained; scorePop(sy/cells.length,sx/cells.length,'+'+gained);
     const tones=[523,587,659,784,880,988,1175];tone(tones[Math.min(tones.length-1,chain-1)],.12,'triangle',.06);
-    await tween(cells.filter(p=>g[p.r][p.c]).map(p=>({T:g[p.r][p.c],s0:1,s1:0,a0:1,a1:.2})),200);
+    await tween(cells.filter(p=>g[p.r][p.c]).map(p=>({T:g[p.r][p.c],s0:1,s1:0,a0:1,a1:0})),270,'soft');
     for(const p of cells)g[p.r][p.c]=null;
     for(const q of creates){const T=newTile(q.t,q.s);T.x=q.c;T.y=q.r;T.sc=0;g[q.r][q.c]=T;}
-    if(creates.length){sfxSpecial(1);await tween(creates.map(q=>({T:g[q.r][q.c],s0:0,s1:1})),220,'bounce');}
+    if(creates.length){sfxSpecial(1);await tween(creates.map(q=>({T:g[q.r][q.c],s0:0,s1:1})),320,'settle');}
     updateHud();
   }
   async function gravity(){
@@ -1642,7 +1677,7 @@ const PZ = (()=>{
       for(let r=N-1;r>=0;r--){const T=g[r][c];if(T){if(r!==w){g[w][c]=T;g[r][c]=null;list.push({T,x0:c,y0:T.y,x1:c,y1:w});}w--;}}
       let k=0;for(let r=w;r>=0;r--){k++;const T=newTile(rndColor());T.x=c;T.y=-k;g[r][c]=T;list.push({T,x0:c,y0:-k,x1:c,y1:r});}}
     const maxD=list.reduce((m,it)=>Math.max(m,it.y1-it.y0),0);
-    await tween(list,Math.min(460,180+maxD*45),'bounce');
+    await tween(list,Math.min(560,240+maxD*50),'settle');
   }
   const hasHoles=()=>g.some(row=>row.some(T=>!T));
   async function resolve(swapCells){
@@ -1677,7 +1712,7 @@ const PZ = (()=>{
       if(k===49)fillBoard();
     }
     const list=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];if(T)list.push({T,x0:T.x,y0:T.y,x1:c,y1:r});}
-    await tween(list,380);
+    await tween(list,480,'soft');
   }
   const goalsDone=()=>lv.goals.every((q,i)=>collected[i]>=q.n);
   async function afterMove(){
@@ -1714,7 +1749,7 @@ const PZ = (()=>{
     showPanel(`<h2>아쉬워요!</h2><p>이동을 다 썼어요.<br>${need.join(', ')}만 더 모으면 돼요.</p>`,
       [{label:`${ico('reset')} 다시 도전`,cls:'main',fn:()=>startLevel(lv.L)},{label:'레벨 목록',fn:showMap}]);
   }
-  return {open, close, _test:{get g(){return g;}, get lv(){return lv;}, get score(){return score;}, get moves(){return moves;}, get busy(){return busy;}, trySwap, findMove, startLevel, findGroups}};
+  return {open, close, _test:{setSpeed(v){SPEED=v;}, get collected(){return collected;}, get g(){return g;}, get lv(){return lv;}, get score(){return score;}, get moves(){return moves;}, get busy(){return busy;}, trySwap, findMove, startLevel, findGroups}};
 })();
 function openGameMenu(){ PZ.open(); }
 
