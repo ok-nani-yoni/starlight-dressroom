@@ -14,14 +14,15 @@
 | 레이어 | 폴더 | 들어 있는 그림 |
 |---|---|---|
 | 바디 | `assets/body/` | `body_ayla`, `body_stella` |
-| 배경 | `assets/bg/` | `bg_garden`, `bg_room`, `bg_stage`, `bg_castle` (JPG) |
-| 헤어 | `assets/hair_front/`, `assets/hair_back/` | `hair_long`, `hair_twin`, `hair_wave` |
+| 배경 | `assets/bg/` | `bg_garden`, `bg_room`, `bg_stage`, `bg_castle`, `bg_field`, `bg_school` (JPG) |
+| 헤어 | `assets/hair_front/`, `assets/hair_back/` | `hair_long`, `hair_twin`, `hair_wave`, `hair_bob`, `hair_galaxy` |
 | 표정 | `assets/face/` | `face_smile`(투명), `face_wink`, `face_wow`, `face_sleepy` · 스텔라용 `*__stella.png` |
-| 의상 | `assets/outfit/` | `outfit_pastel`, `outfit_strawberry`, `outfit_star`, `outfit_ballgown`, `outfit_fairy` |
-| 신발 | `assets/shoes/` | `shoes_mary`, `shoes_glass`, `shoes_sneaker` |
-| 머리장식 | `assets/head/` | `head_tiara`, `head_crown`, `head_ribbon`, `head_flower` |
-| 손 소품 | `assets/hand/` | `hand_wand`, `hand_bouquet` |
-| 날개 | `assets/wing/` | `wing_fairy`, `wing_angel` |
+| 의상 | `assets/outfit/` | `outfit_pastel`, `outfit_strawberry`, `outfit_star`, `outfit_ballgown`, `outfit_fairy`, `outfit_uniform`, `outfit_robe` |
+| 신발 | `assets/shoes/` | `shoes_mary`, `shoes_glass`, `shoes_sneaker`, `shoes_boots` |
+| 머리장식 | `assets/head/` | `head_tiara`, `head_crown`, `head_ribbon`, `head_flower`, `head_witch`, `head_berry` |
+| 손 소품 | `assets/hand/` | `hand_wand`, `hand_bouquet`, `hand_basket`, `hand_book`, `hand_bear`, `hand_moonstaff` |
+| 날개 | `assets/wing/` | `wing_fairy`, `wing_angel`, `wing_cape`, `wing_butterfly` |
+| 반짝이 | `assets/fx/` | `fx_sparkle`, `fx_petal`, `fx_heart`, `fx_stardust` |
 | 썸네일 | `assets/thumbs/` | 목록에 보이는 256px 썸네일 |
 
 - 바디는 정면 A-포즈에 흰 슬립 원피스를 입은 민머리 인형을 순백 배경에서 생성한 뒤 배경을 지워 투명 PNG로 만든 기준 그림입니다.
