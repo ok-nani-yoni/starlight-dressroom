@@ -1644,8 +1644,10 @@ const PZ = (()=>{
     const maxD=list.reduce((m,it)=>Math.max(m,it.y1-it.y0),0);
     await tween(list,Math.min(460,180+maxD*45),'bounce');
   }
+  const hasHoles=()=>g.some(row=>row.some(T=>!T));
   async function resolve(swapCells){
     let chain=0;
+    if(hasHoles())await gravity();
     for(;;){
       const groups=findGroups(); if(!groups.length)break; chain++;
       const set=new Map(), creates=[];
@@ -1666,6 +1668,7 @@ const PZ = (()=>{
     if(!ended&&!findMove()){float('사탕을 섞어요!',26);await shuffle();}
   }
   async function shuffle(){
+    if(hasHoles())await gravity();
     for(let k=0;k<50;k++){
       const pool=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)pool.push(g[r][c]);
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
@@ -1673,7 +1676,7 @@ const PZ = (()=>{
       if(!findGroups().length&&findMove())break;
       if(k===49)fillBoard();
     }
-    const list=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];list.push({T,x0:T.x,y0:T.y,x1:c,y1:r});}
+    const list=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];if(T)list.push({T,x0:T.x,y0:T.y,x1:c,y1:r});}
     await tween(list,380);
   }
   const goalsDone=()=>lv.goals.every((q,i)=>collected[i]>=q.n);
