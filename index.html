@@ -206,6 +206,15 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
 .sw{width:56px;height:32px;border-radius:16px;background:#e5dcf0;position:relative;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:left .2s}
 .sw.on{background:#ff9cc0}.sw.on::after{left:27px}
+.pinDots{display:flex;justify-content:center;gap:14px;margin:12px 0 6px}
+.pinDots i{width:16px;height:16px;border-radius:50%;border:2px solid #c9b6ee;background:#fff}
+.pinDots i.on{background:#b79bff;border-color:#b79bff}
+.pinDots.bad{animation:pinShake .35s}
+@keyframes pinShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pinPad button{min-height:52px;border-radius:16px;background:#f3eefc;font-weight:900;font-size:20px;color:var(--ink)}
+.pinPad button:active{transform:scale(.95)}
+.adminTag{font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ffb86b,#ff8fb6);border-radius:10px;padding:3px 8px}
 .hint{font-size:12.5px;color:var(--ink2);margin-top:10px;line-height:1.5}
 #toast{position:fixed;z-index:60;left:50%;top:calc(var(--safe-t) + 64px);transform:translateX(-50%);background:rgba(91,74,114,.92);color:#fff;font-weight:800;font-size:14px;
   padding:10px 16px;border-radius:18px;max-width:86vw;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -845,7 +854,8 @@ function loadSave(){
   if(!['free','mission'].includes(s.mode)) s.mode='free';
   return s;
 }
-function isUnlockedIn(s,p){return p.unlocked||s.unlocked.includes(p.id);}
+/* 관리자 모드(S.admin)에서는 두 캐릭터 모두 모든 아이템을 쓸 수 있어요. 아이들 진행 기록(unlocked)은 그대로 둬요. */
+function isUnlockedIn(s,p){return p.unlocked||!!s.admin||s.unlocked.includes(p.id);}
 let S = loadSave();
 const isUnlocked = p => isUnlockedIn(S,p);
 function save(){try{store.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -1096,12 +1106,43 @@ function openSettings(){
     modal(`<h2>${ico('gear')} 설정</h2>
       <div class="row"><span>${ico('sound')} 효과음</span><button class="sw${S.sound?' on':''}" id="swSound" aria-label="효과음"></button></div>
       <div class="row"><span>${ico('sparkle')} 반짝임·숨쉬기</span><button class="sw${S.sparkle?' on':''}" id="swFx" aria-label="반짝임"></button></div>
+      <div class="row"><span>${ico('key')} 관리자 모드 ${S.admin?'<i class="adminTag">켜짐</i>':''}</span><button class="sw${S.admin?' on':''}" id="swAdmin" aria-label="관리자 모드"></button></div>
       <p class="hint">진짜 그림은 assets 폴더에 PNG로 넣으면 바뀌어요.</p>`,
       [{label:`${ico('broom')} 처음부터 다시 하기`,keep:true,fn:askWipe},{label:'닫기',cls:'main'}]);
     $('swSound').onclick=()=>{S.sound=!S.sound;save();sfx.tap();draw();};
     $('swFx').onclick=()=>{S.sparkle=!S.sparkle;save();applyFx();draw();};
+    $('swAdmin').onclick=()=>{sfx.tap();if(S.admin)setAdmin(false,draw);else askAdminPin(draw);};
   };
   draw();
+}
+/* 관리자 모드: 비밀번호 4자리 */
+const ADMIN_HASH='35f19217';
+function pinHash(v){let h=0x811c9dc5;for(const c of 'sdr-admin:'+v){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16);}
+function askAdminPin(back){
+  let pin='';
+  modal(`<h2>${ico('key')} 관리자 모드</h2><p>비밀번호 4자리를 눌러 주세요.</p>
+    <div class="pinDots" id="pinDots">${'<i></i>'.repeat(4)}</div>
+    <div class="pinPad" id="pinPad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}" aria-label="${k==='⌫'?'지우기':k}">${k}</button>`).join('')}</div>`,
+    [{label:'취소',fn:()=>back&&back()}]);
+  const dots=()=>document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+  $('pinPad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx.tap();
+    const k=b.dataset.k;
+    if(k==='⌫'){pin=pin.slice(0,-1);dots();return;}
+    if(pin.length>=4)return;
+    pin+=k;dots();
+    if(pin.length===4){
+      if(pinHash(pin)===ADMIN_HASH){setTimeout(()=>{closeModal();setAdmin(true,back);},150);}
+      else{const d=$('pinDots');d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad');sfx.no&&sfx.no();toast('비밀번호가 달라요');setTimeout(()=>{pin='';dots();},350);}
+    }
+  });
+}
+function setAdmin(on,back){
+  S.admin=!!on;
+  if(!S.admin){ // 끄면 잠긴 아이템은 처음 옷으로 돌려 놓아요
+    for(const c of CHARS){const st=S.chars[c.id];for(const cat of CATS){const id=st[cat];if(id&&P[id]&&!isUnlocked(P[id]))st[cat]=c.def[cat];}}
+  }
+  save();renderAll();toast(S.admin?'관리자 모드: 모든 아이템이 열렸어요':'관리자 모드를 껐어요');
+  if(back)back();
 }
 function askWipe(){
   modal(`<h2>${ico('broom')} 처음부터 다시</h2><p>코인, 모은 아이템, 코디가 모두 지워져요.<br>정말 지울까요?</p>`,
