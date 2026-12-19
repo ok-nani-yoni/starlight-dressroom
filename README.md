@@ -1,0 +1,38 @@
+# 별빛 드레스룸 ✨👗
+
+아일라와 스텔라에게 옷을 입히는 인형 꾸미기 웹앱입니다. 배경·헤어·표정·의상·신발·머리장식·소품·날개·반짝이를 층층이 입히고 사진으로 저장하고, 미션으로 모은 코인·열쇠로 희귀·전설 아이템을 열어요.
+
+- 라이브: https://ok-nani-yoni.github.io/starlight-dressroom/
+- 파일: `index.html` 하나 (CSS·JS 포함, 외부 의존성 없음)
+
+## 고해상도 그림 (1024×1536)
+
+모든 파츠는 **1024×1536 투명 PNG** 한 장이고, `index.html`의 `PARTS` 목록에서 `src`(그리고 헤어는 `srcBack`)로 연결합니다. 그림이 없는 아이템은 `src: ''`로 두면 코드 안의 임시 SVG 그림이 나와요.
+
+겹치는 순서(아래 → 위): `bg → wing → hair_back → body → face → shoes → outfit → hair_front → head → hand → fx`
+
+| 레이어 | 폴더 | 들어 있는 그림 |
+|---|---|---|
+| 바디 | `assets/body/` | `body_ayla`, `body_stella` |
+| 배경 | `assets/bg/` | `bg_garden`, `bg_room`, `bg_stage`, `bg_castle` (JPG) |
+| 헤어 | `assets/hair_front/`, `assets/hair_back/` | `hair_long`, `hair_twin`, `hair_wave` |
+| 표정 | `assets/face/` | `face_smile`(투명), `face_wink`, `face_wow`, `face_sleepy` · 스텔라용 `*__stella.png` |
+| 의상 | `assets/outfit/` | `outfit_pastel`, `outfit_strawberry`, `outfit_star`, `outfit_ballgown`, `outfit_fairy` |
+| 신발 | `assets/shoes/` | `shoes_mary`, `shoes_glass`, `shoes_sneaker` |
+| 머리장식 | `assets/head/` | `head_tiara`, `head_crown`, `head_ribbon`, `head_flower` |
+| 손 소품 | `assets/hand/` | `hand_wand`, `hand_bouquet` |
+| 날개 | `assets/wing/` | `wing_fairy`, `wing_angel` |
+| 썸네일 | `assets/thumbs/` | 목록에 보이는 256px 썸네일 |
+
+- 바디는 정면 A-포즈에 흰 슬립 원피스를 입은 민머리 인형을 순백 배경에서 생성한 뒤 배경을 지워 투명 PNG로 만든 기준 그림입니다.
+- 나머지 파츠는 모두 이 기준 바디를 `--edit`로 편집해 만든 그림이라 팔·어깨·머리 위치가 1:1로 맞습니다.
+- 헤어는 앞머리·몸 위로 내려오는 부분(`hair_front`)과 몸 뒤/실루엣 바깥 부분(`hair_back`)을 나눠 저장했습니다.
+- 표정은 바디 얼굴 위에 얹는 오버레이이고, 스텔라는 피부톤이 달라 `srcStella` / `thumbStella` 그림을 따로 씁니다. `face_smile`은 바디 얼굴 그대로라 투명 PNG입니다.
+
+## 그림 바꾸기·추가하기
+
+1. 새 그림을 `assets/<레이어>/<아이템id>.png` (1024×1536, 투명 PNG)로 넣습니다.
+2. `PARTS`에서 그 아이템의 `src`(헤어는 `srcBack`까지)와 `thumb`을 경로로 바꿉니다.
+3. 썸네일은 256×256, 비율 유지, 투명 배경이면 목록에서 예쁘게 보입니다.
+
+`ASSET_AUTO = true`로 바꾸면 `src`를 적지 않아도 `assets/<레이어>/<id>.png`를 자동으로 찾습니다(없으면 임시 그림).
