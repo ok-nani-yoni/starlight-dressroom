@@ -706,8 +706,6 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wPinLbl{font-size:11px;font-weight:900;color:#5b3c86;background:rgba(255,255,255,.94);padding:3px 8px;border-radius:10px;white-space:nowrap;
   box-shadow:0 3px 8px rgba(40,20,90,.3)}
 .wPin:active .wPinIco{transform:scale(.92)}
-.wMapCards{position:relative;z-index:6;margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px calc(12px + var(--safe-b))}
-.wMapCard{display:flex;align-items:center;gap:8px;padding:7px;border-radius:18px;text-align:left;
   background:rgba(255,252,255,.94);border:1.5px solid rgba(255,255,255,.98);box-shadow:0 6px 18px rgba(30,15,75,.3);transition:transform .12s}
 .wMapCard:active{transform:scale(.96)}
 .wMcImg{flex:0 0 auto;width:46px;height:46px;border-radius:13px;overflow:hidden;background:#e8dcfa}
@@ -771,7 +769,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wFurnLayer{z-index:9}
 .wPropLayer{z-index:25}
 .wCharLayer{z-index:20}
-.wHot{position:absolute;transform:translate(-50%,-50%);border-radius:16px;pointer-events:auto}
+.wHot{position:absolute;transform:translate(-50%,-50%);border-radius:16px;pointer-events:auto;background:transparent}
+.wHotDot,.wHotLbl{display:none!important}
 .wHotDot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--k,1)*30px);height:calc(var(--k,1)*30px);border-radius:50%;
   display:grid;place-items:center;font-size:calc(var(--k,1)*14px);background:rgba(255,255,255,.86);border:1.5px solid #fff;
   box-shadow:0 3px 10px rgba(70,40,120,.3),0 0 0 0 rgba(255,255,255,.55);animation:hotPulse 2.3s ease-in-out infinite;-webkit-user-drag:none}
@@ -950,8 +949,6 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 @media (max-width:350px){
   .wChip{width:58px}.wChipAv{width:40px;height:40px}
   .wPchip{width:56px}.wDitem{width:64px}
-  .wMapCard{padding:6px;gap:6px}.wMcImg{width:40px;height:40px}
-  .wMcMeta b{font-size:11.5px}.wMcMeta small{font-size:9px}
 }
 
 </style>
@@ -963,7 +960,6 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
     <div id="scene">
       <img class="layer" id="bgL" alt="">
       <div id="doll">
-        <img class="layer" id="wingL" alt="">
         <img class="layer" id="hair_backL" alt="">
         <img class="layer" id="bodyL" alt="">
         <img class="layer" id="faceL" alt="">
@@ -974,7 +970,6 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
         <img class="layer" id="handL" alt="">
         <img class="layer" id="gripL" alt="">
       </div>
-      <img class="layer" id="fxL" alt="">
       <div id="sparks"></div>
     </div>
     <div class="topbar">
@@ -1033,7 +1028,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
    ===================================================================== */
 const ASSET_AUTO = false;
 const CW = 1024, CH = 1536;
-const LAYERS = ['bg','wing','hair_back','body','face','shoes','outfit','hair_front','head','hand','grip','fx'];
+const LAYERS = ['bg','hair_back','body','face','shoes','outfit','hair_front','head','hand','grip'];
 // 안는 소품(pose:'hug')을 들면 body·outfit 은 srcHug(원래 오른손을 지운 그림)로 바뀌어요.
 
 /* ---------------- 임시 그림(SVG) 도우미 ---------------- */
@@ -1215,17 +1210,6 @@ const HANDS = {
   hand_moonstaff: ()=>`<circle cx="720" cy="694" r="96" fill="#fff5b8" opacity=".24"/><path d="M650 1244L708 704" stroke="#7d593a" stroke-width="18" ${SK}/><path d="M650 1244L708 704" stroke="#f0c86e" stroke-width="8" ${SK}/><path d="M694 742Q720 770 698 814M716 742Q690 776 714 824" fill="none" stroke="#c9b4ff" stroke-width="7" ${SK}/><path d="M754 606A86 86 0 1 0 754 778A64 64 0 1 1 754 606Z" fill="#fff5b8" stroke="#f5b324" stroke-width="6"/>`+star5(752,692,20,'#ff9cc2','stroke="#fff" stroke-width="2"')+spark(778,618,16,'#fff')+spark(646,668,14,'#fff6c2')+spark(726,756,10,'#fff')
 };
 
-/* ---------------- 날개 ---------------- */
-const WINGS = {
-  wing_fairy: ()=>`<g opacity=".82" stroke="#fff" stroke-width="6"><ellipse cx="392" cy="600" rx="150" ry="84" fill="#d9c8ff" transform="rotate(-32 392 600)"/><ellipse cx="632" cy="600" rx="150" ry="84" fill="#d9c8ff" transform="rotate(32 632 600)"/><ellipse cx="410" cy="800" rx="96" ry="56" fill="#ffd2e8" transform="rotate(28 410 800)"/><ellipse cx="614" cy="800" rx="96" ry="56" fill="#ffd2e8" transform="rotate(-28 614 800)"/></g>`+spark(320,560,14,'#fff')+spark(700,540,12,'#fff'),
-  wing_angel: ()=>{let s='';for(let i=0;i<5;i++){const y=600+i*44,w=230-i*34;s+=`<ellipse cx="${512-w/2-30}" cy="${y}" rx="${w/2}" ry="34" fill="#fff" stroke="#d8d4ee" stroke-width="5" transform="rotate(${-18+i*6} ${512-w/2-30} ${y})"/><ellipse cx="${512+w/2+30}" cy="${y}" rx="${w/2}" ry="34" fill="#fff" stroke="#d8d4ee" stroke-width="5" transform="rotate(${18-i*6} ${512+w/2+30} ${y})"/>`;}return s;},
-  wing_butterfly: ()=>`<g opacity=".92"><path d="M500 700Q372 456 232 526Q182 678 326 762Q228 866 322 952Q432 952 500 764Z" fill="url(#bfG)" stroke="#f5a6d0" stroke-width="6" ${SK}/><path d="M524 700Q652 456 792 526Q842 678 698 762Q796 866 702 952Q592 952 524 764Z" fill="url(#bfG)" stroke="#f5a6d0" stroke-width="6" ${SK}/>`+
-    `<path d="M494 700Q370 575 268 580M492 730Q384 670 308 708M530 700Q654 575 756 580M532 730Q640 670 716 708" fill="none" stroke="#fff" stroke-width="4" opacity=".68"/>`+
-    [[316,612,26],[398,642,16],[344,864,20],[708,612,26],[626,642,16],[680,864,20]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff9d6" stroke="#ff9cc2" stroke-width="5"/>`).join('')+spark(264,552,14,'#fff')+spark(760,552,14,'#fff')+`</g>`,
-  wing_cape: ()=>`<path d="M418 638L606 638L782 1362Q512 1412 242 1362Z" fill="url(#cpG)" stroke="#1b1f54" stroke-width="5" ${SK}/><path d="M438 656L586 656L726 1332Q512 1372 298 1332Z" fill="#523ea8" opacity=".42"/><path d="M250 1352Q512 1400 774 1352" fill="none" stroke="#ffd86e" stroke-width="10" ${SK}/><path d="M418 640Q512 674 606 640" fill="none" stroke="#ffd86e" stroke-width="8" ${SK}/>`+
-    (()=>{const r=rng(11);let s='';for(let i=0;i<24;i++){const t=r(),y=720+t*620,half=64+t*234,x=512+(r()*2-1)*half;s+=i%3?spark(f1(x),f1(y),f1(6+r()*9),'#fff8c8',.9):star5(f1(x),f1(y),f1(7+r()*9),'#ffe48a');}return s;})()
-};
-
 /* ---------------- 배경 ---------------- */
 function scatter(seed,n,fn){const r=rng(seed);let s='';for(let i=0;i<n;i++)s+=fn(r,i);return s;}
 const BGS = {
@@ -1274,16 +1258,6 @@ const BG_DEFS = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offs
 <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2770"/><stop offset=".6" stop-color="#8a6bc9"/><stop offset="1" stop-color="#f7c6e0"/></linearGradient>
 <pattern id="chk" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#fff"/><rect width="30" height="30" fill="#ffb3c2"/><rect x="30" y="30" width="30" height="30" fill="#ffb3c2"/></pattern>`;
 
-/* ---------------- 반짝이 효과 (고해상도 PNG 위 은은한 프레임 연출) ---------------- */
-const EDGE = (x,y)=>!(x>300&&x<724&&y>190&&y<1280);
-const FX_DEFS = `<radialGradient id="fxGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffdf0" stop-opacity=".85"/><stop offset="55%" stop-color="#ffe6a8" stop-opacity=".35"/><stop offset="100%" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient><radialGradient id="fxPink" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff2f8" stop-opacity=".9"/><stop offset="100%" stop-color="#ff9ec8" stop-opacity="0"/></radialGradient>`;
-const FXS = {
-  fx_sparkle: ()=>scatter(21,44,(r,i)=>{const x=f1(r()*1024),y=f1(r()*1536);if(!EDGE(x,y))return '';const sz=f1(12+r()*26),c=i%3===0?'#ffe899':'#ffffff';return (i%3===0?`<circle cx="${x}" cy="${y}" r="${f1(sz*1.4)}" fill="url(#fxGlow)"/>`:'')+spark(x,y,sz,c,f1(.72+r()*.26));})+spark(180,310,32,'#fff',.95)+spark(850,370,28,'#ffe899',.92),
-  fx_petal: ()=>scatter(22,42,(r,i)=>{const x=f1(r()*1024),y=f1(r()*1536);if(!EDGE(x,y))return '';const rx=f1(10+r()*12),ry=f1(6+r()*6),ang=f1(r()*180),c=['#ffc2da','#ffdced','#ffb0ce'][i%3];return `<g transform="rotate(${ang} ${x} ${y})" opacity="${f1(.78+r()*.2)}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" stroke="#fff" stroke-width="1.5"/><ellipse cx="${f1(x-rx*.2)}" cy="${f1(y-ry*.2)}" rx="${f1(rx*.45)}" ry="${f1(ry*.35)}" fill="#fff" opacity=".5"/></g>`;}),
-  fx_heart: ()=>scatter(23,32,(r,i)=>{const x=f1(r()*1024),y=f1(r()*1536);if(!EDGE(x,y))return '';const sz=f1(12+r()*14),c=['#ff8ab4','#ffb3d1','#ffd0e6'][i%3];return (i%4===0?`<circle cx="${x}" cy="${y}" r="${f1(sz*1.7)}" fill="url(#fxPink)"/>`:'')+heart(x,y,sz,c,`opacity="${f1(.72+r()*.26)}" stroke="#fff" stroke-width="1.5"`)+`<circle cx="${f1(x-sz*.45)}" cy="${f1(y-sz*.3)}" r="${f1(sz*.2)}" fill="#fff" opacity=".8"/>`;}),
-  fx_stardust: ()=>`<path d="M-20 340Q512 120 1044 380" fill="none" stroke="#fff8d6" stroke-width="5" opacity=".36" stroke-dasharray="14 22"/><path d="M-20 1160Q512 1380 1044 1120" fill="none" stroke="#e2d2ff" stroke-width="5" opacity=".34" stroke-dasharray="12 20"/>`+scatter(24,72,(r,i)=>{const x=f1(r()*1024),y=f1(r()*1536);if(!EDGE(x,y))return '';return i%5===0?`<circle cx="${x}" cy="${y}" r="${f1(18+r()*14)}" fill="url(#fxGlow)"/>`+star5(x,y,f1(10+r()*11),'#ffe899'):i%3===0?spark(x,y,f1(10+r()*14),'#fff',.9):`<circle cx="${x}" cy="${y}" r="${f1(3+r()*5.5)}" fill="${['#fff','#d4c4ff','#a8e0ff','#ffe899'][i%4]}" opacity=".86"/>`;})
-};
-
 /* =====================================================================
    PARTS 레지스트리 — 여기만 고치면 그림이 바뀌어요
    { id, category, name, rarity('일반'|'희귀'|'전설'), src, thumb, unlocked, tags }
@@ -1291,10 +1265,11 @@ const FXS = {
    ===================================================================== */
 const PARTS = [
   // 바디 (별빛 월드 2D 토카 카툰 친구 5명 — 같은 2등신 정면 SD 규격·캔버스 좌표)
-  {id:'body_ayla',   category:'body', name:'아일라 바디', rarity:'일반', src:'assets/body/body_ayla.png',   srcHug:'assets/body/body_ayla_hug.png',   thumb:'assets/thumbs/body_ayla.png',   unlocked:true, tags:[]},
-  {id:'body_stella', category:'body', name:'스텔라 바디', rarity:'일반', src:'assets/body/body_stella.png', srcHug:'assets/body/body_stella_hug.png', thumb:'assets/thumbs/body_stella.png', unlocked:true, tags:[]},
-  {id:'body_momo',   category:'body', name:'모모 바디',   rarity:'일반', src:'assets/body/body_momo.png',   srcHug:'assets/body/body_momo_hug.png',   thumb:'assets/thumbs/body_momo.png',   unlocked:true, tags:[]},
-  {id:'body_lumi',   category:'body', name:'루미 바디',   rarity:'일반', src:'assets/body/body_lumi.png',   srcHug:'assets/body/body_lumi_hug.png',   thumb:'assets/thumbs/body_lumi.png',   unlocked:true, tags:[]},
+  {id:'body_ayla',   category:'body', name:'아일라 바디', rarity:'일반', src:'assets/body/body_ayla.png',   srcHug:'assets/body/body_ayla_hug.png',   srcHold:'assets/body/body_ayla_hold.png',   thumb:'assets/thumbs/body_ayla.png',   unlocked:true, tags:[]},
+  {id:'body_stella', category:'body', name:'스텔라 바디', rarity:'일반', src:'assets/body/body_stella.png', srcHug:'assets/body/body_stella_hug.png', srcHold:'assets/body/body_stella_hold.png', thumb:'assets/thumbs/body_stella.png', unlocked:true, tags:[]},
+  {id:'body_momo',   category:'body', name:'모모 바디',   rarity:'일반', src:'assets/body/body_momo.png',   srcHug:'assets/body/body_momo_hug.png',   srcHold:'assets/body/body_momo_hold.png',   thumb:'assets/thumbs/body_momo.png',   unlocked:true, tags:[]},
+  {id:'body_lumi',   category:'body', name:'루미 바디',   rarity:'일반', src:'assets/body/body_lumi.png',   srcHug:'assets/body/body_lumi_hug.png',   srcHold:'assets/body/body_lumi_hold.png',   thumb:'assets/thumbs/body_lumi.png',   unlocked:true, tags:[]},
+  {id:'body_leo',    category:'body', name:'레오 바디',   rarity:'일반', src:'assets/body/body_leo.png',    srcHug:'assets/body/body_leo_hug.png',    srcHold:'assets/body/body_leo_hold.png',    thumb:'assets/thumbs/body_leo.png',    unlocked:true, tags:[]},
   // 배경 → assets/bg/<id>.jpg
   {id:'bg_garden', category:'bg', name:'꽃 정원',     rarity:'일반', src:'assets/bg/bg_garden.jpg', thumb:'assets/thumbs/bg_garden.jpg', unlocked:true,  tags:['야외','꽃','요정']},
   {id:'bg_room',   category:'bg', name:'공주 방',     rarity:'일반', src:'assets/bg/bg_room.jpg',   thumb:'assets/thumbs/bg_room.jpg',   unlocked:true,  tags:['공주','귀여움']},
@@ -1308,6 +1283,8 @@ const PARTS = [
   {id:'hair_bob',   category:'hair', name:'단발 보브',     rarity:'일반', src:'assets/hair_front/hair_bob.png',   srcBack:'assets/hair_back/hair_bob.png',   thumb:'assets/thumbs/hair_bob.png',   unlocked:true,  tags:['학교','단정']},
   {id:'hair_wave',  category:'hair', name:'라벤더 웨이브', rarity:'희귀', src:'assets/hair_front/hair_wave.png',  srcBack:'assets/hair_back/hair_wave.png',  thumb:'assets/thumbs/hair_wave.png',  unlocked:false, tags:['요정','공주']},
   {id:'hair_galaxy',category:'hair', name:'은하수 머리',   rarity:'전설', src:'assets/hair_front/hair_galaxy.png',srcBack:'assets/hair_back/hair_galaxy.png',thumb:'assets/thumbs/hair_galaxy.png',unlocked:false, tags:['밤','반짝','마법']},
+  {id:'hair_short', category:'hair', name:'보이 숏컷',     rarity:'일반', src:'assets/hair_front/hair_short.png', srcBack:'assets/hair_back/hair_short.png', thumb:'assets/thumbs/hair_short.png', unlocked:false, tags:['귀여움','단정']},
+  {id:'hair_sporty',category:'hair', name:'스포티 컷',     rarity:'일반', src:'assets/hair_front/hair_sporty.png',srcBack:'assets/hair_back/hair_sporty.png',thumb:'assets/thumbs/hair_sporty.png',unlocked:false, tags:['귀여움','야외']},
   // 표정 → assets/face/<id>.png
   {id:'face_smile', category:'face', name:'방긋',   rarity:'일반', src:'assets/face/face_smile.png', thumb:'assets/thumbs/face_smile.png', unlocked:true, tags:['귀여움']},
   {id:'face_wink',  category:'face', name:'윙크',   rarity:'일반', src:'assets/face/face_wink.png',  thumb:'assets/thumbs/face_wink.png',  unlocked:true, tags:['반짝']},
@@ -1327,11 +1304,14 @@ const PARTS = [
   {id:'outfit_star',      category:'outfit', name:'별빛 드레스',   rarity:'희귀', src:'assets/outfit/outfit_star.png',      thumb:'assets/thumbs/outfit_star.png',      unlocked:false, tags:['밤','반짝','드레스','무도회']},
   {id:'outfit_robe',      category:'outfit', name:'마법사 로브',   rarity:'희귀', src:'assets/outfit/outfit_robe.png',      thumb:'assets/thumbs/outfit_robe.png',      unlocked:false, tags:['마법','학교']},
   {id:'outfit_ballgown',  category:'outfit', name:'공주 볼가운',   rarity:'전설', src:'assets/outfit/outfit_ballgown.png',  thumb:'assets/thumbs/outfit_ballgown.png',  unlocked:false, tags:['드레스','무도회','공주','반짝']},
+  {id:'outfit_overalls',  category:'outfit', name:'멜빵바지',     rarity:'일반', src:'assets/outfit/outfit_overalls.png',  thumb:'assets/thumbs/outfit_overalls.png',  unlocked:false, tags:['야외','귀여움','캐주얼']},
+  {id:'outfit_hoodie',    category:'outfit', name:'후드티 셋업',   rarity:'일반', src:'assets/outfit/outfit_hoodie.png',    thumb:'assets/thumbs/outfit_hoodie.png',    unlocked:false, tags:['야외','귀여움','캐주얼']},
   // 신발 → assets/shoes/<id>.png
   {id:'shoes_mary',   category:'shoes', name:'메리제인', rarity:'일반', src:'assets/shoes/shoes_mary.png',   thumb:'assets/thumbs/shoes_mary.png',   unlocked:true,  tags:['단정','학교']},
   {id:'shoes_sneaker',category:'shoes', name:'운동화',   rarity:'일반', src:'assets/shoes/shoes_sneaker.png',thumb:'assets/thumbs/shoes_sneaker.png',unlocked:true,  tags:['야외','피크닉']},
   {id:'shoes_boots',  category:'shoes', name:'노란 장화', rarity:'일반', src:'assets/shoes/shoes_boots.png',  thumb:'assets/thumbs/shoes_boots.png',  unlocked:true,  tags:['야외','귀여움']},
   {id:'shoes_glass',  category:'shoes', name:'유리 구두', rarity:'희귀', src:'assets/shoes/shoes_glass.png',  thumb:'assets/thumbs/shoes_glass.png',  unlocked:false, tags:['무도회','반짝','공주']},
+  {id:'shoes_runner', category:'shoes', name:'블루 러너', rarity:'일반', src:'assets/shoes/shoes_runner.png', thumb:'assets/thumbs/shoes_runner.png', unlocked:false, tags:['야외','귀여움']},
   // 머리장식 → assets/head/<id>.png
   {id:'head_ribbon', category:'head', name:'리본',      rarity:'일반', src:'assets/head/head_ribbon.png', thumb:'assets/thumbs/head_ribbon.png', unlocked:true,  tags:['귀여움']},
   {id:'head_tiara',  category:'head', name:'티아라',    rarity:'일반', src:'assets/head/head_tiara.png',  thumb:'assets/thumbs/head_tiara.png',  unlocked:true,  tags:['무도회','반짝','공주']},
@@ -1339,45 +1319,35 @@ const PARTS = [
   {id:'head_berry',  category:'head', name:'딸기 머리띠', rarity:'일반', src:'assets/head/head_berry.png',  thumb:'assets/thumbs/head_berry.png',  unlocked:true,  tags:['딸기','피크닉']},
   {id:'head_flower', category:'head', name:'꽃 화관',   rarity:'일반', src:'assets/head/head_flower.png', thumb:'assets/thumbs/head_flower.png', unlocked:true,  tags:['꽃','요정']},
   {id:'head_crown',  category:'head', name:'별 왕관',   rarity:'전설', src:'assets/head/head_crown.png',  thumb:'assets/thumbs/head_crown.png',  unlocked:false, tags:['밤','반짝','공주','무도회']},
+  {id:'head_cap',    category:'head', name:'스타 캡',   rarity:'일반', src:'assets/head/head_cap.png',    thumb:'assets/thumbs/head_cap.png',    unlocked:false, tags:['모자','야외','귀여움']},
   // 손 소품 → assets/hand/<id>.png (잡은 손이 그림 안에 들어 있어요 · 안는 소품은 pose:'hug')
-  {id:'hand_wand',grip:true,     category:'hand', name:'요술봉',     rarity:'일반', src:'assets/hand/hand_wand.png',     thumb:'assets/thumbs/hand_wand.png',     unlocked:true,  tags:['마법','반짝']},
+  {id:'hand_wand',grip:true,hold:true,     category:'hand', name:'요술봉',     rarity:'일반', src:'assets/hand/hand_wand.png',     thumb:'assets/thumbs/hand_wand.png',     unlocked:true,  tags:['마법','반짝']},
   {id:'hand_basket',grip:true,   category:'hand', name:'피크닉 바구니', rarity:'일반', src:'assets/hand/hand_basket.png',   thumb:'assets/thumbs/hand_basket.png',   unlocked:true,  tags:['피크닉','딸기','야외']},
   {id:'hand_book',grip:true,     category:'hand', name:'마법책',     rarity:'일반', src:'assets/hand/hand_book.png',     thumb:'assets/thumbs/hand_book.png',     unlocked:true,  tags:['책','마법','학교']},
   {id:'hand_bouquet',  category:'hand', name:'꽃다발',     rarity:'일반', src:'assets/hand/hand_bouquet.png',  pose:'hug', thumb:'assets/thumbs/hand_bouquet.png',  unlocked:true,  tags:['꽃']},
   {id:'hand_bear',     category:'hand', name:'곰인형',     rarity:'희귀', src:'assets/hand/hand_bear.png',     tags:['귀여움'], pose:'hug', thumb:'assets/thumbs/hand_bear.png',     unlocked:false},
   {id:'hand_dodo',     category:'hand', name:'토끼 도도',   rarity:'희귀', src:'assets/hand/hand_dodo.png',     tags:['귀여움','토끼'], pose:'hug', thumb:'assets/thumbs/hand_dodo.png',     unlocked:false},
-  {id:'hand_moonstaff',grip:true,category:'hand', name:'달빛 지팡이', rarity:'전설', src:'assets/hand/hand_moonstaff.png',thumb:'assets/thumbs/hand_moonstaff.png',unlocked:false, tags:['마법','밤','반짝']},
-  // 날개 → assets/wing/<id>.png
-  {id:'wing_fairy',    category:'wing', name:'요정 날개', rarity:'일반', src:'assets/wing/wing_fairy.png',    thumb:'assets/thumbs/wing_fairy.png',    unlocked:true,  tags:['요정']},
-  {id:'wing_angel',    category:'wing', name:'천사 날개', rarity:'일반', src:'assets/wing/wing_angel.png',    thumb:'assets/thumbs/wing_angel.png',    unlocked:true,  tags:['공주']},
-  {id:'wing_cape',     category:'wing', name:'별 망토',   rarity:'일반', src:'assets/wing/wing_cape.png',     thumb:'assets/thumbs/wing_cape.png',     unlocked:true,  tags:['밤','마법']},
-  {id:'wing_butterfly',category:'wing', name:'나비 날개', rarity:'희귀', src:'assets/wing/wing_butterfly.png',thumb:'assets/thumbs/wing_butterfly.png',unlocked:false, tags:['요정','꽃']},
-  // 반짝이 효과 → assets/fx/<id>.png
-  {id:'fx_sparkle',  category:'fx', name:'반짝이', rarity:'일반', src:'assets/fx/fx_sparkle.png',  thumb:'assets/thumbs/fx_sparkle.jpg',  unlocked:true,  tags:['반짝']},
-  {id:'fx_petal',    category:'fx', name:'꽃잎',   rarity:'일반', src:'assets/fx/fx_petal.png',    thumb:'assets/thumbs/fx_petal.jpg',    unlocked:true,  tags:['꽃','요정']},
-  {id:'fx_heart',    category:'fx', name:'하트',   rarity:'일반', src:'assets/fx/fx_heart.png',    thumb:'assets/thumbs/fx_heart.jpg',    unlocked:true,  tags:['귀여움']},
-  {id:'fx_stardust', category:'fx', name:'별가루', rarity:'희귀', src:'assets/fx/fx_stardust.png', thumb:'assets/thumbs/fx_stardust.jpg', unlocked:false, tags:['밤','반짝','마법']}
+  {id:'hand_moonstaff',grip:true,hold:true,category:'hand', name:'달빛 지팡이', rarity:'전설', src:'assets/hand/hand_moonstaff.png',thumb:'assets/thumbs/hand_moonstaff.png',unlocked:false, tags:['마법','밤','반짝']},
+  {id:'hand_sword',grip:true,hold:true,    category:'hand', name:'장난감 검',   rarity:'일반', src:'assets/hand/hand_sword.png',     thumb:'assets/thumbs/hand_sword.png',     unlocked:false, tags:['용감','장난','야외']},
+  {id:'hand_dino',              category:'hand', name:'공룡 인형',   rarity:'희귀', src:'assets/hand/hand_dino.png',      pose:'hug', thumb:'assets/thumbs/hand_dino.png',      unlocked:false, tags:['귀여움','공룡']},
 ];
 /* 임시 그림 만들기 (src 가 비어 있을 때 쓰는 그림) */
 const THUMB_BOX = {bg:'0 0 1024 1536', hair:'232 80 560 960', face:'350 290 324 324', outfit:'150 590 724 880', shoes:'400 1250 224 200',
-  head:'300 20 424 424', hand:'560 640 260 640', wing:'150 400 724 640', fx:'0 0 1024 1536', body:'200 180 624 1300'};
-const HAND_BOX = {hand_wand:'600 700 220 320', hand_basket:'600 900 200 240', hand_book:'610 860 180 200', hand_bear:'620 820 180 260', hand_bouquet:'610 780 180 230', hand_moonstaff:'560 580 300 680'};
-const WING_BOX = {wing_cape:'200 600 624 800'};
-const BODY_LOOK = {body_ayla:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_stella:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_momo:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_lumi:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4']};
+  head:'300 20 424 424', hand:'560 640 260 640', body:'200 180 624 1300'};
+const HAND_BOX = {hand_wand:'600 700 220 320', hand_basket:'600 900 200 240', hand_book:'610 860 180 200', hand_bear:'620 820 180 260', hand_bouquet:'610 780 180 230', hand_moonstaff:'560 580 300 680', hand_sword:'560 600 460 620', hand_dino:'600 760 240 340'};
+const BODY_LOOK = {body_ayla:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_stella:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_momo:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_lumi:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_leo:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4']};
 function buildPlaceholders(){
   for(const p of PARTS){
     let inner='', defs='', back='', thumbInner='', box=THUMB_BOX[p.category];
     switch(p.category){
       case 'body': inner=bodySVG(...BODY_LOOK[p.id]); thumbInner=inner; break;
       case 'bg': inner=BGS[p.id](); defs=BG_DEFS; thumbInner=inner; break;
-      case 'hair': {defs=(p.id==='hair_galaxy'||p.id==='hair_bob')?GAL_DEF:''; inner=hairFront(p.id); back=hairBack(p.id); thumbInner=back+BASE_HEAD+BASE_FACE+inner; break;}
+      case 'hair': {defs=(p.id==='hair_galaxy'||p.id==='hair_bob')?GAL_DEF:''; if(HAIRS[p.id]){inner=hairFront(p.id); back=hairBack(p.id);} thumbInner=back+BASE_HEAD+BASE_FACE+inner; break;}
       case 'face': inner=FACES[p.id]||FACES.face_smile; thumbInner=BASE_HEAD+inner; break;
-      case 'outfit': inner=OUTFITS[p.id](); defs=OUT_DEFS; thumbInner=inner; break;
-      case 'shoes': inner=SHOES[p.id](); thumbInner=inner; break;
-      case 'head': inner=HEADS[p.id](); thumbInner=BASE_HEAD+inner; break;
+      case 'outfit': inner=OUTFITS[p.id]?OUTFITS[p.id]():''; defs=OUT_DEFS; thumbInner=inner; break;
+      case 'shoes': inner=SHOES[p.id]?SHOES[p.id]():''; thumbInner=inner; break;
+      case 'head': inner=HEADS[p.id]?HEADS[p.id]():''; thumbInner=BASE_HEAD+inner; break;
       case 'hand': inner=(HANDS[p.id]||(()=>''))(); thumbInner=inner; box=HAND_BOX[p.id]||box; break;
-      case 'wing': defs=`<linearGradient id="bfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a6"/><stop offset=".5" stop-color="#ffb8dc"/><stop offset="1" stop-color="#b9d9ff"/></linearGradient><linearGradient id="cpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222a70"/><stop offset=".6" stop-color="#483696"/><stop offset="1" stop-color="#7c56b8"/></linearGradient>`; inner=WINGS[p.id](); thumbInner=inner; box=WING_BOX[p.id]||box; break;
-      case 'fx': defs=FX_DEFS; inner=FXS[p.id](); thumbInner=`<rect width="1024" height="1536" fill="#7c66b8"/>`+inner; break;
     }
     p._ph = svgURI(inner,'0 0 1024 1536',defs);
     if(back) p._phBack = svgURI(back,'0 0 1024 1536',defs);
@@ -1420,7 +1390,6 @@ function faceFixStyle(p){
 /* 머리·날개 칸 그림: 지금 고른 친구에게 입힌 모습으로 보여 줘요 (머리 구멍·잘린 선 없이) */
 const DOLL_THUMB = {
   hair: {w:150, l:-25, t:-14},
-  wing: {w:118, l:-9,  t:-17},
 };
 function dollThumbHTML(p){
   const body=P[char().body], f=DOLL_THUMB[p.category];
@@ -1495,25 +1464,28 @@ function hydrateStaticIcons(){
 const TABS = [
   {cat:'bg',label:'배경',icon:'castle',opt:false},{cat:'hair',label:'헤어',icon:'hair',opt:false},{cat:'face',label:'표정',icon:'smile',opt:false},
   {cat:'outfit',label:'의상',icon:'dress',opt:false},{cat:'shoes',label:'신발',icon:'shoe',opt:true},{cat:'head',label:'머리장식',icon:'crown',opt:true},
-  {cat:'hand',label:'소품',icon:'wand',opt:true},{cat:'wing',label:'날개',icon:'wing',opt:true},{cat:'fx',label:'반짝이',icon:'sparkle',opt:true}];
+  {cat:'hand',label:'소품',icon:'wand',opt:true}];
 const CATS = TABS.map(t=>t.cat);
 const CHARS = [
   {id:'ayla',  name:'아일라', body:'body_ayla',  base:'ayla',  price:0,  preview:'assets/chars/ayla.png',
-   def:{bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:null,wing:null,fx:null}},
+   def:{bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:null}},
   {id:'stella',name:'스텔라', body:'body_stella',base:'stella',price:10, preview:'assets/chars/stella.png', desc:'금발 양갈래에 화관을 쓴 반짝이 친구',
-   def:{bg:'bg_room',hair:'hair_twin',face:'face_smile',outfit:'outfit_star',shoes:'shoes_sneaker',head:'head_flower',hand:null,wing:'wing_fairy',fx:'fx_sparkle'}},
+   def:{bg:'bg_room',hair:'hair_twin',face:'face_smile',outfit:'outfit_star',shoes:'shoes_sneaker',head:'head_flower',hand:null}},
   {id:'momo',  name:'모모',   body:'body_momo',  base:'momo',  price:10, preview:'assets/chars/momo.png',   desc:'상큼 발랄 코랄빛 친구',
-   def:{bg:'bg_field',hair:'hair_bob',face:'face_smile',outfit:'outfit_strawberry',shoes:'shoes_sneaker',head:'head_berry',hand:null,wing:null,fx:null}},
+   def:{bg:'bg_field',hair:'hair_bob',face:'face_smile',outfit:'outfit_strawberry',shoes:'shoes_sneaker',head:'head_berry',hand:null}},
   {id:'lumi',  name:'루미',   body:'body_lumi',  base:'lumi',  price:10, preview:'assets/chars/lumi.png',   desc:'별빛을 품은 보랏빛 친구',
-   def:{bg:'bg_stage',hair:'hair_wave',face:'face_smile',outfit:'outfit_star',shoes:'shoes_glass',head:null,hand:null,wing:null,fx:'fx_stardust'}}];
+   def:{bg:'bg_stage',hair:'hair_wave',face:'face_smile',outfit:'outfit_star',shoes:'shoes_glass',head:null,hand:null}},
+  {id:'leo',   name:'레오',   body:'body_leo',   base:'leo',   price:10, preview:'assets/chars/leo.png',    desc:'파란 모자가 귀여운 남자아이 친구',
+   def:{bg:'bg_field',hair:'hair_short',face:'face_smile',outfit:'outfit_overalls',shoes:'shoes_runner',head:'head_cap',hand:null}}];
 /* 처음 시작하면 종류마다 기본 아이템 하나만 열려 있고, 나머지는 코인으로 하나씩 사요 */
-const FREE_ITEMS={bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:'hand_wand',wing:'wing_fairy',fx:'fx_sparkle'};
+const FREE_ITEMS={bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:'hand_wand'};
 const OLD_FREE_ITEMS = PARTS.filter(p=>p.unlocked&&p.category!=='body').map(p=>p.id); // 예전 버전에서 처음부터 열려 있던 것
 PARTS.forEach(p=>{ if(p.category!=='body') p.unlocked = Object.values(FREE_ITEMS).includes(p.id); });
 const CHAR_BASE_OWNED=['ayla'];
 /* 입고 있는 것이 잠겨 있으면 기본 아이템으로 바꿔요 */
 function lookFix(s){
   for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
+    delete st.wing; delete st.fx;
     for(const t of TABS){const cat=t.cat,id=st[cat],d=c.def[cat];
       /* 그 친구의 기본(def) 아이템은 잠겨 있어도 그 친구의 시그니처로 늘 입을 수 있어요 */
       if(id && P[id] && P[id].category===cat && (isUnlockedIn(s,P[id]) || id===d)) continue;
@@ -1537,14 +1509,15 @@ const WCHARS = [
   {id:'ayla',   name:'아일라', kind:'sprite', emoji:'🌸', color:'#ffd6e6', line:'같이 놀자~!', desc:'핑크 리본이 귀여운 별빛 마을 단짝', w:27, files:{smile:'ayla', wink:'ayla_wink', happy:'ayla_happy', wow:'ayla_happy', sleepy:'ayla_sleepy'}},
   {id:'stella', name:'스텔라', kind:'sprite', emoji:'✨', color:'#c8f0e0', line:'반짝반짝!', desc:'금발 양갈래에 화관을 쓴 별빛 소녀', w:27, files:{smile:'stella', wink:'stella_wink', happy:'stella_happy', wow:'stella_happy', sleepy:'stella_sleepy'}},
   {id:'momo',   name:'모모',   kind:'sprite', emoji:'🍑', color:'#ffd2c2', line:'얍! 신난다!', desc:'상큼 발랄 코랄빛 친구', w:26, files:{smile:'momo', wink:'momo_wink', happy:'momo_happy', wow:'momo_happy', sleepy:'momo_sleepy'}},
-  {id:'lumi',   name:'루미',   kind:'sprite', emoji:'🌌', color:'#d9ccff', line:'별빛을 모을래', desc:'별빛을 품은 보랏빛 친구', w:27, files:{smile:'lumi', wink:'lumi_wink', happy:'lumi_happy', wow:'lumi_happy', sleepy:'lumi_sleepy'}}
+  {id:'lumi',   name:'루미',   kind:'sprite', emoji:'🌌', color:'#d9ccff', line:'별빛을 모을래', desc:'별빛을 품은 보랏빛 친구', w:27, files:{smile:'lumi', wink:'lumi_wink', happy:'lumi_happy', wow:'lumi_happy', sleepy:'lumi_sleepy'}},
+  {id:'leo',    name:'레오',   kind:'sprite', emoji:'🧢', color:'#cfe8ff', line:'같이 놀자!', desc:'파란 모자가 귀여운 남자아이 친구', w:27, files:{smile:'leo', wink:'leo', happy:'leo', wow:'leo', sleepy:'leo'}}
 ];
 /* 예전 월드 저장에 남아 있는 드레스룸 친구 id는 카툰 친구로 이어 준다 */
 const WCHALIAS = {hana:'momo', sora:'stella', luna:'lumi'};
 const WCH = Object.fromEntries(WCHARS.map(c=>[c.id,c]));
 const wchOf = id => WCH[id] || WCH[WCHALIAS[id]] || WCH.ayla;
 /* 드레스룸에서 고른 캐릭터 → 월드 카툰 친구 */
-const WSUMMON = {ayla:'ayla', stella:'stella', momo:'momo', lumi:'lumi'};
+const WSUMMON = {ayla:'ayla', stella:'stella', momo:'momo', lumi:'lumi', leo:'leo'};
 const charByWorldId = wid => CHARS.find(c => c.id===wid || WSUMMON[c.id]===wid);
 const WPROPS = [
   {id:'cake',    name:'딸기 케이크', kind:'food',  emoji:'🍰', price:0, src:'assets/world/props/cake.png',     say:'냠냠! 딸기 케이크 최고~'},
@@ -1582,14 +1555,15 @@ const WFLOORS = [
 const WSCENE = {
   room:{name:'아늑한 내 방', icon:'🛏️', bgDay:'assets/world/bg/room_day.jpg', bgNight:'assets/world/bg/room_night.jpg'},
   cafe:{name:'별빛 카페',   icon:'☕',  bg:'assets/world/bg/cafe.jpg'},
-  post:{name:'선물 우체국', icon:'🎁', bg:'assets/world/bg/post.jpg'}
+  post:{name:'선물 우체국', icon:'🎁', bg:'assets/world/bg/post.jpg'},
+  shop:{name:'옷가게',     icon:'👗',  bg:'assets/world/bg/shop.jpg'}
 };
 function freshWorld(){ return {
   day: worldToday(), owned:['chair','lamp','plant','cake','milk','coffee','teddy','dodo','book','gift','bag'],
   wall:'pink', floor:'wood', outside:'day', light:false, z:20,
   furn:[{id:'chair', x:24, y:91, z:3}],
-  scenes:{ room:{chars:[], props:[]}, cafe:{chars:[], props:[]}, post:{chars:[], props:[]} },
-  secrets:{}, gifts:0, giftLog:[], letters:0
+  scenes:{ room:{chars:[], props:[]}, cafe:{chars:[], props:[]}, post:{chars:[], props:[]}, shop:{chars:[], props:[]} },
+  secrets:{}, gifts:0, giftLog:[], letters:0, shopSeeded:false
 }; }
 
 /* ---------------- 저장 ---------------- */
@@ -1962,9 +1936,12 @@ function renderStage(changedCat){
   const pick=c=>L[c]?P[L[c]]:null;
   const bg=pick('bg'); setLayer('bg',bg&&srcOf(bg),bg&&fbOf(bg),a('bg'));
   const blur=$('stageBlur'); if(bg){if(blur.getAttribute('src')!==srcOf(bg))blur.src=srcOf(bg);blur.hidden=false;} else blur.hidden=true;
-  const hug=isHugging(), body=P[char().body]; setLayer('body',layerSrc(body,hug),fbOf(body));
+  const hug=isHugging(), body=P[char().body];
+  const handP=L.hand?P[L.hand]:null;
+  const useHold=!!(!hug && handP && handP.hold && body.srcHold);
+  setLayer('body', hug ? (body.srcHug||srcFor(body)) : (useHold ? body.srcHold : srcFor(body)), fbOf(body));
   const hair=pick('hair'); setLayer('hair_back',hair&&srcOf(hair,true),hair&&fbOf(hair,true),a('hair')); setLayer('hair_front',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
-  for(const c of ['wing','face','shoes','outfit','head','hand','fx']){
+  for(const c of ['face','shoes','outfit','head','hand']){
     const p=pick(c);
     setLayer(c,p&&layerSrc(p,hug),p&&fbOf(p),a(c));
     if(c==='face'){
@@ -4866,7 +4843,7 @@ function openGameMenu(){
         <div class="hubMeta">
           <div class="hubName">별빛 월드</div>
           <div class="hubDesc">토카보카식 인형의 집에서 친구들과 놀고 방 꾸미기</div>
-          <div class="hubProg">🛏️ 내 방 · ☕ 카페 · 🎁 선물 우체국</div>
+          <div class="hubProg">👗 옷가게 · 🛏️ 내 방 · ☕ 카페 · 🎁 선물 우체국</div>
         </div>
         <span class="hubPlay">놀기</span>
       </button>
@@ -4916,16 +4893,10 @@ const WORLD = (()=>{
   const WMAIL = ['오늘도 반짝이는 하루 보내! 💌','너는 이미 충분히 멋져! 🌟','별빛만큼 소중한 너에게 💝','웃으면 복이 와요! 🍀','오늘의 행운: 딸기우유 한 잔 🥛','용기 내! 별님이 지켜봐 🌙'];
 
   const MAP_PINS = [
-    {id:'dressroom', x:16, y:21, name:'별빛 드레스룸', icon:'👗'},
-    {id:'room', x:22, y:63, name:'아늑한 내 방', icon:'🛏️'},
-    {id:'cafe', x:82, y:48, name:'별빛 카페', icon:'☕'},
-    {id:'post', x:81, y:75, name:'선물 우체국', icon:'🎁'}
-  ];
-  const MAP_CARDS = [
-    {id:'dressroom', icon:'👗', name:'별빛 드레스룸', desc:'옷 입히고 꾸미기', img:'assets/bg/bg_room.jpg'},
-    {id:'room', icon:'🛏️', name:'아늑한 내 방', desc:'침대·의자·방 꾸미기', img:'assets/world/bg/room_day.jpg'},
-    {id:'cafe', icon:'☕', name:'별빛 카페', desc:'케이크·음료 냠냠', img:'assets/world/bg/cafe.jpg'},
-    {id:'post', icon:'🎁', name:'선물 우체국', desc:'깜짝 선물 상자 열기', img:'assets/world/bg/post.jpg'}
+    {id:'shop', x:28, y:29, name:'옷가게', icon:'👗'},
+    {id:'room', x:22, y:58, name:'아늑한 내 방', icon:'🛏️'},
+    {id:'cafe', x:78, y:43, name:'별빛 카페', icon:'☕'},
+    {id:'post', x:80, y:77, name:'선물 우체국', icon:'🎁'}
   ];
   const WHOTS = {
     room:[
@@ -4945,17 +4916,25 @@ const WORLD = (()=>{
       {k:'mail',    label:'우편함 편지', x:74.5, y:47,   w:21, h:21,  ico:'📮', daily:true},
       {k:'clock',   label:'벽시계',      x:70, y:17,   w:19, h:16, ico:'🕰️'},
       {k:'shelf',   label:'선물 보관 선반', x:12, y:15.5, w:41, h:21, ico:'🧺'}
+    ],
+    shop:[
+      {k:'mirror',  label:'전신 거울',      x:37.5, y:44, w:17.5, h:26, ico:'🪞'},
+      {k:'rack',    label:'옷걸이',         x:3.5,  y:38, w:29,   h:37, ico:'👗'},
+      {k:'shelf',   label:'모자·가방 진열대', x:76, y:26, w:22,   h:33, ico:'👜', daily:true},
+      {k:'counter', label:'계산대',         x:61,   y:62, w:37,   h:15, ico:'🛒'},
+      {k:'shopwin', label:'큰 창문',        x:38,   y:21.5, w:33, h:21, ico:'🪟', daily:true}
     ]
   };
-  const WSIT = { cafe:[{x:60.5,y:77.5},{x:88,y:76.5},{x:13,y:88.5},{x:40,y:89.5},{x:86.5,y:87}] };
+  const WSIT = { cafe:[{x:60.5,y:77.5},{x:88,y:76.5},{x:13,y:88.5},{x:40,y:89.5},{x:86.5,y:87}], shop:[{x:84.5,y:82.5},{x:32,y:88.5},{x:58,y:88.5},{x:20,y:90}] };
   /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
   const WBED = { cx:76.5, cy:70 };
   /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
   const WCHAR_X = [15, 85], WCHAR_Y_MIN = 38;
   const WHINTS = {
-    room:'침대에 눕히고 의자에 앉혀 봐! ✨ 표시를 콕콕',
-    cafe:'음식을 얼굴에 가져다 대면 냠냠! ✨ 표시를 콕콕',
-    post:'큰 선물 상자를 눌러 깜짝 선물을 열어 봐! 🎁'
+    room:'침대에 눕히고 의자에 앉혀 봐! 창문·옷장·스위치를 콕콕',
+    cafe:'음식을 얼굴에 가져다 대면 냠냠! 머신·케이크·창문을 콕콕',
+    post:'큰 선물 상자를 눌러 깜짝 선물을 열어 봐! 🎁',
+    shop:'옷걸이·전신 거울·진열대·계산대를 콕콕 눌러 옷가게 구경을 해 봐! 👗'
   };
 
   let root=null, ready=false, view='map', scene='room', wtab='chars', decoSub='furn', hintHidden=false;
@@ -4970,7 +4949,7 @@ const WORLD = (()=>{
     const w=S.world, d=freshWorld();
     for(const key in d) if(w[key]===undefined) w[key]=d[key];
     if(!w.scenes || typeof w.scenes!=='object') w.scenes=d.scenes;
-    for(const sn of ['room','cafe','post']){
+    for(const sn of ['room','cafe','post','shop']){
       if(!w.scenes[sn]) w.scenes[sn]={chars:[],props:[]};
       if(!Array.isArray(w.scenes[sn].chars)) w.scenes[sn].chars=[];
       if(!Array.isArray(w.scenes[sn].props)) w.scenes[sn].props=[];
@@ -5000,12 +4979,11 @@ const WORLD = (()=>{
         <div class="wMapBg"><img src="assets/world/bg/map.jpg" alt="" draggable="false"></div>
         <div class="wMapShade"></div>
         <header class="wTop">
-          <div class="wBrand"><span>🌍</span> 별빛 월드</div>
+          <button class="wBack" id="wMapBack" aria-label="꾸미기로 돌아가기"><i>‹</i><span>꾸미기</span></button>
           <div class="wWallet">${ico('coin')}<b id="wMapCoins">0</b></div>
         </header>
-        <div class="wMapSub">아일라·스텔라와 새 친구들이 사는 별빛 마을</div>
+        <div class="wMapSub">아일라·스텔라·레오와 새 친구들이 사는 별빛 마을</div>
         <div class="wPins" id="wPins"></div>
-        <div class="wMapCards" id="wMapCards"></div>
       </section>
       <section class="wView" id="wStageView" hidden>
         <header class="wTop wStageTop">
@@ -5042,6 +5020,7 @@ const WORLD = (()=>{
     $w('wStage').addEventListener('pointerdown', stageDown);
     root.addEventListener('click', onRootClick);
     $w('wBackMap').addEventListener('click', ()=>{ sfx.tap(); showMap(); });
+    $w('wMapBack').addEventListener('click', ()=>{ sfx.tap(); close(); });
     $w('wHideTip').addEventListener('click', (e)=>{ e.stopPropagation(); hintHidden=true; $w('wHintBar').hidden=true; requestAnimationFrame(fitStage); });
     window.addEventListener('resize', ()=>{ if(root && !root.hidden && view==='stage') fitStage(); });
     ready=true;
@@ -5049,7 +5028,7 @@ const WORLD = (()=>{
 
   function onRootClick(e){
     const go=e.target.closest('[data-go]');
-    if(go){ const id=go.dataset.go; sfx.tap(); if(id==='dressroom') close(); else enterScene(id); return; }
+    if(go){ const id=go.dataset.go; sfx.tap(); enterScene(id); return; }
     const wt=e.target.closest('[data-wtab]');
     if(wt){ sfx.tap(); setWtab(wt.dataset.wtab); return; }
     const cc=e.target.closest('[data-char]');
@@ -5078,7 +5057,6 @@ const WORLD = (()=>{
     ensure(); if(!ready) build();
     pending = fromChar ? (WSUMMON[fromChar]||null) : null;
     root.hidden=false; document.body.classList.add('worldOpen');
-    if(target==='dressroom'){ close(); return; }
     if(target && WSCENE[target]) enterScene(target); else showMap();
   }
   function close(){
@@ -5091,7 +5069,6 @@ const WORLD = (()=>{
     view='map'; $w('wStageView').hidden=true; $w('wMapView').hidden=false;
     updateCoins();
     $w('wPins').innerHTML = MAP_PINS.map(p=>`<button class="wPin" data-go="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${p.name}"><span class="wPinIco">${p.icon}</span><span class="wPinLbl">${p.name}</span></button>`).join('');
-    $w('wMapCards').innerHTML = MAP_CARDS.map(c=>`<button class="wMapCard" data-go="${c.id}" aria-label="${c.name}"><span class="wMcImg"><img src="${c.img}" alt="" draggable="false"></span><span class="wMcMeta"><b>${c.icon} ${c.name}</b><small>${c.desc}</small></span></button>`).join('');
   }
 
   function enterScene(id){
@@ -5114,6 +5091,26 @@ const WORLD = (()=>{
         const ce={uid:uid(), id:pid, x:clamp(spot[0],WCHAR_X[0],WCHAR_X[1]), y:spot[1], z:nextZ(), face:'smile', pose:'stand'};
         scn.chars.push(ce); save();
         setTimeout(()=>{ const n=charNode(ce.uid); if(n){ bubble(n, (WCH[pid].line||'같이 놀자~!')+' 나 왔어!', 2200); n.classList.add('hop'); } }, 260);
+      }
+    }
+    if(scene==='shop'){
+      const scn=W().scenes[scene], w=W();
+      // 옷가게 구경 오는 친구들: 지금 꾸민 친구가 먼저, 한 명 더 있으면 같이
+      const curId=(CHARS[S.cur]&&CHARS[S.cur].id)||CHARS[0].id;
+      const order=[curId, ...CHARS.map(c=>c.id).filter(id=>id!==curId)];
+      for(const cid of order){
+        if(scn.chars.length>=2) break;
+        const wid=WSUMMON[cid]; const dc=charByWorldId(wid);
+        if(!wid || (dc && !ownsChar(dc))) continue;
+        if(scn.chars.some(c=>c.id===wid || WCHALIAS[c.id]===wid)) continue;
+        const spot=freeSlotFor(scn,wid);
+        const ce={uid:uid(), id:wid, x:clamp(spot[0],WCHAR_X[0],WCHAR_X[1]), y:spot[1], z:nextZ(), face:'smile', pose:'stand'};
+        scn.chars.push(ce); save();
+      }
+      if(!w.shopSeeded){
+        w.shopSeeded=true; save();
+        if(!scn.props.some(p=>p.id==='bag' && !p.heldBy)) spawnProp('bag', 73, 87);
+        if(!scn.props.some(p=>p.id==='teddy' && !p.heldBy)) spawnProp('teddy', 24, 86);
       }
     }
     renderChars();
@@ -5173,12 +5170,12 @@ const WORLD = (()=>{
     const held=isHoldingProp(ce);
     const hug=!!(handP && handP.pose==='hug') && !held;
     const pick=k=>lk[k]?P[lk[k]]:null;
-    const wing=pick('wing'), hair=pick('hair'), shoes=pick('shoes'), outfit=pick('outfit'), head=pick('head'), hp=held?null:handP;
+    const hair=pick('hair'), shoes=pick('shoes'), outfit=pick('outfit'), head=pick('head'), hp=held?null:handP;
+    const useHold=!!(!held && handP && handP.hold && body.srcHold && !hug);
     let h='';
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
-    add('wWing', wing, wing&&srcOf(wing));
     add('wHairB', hair, hair&&srcOf(hair,true));
-    if(body) h+=`<img class="wLayer wBody" src="${(hug&&body.srcHug)?body.srcHug:srcOf(body)}" data-fb="${body._ph||''}" alt="" draggable="false">`;
+    if(body) h+=`<img class="wLayer wBody" src="${(hug&&body.srcHug)?body.srcHug:(useHold?body.srcHold:srcOf(body))}" data-fb="${body._ph||''}" alt="" draggable="false">`;
     const fp=dressFacePart(ce.id, ce.face);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
     add('wShoes', shoes, shoes&&srcOf(shoes));
@@ -5370,6 +5367,40 @@ const WORLD = (()=>{
       else if(kkey==='mail'){ mark(); w.letters=(w.letters||0)+1; save(); sfx.open(); bub(WMAIL[(w.letters-1)%WMAIL.length],2300); fxConfetti(74,50,10); }
       else if(kkey==='clock'){ shake(); sfx.tap(); tone(440,.08,'sine',.05,0); tone(440,.08,'sine',.05,.18); bub('똑딱 똑딱 🕰️',1300); }
       else if(kkey==='shelf'){ sfx.open(); openGiftShelf(); }
+    } else if(scene==='shop'){
+      const scn=w.scenes.shop||{chars:[]};
+      const first=scn.chars[0];
+      if(kkey==='mirror'){
+        if(first){
+          const n=charNode(first.uid);
+          if(first.pose!=='stand'){ first.pose='stand'; if(n){ n.classList.remove('sit','lie'); const z=n.querySelector('.wZzz'); if(z) z.remove(); } }
+          first.x=46; first.y=88; if(n){ n.style.left='46%'; n.style.top='88%'; n.classList.remove('hop'); void n.offsetWidth; n.classList.add('hop'); }
+          setExprTemp(first,'happy',2200); bubble(n,'거울아 거울아, 오늘 코디 어때? ✨',2100);
+          fxConfetti(46,58,12); sfx.equip(); save();
+        } else bub('우와, 예쁜 전신 거울이다! 아래에서 친구를 불러 봐 👗');
+      } else if(kkey==='rack'){
+        sfx.equip(); fxConfetti(17,52,12);
+        bub('옷걸이 구경! 이 옷도 예쁘고 저 옷도 예쁘다 👗',1800);
+        scn.chars.slice(0,2).forEach((ce,i)=>{ const n=charNode(ce.uid); if(n){ setTimeout(()=>{ n.classList.remove('hop'); void n.offsetWidth; n.classList.add('hop'); bubble(n, i?'내 코디가 제일 마음에 들어!':'이 옷 입어 볼래?', 1700); sfx.tap(); }, 220+i*220); } });
+      } else if(kkey==='shelf'){
+        shake();
+        if(found()){ bub('오늘은 이미 구경했어요~'); return; }
+        mark(); S.coins+=2; save(); updateCoins(); renderWallet(); sfx.coin();
+        spawnProp('bag', 67+Math.random()*8, 86); fxConfetti(82,46,14);
+        bub('모자랑 가방이 한가득! 반짝 가방 발견 ✨ 코인 +2',2200);
+      } else if(kkey==='shopshelf'){
+        shake();
+        if(found()){ bub('위쪽 선반은 이미 다 봤어요~'); return; }
+        mark(); S.coins+=1; save(); updateCoins(); renderWallet(); sfx.open(); fxConfetti(14,26,10);
+        bub('선반 위에 귀여운 모자들이 줄지어 있어! 🧢 코인 +1',2100);
+      } else if(kkey==='counter'){
+        shake(); sfx.open(); tone(659,.08,'sine',.05,0); tone(880,.1,'sine',.05,.1);
+        bub('어서 오세요~ 계산은 여기서! 🛒',1500); fxConfetti(79,66,6);
+      } else if(kkey==='shopwin'){
+        if(found()){ bub('오늘 햇살은 다 봤어요 ☀️'); return; }
+        mark(); sfx.fan(); fxConfetti(54,32,16); S.coins+=2; save(); updateCoins(); renderWallet();
+        bub('창밖 햇살이 반짝! 오늘의 소원 빌어 ☀️ 코인 +2',2100);
+      }
     }
   }
 
@@ -5567,7 +5598,7 @@ const WORLD = (()=>{
     }
   }
   function freeSlotFor(sc, id){
-    const slots = scene==='cafe' ? [[20,96],[56,95],[74,97],[50,85]] : scene==='post' ? [[18,95],[48,94],[82,95],[62,97]] : [[44,95],[82,90],[60,92],[26,90]];
+    const slots = scene==='cafe' ? [[20,96],[56,95],[74,97],[50,85]] : scene==='post' ? [[18,95],[48,94],[82,95],[62,97]] : scene==='shop' ? [[38,95],[58,96],[84,93],[20,93]] : [[44,95],[82,90],[60,92],[26,90]];
     let spot=slots[0], best=-1;
     const here=id ? sc.chars.find(c=>c.id===id || WCHALIAS[c.id]===id) : null;
     for(const s of slots){
@@ -5731,8 +5762,8 @@ const WORLD = (()=>{
       const bw=wchOf(ce.id).w||26;
       pose='lie'; snapped=true; ce.x=clamp(ce.x, 68, 84); ce.y=+(WBED.cy + 0.4*bw).toFixed(1);
     }
-    if(!snapped && scene==='cafe' && WSIT.cafe){
-      for(const s of WSIT.cafe){
+    if(!snapped && WSIT[scene]){
+      for(const s of WSIT[scene]){
         if(Math.abs(ce.x-s.x)<8 && Math.abs(ce.y-s.y)<12){ pose='sit'; snapped=true; ce.x=s.x; ce.y=s.y; break; }
       }
     }
@@ -5745,7 +5776,7 @@ const WORLD = (()=>{
       bubble(node,'쿨쿨… 💤', 2300); sfx.switchChar();
     } else if(pose==='sit'){
       node.classList.add('sit'); ce.face='smile'; updateCharLook(ce,node);
-      bubble(node, scene==='cafe'?'냠냠 시간이다! 🍰':'앉았다! 🪑', 1600); sfx.tap();
+      bubble(node, scene==='cafe'?'냠냠 시간이다! 🍰':scene==='shop'?'스툴에 앉았다! 🪑':'앉았다! 🪑', 1600); sfx.tap();
     } else { ce.face='smile'; updateCharLook(ce,node); }
     node.style.left=ce.x+'%'; node.style.top=ce.y+'%';
     node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop');
