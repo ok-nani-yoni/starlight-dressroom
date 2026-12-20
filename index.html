@@ -1138,7 +1138,7 @@ const MISSIONS = [
   {id:'picnic', name:'딸기 피크닉',  icon:'berry',emoji:'딸기', tags:['딸기','피크닉','야외','귀여움']},
   {id:'school', name:'마법 학교 첫날', icon:'wand',emoji:'마법', tags:['마법','학교','책','모자']},
   {id:'forest', name:'요정의 숲 산책', icon:'wing',emoji:'요정', tags:['요정','꽃','야외','반짝']}];
-const PRICE = {'일반':20,'희귀':40,'전설':80}, CHEST_COST = 40, REWARD = [0,10,20,35];
+const PRICE = {'일반':40,'희귀':80,'전설':160}, CHEST_COST = 40, REWARD = [0,10,20,35];
 
 /* ---------------- 저장 ---------------- */
 const KEY = 'starlight-dressroom-v1';
@@ -1252,7 +1252,7 @@ function renderGrid(){
     h+=`<button class="item${eq?' eq':''}${un?'':' lock'}" data-id="${p.id}" aria-label="${p.name}">
       <div class="thumb${p.category==='bg'?' full':''}">${thumbHTML(p)}</div>
       <div class="nm">${p.name}</div>${r?`<i class="rar r${r}">${p.rarity}</i>`:''}${eq?`<i class="eqmark">${ico('check')}</i>`:''}
-      ${un?'':`<div class="lockov">${ico('lock')}<span>${ico('coin')} ${PRICE[p.rarity]||40}</span></div>`}</button>`;
+      ${un?'':`<div class="lockov">${ico('lock')}<span>${ico('coin')} ${PRICE[p.rarity]||80}</span></div>`}</button>`;
   }
   const g=$('grid');g.innerHTML=h;
   g.querySelectorAll('img[data-fb]').forEach(im=>im.addEventListener('error',()=>{if(im.getAttribute('src')!==im.dataset.fb)im.src=im.dataset.fb;},{once:true}));
@@ -1314,7 +1314,7 @@ function onItem(id){
 }
 function itemPrev(p){return `<div class="prev ${p.rarity==='전설'?'leg':p.rarity==='희귀'?'rare':''}">${thumbHTML(p,false)}</div>`;}
 function askUnlock(p){
-  const price=PRICE[p.rarity]||40, ok=S.coins>=price, r=p.rarity==='전설'?2:p.rarity==='희귀'?1:0;
+  const price=PRICE[p.rarity]||80, ok=S.coins>=price, r=p.rarity==='전설'?2:p.rarity==='희귀'?1:0;
   modal(`<h2>${ico('lock')} ${p.name}</h2>${itemPrev(p)}
     <div class="buyMeta"><span class="rarPill r${r}">${p.rarity}</span>${p.tags.slice(0,3).map(t=>`<span class="chip ok" style="height:24px;font-size:11px">#${t}</span>`).join('')}</div>
     <div class="priceBox"><span>가격 ${ico('coin')} ${price}</span><span>·</span><span>보유 ${ico('coin')} ${S.coins}</span></div>
