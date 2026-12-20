@@ -5,9 +5,15 @@
 - 라이브: https://ok-nani-yoni.github.io/starlight-dressroom/
 - 파일: `index.html` 하나 (CSS·JS 포함, 외부 의존성 없음)
 
+하단 탭바는 **꾸미기 | 친구 | 게임 | 월드 | 더보기** 다섯 칸이에요. `월드` 탭으로 별빛 월드에 바로 들어가고, 사진 저장은 **더보기 → 사진 저장**에 있어요.
+
 ## 친구(캐릭터)
 
-홈바의 **친구** 버튼에서 캐릭터를 골라요. 아일라·스텔라는 처음부터 있고, 하나·헤라·루나는 코인 10개로 데려와요. 새 친구는 기존 인형 그림에서 눈 색을 바꿔 만든 그림이라, 바디(`body_<id>.png`, `body_<id>_hug.png`)와 표정(`face_*__<id>.png`)을 따로 갖고 있어요.
+홈바의 **친구** 버튼에서 친구를 골라요. 별빛 월드와 같은 **2D 토카 카툰 화풍** 친구 네 명 **아일라·스텔라·모모·루미**가 있고, 아일라는 처음부터, 나머지는 코인 10개로 데려와요. 친구마다 기본(시그니처) 코디가 있어요 — 아일라(긴 갈색 머리·분홍 리본·파스텔 원피스), 스텔라(금발 양갈래·화관·별빛 드레스), 모모(코랄 단발·딸기 머리띠·딸기 원피스), 루미(라벤더 웨이브·초승달 머리핀·별빛 드레스). 시그니처 아이템은 그 친구에게는 잠겨 있어도 늘 입을 수 있고, 다른 친구에게 입히려면 코인으로 사요.
+
+복슬복슬 토끼 **도도**는 친구(캐릭터)가 아니라 **손 소품 `hand_dodo`(토끼 도도, 안는 소품)** 로 들어 있어요. 별빛 월드에서도 캐릭터가 아니라 무대 소품(`dodo`)이라 방·카페·우체국에 꺼내 놓거나 캐릭터가 안고 놀 수 있어요.
+
+예전 저장(`hana` 하나·`sora` 헤라·`luna` 루나, `charsV` 없음)은 불러올 때 **모모·스텔라·루미**로, 도도가 친구였던 저장(`charsV` 2, `cur`가 도도)은 도도를 정리하고 **아일라**로 안전하게 옮겨요.
 
 ## 미니게임: 별빛 마작
 
@@ -26,31 +32,34 @@
 
 설정 → 관리자 모드를 켜고 비밀번호 4자리를 누르면 두 캐릭터 모두 모든 아이템을 쓸 수 있어요. 아이들이 모은 코인·아이템 기록은 그대로 두고, 끄면 원래대로 돌아가요.
 
-## 고해상도 그림 (1024×1536)
+## 2D 토카 카툰 그림 (1024×1536)
 
-모든 파츠는 **1024×1536 투명 PNG** 한 장이고, `index.html`의 `PARTS` 목록에서 `src`(그리고 헤어는 `srcBack`)로 연결합니다. 그림이 없는 아이템은 `src: ''`로 두면 코드 안의 임시 SVG 그림이 나와요.
+모든 파츠는 **1024×1536 투명 PNG** 한 장이고, `index.html`의 `PARTS` 목록에서 `src`(그리고 헤어는 `srcBack`)로 연결합니다. 별빛 월드의 2D 토카 카툰 화풍(굵은 갈색 외곽선·둥근 2등신 SD·플랫 셀 컬러)으로 새로 그렸고, 모든 레이어가 같은 정면 SD 뼈대·같은 캔버스 좌표를 써서 어떤 조합이든 얼굴·목·팔·다리에 맞게 겹쳐요.
 
 겹치는 순서(아래 → 위): `bg → wing → hair_back → body → face → shoes → outfit → hair_front → head → hand → fx`
 
 | 레이어 | 폴더 | 들어 있는 그림 |
 |---|---|---|
-| 바디 | `assets/body/` | `body_ayla`, `body_stella` |
-| 배경 | `assets/bg/` | `bg_garden`, `bg_room`, `bg_stage`, `bg_castle`, `bg_field`, `bg_school` (JPG) |
-| 헤어 | `assets/hair_front/`, `assets/hair_back/` | `hair_long`, `hair_twin`, `hair_wave`, `hair_bob`, `hair_galaxy` |
-| 표정 | `assets/face/` | `face_smile`(투명), `face_wink`, `face_wow`, `face_sleepy` · 스텔라용 `*__stella.png` |
-| 의상 | `assets/outfit/` | `outfit_pastel`, `outfit_strawberry`, `outfit_star`, `outfit_ballgown`, `outfit_fairy`, `outfit_uniform`, `outfit_robe` |
-| 신발 | `assets/shoes/` | `shoes_mary`, `shoes_glass`, `shoes_sneaker`, `shoes_boots` |
-| 머리장식 | `assets/head/` | `head_tiara`, `head_crown`, `head_ribbon`, `head_flower`, `head_witch`, `head_berry` |
-| 손 소품 | `assets/hand/` | `hand_wand`, `hand_bouquet`, `hand_basket`, `hand_book`, `hand_bear`, `hand_moonstaff` |
+| 바디 | `assets/body/` | `body_ayla`, `body_stella`, `body_momo`, `body_lumi` (+ 각 `_hug`, 안는 소품용 팔 뺀 바디) |
+| 배경 | `assets/bg/` | `bg_garden`, `bg_room`, `bg_stage`, `bg_field`, `bg_school`, `bg_castle` (JPG) |
+| 헤어 | `assets/hair_front/`, `assets/hair_back/` | `hair_long`, `hair_twin`, `hair_bob`, `hair_wave`, `hair_galaxy` |
+| 표정 | `assets/face/` | `face_smile`(투명), `face_wink`, `face_wow`, `face_sleepy`, `face_laugh`(활짝), `face_tongue`(메롱), `face_star`(반짝반짝), `face_blush`(부끄부끄), `face_pout`(뾰로통), `face_shock`(깜짝) — 10종 |
+| 의상 | `assets/outfit/` | `outfit_pastel`, `outfit_strawberry`, `outfit_uniform`, `outfit_fairy`, `outfit_star`, `outfit_robe`, `outfit_ballgown` |
+| 신발 | `assets/shoes/` | `shoes_mary`, `shoes_sneaker`, `shoes_boots`, `shoes_glass` |
+| 머리장식 | `assets/head/` | `head_ribbon`, `head_tiara`, `head_witch`, `head_berry`, `head_flower`, `head_crown` |
+| 손 소품 | `assets/hand/` | `hand_wand`, `hand_basket`, `hand_book`, `hand_bouquet`, `hand_bear`, `hand_dodo`(토끼 도도), `hand_moonstaff` |
 | 날개 | `assets/wing/` | `wing_fairy`, `wing_angel`, `wing_cape`, `wing_butterfly` |
 | 반짝이 | `assets/fx/` | `fx_sparkle`, `fx_petal`, `fx_heart`, `fx_stardust` |
-| 썸네일 | `assets/thumbs/` | 목록에 보이는 256px 썸네일 |
+| 썸네일 | `assets/thumbs/` | 목록·상점에 보이는 256px 썸네일 |
+| 친구 미리보기 | `assets/chars/` | 친구 고르기 카드에 쓰는 512×768 기본 코디 미리보기 |
 
-- 바디는 정면 A-포즈에 흰 슬립 원피스를 입은 민머리 인형을 순백 배경에서 생성한 뒤 배경을 지워 투명 PNG로 만든 기준 그림입니다.
-- 나머지 파츠는 모두 이 기준 바디를 `--edit`로 편집해 만든 그림이라 팔·어깨·머리 위치가 1:1로 맞습니다.
-- 헤어는 앞머리·몸 위로 내려오는 부분(`hair_front`)과 몸 뒤/실루엣 바깥 부분(`hair_back`)을 나눠 저장했습니다.
-- 안는 소품(`pose:'hug'`, 지금은 곰인형)은 그림 안에 손이 들어 있어요. 이 소품을 들면 바디와 의상이 `srcHug` 그림(`*_hug.png`, 원래 오른손을 지운 판)으로 바뀌어 손이 두 개로 보이지 않아요. 새 안는 소품은 `pose:'hug'`만 붙이면 같은 규칙이 적용돼요.
-- 표정은 바디 얼굴 위에 얹는 오버레이이고, 스텔라는 피부톤이 달라 `srcStella` / `thumbStella` 그림을 따로 씁니다. `face_smile`은 바디 얼굴 그대로라 투명 PNG입니다.
+- 바디는 민머리·흰 슬립 드레스 차림의 정면 A-포즈 토카풍 기본 몸이에요.
+- 헤어는 앞머리·몸 위로 내려오는 부분(`hair_front`)과 몸 뒤/실루엣 바깥 부분(`hair_back`)을 나눠 저장했어요.
+- 표정은 바디 얼굴 위에 얹는 오버레이예요. `face_smile`은 바디 얼굴 그대로라 투명 PNG이고, 나머지 9종(`face_wink`·`face_wow`·`face_sleepy`·`face_laugh`·`face_tongue`·`face_star`·`face_blush`·`face_pout`·`face_shock`)은 얼굴 창 전체를 덮어 바꿔요. `face_star`·`face_pout`·`face_shock`·`face_tongue`처럼 얼굴 바깥 장식(별·김이·땀방울 등)이 있는 표정은 얼굴 창 밖 부분도 함께 얹혀요.
+- 안는 소품(`pose:'hug'`, 꽃다발·곰인형·토끼 도도)은 그림 안에 안는 팔이 들어 있어요. 이 소품을 들면 바디가 `srcHug` 그림(`*_hug.png`, 양팔을 뺀 바디)으로 바뀌어 팔이 두 벌로 보이지 않아요.
+- 의상 레이어는 소매·어깨 안쪽까지 빈틈없이 불투명하게 채워서, 아래 바디의 팔 외곽선이나 어깨선이 비치지 않아요. `*_hug` 바디와 안는 소품 레이어도 남은 팔 외곽선 가시를 정리했어요.
+- 손에 쥐는 소품(요술봉·바구니·마법책·달빛 지팡이)은 잡은 손이 그림 안에 함께 들어 있어요. 별도 `grip` 겹침 레이어는 쓰지 않아요.
+- 썸네일은 각 파츠를 투명 배경·같은 비율로 잘라 256px로 만든 것이고, 머리·날개·표정 칸은 앱에서 현재 친구에게 입힌 모습을 잘라 보여 줘요.
 
 ## 그림 바꾸기·추가하기
 
@@ -62,17 +71,22 @@
 
 ## 손에 드는 소품
 
-요술봉·바구니·마법책·달빛 지팡이는 소품 그림에 손이 없어요. 대신 `assets/hand/grip_<아일라|스텔라>__<옷>.png`(친구 자신의 손가락만 오려 낸 그림)를 소품 위에 한 번 더 얹어서 손으로 쥔 모습이 돼요. 옷 소매가 손을 가리는 부분은 옷마다 미리 빼 두었어요. 새 소품을 넣을 때는 손잡이가 오른손 자리(가로 740~840, 세로 860~960)를 지나가게 그리고 PARTS에 `grip:true`를 붙이면 돼요.
+요술봉·바구니·마법책·달빛 지팡이는 소품 그림 안에 소품을 잡은 손까지 함께 그려져 있어요. 그래서 별도 손가락 겹침(`grip`) 없이 소품 하나만 올리면 쥔 모습이 돼요. **토끼 도도(`hand_dodo`)** 는 곰인형처럼 양팔로 안는 소품(`pose:'hug'`)이에요. 새 소품을 넣을 때는 얼굴·몸은 그대로 두고 오른쪽 손 자리에 소품을 쥐게 그려 소품만 누끼 따고(1024×1536, 아이템 bbox 기준으로 분리), PARTS에 경로를 넣으면 돼요.
 
 머리·날개 칸 그림은 따로 썸네일을 쓰지 않고, 지금 고른 친구에게 입힌 모습을 잘라서 보여 줘요.
 
 ## 별빛 월드 (2D 토카 카툰 놀이)
 
-상단 **🌍 별빛 월드** 버튼이나 게임 허브에서 들어가는 토카보카 월드식 인형의 집 놀이예요. 드레스룸의 48종 인형 파츠와 분리해서, 월드에서는 **2D 플랫 카툰(토카 화풍)** 친구 다섯 명(아일라·스텔라·모모·루미·도도)이 놀아요. 드레스룸에서 고른 친구(하나→모모, 헤라→스텔라, 루나→루미)에 맞는 카툰 친구가 들어가는 장소에 자동으로 소환돼요.
+하단 탭바의 **🌍 월드** 탭(또는 게임 허브)에서 들어가는 토카보카 월드식 인형의 집 놀이예요. 드레스룸과 같은 **2D 플랫 카툰(토카 화풍)** 친구 네 명(아일라·스텔라·모모·루미)이 놀고, 도도는 무대 소품으로 있어요. 드레스룸에서 고른 친구가 월드에 들어가면 그 친구가 무대에 자동으로 소환돼요.
+
+- **드레스룸 코디 연동**: 월드 무대의 친구는 고정 스프라이트 대신 드레스룸에서 꾸민 최신 코디(`S.chars[id]`의 바디·헤어·표정·의상·신발·머리장식·날개·손 소품)를 드레스룸과 같은 레이어 순서(크기 축소)로 그대로 입고 놀아요.
+- 월드 반응 표정: 기본은 드레스룸에서 고른 표정, 탭하면 윙크→놀람→졸림을 거쳐 드레스룸 표정으로 돌아오고, 음식을 먹으면 잠시 활짝 웃는 표정(`face_laugh`), 침대에 누우면 졸린 표정(`face_sleepy`)이 돼요.
+- 월드 소품을 손에 들면 드레스룸 손 소품은 잠시 숨기고(안는 소품이면 기본 팔 바디로 전환), 소품을 내려놓으면 원래 코디로 돌아와요.
 
 - 월드 맵: 별빛 드레스룸(드레스룸으로 돌아가기) · 아늑한 내 방 · 별빛 카페 · 선물 우체국
 - 생활 무대: 드래그 이동, 의자/소파에 앉기, 침대에 눕기(zzz), 소품 쥐기·먹이기(냠냠·하트), 탭해서 표정 바꾸기(기본/윙크/놀람/졸림), 최대 4명 함께 놀기
-- 방 꾸미기: 가구(하트 의자·라벤더 소파·버섯 스탠드·화분·별 양탄자)·벽지 4종·바닥 4종·소품 9종 구매·배치, 창문 낮↔밤, 무드등, 옷장·서랍·케이크 진열대·음료 머신·별빛 창문·우편함 같은 숨은 기믹
+- 방 꾸미기: 가구(하트 의자·라벤더 소파·버섯 스탠드·화분·별 양탄자)·벽지 4종·바닥 4종·소품 10종(토끼 도도 포함) 구매·배치, 창문 낮↔밤, 무드등, 옷장·서랍·케이크 진열대·음료 머신·별빛 창문·우편함 같은 숨은 기믹
 - 선물 우체국: 큰 선물 상자를 누르면 포장이 열리며 소품/코인/열쇠가 쏙, 선물 보관 선반에서 받은 선물 확인
-- 그림: `assets/world/bg/`(map·room_day·room_night·cafe·post JPG 832×1248), `assets/world/chars/`(친구 5명 × 표정별 2:3 투명 PNG 512×768), `assets/world/props/`·`assets/world/furn/`(투명 PNG). 아이·배경·소품 모두 순백 배경에서 생성 후 배경을 제거해 누끼를 땄어요.
+- 그림: `assets/world/bg/`(map·room_day·room_night·cafe·post JPG 832×1248), `assets/world/chars/`(트레이 칩 아바타용 친구 4명 스프라이트 512×768), `assets/world/props/`(토끼 도도 `dodo.png` 포함)·`assets/world/furn/`(투명 PNG). 아이·배경·소품 모두 순백 배경에서 생성 후 배경을 제거해 누끼를 땄어요.
+- 예전 월드 저장에 남아 있는 토끼 도도 캐릭터(`coco`)는 무대에 불러올 때 조용히 걸러져요.
 - 저장: `starlight-dressroom-v1` 안의 `world` 필드(벽지·바닥·가구·장면별 캐릭터/소품·오늘의 비밀·선물 기록)

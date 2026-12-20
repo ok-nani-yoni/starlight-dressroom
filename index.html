@@ -10,9 +10,9 @@
 <meta name="theme-color" content="#ffe9f3">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link rel="apple-touch-icon" sizes="180x180" href="https://ok-nani-yoni.github.io/starlight-dressroom/assets/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://ok-nani-yoni.github.io/starlight-dressroom/assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="512x512" href="https://ok-nani-yoni.github.io/starlight-dressroom/assets/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <title>별빛 드레스룸</title>
 <meta name="claude:search" content="두 친구 아일라와 스텔라에게 옷을 입히는 인형 꾸미기 게임이에요. 배경, 헤어, 표정, 의상, 신발, 머리장식, 소품, 날개, 반짝이를 골라 층층이 입히고 사진으로 저장해요. 테마 미션으로 별점과 코인을 모아 보물상자에서 희귀·전설 아이템을 열어요. 파스텔 동화풍 종이인형, 드레스업 게임.">
 <style>
@@ -91,7 +91,7 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
   box-shadow:0 12px 34px rgba(90,48,120,.24);animation:rise .2s ease-out}
 #moreSheet[hidden]{display:none}
 .sheetTitle{font-size:13px;font-weight:900;color:var(--ink2);text-align:center;margin:0 0 8px}
-.sheetGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sheetGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .sheetBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
   min-height:68px;padding:8px 4px;border-radius:18px;background:#faf6ff;border:1.5px solid #efe5fa;
   font-size:11.5px;font-weight:800;color:var(--ink);white-space:nowrap}
@@ -103,7 +103,7 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
 
 /* ---------- 얼굴 전체 초상화 썸네일 ---------- */
 .faceThumb{position:relative;width:100%;height:100%;overflow:hidden;border-radius:12px;background:radial-gradient(circle at 50% 42%,#fff,#f3ebff)}
-.faceFrame{position:absolute;width:240%;aspect-ratio:2/3;left:-70%;top:-48.3%;pointer-events:none}
+.faceFrame{position:absolute;width:150%;aspect-ratio:2/3;left:-25%;top:-29%;pointer-events:none}
 .faceFrame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .faceFrame img.faceOverlay{transform-origin:50% 27.3%}
 
@@ -115,8 +115,8 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
   #dock{left:6px;right:6px;padding:4px;gap:2px;border-radius:22px}
   .dockBtn{font-size:9.5px;min-height:46px}
   .dockBtn .di{font-size:17px}
-  .sheetGrid{gap:5px}
-  .sheetBtn{font-size:10.5px;min-height:62px}
+  .sheetGrid{gap:4px}
+  .sheetBtn{font-size:10px;min-height:62px;padding:8px 2px}
 }
 
 /* ---------- 미니게임 & 직접 구매 ---------- */
@@ -210,7 +210,7 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
 .charCard.lock .charImg img{filter:grayscale(.35) brightness(.96)}
 .charCard:active{transform:scale(.95)}
 .charImg{width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fff,#efe6ff)}
-.charImg img{width:170%;margin-left:-35%;margin-top:-6%;display:block}
+.charImg img{width:100%;height:100%;object-fit:contain;display:block;margin:0}
 .charImg.big{width:140px;margin:6px auto}
 .charNm{font-weight:900;font-size:14px;color:var(--ink)}
 .charSub{font-size:11.5px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;gap:3px}
@@ -670,12 +670,6 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 </style>
 <style id="worldCSS">
 /* ======================= 🌍 별빛 월드 (토카보카 1~3단계) ======================= */
-#btnWorld{position:absolute;z-index:7;right:10px;top:calc(var(--safe-t) + 50px);display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 8px;border-radius:17px;
-  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(233,224,255,.94));border:1.5px solid rgba(255,255,255,.98);
-  box-shadow:0 3px 12px rgba(120,80,160,.24);font-weight:900;font-size:12.5px;color:#5b3f86;white-space:nowrap}
-#btnWorld .bwIco{font-size:17px;line-height:1}
-#btnWorld b{position:absolute;top:-6px;right:-4px;background:#ff5c8a;color:#fff;font-size:8.5px;font-weight:900;border-radius:8px;padding:1px 5px;border:1.5px solid #fff;line-height:1.2}
-#btnWorld:active{transform:scale(.95)}
 .hubGame.wd{background:linear-gradient(135deg,#efe6ff 0%,#ffe3f2 100%)}
 .hubGame.wd .hubArt{font-size:42px;line-height:1}
 
@@ -798,9 +792,11 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wCharIn{position:relative;width:100%;aspect-ratio:2/3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 calc(var(--k,1)*3px) calc(var(--k,1)*3px) rgba(70,40,110,.3))}
 .wChar .wL{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .wChar .wSpriteImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.wChar .wDress{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scale(1.08);transform-origin:50% 100%}
+.wChar .wDress .wLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .wChar.dragging{filter:brightness(1.06)}
 .wChar.dragging .wCharIn{transform:scale(1.06)}
-.wChar .wBubble{position:absolute;left:50%;bottom:calc(100% - 4%);transform:translate(-50%,6%) scale(.6);transform-origin:50% 100%;
+.wChar .wBubble{position:absolute;left:50%;bottom:calc(100% + 2%);transform:translate(-50%,6%) scale(.6);transform-origin:50% 100%;
   background:#fff;color:#5a3f82;font-size:calc(var(--k,1)*12px);font-weight:900;line-height:1.25;padding:calc(var(--k,1)*6px) calc(var(--k,1)*10px);border-radius:calc(var(--k,1)*14px);
   border:2px solid #ffd0e6;box-shadow:0 4px 12px rgba(80,40,120,.22);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:30}
 .wChar .wBubble::after{content:"";position:absolute;left:50%;bottom:calc(var(--k,1)*-6px);width:calc(var(--k,1)*10px);height:calc(var(--k,1)*10px);background:#fff;border-right:2px solid #ffd0e6;border-bottom:2px solid #ffd0e6;transform:translateX(-50%) rotate(45deg)}
@@ -816,8 +812,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 @keyframes zzz{0%,100%{transform:translate(0,0) scale(.8);opacity:.2}50%{transform:translate(4px,-6px) scale(1.12);opacity:1}}
 
 .wChar.sit .wCharIn{clip-path:inset(0 0 30% 0);transform:translateY(28%) scale(.94)}
-.wChar.sit .wBubble{bottom:calc(100% - 30%)}
-.wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-78deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
+.wChar.sit .wBubble{bottom:calc(100% - 26%)}
+.wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
 .wChar.lie .wBubble{bottom:calc(100% + 2%)}
 .wChar.hop .wCharIn{animation:charHop .42s ease-out}
 @keyframes charHop{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-9%) scale(.96,1.06)}70%{transform:translateY(0) scale(1.04,.95)}100%{transform:translateY(0) scale(1,1)}}
@@ -989,7 +985,6 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
         <button id="nextChar" aria-label="다음 친구">›</button>
       </div>
     </div>
-    <button id="btnWorld" aria-label="별빛 월드"><span class="bwIco">🌍</span><span>별빛 월드</span><b>NEW</b></button>
   </section>
   <section id="panel">
     <div id="mission" hidden>
@@ -1003,7 +998,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
     <button class="dockBtn on" data-dock="free" aria-label="꾸미기"><span class="di" data-ico="dress"></span><span>꾸미기</span></button>
     <button class="dockBtn" data-dock="chars" aria-label="친구 고르기"><span class="di" data-ico="smile"></span><span>친구</span></button>
     <button class="dockBtn" data-dock="games" aria-label="게임"><span class="di" data-ico="game"></span><span>게임</span></button>
-    <button class="dockBtn" data-dock="photo" aria-label="저장"><span class="di" data-ico="camera"></span><span>저장</span></button>
+    <button class="dockBtn" data-dock="world" aria-label="별빛 월드"><span class="di" data-ico="world"></span><span>월드</span></button>
     <button class="dockBtn" data-dock="more" aria-label="더보기"><span class="di" data-ico="more"></span><span>더보기</span><b class="dockDot" id="moreKeyDot" hidden>0</b></button>
   </nav>
 </div>
@@ -1015,6 +1010,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
     <button class="sheetBtn" id="btnRandom" aria-label="랜덤 코디"><span class="si" data-ico="dice"></span><span>랜덤 코디</span></button>
     <button class="sheetBtn" id="btnReset" aria-label="초기화"><span class="si" data-ico="reset"></span><span>초기화</span></button>
     <button class="sheetBtn" id="btnSettings" aria-label="설정"><span class="si" data-ico="gear"></span><span>설정</span></button>
+    <button class="sheetBtn" id="btnPhoto" aria-label="사진 저장"><span class="si" data-ico="camera"></span><span>사진 저장</span></button>
   </div>
 </div>
 <div id="modal" hidden><div class="mcard" id="mcard"></div></div>
@@ -1025,7 +1021,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 /* =====================================================================
    별빛 드레스룸 — 1단계 프로토타입
    ---------------------------------------------------------------------
-   ▣ 그림 교체 방법 (모든 파츠는 1024×1536, 투명 배경 PNG, 같은 위치 기준)
+   ▣ 그림 교체 방법 (모든 파츠는 1024×1536, 투명 배경 PNG, 같은 위치 기준 · 2D 토카 카툰 화풍)
      1) 파일을 assets/<레이어>/<아이템id>.png 로 넣고,
      2) 아래 PARTS 에서 그 아이템의 src 를 그 경로로 바꾸면 끝.
         예) { id:'outfit_star', ..., src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_star.png' }
@@ -1294,75 +1290,80 @@ const FXS = {
    src 가 '' 이면 임시 그림을 써요.
    ===================================================================== */
 const PARTS = [
-  // 바디 (캐릭터마다 고정)
-  {id:'body_ayla',  category:'body', name:'아일라 바디', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/body/body_ayla.png', srcHug:'assets/body/body_ayla_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/body_ayla.png', unlocked:true, tags:[]},
-  {id:'body_hana',  category:'body', name:'하나 바디', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/body/body_hana.png', srcHug:'assets/body/body_hana_hug.png', thumb:'', unlocked:true, tags:[]},
-  {id:'body_sora',  category:'body', name:'헤라 바디', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/body/body_sora.png', srcHug:'assets/body/body_sora_hug.png', thumb:'', unlocked:true, tags:[]},
-  {id:'body_luna',  category:'body', name:'루나 바디', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/body/body_luna.png', srcHug:'assets/body/body_luna_hug.png', thumb:'', unlocked:true, tags:[]},
-  {id:'body_stella',category:'body', name:'스텔라 바디', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/body/body_stella.png', srcHug:'assets/body/body_stella_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/body_stella.png', unlocked:true, tags:[]},
-  // 배경  → assets/bg/<id>.png
-  {id:'bg_garden', category:'bg', name:'꽃 정원',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/bg/bg_garden.jpg', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/bg_garden.jpg', unlocked:true,  tags:['야외','꽃','요정']},
-  {id:'bg_room',   category:'bg', name:'공주 방',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/bg/bg_room.jpg', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/bg_room.jpg', unlocked:true,  tags:['공주','귀여움']},
-  {id:'bg_stage',  category:'bg', name:'별빛 무대',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/bg/bg_stage.jpg', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/bg_stage.jpg', unlocked:true,  tags:['밤','반짝','무도회']},
-  {id:'bg_field',  category:'bg', name:'딸기 들판',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/bg/bg_field.jpg', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/bg_field.jpg', unlocked:true,  tags:['딸기','야외','피크닉']},
-  {id:'bg_school', category:'bg', name:'마법 교실',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/bg/bg_school.jpg', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/bg_school.jpg', unlocked:true,  tags:['마법','학교']},
-  {id:'bg_castle', category:'bg', name:'마법의 성',   rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/bg/bg_castle.jpg', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/bg_castle.jpg', unlocked:false, tags:['공주','마법','밤','무도회']},
+  // 바디 (별빛 월드 2D 토카 카툰 친구 5명 — 같은 2등신 정면 SD 규격·캔버스 좌표)
+  {id:'body_ayla',   category:'body', name:'아일라 바디', rarity:'일반', src:'assets/body/body_ayla.png',   srcHug:'assets/body/body_ayla_hug.png',   thumb:'assets/thumbs/body_ayla.png',   unlocked:true, tags:[]},
+  {id:'body_stella', category:'body', name:'스텔라 바디', rarity:'일반', src:'assets/body/body_stella.png', srcHug:'assets/body/body_stella_hug.png', thumb:'assets/thumbs/body_stella.png', unlocked:true, tags:[]},
+  {id:'body_momo',   category:'body', name:'모모 바디',   rarity:'일반', src:'assets/body/body_momo.png',   srcHug:'assets/body/body_momo_hug.png',   thumb:'assets/thumbs/body_momo.png',   unlocked:true, tags:[]},
+  {id:'body_lumi',   category:'body', name:'루미 바디',   rarity:'일반', src:'assets/body/body_lumi.png',   srcHug:'assets/body/body_lumi_hug.png',   thumb:'assets/thumbs/body_lumi.png',   unlocked:true, tags:[]},
+  // 배경 → assets/bg/<id>.jpg
+  {id:'bg_garden', category:'bg', name:'꽃 정원',     rarity:'일반', src:'assets/bg/bg_garden.jpg', thumb:'assets/thumbs/bg_garden.jpg', unlocked:true,  tags:['야외','꽃','요정']},
+  {id:'bg_room',   category:'bg', name:'공주 방',     rarity:'일반', src:'assets/bg/bg_room.jpg',   thumb:'assets/thumbs/bg_room.jpg',   unlocked:true,  tags:['공주','귀여움']},
+  {id:'bg_stage',  category:'bg', name:'별빛 무대',   rarity:'일반', src:'assets/bg/bg_stage.jpg',  thumb:'assets/thumbs/bg_stage.jpg',  unlocked:true,  tags:['밤','반짝','무도회']},
+  {id:'bg_field',  category:'bg', name:'딸기 들판',   rarity:'일반', src:'assets/bg/bg_field.jpg',  thumb:'assets/thumbs/bg_field.jpg',  unlocked:true,  tags:['딸기','야외','피크닉']},
+  {id:'bg_school', category:'bg', name:'마법 교실',   rarity:'일반', src:'assets/bg/bg_school.jpg', thumb:'assets/thumbs/bg_school.jpg', unlocked:true,  tags:['마법','학교']},
+  {id:'bg_castle', category:'bg', name:'마법의 성',   rarity:'희귀', src:'assets/bg/bg_castle.jpg', thumb:'assets/thumbs/bg_castle.jpg', unlocked:false, tags:['공주','마법','밤','무도회']},
   // 헤어 → assets/hair_front/<id>.png + assets/hair_back/<id>.png
-  {id:'hair_long',  category:'hair', name:'긴 생머리',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_front/hair_long.png', srcBack:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_back/hair_long.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hair_long.png', unlocked:true,  tags:['단정']},
-  {id:'hair_twin',  category:'hair', name:'양갈래',        rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_front/hair_twin.png', srcBack:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_back/hair_twin.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hair_twin.png', unlocked:true,  tags:['귀여움','피크닉']},
-  {id:'hair_bob',   category:'hair', name:'단발 보브',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_front/hair_bob.png', srcBack:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_back/hair_bob.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hair_bob.png', unlocked:true,  tags:['학교','단정']},
-  {id:'hair_wave',  category:'hair', name:'라벤더 웨이브', rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_front/hair_wave.png', srcBack:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_back/hair_wave.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hair_wave.png', unlocked:false, tags:['요정','공주']},
-  {id:'hair_galaxy',category:'hair', name:'은하수 머리',   rarity:'전설', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_front/hair_galaxy.png', srcBack:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hair_back/hair_galaxy.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hair_galaxy.png', unlocked:false, tags:['밤','반짝','마법']},
+  {id:'hair_long',  category:'hair', name:'긴 생머리',     rarity:'일반', src:'assets/hair_front/hair_long.png',  srcBack:'assets/hair_back/hair_long.png',  thumb:'assets/thumbs/hair_long.png',  unlocked:true,  tags:['단정']},
+  {id:'hair_twin',  category:'hair', name:'양갈래',        rarity:'일반', src:'assets/hair_front/hair_twin.png',  srcBack:'assets/hair_back/hair_twin.png',  thumb:'assets/thumbs/hair_twin.png',  unlocked:true,  tags:['귀여움','피크닉']},
+  {id:'hair_bob',   category:'hair', name:'단발 보브',     rarity:'일반', src:'assets/hair_front/hair_bob.png',   srcBack:'assets/hair_back/hair_bob.png',   thumb:'assets/thumbs/hair_bob.png',   unlocked:true,  tags:['학교','단정']},
+  {id:'hair_wave',  category:'hair', name:'라벤더 웨이브', rarity:'희귀', src:'assets/hair_front/hair_wave.png',  srcBack:'assets/hair_back/hair_wave.png',  thumb:'assets/thumbs/hair_wave.png',  unlocked:false, tags:['요정','공주']},
+  {id:'hair_galaxy',category:'hair', name:'은하수 머리',   rarity:'전설', src:'assets/hair_front/hair_galaxy.png',srcBack:'assets/hair_back/hair_galaxy.png',thumb:'assets/thumbs/hair_galaxy.png',unlocked:false, tags:['밤','반짝','마법']},
   // 표정 → assets/face/<id>.png
-  {id:'face_smile', category:'face', name:'방긋',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/face/face_smile.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/face_smile.png', unlocked:true, tags:['귀여움']},
-  {id:'face_wink',  category:'face', name:'윙크',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/face/face_wink.png', srcStella:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/face/face_wink__stella.png', srcBy:{hana:'assets/face/face_wink__hana.png', sora:'assets/face/face_wink__sora.png', luna:'assets/face/face_wink__luna.png'}, thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/face_wink.png', thumbStella:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/face_wink__stella.png', unlocked:true, tags:['반짝']},
-  {id:'face_wow',   category:'face', name:'두근두근', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/face/face_wow.png', srcStella:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/face/face_wow__stella.png', srcBy:{hana:'assets/face/face_wow__hana.png', sora:'assets/face/face_wow__sora.png', luna:'assets/face/face_wow__luna.png'}, thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/face_wow.png', thumbStella:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/face_wow__stella.png', unlocked:true, tags:['마법']},
-  {id:'face_sleepy',category:'face', name:'졸려요', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/face/face_sleepy.png', srcStella:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/face/face_sleepy__stella.png', srcBy:{hana:'assets/face/face_sleepy__hana.png', sora:'assets/face/face_sleepy__sora.png', luna:'assets/face/face_sleepy__luna.png'}, thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/face_sleepy.png', thumbStella:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/face_sleepy__stella.png', unlocked:true, tags:['밤']},
+  {id:'face_smile', category:'face', name:'방긋',   rarity:'일반', src:'assets/face/face_smile.png', thumb:'assets/thumbs/face_smile.png', unlocked:true, tags:['귀여움']},
+  {id:'face_wink',  category:'face', name:'윙크',   rarity:'일반', src:'assets/face/face_wink.png',  thumb:'assets/thumbs/face_wink.png',  unlocked:true, tags:['반짝']},
+  {id:'face_wow',   category:'face', name:'두근두근', rarity:'일반', src:'assets/face/face_wow.png',   thumb:'assets/thumbs/face_wow.png',   unlocked:true, tags:['마법']},
+  {id:'face_sleepy',category:'face', name:'졸려요', rarity:'일반', src:'assets/face/face_sleepy.png',thumb:'assets/thumbs/face_sleepy.png',unlocked:true, tags:['밤']},
+  {id:'face_laugh', category:'face', name:'활짝',   rarity:'일반', src:'assets/face/face_laugh.png', thumb:'assets/thumbs/face_laugh.png', unlocked:false, tags:['귀여움','반짝']},
+  {id:'face_tongue',category:'face', name:'메롱',   rarity:'일반', src:'assets/face/face_tongue.png',thumb:'assets/thumbs/face_tongue.png',unlocked:false, tags:['장난','귀여움']},
+  {id:'face_star',  category:'face', name:'반짝반짝', rarity:'일반', src:'assets/face/face_star.png', thumb:'assets/thumbs/face_star.png', unlocked:false, tags:['반짝','마법']},
+  {id:'face_blush', category:'face', name:'부끄부끄', rarity:'일반', src:'assets/face/face_blush.png',thumb:'assets/thumbs/face_blush.png',unlocked:false, tags:['귀여움','꽃']},
+  {id:'face_pout',  category:'face', name:'뾰로통', rarity:'일반', src:'assets/face/face_pout.png', thumb:'assets/thumbs/face_pout.png', unlocked:false, tags:['장난']},
+  {id:'face_shock', category:'face', name:'깜짝',   rarity:'일반', src:'assets/face/face_shock.png',thumb:'assets/thumbs/face_shock.png',unlocked:false, tags:['마법','반짝']},
   // 의상 → assets/outfit/<id>.png
-  {id:'outfit_pastel',    category:'outfit', name:'파스텔 원피스', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_pastel.png', srcHug:'assets/outfit/outfit_pastel_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/outfit_pastel.png', unlocked:true,  tags:['귀여움','피크닉']},
-  {id:'outfit_strawberry',category:'outfit', name:'딸기 원피스',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_strawberry.png', srcHug:'assets/outfit/outfit_strawberry_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/outfit_strawberry.png', unlocked:true,  tags:['딸기','피크닉']},
-  {id:'outfit_uniform',   category:'outfit', name:'교복 세트',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_uniform.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/outfit_uniform.png', unlocked:true,  tags:['학교','단정']},
-  {id:'outfit_fairy',     category:'outfit', name:'꽃잎 요정 드레스', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_fairy.png', srcHug:'assets/outfit/outfit_fairy_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/outfit_fairy.png', unlocked:true, tags:['요정','꽃','드레스']},
-  {id:'outfit_star',      category:'outfit', name:'별빛 드레스',   rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_star.png', srcHug:'assets/outfit/outfit_star_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/outfit_star.png', unlocked:false, tags:['밤','반짝','드레스','무도회']},
-  {id:'outfit_robe',      category:'outfit', name:'마법사 로브',   rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_robe.png', srcHug:'assets/outfit/outfit_robe_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/outfit_robe.png', unlocked:false, tags:['마법','학교']},
-  {id:'outfit_ballgown',  category:'outfit', name:'공주 볼가운',   rarity:'전설', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/outfit/outfit_ballgown.png', srcHug:'assets/outfit/outfit_ballgown_hug.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/outfit_ballgown.png', unlocked:false, tags:['드레스','무도회','공주','반짝']},
+  {id:'outfit_pastel',    category:'outfit', name:'파스텔 원피스', rarity:'일반', src:'assets/outfit/outfit_pastel.png',    thumb:'assets/thumbs/outfit_pastel.png',    unlocked:true,  tags:['귀여움','피크닉']},
+  {id:'outfit_strawberry',category:'outfit', name:'딸기 원피스',   rarity:'일반', src:'assets/outfit/outfit_strawberry.png',thumb:'assets/thumbs/outfit_strawberry.png',unlocked:true,  tags:['딸기','피크닉']},
+  {id:'outfit_uniform',   category:'outfit', name:'교복 세트',     rarity:'일반', src:'assets/outfit/outfit_uniform.png',   thumb:'assets/thumbs/outfit_uniform.png',   unlocked:true,  tags:['학교','단정']},
+  {id:'outfit_fairy',     category:'outfit', name:'꽃잎 요정 드레스', rarity:'일반', src:'assets/outfit/outfit_fairy.png', thumb:'assets/thumbs/outfit_fairy.png',     unlocked:true,  tags:['요정','꽃','드레스']},
+  {id:'outfit_star',      category:'outfit', name:'별빛 드레스',   rarity:'희귀', src:'assets/outfit/outfit_star.png',      thumb:'assets/thumbs/outfit_star.png',      unlocked:false, tags:['밤','반짝','드레스','무도회']},
+  {id:'outfit_robe',      category:'outfit', name:'마법사 로브',   rarity:'희귀', src:'assets/outfit/outfit_robe.png',      thumb:'assets/thumbs/outfit_robe.png',      unlocked:false, tags:['마법','학교']},
+  {id:'outfit_ballgown',  category:'outfit', name:'공주 볼가운',   rarity:'전설', src:'assets/outfit/outfit_ballgown.png',  thumb:'assets/thumbs/outfit_ballgown.png',  unlocked:false, tags:['드레스','무도회','공주','반짝']},
   // 신발 → assets/shoes/<id>.png
-  {id:'shoes_mary',   category:'shoes', name:'메리제인', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/shoes/shoes_mary.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/shoes_mary.png', unlocked:true,  tags:['단정','학교']},
-  {id:'shoes_sneaker',category:'shoes', name:'운동화',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/shoes/shoes_sneaker.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/shoes_sneaker.png', unlocked:true,  tags:['야외','피크닉']},
-  {id:'shoes_boots',  category:'shoes', name:'노란 장화', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/shoes/shoes_boots.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/shoes_boots.png', unlocked:true,  tags:['야외','귀여움']},
-  {id:'shoes_glass',  category:'shoes', name:'유리 구두', rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/shoes/shoes_glass.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/shoes_glass.png', unlocked:false, tags:['무도회','반짝','공주']},
+  {id:'shoes_mary',   category:'shoes', name:'메리제인', rarity:'일반', src:'assets/shoes/shoes_mary.png',   thumb:'assets/thumbs/shoes_mary.png',   unlocked:true,  tags:['단정','학교']},
+  {id:'shoes_sneaker',category:'shoes', name:'운동화',   rarity:'일반', src:'assets/shoes/shoes_sneaker.png',thumb:'assets/thumbs/shoes_sneaker.png',unlocked:true,  tags:['야외','피크닉']},
+  {id:'shoes_boots',  category:'shoes', name:'노란 장화', rarity:'일반', src:'assets/shoes/shoes_boots.png',  thumb:'assets/thumbs/shoes_boots.png',  unlocked:true,  tags:['야외','귀여움']},
+  {id:'shoes_glass',  category:'shoes', name:'유리 구두', rarity:'희귀', src:'assets/shoes/shoes_glass.png',  thumb:'assets/thumbs/shoes_glass.png',  unlocked:false, tags:['무도회','반짝','공주']},
   // 머리장식 → assets/head/<id>.png
-  {id:'head_ribbon', category:'head', name:'리본',      rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/head/head_ribbon.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/head_ribbon.png', unlocked:true,  tags:['귀여움']},
-  {id:'head_tiara',  category:'head', name:'티아라',    rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/head/head_tiara.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/head_tiara.png', unlocked:true,  tags:['무도회','반짝','공주']},
-  {id:'head_witch',  category:'head', name:'마법 모자', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/head/head_witch.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/head_witch.png', unlocked:true,  tags:['마법','모자','학교']},
-  {id:'head_berry',  category:'head', name:'딸기 머리띠', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/head/head_berry.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/head_berry.png', unlocked:true, tags:['딸기','피크닉']},
-  {id:'head_flower', category:'head', name:'꽃 화관',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/head/head_flower.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/head_flower.png', unlocked:true,  tags:['꽃','요정']},
-  {id:'head_crown',  category:'head', name:'별 왕관',   rarity:'전설', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/head/head_crown.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/head_crown.png', unlocked:false, tags:['밤','반짝','공주','무도회']},
-  // 손 소품 → assets/hand/<id>.png
-  {id:'hand_wand',grip:true,     category:'hand', name:'요술봉',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hand/hand_wand.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hand_wand.png', unlocked:true,  tags:['마법','반짝']},
-  {id:'hand_basket',grip:true,   category:'hand', name:'피크닉 바구니', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hand/hand_basket.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hand_basket.png', unlocked:true, tags:['피크닉','딸기','야외']},
-  {id:'hand_book',grip:true,     category:'hand', name:'마법책',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hand/hand_book.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hand_book.png', unlocked:true,  tags:['책','마법','학교']},
-  {id:'hand_bouquet',  category:'hand', name:'꽃다발',     rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hand/hand_bouquet.png', pose:'hug', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hand_bouquet.png', unlocked:true,  tags:['꽃']},
-  {id:'hand_bear',     category:'hand', name:'곰인형',     rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hand/hand_bear.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hand_bear.png', unlocked:false, tags:['귀여움'], pose:'hug'},
-  {id:'hand_moonstaff',grip:true,category:'hand', name:'달빛 지팡이', rarity:'전설', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/hand/hand_moonstaff.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/hand_moonstaff.png', unlocked:false, tags:['마법','밤','반짝']},
+  {id:'head_ribbon', category:'head', name:'리본',      rarity:'일반', src:'assets/head/head_ribbon.png', thumb:'assets/thumbs/head_ribbon.png', unlocked:true,  tags:['귀여움']},
+  {id:'head_tiara',  category:'head', name:'티아라',    rarity:'일반', src:'assets/head/head_tiara.png',  thumb:'assets/thumbs/head_tiara.png',  unlocked:true,  tags:['무도회','반짝','공주']},
+  {id:'head_witch',  category:'head', name:'마법 모자', rarity:'일반', src:'assets/head/head_witch.png',  thumb:'assets/thumbs/head_witch.png',  unlocked:true,  tags:['마법','모자','학교']},
+  {id:'head_berry',  category:'head', name:'딸기 머리띠', rarity:'일반', src:'assets/head/head_berry.png',  thumb:'assets/thumbs/head_berry.png',  unlocked:true,  tags:['딸기','피크닉']},
+  {id:'head_flower', category:'head', name:'꽃 화관',   rarity:'일반', src:'assets/head/head_flower.png', thumb:'assets/thumbs/head_flower.png', unlocked:true,  tags:['꽃','요정']},
+  {id:'head_crown',  category:'head', name:'별 왕관',   rarity:'전설', src:'assets/head/head_crown.png',  thumb:'assets/thumbs/head_crown.png',  unlocked:false, tags:['밤','반짝','공주','무도회']},
+  // 손 소품 → assets/hand/<id>.png (잡은 손이 그림 안에 들어 있어요 · 안는 소품은 pose:'hug')
+  {id:'hand_wand',grip:true,     category:'hand', name:'요술봉',     rarity:'일반', src:'assets/hand/hand_wand.png',     thumb:'assets/thumbs/hand_wand.png',     unlocked:true,  tags:['마법','반짝']},
+  {id:'hand_basket',grip:true,   category:'hand', name:'피크닉 바구니', rarity:'일반', src:'assets/hand/hand_basket.png',   thumb:'assets/thumbs/hand_basket.png',   unlocked:true,  tags:['피크닉','딸기','야외']},
+  {id:'hand_book',grip:true,     category:'hand', name:'마법책',     rarity:'일반', src:'assets/hand/hand_book.png',     thumb:'assets/thumbs/hand_book.png',     unlocked:true,  tags:['책','마법','학교']},
+  {id:'hand_bouquet',  category:'hand', name:'꽃다발',     rarity:'일반', src:'assets/hand/hand_bouquet.png',  pose:'hug', thumb:'assets/thumbs/hand_bouquet.png',  unlocked:true,  tags:['꽃']},
+  {id:'hand_bear',     category:'hand', name:'곰인형',     rarity:'희귀', src:'assets/hand/hand_bear.png',     tags:['귀여움'], pose:'hug', thumb:'assets/thumbs/hand_bear.png',     unlocked:false},
+  {id:'hand_dodo',     category:'hand', name:'토끼 도도',   rarity:'희귀', src:'assets/hand/hand_dodo.png',     tags:['귀여움','토끼'], pose:'hug', thumb:'assets/thumbs/hand_dodo.png',     unlocked:false},
+  {id:'hand_moonstaff',grip:true,category:'hand', name:'달빛 지팡이', rarity:'전설', src:'assets/hand/hand_moonstaff.png',thumb:'assets/thumbs/hand_moonstaff.png',unlocked:false, tags:['마법','밤','반짝']},
   // 날개 → assets/wing/<id>.png
-  {id:'wing_fairy',    category:'wing', name:'요정 날개', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/wing/wing_fairy.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/wing_fairy.png', unlocked:true,  tags:['요정']},
-  {id:'wing_angel',    category:'wing', name:'천사 날개', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/wing/wing_angel.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/wing_angel.png', unlocked:true,  tags:['공주']},
-  {id:'wing_cape',     category:'wing', name:'별 망토',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/wing/wing_cape.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/wing_cape.png', unlocked:true,  tags:['밤','마법']},
-  {id:'wing_butterfly',category:'wing', name:'나비 날개', rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/wing/wing_butterfly.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/wing_butterfly.png', unlocked:false, tags:['요정','꽃']},
+  {id:'wing_fairy',    category:'wing', name:'요정 날개', rarity:'일반', src:'assets/wing/wing_fairy.png',    thumb:'assets/thumbs/wing_fairy.png',    unlocked:true,  tags:['요정']},
+  {id:'wing_angel',    category:'wing', name:'천사 날개', rarity:'일반', src:'assets/wing/wing_angel.png',    thumb:'assets/thumbs/wing_angel.png',    unlocked:true,  tags:['공주']},
+  {id:'wing_cape',     category:'wing', name:'별 망토',   rarity:'일반', src:'assets/wing/wing_cape.png',     thumb:'assets/thumbs/wing_cape.png',     unlocked:true,  tags:['밤','마법']},
+  {id:'wing_butterfly',category:'wing', name:'나비 날개', rarity:'희귀', src:'assets/wing/wing_butterfly.png',thumb:'assets/thumbs/wing_butterfly.png',unlocked:false, tags:['요정','꽃']},
   // 반짝이 효과 → assets/fx/<id>.png
-  {id:'fx_sparkle',  category:'fx', name:'반짝이', rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/fx/fx_sparkle.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/fx_sparkle.png', unlocked:true,  tags:['반짝']},
-  {id:'fx_petal',    category:'fx', name:'꽃잎',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/fx/fx_petal.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/fx_petal.png', unlocked:true,  tags:['꽃','요정']},
-  {id:'fx_heart',    category:'fx', name:'하트',   rarity:'일반', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/fx/fx_heart.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/fx_heart.png', unlocked:true,  tags:['귀여움']},
-  {id:'fx_stardust', category:'fx', name:'별가루', rarity:'희귀', src:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/fx/fx_stardust.png', thumb:'https://ok-nani-yoni.github.io/starlight-dressroom/assets/thumbs/fx_stardust.png', unlocked:false, tags:['밤','반짝','마법']},
+  {id:'fx_sparkle',  category:'fx', name:'반짝이', rarity:'일반', src:'assets/fx/fx_sparkle.png',  thumb:'assets/thumbs/fx_sparkle.jpg',  unlocked:true,  tags:['반짝']},
+  {id:'fx_petal',    category:'fx', name:'꽃잎',   rarity:'일반', src:'assets/fx/fx_petal.png',    thumb:'assets/thumbs/fx_petal.jpg',    unlocked:true,  tags:['꽃','요정']},
+  {id:'fx_heart',    category:'fx', name:'하트',   rarity:'일반', src:'assets/fx/fx_heart.png',    thumb:'assets/thumbs/fx_heart.jpg',    unlocked:true,  tags:['귀여움']},
+  {id:'fx_stardust', category:'fx', name:'별가루', rarity:'희귀', src:'assets/fx/fx_stardust.png', thumb:'assets/thumbs/fx_stardust.jpg', unlocked:false, tags:['밤','반짝','마법']}
 ];
-
 /* 임시 그림 만들기 (src 가 비어 있을 때 쓰는 그림) */
 const THUMB_BOX = {bg:'0 0 1024 1536', hair:'232 80 560 960', face:'350 290 324 324', outfit:'150 590 724 880', shoes:'400 1250 224 200',
   head:'300 20 424 424', hand:'560 640 260 640', wing:'150 400 724 640', fx:'0 0 1024 1536', body:'200 180 624 1300'};
 const HAND_BOX = {hand_wand:'600 700 220 320', hand_basket:'600 900 200 240', hand_book:'610 860 180 200', hand_bear:'620 820 180 260', hand_bouquet:'610 780 180 230', hand_moonstaff:'560 580 300 680'};
 const WING_BOX = {wing_cape:'200 600 624 800'};
-const BODY_LOOK = {body_ayla:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_stella:['#f7d2b8','#e0a888','#c8f0e0','#8fcfb6'], body_hana:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_sora:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_luna:['#f7d2b8','#e0a888','#c8f0e0','#8fcfb6']};
+const BODY_LOOK = {body_ayla:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_stella:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_momo:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_lumi:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4']};
 function buildPlaceholders(){
   for(const p of PARTS){
     let inner='', defs='', back='', thumbInner='', box=THUMB_BOX[p.category];
@@ -1370,11 +1371,11 @@ function buildPlaceholders(){
       case 'body': inner=bodySVG(...BODY_LOOK[p.id]); thumbInner=inner; break;
       case 'bg': inner=BGS[p.id](); defs=BG_DEFS; thumbInner=inner; break;
       case 'hair': {defs=(p.id==='hair_galaxy'||p.id==='hair_bob')?GAL_DEF:''; inner=hairFront(p.id); back=hairBack(p.id); thumbInner=back+BASE_HEAD+BASE_FACE+inner; break;}
-      case 'face': inner=FACES[p.id]; thumbInner=BASE_HEAD+inner; break;
+      case 'face': inner=FACES[p.id]||FACES.face_smile; thumbInner=BASE_HEAD+inner; break;
       case 'outfit': inner=OUTFITS[p.id](); defs=OUT_DEFS; thumbInner=inner; break;
       case 'shoes': inner=SHOES[p.id](); thumbInner=inner; break;
       case 'head': inner=HEADS[p.id](); thumbInner=BASE_HEAD+inner; break;
-      case 'hand': inner=HANDS[p.id](); thumbInner=inner; box=HAND_BOX[p.id]||box; break;
+      case 'hand': inner=(HANDS[p.id]||(()=>''))(); thumbInner=inner; box=HAND_BOX[p.id]||box; break;
       case 'wing': defs=`<linearGradient id="bfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a6"/><stop offset=".5" stop-color="#ffb8dc"/><stop offset="1" stop-color="#b9d9ff"/></linearGradient><linearGradient id="cpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222a70"/><stop offset=".6" stop-color="#483696"/><stop offset="1" stop-color="#7c56b8"/></linearGradient>`; inner=WINGS[p.id](); thumbInner=inner; box=WING_BOX[p.id]||box; break;
       case 'fx': defs=FX_DEFS; inner=FXS[p.id](); thumbInner=`<rect width="1024" height="1536" fill="#7c66b8"/>`+inner; break;
     }
@@ -1446,6 +1447,7 @@ const SVG_ICONS = {
   target: '<circle cx="12" cy="12" r="9" fill="#ffe4ef" stroke="#d4608b" stroke-width="1.7"/><circle cx="12" cy="12" r="5.5" fill="#fff" stroke="#ff85b3" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="#ff5d96"/><path d="M15.2 8.8l5-5m-2.3.2l2.1-.2-.2 2.1" stroke="#6c5199" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
   game: '<rect x="3" y="7" width="18" height="11" rx="5.5" fill="#c9b4ff" stroke="#6b4f9e" stroke-width="1.7"/><path d="M8 10.5v4M6 12.5h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.3" cy="11.5" r="1.2" fill="#ff8fb6"/><circle cx="17.6" cy="13.5" r="1.2" fill="#ffe066"/>',
   camera: '<rect x="3" y="7" width="18" height="12.5" rx="3.5" fill="#bfe4ff" stroke="#4f7ea8" stroke-width="1.7"/><path d="M8.2 7l1.3-2.5h5L15.8 7" fill="#d9efff" stroke="#4f7ea8" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.8" fill="#fff" stroke="#4f7ea8" stroke-width="1.7"/><circle cx="12" cy="13.2" r="1.7" fill="#7cb8f0"/><circle cx="17.2" cy="10.1" r="1" fill="#ff8fb6"/>',
+  world: '<circle cx="11.6" cy="12.6" r="8.4" fill="#bfe4ff" stroke="#4f7ea8" stroke-width="1.7"/><path d="M5.2 10.6c1.3-.7 2.6.1 3.9-.4.9-.4 1.1-1.4 2.2-1.3 1.4.1 2 1.2 1.5 2.4-.4 1.1-1.6 1-2.1 2-.4.8.2 1.7-.5 2.4-.8.7-1.9.2-2.4-.5-.5-.7-.3-1.5-1-2-.8-.5-1.8-.3-2.3-.9-.4-.7.1-1.3.7-1.7z" fill="#9be0b0" stroke="#4f9a72" stroke-width="1.1" stroke-linejoin="round"/><path d="M14.3 15.4c1.1-.5 2.5-.2 3.1.5.5.6-.2 1.5-1.1 1.9-.9.3-2 .1-2.5-.6-.4-.6 0-1.4.5-1.8z" fill="#9be0b0" stroke="#4f9a72" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.2 8.2c1.1-1 2.4-1.6 3.9-1.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><path d="M19.6 2.6l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#ffe066" stroke="#d48e1a" stroke-width="1" stroke-linejoin="round"/><circle cx="20.4" cy="17.4" r="1.2" fill="#ff9ec6"/>',
   more: '<circle cx="6" cy="12" r="2.2" fill="#b9a3ff" stroke="#6b4f9e" stroke-width="1.4"/><circle cx="12" cy="12" r="2.2" fill="#ff9bc4" stroke="#9e4d7a" stroke-width="1.4"/><circle cx="18" cy="12" r="2.2" fill="#ffd966" stroke="#c9881a" stroke-width="1.4"/>',
   sparkle: '<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z" fill="#ffe066" stroke="#d48e1a" stroke-width="1.3" stroke-linejoin="round"/><path d="M18.8 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#ff9ec6"/>',
   gift: '<rect x="4" y="10" width="16" height="10.5" rx="2.2" fill="#ffd1e3" stroke="#a64f78" stroke-width="1.6"/><rect x="3" y="6.8" width="18" height="3.8" rx="1.3" fill="#ff9ec4" stroke="#a64f78" stroke-width="1.6"/><path d="M12 6.8v13.7" stroke="#ffd859" stroke-width="2.6"/><path d="M12 6.8c-1.8-3.4-5.2-2.6-4.2-.4.5 1.1 2.4.9 4.2.4zm0 0c1.8-3.4 5.2-2.6 4.2-.4-.5 1.1-2.4.9-4.2.4z" fill="#ffe066" stroke="#c9881a" stroke-width="1.3" stroke-linejoin="round"/>',
@@ -1496,17 +1498,14 @@ const TABS = [
   {cat:'hand',label:'소품',icon:'wand',opt:true},{cat:'wing',label:'날개',icon:'wing',opt:true},{cat:'fx',label:'반짝이',icon:'sparkle',opt:true}];
 const CATS = TABS.map(t=>t.cat);
 const CHARS = [
-  {id:'ayla',  name:'아일라', body:'body_ayla', base:'ayla', price:0,
+  {id:'ayla',  name:'아일라', body:'body_ayla',  base:'ayla',  price:0,  preview:'assets/chars/ayla.png',
    def:{bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:null,wing:null,fx:null}},
-  {id:'stella',name:'스텔라', body:'body_stella', base:'stella', price:10, desc:'반짝이는 초록 눈의 친구',
-   def:{bg:'bg_room',hair:'hair_twin',face:'face_wink',outfit:'outfit_fairy',shoes:'shoes_sneaker',head:'head_flower',hand:null,wing:'wing_fairy',fx:null}},
-  /* 코인으로 사는 친구들 (기존 인형에서 눈 색을 바꿔 만든 그림) */
-  {id:'hana',  name:'하나', body:'body_hana', base:'ayla', price:10, desc:'보랏빛 눈의 친구',
-   def:{bg:'bg_garden',hair:'hair_bob',face:'face_smile',outfit:'outfit_strawberry',shoes:'shoes_boots',head:'head_berry',hand:null,wing:null,fx:null}},
-  {id:'sora',  name:'헤라', body:'body_sora', base:'ayla', price:10, desc:'하늘빛 눈의 친구',
-   def:{bg:'bg_field',hair:'hair_long',face:'face_smile',outfit:'outfit_uniform',shoes:'shoes_mary',head:'head_ribbon',hand:null,wing:null,fx:null}},
-  {id:'luna',  name:'루나', body:'body_luna', base:'stella', price:10, desc:'황금빛 눈의 친구',
-   def:{bg:'bg_stage',hair:'hair_twin',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_sneaker',head:'head_tiara',hand:null,wing:null,fx:null}}];
+  {id:'stella',name:'스텔라', body:'body_stella',base:'stella',price:10, preview:'assets/chars/stella.png', desc:'금발 양갈래에 화관을 쓴 반짝이 친구',
+   def:{bg:'bg_room',hair:'hair_twin',face:'face_smile',outfit:'outfit_star',shoes:'shoes_sneaker',head:'head_flower',hand:null,wing:'wing_fairy',fx:'fx_sparkle'}},
+  {id:'momo',  name:'모모',   body:'body_momo',  base:'momo',  price:10, preview:'assets/chars/momo.png',   desc:'상큼 발랄 코랄빛 친구',
+   def:{bg:'bg_field',hair:'hair_bob',face:'face_smile',outfit:'outfit_strawberry',shoes:'shoes_sneaker',head:'head_berry',hand:null,wing:null,fx:null}},
+  {id:'lumi',  name:'루미',   body:'body_lumi',  base:'lumi',  price:10, preview:'assets/chars/lumi.png',   desc:'별빛을 품은 보랏빛 친구',
+   def:{bg:'bg_stage',hair:'hair_wave',face:'face_smile',outfit:'outfit_star',shoes:'shoes_glass',head:null,hand:null,wing:null,fx:'fx_stardust'}}];
 /* 처음 시작하면 종류마다 기본 아이템 하나만 열려 있고, 나머지는 코인으로 하나씩 사요 */
 const FREE_ITEMS={bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:'hand_wand',wing:'wing_fairy',fx:'fx_sparkle'};
 const OLD_FREE_ITEMS = PARTS.filter(p=>p.unlocked&&p.category!=='body').map(p=>p.id); // 예전 버전에서 처음부터 열려 있던 것
@@ -1515,10 +1514,11 @@ const CHAR_BASE_OWNED=['ayla'];
 /* 입고 있는 것이 잠겨 있으면 기본 아이템으로 바꿔요 */
 function lookFix(s){
   for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
-    for(const t of TABS){const cat=t.cat,id=st[cat];
-      if(id && P[id] && P[id].category===cat && isUnlockedIn(s,P[id])) continue;
-      const d=c.def[cat];
-      st[cat] = (d && P[d] && isUnlockedIn(s,P[d])) ? d : ((t.opt && !['shoes','head'].includes(cat)) ? null : FREE_ITEMS[cat]);}}
+    for(const t of TABS){const cat=t.cat,id=st[cat],d=c.def[cat];
+      /* 그 친구의 기본(def) 아이템은 잠겨 있어도 그 친구의 시그니처로 늘 입을 수 있어요 */
+      if(id && P[id] && P[id].category===cat && (isUnlockedIn(s,P[id]) || id===d)) continue;
+      if(d===null || d===undefined){ st[cat]=null; continue; }
+      st[cat] = (d && P[d] && P[d].category===cat) ? d : ((t.opt && !['shoes','head'].includes(cat)) ? null : FREE_ITEMS[cat]);}}
 }
 const ownsChar = c => !!S.admin || !c.price || (S.ownedChars||[]).includes(c.id);
 const MISSIONS = [
@@ -1537,15 +1537,15 @@ const WCHARS = [
   {id:'ayla',   name:'아일라', kind:'sprite', emoji:'🌸', color:'#ffd6e6', line:'같이 놀자~!', desc:'핑크 리본이 귀여운 별빛 마을 단짝', w:27, files:{smile:'ayla', wink:'ayla_wink', happy:'ayla_happy', wow:'ayla_happy', sleepy:'ayla_sleepy'}},
   {id:'stella', name:'스텔라', kind:'sprite', emoji:'✨', color:'#c8f0e0', line:'반짝반짝!', desc:'금발 양갈래에 화관을 쓴 별빛 소녀', w:27, files:{smile:'stella', wink:'stella_wink', happy:'stella_happy', wow:'stella_happy', sleepy:'stella_sleepy'}},
   {id:'momo',   name:'모모',   kind:'sprite', emoji:'🍑', color:'#ffd2c2', line:'얍! 신난다!', desc:'상큼 발랄 코랄빛 친구', w:26, files:{smile:'momo', wink:'momo_wink', happy:'momo_happy', wow:'momo_happy', sleepy:'momo_sleepy'}},
-  {id:'lumi',   name:'루미',   kind:'sprite', emoji:'🌌', color:'#d9ccff', line:'별빛을 모을래', desc:'별빛을 품은 보랏빛 친구', w:27, files:{smile:'lumi', wink:'lumi_wink', happy:'lumi_happy', wow:'lumi_happy', sleepy:'lumi_sleepy'}},
-  {id:'coco',   name:'도도',   kind:'sprite', emoji:'🐰', color:'#ffe9cf', line:'깡총! 같이 놀자', desc:'복슬복슬 토끼 친구', w:21, files:{smile:'coco', wink:'coco_wink', happy:'coco_happy', wow:'coco_happy', sleepy:'coco_sleepy'}}
+  {id:'lumi',   name:'루미',   kind:'sprite', emoji:'🌌', color:'#d9ccff', line:'별빛을 모을래', desc:'별빛을 품은 보랏빛 친구', w:27, files:{smile:'lumi', wink:'lumi_wink', happy:'lumi_happy', wow:'lumi_happy', sleepy:'lumi_sleepy'}}
 ];
 /* 예전 월드 저장에 남아 있는 드레스룸 친구 id는 카툰 친구로 이어 준다 */
 const WCHALIAS = {hana:'momo', sora:'stella', luna:'lumi'};
 const WCH = Object.fromEntries(WCHARS.map(c=>[c.id,c]));
 const wchOf = id => WCH[id] || WCH[WCHALIAS[id]] || WCH.ayla;
 /* 드레스룸에서 고른 캐릭터 → 월드 카툰 친구 */
-const WSUMMON = {ayla:'ayla', stella:'stella', hana:'momo', sora:'stella', luna:'lumi'};
+const WSUMMON = {ayla:'ayla', stella:'stella', momo:'momo', lumi:'lumi'};
+const charByWorldId = wid => CHARS.find(c => c.id===wid || WSUMMON[c.id]===wid);
 const WPROPS = [
   {id:'cake',    name:'딸기 케이크', kind:'food',  emoji:'🍰', price:0, src:'assets/world/props/cake.png',     say:'냠냠! 딸기 케이크 최고~'},
   {id:'milk',    name:'딸기우유',   kind:'drink', emoji:'🥛', price:0, src:'assets/world/props/milk.png',     say:'꿀꺽꿀꺽! 달콤해'},
@@ -1553,6 +1553,7 @@ const WPROPS = [
   {id:'cookie',  name:'별 쿠키',    kind:'food',  emoji:'🍪', price:8, src:'assets/world/props/cookie.png',   say:'바삭바삭! 별 모양 쿠키'},
   {id:'icecream',name:'아이스크림', kind:'food',  emoji:'🍦', price:8, src:'assets/world/props/icecream.png', say:'차가워~ 달콤해'},
   {id:'teddy',   name:'곰인형',     kind:'toy',   emoji:'🧸', price:0, src:'assets/world/props/teddy.png',    say:'곰인형이랑 꼭 안았어'},
+  {id:'dodo',    name:'토끼 도도',   kind:'toy',   emoji:'🐰', price:0, src:'assets/world/props/dodo.png',     say:'도도랑 꼭 안았어!'},
   {id:'book',    name:'동화책',     kind:'toy',   emoji:'📖', price:0, src:'assets/world/props/book.png',     say:'책 읽는 시간!'},
   {id:'gift',    name:'선물상자',   kind:'toy',   emoji:'🎁', price:0, src:'assets/world/props/gift.png',     say:'선물이에요! 열어 볼까?'},
   {id:'bag',     name:'가방',       kind:'toy',   emoji:'👜', price:0, src:'assets/world/props/bag.png',      say:'외출 준비 완료!'}
@@ -1584,7 +1585,7 @@ const WSCENE = {
   post:{name:'선물 우체국', icon:'🎁', bg:'assets/world/bg/post.jpg'}
 };
 function freshWorld(){ return {
-  day: worldToday(), owned:['chair','lamp','plant','cake','milk','coffee','teddy','book','gift','bag'],
+  day: worldToday(), owned:['chair','lamp','plant','cake','milk','coffee','teddy','dodo','book','gift','bag'],
   wall:'pink', floor:'wood', outside:'day', light:false, z:20,
   furn:[{id:'chair', x:24, y:91, z:3}],
   scenes:{ room:{chars:[], props:[]}, cafe:{chars:[], props:[]}, post:{chars:[], props:[]} },
@@ -1594,14 +1595,35 @@ function freshWorld(){ return {
 /* ---------------- 저장 ---------------- */
 const KEY = 'starlight-dressroom-v1';
 const store = (()=>{let mem={};try{const t='__t';localStorage.setItem(t,'1');localStorage.removeItem(t);return localStorage;}catch(e){return {getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v);},removeItem:k=>{delete mem[k];}};}})();
-function freshSave(){return {v:1,shop2:1,coins:30,ownedChars:['ayla'],keys:0,unlocked:[],cur:0,mode:'free',mission:0,sound:true,sparkle:true,mj:{max:1,stars:{}},
+function freshSave(){return {v:1,charsV:3,shop2:1,coins:30,ownedChars:['ayla'],keys:0,unlocked:[],cur:0,mode:'free',mission:0,sound:true,sparkle:true,mj:{max:1,stars:{}},
   world:freshWorld(),
   chars:Object.fromEntries(CHARS.map(c=>[c.id,{...c.def}]))};}
 function loadSave(){
   let s=freshSave();
-  let had=false, oldShop=false;
-  try{const raw=store.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1){oldShop=!o.shop2;s=Object.assign(s,o);had=true;}}}catch(e){}
+  let had=false, oldShop=false, oldFriends=false;
+  try{const raw=store.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1){oldShop=!o.shop2;oldFriends=(o.charsV===undefined);s=Object.assign(s,o);had=true;}}}catch(e){}
   if(!Array.isArray(s.unlocked)) s.unlocked=[];
+  /* 예전 저장(하나·헤라·루나) → 2D 카툰 친구(모모·스텔라·루미)로 안전하게 옮겨요 */
+  if(had && oldFriends){
+    const RENAME={hana:'momo', sora:'stella', luna:'lumi'}, OLDCUR=['ayla','stella','hana','sora','luna'];
+    if(Array.isArray(s.ownedChars)) s.ownedChars=[...new Set(s.ownedChars.map(id=>RENAME[id]||id))];
+    if(s.chars && typeof s.chars==='object'){
+      for(const [o,n] of Object.entries(RENAME)){
+        if(s.chars[o] && !s.chars[n]) s.chars[n]=s.chars[o];
+        delete s.chars[o];
+      }
+    }
+    const oldId=OLDCUR[s.cur|0]||'ayla', mapped=RENAME[oldId]||oldId, ni=CHARS.findIndex(c=>c.id===mapped);
+    if(ni>=0) s.cur=ni;
+    s.charsV=2;
+  }
+  /* 도도는 드레스룸 친구에서 빠지고 소품이 됐어요: 구저장의 cur(5명 중 4=도도)·ownedChars·chars.dodo를 안전하게 정리 */
+  if(had && (s.charsV||2) < 3){
+    if(Array.isArray(s.ownedChars)) s.ownedChars=s.ownedChars.filter(id=>id!=='dodo');
+    if(s.chars && typeof s.chars==='object') delete s.chars.dodo;
+    if((s.cur|0)===4 || !CHARS[s.cur|0]) s.cur=0;
+    s.charsV=3;
+  }
   if(oldShop){
     // 이미 하던 친구는 예전에 쓰던 아이템과 친구를 그대로 가져요
     if(had){ s.unlocked=[...new Set([...s.unlocked,...OLD_FREE_ITEMS])]; s.ownedChars=[...new Set([...(Array.isArray(s.ownedChars)?s.ownedChars:[]),'ayla','stella'])]; }
@@ -1619,7 +1641,8 @@ function loadSave(){
 /* 관리자 모드(S.admin)에서는 두 캐릭터 모두 모든 아이템을 쓸 수 있어요. 아이들 진행 기록(unlocked)은 그대로 둬요. */
 function isUnlockedIn(s,p){return p.unlocked||!!s.admin||s.unlocked.includes(p.id);}
 let S = loadSave();
-const isUnlocked = p => isUnlockedIn(S,p);
+/* 현재 친구의 시그니처(def) 아이템은 그 친구에게 늘 열려 있어요 (다른 친구에게 쓰려면 코인으로 사요) */
+const isUnlocked = p => isUnlockedIn(S,p) || Object.values(CHARS[S.cur].def).some(id=>id===p.id);
 function save(){try{store.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 /* ---------------- 소리: Web Audio API SFX + BGM 엔진 ---------------- */
@@ -1950,9 +1973,8 @@ function renderStage(changedCat){
       el.style.clipPath = (fx && fx.clip) ? fx.clip : '';
     }
   }
-  /* 손에 쥐는 소품: 소품 그림 위에 친구 자신의 손가락을 한 번 더 얹어서 쥔 모습으로 보여요 */
-  const hp=pick('hand'); const op=pick('outfit'), gb=char().base==='stella'?'stella':'ayla';
-  setLayer('grip', (hp&&hp.grip&&!hug) ? `assets/hand/grip_${gb}${op?'__'+op.id:''}.png` : null);
+  /* 손 소품은 그림 안에 잡은 손이 함께 들어 있어요 (별도 grip 겹침 없음) */
+  setLayer('grip', null);
   $('charName').textContent=char().name;
   $('charDots').innerHTML=CHARS.filter(ownsChar).map(c=>`<i class="${c===CHARS[S.cur]?'on':''}"></i>`).join('');
   renderMission();
@@ -1983,7 +2005,8 @@ function renderGrid(){
   const t=TABS.find(x=>x.cat===curTab), L=look();
   const items=PARTS.filter(p=>p.category===curTab);
   let h='';
-  if(t.opt) h+=`<button class="item${!L[curTab]?' eq':''}" data-id=""><div class="thumb"><span class="none">${ico('ban')}</span></div><div class="nm">없음</div>${!L[curTab]?`<i class="eqmark">${ico('check')}</i>`:''}</button>`;
+  const canNone = t.opt;
+  if(canNone) h+=`<button class="item${!L[curTab]?' eq':''}" data-id=""><div class="thumb"><span class="none">${ico('ban')}</span></div><div class="nm">없음</div>${!L[curTab]?`<i class="eqmark">${ico('check')}</i>`:''}</button>`;
   for(const p of items){
     const un=isUnlocked(p), eq=L[curTab]===p.id, r=p.rarity==='희귀'?1:p.rarity==='전설'?2:0;
     h+=`<button class="item${eq?' eq':''}${un?'':' lock'}" data-id="${p.id}" aria-label="${p.name}">
@@ -2066,7 +2089,7 @@ function unlock(p,equipNow){
   if(equipNow){curTab=p.category;renderTabs();look()[p.category]=p.id;save();renderStage(p.category);burst(16);}
   renderGrid();toast(`${p.name}을(를) 얻었어요!`);
 }
-function lockedList(){return PARTS.filter(p=>p.category!=='body'&&!isUnlocked(p));}
+function lockedList(){return PARTS.filter(p=>p.category!=='body'&&!isUnlockedIn(S,p));}
 function openChestMenu(){
   const left=lockedList().length;
   if(!left){modal(`<h2>${ico('gift')} 보물상자</h2><p>와! 모든 아이템을 다 모았어요!</p>`,[{label:'좋아요',cls:'main'}]);return;}
@@ -2122,7 +2145,7 @@ function switchChar(d){let i=S.cur;for(let k=0;k<CHARS.length;k++){i=(i+d+CHARS.
 function openCharPicker(){
   const cards=CHARS.map((c,i)=>{const own=ownsChar(c), cur=i===S.cur;
     return `<button class="charCard${cur?' cur':''}${own?'':' lock'}" data-i="${i}" aria-label="${c.name}">
-      <div class="charImg"><img alt="" src="${srcOf(P[c.body])}"></div>
+      <div class="charImg"><img alt="" src="${c.preview||srcOf(P[c.body])}"></div>
       <div class="charNm">${c.name}${cur?' ✓':''}</div>
       <div class="charSub">${own?(cur?'지금 친구':'고르기'):`${ico('coin')} ${c.price}`}</div></button>`;}).join('');
   modal(`<h2>${ico('smile')} 친구 고르기</h2><div class="walletPill"><span>${ico('coin')} ${S.coins}</span></div><div class="charGrid">${cards}</div>
@@ -2130,7 +2153,7 @@ function openCharPicker(){
   document.querySelectorAll('.charCard').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=CHARS[i];sfx.tap();
     if(ownsChar(c)){closeModal();if(i!==S.cur){S.cur=i;save();const dl=$('doll');dl.classList.remove('pop');void dl.offsetWidth;dl.classList.add('pop');renderStage();renderGrid();burst(10);}return;}
     const ok=S.coins>=c.price;
-    modal(`<h2>${c.name} 데려오기</h2><div class="charImg big"><img alt="" src="${srcOf(P[c.body])}"></div><p>${c.desc||''}</p>
+    modal(`<h2>${c.name} 데려오기</h2><div class="charImg big"><img alt="" src="${c.preview||srcOf(P[c.body])}"></div><p>${c.desc||''}</p>
       <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>퍼즐 한 판을 깨면 1개씩 모여요.`}</p>`,
       [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;lookFix(S);save();renderWallet();renderStage();renderGrid();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
        ...(ok?[]:[{label:`${ico('game')} 퍼즐하러 가기`,cls:'gold',fn:openGameMenu}]),{label:'다른 친구 보기',fn:openCharPicker}]);});
@@ -2274,7 +2297,7 @@ $('dock').addEventListener('click',e=>{
   if(dk==='free'){S.mode='free';save();renderMode();}
   else if(dk==='chars'){openCharPicker();}
   else if(dk==='games'){openGameMenu();}
-  else if(dk==='photo'){takePhoto();}
+  else if(dk==='world'){WORLD.open('map', CHARS[S.cur] && CHARS[S.cur].id);}
 });
 $('btnDone').addEventListener('click',completeMission);
 function awardGame(coins, keys=0){
@@ -4864,6 +4887,7 @@ function openGameMenu(){
 
 
 $('btnChest').addEventListener('click',()=>{toggleMoreSheet(false);sfx.tap();openChestMenu();});
+$('btnPhoto').addEventListener('click',()=>{toggleMoreSheet(false);sfx.tap();takePhoto();});
 $('btnRandom').addEventListener('click',()=>{toggleMoreSheet(false);randomLook();});
 $('btnReset').addEventListener('click',()=>{toggleMoreSheet(false);sfx.tap();resetLook();});
 $('btnSettings').addEventListener('click',()=>{toggleMoreSheet(false);sfx.tap();openSettings();});
@@ -4923,9 +4947,11 @@ const WORLD = (()=>{
       {k:'shelf',   label:'선물 보관 선반', x:12, y:15.5, w:41, h:21, ico:'🧺'}
     ]
   };
-  const WSIT = { cafe:[{x:48,y:77},{x:90,y:76},{x:8,y:89},{x:38,y:90},{x:86.5,y:87}] };
-  /* 내 방 침대 위에 누울 때: 몸 전체의 중심이 매트리스 위에 오도록 */
-  const WBED = { cx:77, cy:74 };
+  const WSIT = { cafe:[{x:60.5,y:77.5},{x:88,y:76.5},{x:13,y:88.5},{x:40,y:89.5},{x:86.5,y:87}] };
+  /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
+  const WBED = { cx:76.5, cy:70 };
+  /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
+  const WCHAR_X = [15, 85], WCHAR_Y_MIN = 38;
   const WHINTS = {
     room:'침대에 눕히고 의자에 앉혀 봐! ✨ 표시를 콕콕',
     cafe:'음식을 얼굴에 가져다 대면 냠냠! ✨ 표시를 콕콕',
@@ -4948,10 +4974,13 @@ const WORLD = (()=>{
       if(!w.scenes[sn]) w.scenes[sn]={chars:[],props:[]};
       if(!Array.isArray(w.scenes[sn].chars)) w.scenes[sn].chars=[];
       if(!Array.isArray(w.scenes[sn].props)) w.scenes[sn].props=[];
+      /* 옛 월드 저장에 남은 친구(소품으로 옮긴 토끼 도도 'coco' 등)는 에러 없이 조용히 걸러요 */
+      w.scenes[sn].chars = w.scenes[sn].chars.filter(c=>c && (WCH[c.id] || WCHALIAS[c.id]));
       w.scenes[sn].chars.forEach(c=>{ if(!c.uid) c.uid=uid(); if(c.z===undefined) c.z=nextZ(); if(!c.face) c.face='smile'; if(!c.pose) c.pose='stand'; });
       w.scenes[sn].props.forEach(p=>{ if(!p.uid) p.uid=uid(); if(p.z===undefined) p.z=nextZ(); });
     }
     if(!Array.isArray(w.owned)) w.owned=d.owned;
+    WPROPS.forEach(p=>{ if(!p.price && !w.owned.includes(p.id)) w.owned.push(p.id); });
     if(!Array.isArray(w.furn) ) w.furn=d.furn;
     w.furn.forEach(f=>{ if(!f.uid) f.uid=uid(); if(f.z===undefined) f.z=nextZ(); });
     if(!Array.isArray(w.giftLog)) w.giftLog=[];
@@ -5078,11 +5107,11 @@ const WORLD = (()=>{
     renderHotspots(); renderFurn(); renderProps();
     if(pending && WCH[pending]){
       const pid=pending; pending=null;
-      const dc=CHARS.find(c=>c.id===pid);
+      const dc=charByWorldId(pid);
       const scn=W().scenes[scene];
       if((!dc || ownsChar(dc)) && !scn.chars.some(c=>c.id===pid || WCHALIAS[c.id]===pid) && scn.chars.length<4){
         const spot=freeSlotFor(scn, pid);
-        const ce={uid:uid(), id:pid, x:clamp(spot[0],8,92), y:spot[1], z:nextZ(), face:'smile', pose:'stand'};
+        const ce={uid:uid(), id:pid, x:clamp(spot[0],WCHAR_X[0],WCHAR_X[1]), y:spot[1], z:nextZ(), face:'smile', pose:'stand'};
         scn.chars.push(ce); save();
         setTimeout(()=>{ const n=charNode(ce.uid); if(n){ bubble(n, (WCH[pid].line||'같이 놀자~!')+' 나 왔어!', 2200); n.classList.add('hop'); } }, 260);
       }
@@ -5118,10 +5147,47 @@ const WORLD = (()=>{
     }
   }
 
-  /* ---------------- 캐릭터 (2D 토카 카툰 스프라이트) ---------------- */
+  /* ---------------- 캐릭터 (드레스룸에서 꾸민 최신 코디를 레이어로 그대로 입혀요) ---------------- */
   function charNode(uid_){ return $w('wStage').querySelector('.wChar[data-uid="'+uid_+'"]'); }
   function propNode(uid_){ return $w('wStage').querySelector('.wProp[data-uid="'+uid_+'"]'); }
 
+  /* 월드 반응(탭·먹기·졸림) 표정: smile은 드레스룸에서 고른 표정 그대로, 나머지는 잠시 바뀌는 표정 */
+  const W_EXPR_FACE = {wink:'face_wink', wow:'face_wow', sleepy:'face_sleepy', happy:'face_laugh'};
+  function lookForWorld(cid){
+    if(S.chars && S.chars[cid]) return S.chars[cid];
+    const c=CHARS.find(x=>x.id===cid)||CHARS[0];
+    return c.def;
+  }
+  function dressFacePart(cid, expr){
+    const lk=lookForWorld(cid);
+    if(expr && expr!=='smile' && W_EXPR_FACE[expr]) return P[W_EXPR_FACE[expr]]||null;
+    return (lk && lk.face && P[lk.face]) ? P[lk.face] : null;
+  }
+  /* 월드 소품을 손에 들고 있으면 드레스룸 손 소품은 잠시 숨기고, 안는 소품(hug)이면 기본 팔 바디로 돌아가요 */
+  function isHoldingProp(ce){ return W().scenes[scene].props.some(p=>p.heldBy===ce.uid); }
+  function dressHTML(ce){
+    const lk=lookForWorld(ce.id)||{};
+    const findC=CHARS.find(x=>x.id===ce.id)||CHARS[0];
+    const body=P[lk.body]||P[findC.body];
+    const handP=lk.hand?P[lk.hand]:null;
+    const held=isHoldingProp(ce);
+    const hug=!!(handP && handP.pose==='hug') && !held;
+    const pick=k=>lk[k]?P[lk[k]]:null;
+    const wing=pick('wing'), hair=pick('hair'), shoes=pick('shoes'), outfit=pick('outfit'), head=pick('head'), hp=held?null:handP;
+    let h='';
+    const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
+    add('wWing', wing, wing&&srcOf(wing));
+    add('wHairB', hair, hair&&srcOf(hair,true));
+    if(body) h+=`<img class="wLayer wBody" src="${(hug&&body.srcHug)?body.srcHug:srcOf(body)}" data-fb="${body._ph||''}" alt="" draggable="false">`;
+    const fp=dressFacePart(ce.id, ce.face);
+    if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
+    add('wShoes', shoes, shoes&&srcOf(shoes));
+    add('wOutfit', outfit, outfit&&srcOf(outfit));
+    add('wHairF', hair, hair&&srcOf(hair));
+    add('wHead', head, head&&srcOf(head));
+    add('wHand', hp, hp&&srcOf(hp));
+    return `<div class="wDress">${h}</div>`;
+  }
   function renderCharOne(ce){
     const wc=wchOf(ce.id);
     const n=document.createElement('div');
@@ -5129,8 +5195,7 @@ const WORLD = (()=>{
     n.dataset.uid=ce.uid; n.dataset.kind=wc.kind; n.dataset.wc=wc.id;
     n.style.left=ce.x+'%'; n.style.top=ce.y+'%'; n.style.zIndex=ce.z||10; n.style.width=(wc.w||26)+'%';
     const inner=document.createElement('div'); inner.className='wCharIn';
-    const f=wc.files[ce.face||'smile']||wc.files.smile;
-    inner.innerHTML=`<img class="wSpriteImg" src="assets/world/chars/${f}.png" alt="" draggable="false">`;
+    inner.innerHTML=dressHTML(ce);
     n.appendChild(inner);
     const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
     if(ce.pose==='lie') n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
@@ -5138,9 +5203,16 @@ const WORLD = (()=>{
     return n;
   }
   function updateCharLook(ce, node){
-    const wc=wchOf(ce.id); if(!node||!wc) return;
-    const si=node.querySelector('.wSpriteImg'); const f=wc.files[ce.face||'smile']||wc.files.smile;
-    if(si) si.src='assets/world/chars/'+f+'.png';
+    if(!node) return;
+    const fi=node.querySelector('.wFace'); if(!fi) return;
+    const fp=dressFacePart(ce.id, ce.face); const s=fp?srcOf(fp):'';
+    if(fp){ fi.style.display=''; if(fi.getAttribute('src')!==s){ fi.dataset.fb=fp._ph||''; fi.src=s; } }
+    else fi.style.display='none';
+  }
+  function refreshDress(ce){
+    const node=charNode(ce.uid); if(!node) return;
+    const d=node.querySelector('.wDress');
+    if(d) d.outerHTML=dressHTML(ce); else updateCharLook(ce,node);
   }
   function renderChars(){
     $w('wChars').innerHTML='';
@@ -5181,6 +5253,7 @@ const WORLD = (()=>{
     const cn=charNode(ce.uid), pn=propNode(pe.uid); if(!cn||!pn) return;
     const pr=WPROP[pe.id];
     pn.className='wProp held k-'+(pr?pr.kind:'toy'); pn.style.cssText=''; (cn.querySelector('.wCharIn')||cn).appendChild(pn);
+    refreshDress(ce);
   }
   function renderProps(){
     $w('wProps').innerHTML='';
@@ -5392,7 +5465,7 @@ const WORLD = (()=>{
       }}, {label:'닫기'}]);
   }
   function askBringChar(c){
-    const ok=S.coins>=c.price; const wc=WCH[c.id];
+    const ok=S.coins>=c.price; const wc=WCH[c.id]||WCH[WSUMMON[c.id]];
     const prevSrc = wc ? `assets/world/chars/${wc.files.smile}.png` : srcOf(P[c.body]);
     modal(`<h2>${c.name} 데려오기</h2><div class="prev"><img src="${prevSrc}" alt=""></div><p>${(wc&&wc.desc)||c.desc||'월드에서 함께 놀 친구예요.'}</p><p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.`}</p>`,
       [{label:`${ico('coin')} ${c.price}개로 데려오기`, cls:'gold', disabled:!ok, fn:()=>{
@@ -5474,7 +5547,7 @@ const WORLD = (()=>{
     const onStage=W().scenes[scene].chars;
     if(wtab==='chars'){
       tray.innerHTML=WCHARS.map(wc=>{
-        const dc=CHARS.find(c=>c.id===wc.id);
+        const dc=charByWorldId(wc.id);
         const own=dc ? ownsChar(dc) : true;
         const here=onStage.some(c=>c.id===wc.id || WCHALIAS[c.id]===wc.id);
         const tag=!own ? `<i class="wChipTag lock">${ico('coin')} ${dc.price}</i>`
@@ -5502,12 +5575,12 @@ const WORLD = (()=>{
       const d=others.length ? Math.min(...others.map(c=>Math.hypot(c.x-s[0], c.y-s[1]))) : (s===slots[0]?99:0);
       if(d>best){ best=d; spot=s; }
     }
-    return [clamp(spot[0]+(Math.random()*6-3),8,92), spot[1]];
+    return [clamp(spot[0]+(Math.random()*6-3),WCHAR_X[0],WCHAR_X[1]), spot[1]];
   }
   function onTrayChar(id){
     const wc=WCH[id]||WCH[WCHALIAS[id]]; if(!wc) return;
     const w=W(); const sc=w.scenes[scene];
-    const dc=CHARS.find(c=>c.id===id);
+    const dc=charByWorldId(id);
     if(dc && !ownsChar(dc)){ askBringChar(dc); return; }
     const ex=sc.chars.find(c=>c.id===id || WCHALIAS[c.id]===id);
     if(ex){
@@ -5563,6 +5636,7 @@ const WORLD = (()=>{
       $w('wProps').appendChild(t);
       item.x=clamp(holder? holder.x+8 : 50, 8, 92); item.y=clamp(holder? holder.y-4 : 80, 24, 95);
       t.style.left=item.x+'%'; t.style.top=item.y+'%'; t.style.zIndex=(item.z=nextZ());
+      if(holder) refreshDress(holder);
     }
     const rect=st.getBoundingClientRect();
     drag={type, uid:uid_, el:t, item, sx:e.clientX, sy:e.clientY, rect, moved:false, pid:e.pointerId,
@@ -5585,7 +5659,7 @@ const WORLD = (()=>{
     const r=drag.rect;
     let nx=((e.clientX-r.left)/r.width*100)-drag.dx;
     let ny=((e.clientY-r.top)/r.height*100)-drag.dy;
-    nx=clamp(nx, 6, 94); ny=clamp(ny, drag.type==='char'?34:(drag.type==='furn'?36:24), 99);
+    nx=clamp(nx, drag.type==='char'?WCHAR_X[0]:6, drag.type==='char'?WCHAR_X[1]:94); ny=clamp(ny, drag.type==='char'?WCHAR_Y_MIN:(drag.type==='furn'?36:24), 99);
     drag.item.x=+nx.toFixed(2); drag.item.y=+ny.toFixed(2);
     drag.el.style.left=drag.item.x+'%'; drag.el.style.top=drag.item.y+'%';
   }
@@ -5655,7 +5729,7 @@ const WORLD = (()=>{
     }
     if(!snapped && scene==='room' && ce.x>=56 && ce.x<=98 && ce.y>=58 && ce.y<=93){
       const bw=wchOf(ce.id).w||26;
-      pose='lie'; snapped=true; ce.x=clamp(ce.x, 70, 84); ce.y=+(WBED.cy + 0.4*bw).toFixed(1);
+      pose='lie'; snapped=true; ce.x=clamp(ce.x, 68, 84); ce.y=+(WBED.cy + 0.4*bw).toFixed(1);
     }
     if(!snapped && scene==='cafe' && WSIT.cafe){
       for(const s of WSIT.cafe){
@@ -5728,6 +5802,7 @@ const WORLD = (()=>{
     const cn=charNode(ce.uid); if(!cn) return;
     node.className='wProp held k-'+pr.kind; node.style.cssText='';
     (cn.querySelector('.wCharIn')||cn).appendChild(node);
+    refreshDress(ce);
     bubble(cn, pr.kind==='toy' ? `${pr.name}! 좋아!` : `${pr.name} 맛있겠다!`, 1700);
     cn.classList.remove('hop'); void cn.offsetWidth; cn.classList.add('hop');
     sPop(); save();
@@ -5736,6 +5811,7 @@ const WORLD = (()=>{
     const sc=W().scenes[scene]; const pr=WPROP[pe.id]; const cn=charNode(ce.uid);
     const i=sc.props.indexOf(pe); if(i>=0) sc.props.splice(i,1);
     if(node){ node.classList.add('eaten'); setTimeout(()=>node.remove(), 660); }
+    refreshDress(ce);
     if(ce.pose==='lie' && cn){ ce.pose='sit'; cn.classList.remove('lie'); const z=cn.querySelector('.wZzz'); if(z) z.remove(); cn.classList.add('sit'); }
     setExprTemp(ce,'happy',3000);
     if(cn){ cn.classList.remove('munch'); void cn.offsetWidth; cn.classList.add('munch'); setTimeout(()=>cn.classList.remove('munch'), 1100); }
@@ -5758,8 +5834,6 @@ const WORLD = (()=>{
 
   return {open, close, showMap, enterScene};
 })();
-
-if($('btnWorld')) $('btnWorld').addEventListener('click',()=>{sfx.tap();WORLD.open('map', CHARS[S.cur] && CHARS[S.cur].id);});
 
 window.__STARLIGHT__={LAYERS,PARTS,PRICE,MISSIONS,CHARS,FACE_FIX,faceFixFor,faceThumbHTML,toggleMoreSheet,PZ,MJ,TILE_ART,CANDY_ART,openGameMenu,awardGame,WORLD,scoreMission:(mIdx=S.mission)=>{const m=MISSIONS[mIdx],tags=currentTags(),hit=m.tags.filter(t=>tags.has(t));return{hit:hit.length,stars:hit.length/m.tags.length>=.99?3:hit.length/m.tags.length>=.5?2:hit.length?1:0};},getState:()=>S};
 hydrateStaticIcons();initTwinkles();applyFx();renderAll();
