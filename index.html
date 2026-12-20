@@ -579,24 +579,58 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
   box-shadow:inset 0 2px 14px rgba(120,80,165,.1);
 }
 #mjCanvas{display:block;touch-action:none;user-select:none}
-.mjFoot{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:nowrap}
+.mjFoot{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:7px;flex-wrap:nowrap}
 .mjBtn{
-  flex:1 1 0;min-height:44px;padding:0 10px;border-radius:18px;
-  background:rgba(255,255,255,.92);color:#5c3d7c;font-size:13.5px;
-  border:1.5px solid rgba(255,255,255,.98);box-shadow:0 4px 10px rgba(110,70,150,.15);
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
+  width:64px;height:64px;padding:0;border-radius:50%;flex:0 0 auto;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:radial-gradient(120% 120% at 35% 25%,#cd8f50 0%,#a0642d 55%,#70401a 100%);
+  color:#fff3dc;font-size:10.5px;font-weight:900;letter-spacing:-.3px;line-height:1.05;white-space:nowrap;
+  border:2.5px solid #f3d39a;
+  box-shadow:0 4px 0 #4a260d,0 8px 14px rgba(40,20,5,.3),inset 0 2px 2px rgba(255,225,170,.4);
 }
-.mjBtn:active{transform:scale(.94)}
+.mjBtn .ico{width:25px;height:25px;display:block}
+.mjBtn span{display:block;margin-top:-1px;text-shadow:0 1px 1px rgba(60,25,5,.55)}
+.mjBtn:active{transform:scale(.94) translateY(2px);box-shadow:0 2px 0 #4a260d,inset 0 2px 2px rgba(255,225,170,.4)}
 .mjBtn:disabled{opacity:.45}
 .mjBtn.alert{
-  background:linear-gradient(135deg,#ffe073,#ff94bd);color:#5a2645;
-  box-shadow:0 0 0 4px rgba(255,210,80,.4),0 6px 16px rgba(220,110,140,.35);
+  background:radial-gradient(120% 120% at 35% 25%,#ffd27a 0%,#ff9d55 55%,#d66a2a 100%);
+  border-color:#fff1c4;
+  box-shadow:0 0 0 4px rgba(255,210,80,.4),0 4px 0 #8a3e12,0 8px 16px rgba(220,110,60,.35);
   animation:shufPulse 1s ease-in-out infinite;
 }
 @keyframes shufPulse{
   0%,100%{transform:scale(1)}
   50%{transform:scale(1.06)}
 }
+/* 상단 원형 우드 버튼 */
+.mjRoundBtn{
+  width:40px;height:40px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 35% 25%,#cd8f50 0%,#a0642d 55%,#70401a 100%);
+  color:#fff3dc;font-size:16px;font-weight:900;line-height:1;
+  border:2.5px solid #f3d39a;
+  box-shadow:0 3px 0 #4a260d,0 6px 10px rgba(40,20,5,.25),inset 0 2px 2px rgba(255,225,170,.4);
+}
+.mjRoundBtn .ico{width:18px;height:18px;display:block}
+.mjRoundBtn:active{transform:scale(.92) translateY(1px)}
+/* 4칸 나무 트레이 (보관함) */
+.mjTray{
+  position:relative;display:flex;gap:3px;padding:5px 6px;margin:0 auto 6px;border-radius:15px;width:max-content;max-width:100%;
+  background:linear-gradient(180deg,#915a2c 0%,#6f401d 55%,#4f2b11 100%);
+  box-shadow:0 2px 0 #3a1e0b,0 6px 14px rgba(40,20,5,.32),inset 0 2px 3px rgba(255,210,150,.35);
+  transition:transform .12s;
+}
+.mjTray.shake{animation:trayShake .32s}
+@keyframes trayShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.mjTraySlot{
+  position:relative;width:46px;height:53px;border-radius:9px;flex:0 0 auto;
+  background:radial-gradient(120% 120% at 50% 25%,#3a1e0c 0%,#281307 100%);
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 -2px 2px rgba(255,190,120,.12);
+}
+.mjTraySlot canvas{width:100%;height:100%;display:block;border-radius:9px}
+.mjTraySlot.on{background:transparent;box-shadow:none}
+.mjTraySlot.hintSlot{box-shadow:0 0 0 3px rgba(255,205,80,.95),0 0 10px rgba(255,205,80,.7)}
+.mjIQPill b{color:#c47a16;font-size:15px}
+.mjFly{display:block}
 .pzBoardWrap{
   background:rgba(255,252,255,.52) !important;
   border:2px solid rgba(255,255,255,.92) !important;
@@ -3377,61 +3411,93 @@ function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick, opts){
 }
 
 /* ==================================================================
-   별빛 마작 (MJ) — 30레벨 3D 아이보리 타일 솔리테어
+   별빛 마작 (MJ) — 4칸 트레이 2매치 타일 퍼즐
+   - 위에 얹힌 타일이 없으면 좌우가 막혀 있어도 고를 수 있어요.
+   - 고른 타일은 위쪽 4칸 나무 트레이에 순서대로 담기고, 같은 그림 2개가 모이면 반짝하며 사라져요.
+   - 위 타일에 덮인 아래층 타일은 파란 구름무늬 뒷면으로 숨겨지고, 덮개가 사라지면 앞면이 열려요.
+   - 11단계(고레벨)부터 빨간 커튼 + 황금 사슬 자물쇠: 황금 열쇠 타일 2개를 짝지으면 커튼이 걷혀요.
    ================================================================== */
 const MJ_LEVELS = 1000;
-/* 방해 요소는 50단계마다 새로 나와요: 51단계부터 '구름 타일', 76단계부터 '리본 자물쇠' */
-const MJ_OBS_CLOUD = 51, MJ_OBS_LOCK = 76;
-const mjTypes = L => L<=10 ? 6 : L<=20 ? 10 : L<=30 ? 14 : L<=60 ? 16 : 18;
-/* 101~1000단계 마작: 50단계마다 새 방해 요소나 변형 */
+const MJ_CLEAR_COINS = 1;
+/* 101~1000단계 마작: 50단계마다 새 방해 요소나 변형 (모두 4칸 트레이 규칙 위에서 동작) */
 const MJ_CHAPTERS = [
-  {name:'돌 타일', isNew:true, d:'회색 돌 타일은 고를 수도 없앨 수도 없어요. 돌 옆을 막고 있는 타일만 생각해서 나머지를 모두 짝지으면 성공이에요.', c:r=>({stones:2+Math.round(2*r), size:28+Math.round(6*r), layers:2})},
-  {name:'열쇠와 자물쇠', isNew:true, d:'자물쇠가 달린 타일은 같은 색 열쇠 타일 두 개를 먼저 짝지어야 열려요.', c:r=>({keys:1, lockN:4+Math.round(4*r), size:30+Math.round(6*r), layers:2})},
-  {name:'포장 타일', isNew:true, d:'포장지로 싼 타일은 왼쪽과 오른쪽이 둘 다 비어야 고를 수 있어요.', c:r=>({wrap:2+Math.round(4*r), size:30+Math.round(6*r), layers:3})},
-  {name:'높은 탑', d:'타일이 4층까지 높이 쌓였어요.', c:r=>({size:36+Math.round(8*r), layers:4, clouds:4})},
-  {name:'돌과 구름', d:'돌 타일과 구름 타일이 함께 나와요.', c:r=>({stones:2+Math.round(2*r), clouds:6+Math.round(6*r), size:34+Math.round(6*r), layers:3})},
-  {name:'포장과 리본', d:'포장 타일과 리본 자물쇠가 함께 나와요.', c:r=>({wrap:3+Math.round(3*r), ribbons:3+Math.round(3*r), size:34+Math.round(6*r), layers:3})},
-  {name:'자물쇠 두 개', d:'색이 다른 열쇠와 자물쇠가 두 쌍 나와요.', c:r=>({keys:2, lockN:4+Math.round(3*r), size:36+Math.round(6*r), layers:3})},
-  {name:'큰 판', d:'타일이 아주 많은 큰 판이에요.', c:r=>({size:48+Math.round(12*r), layers:3, clouds:6})},
-  {name:'돌과 열쇠', d:'돌 타일 사이에서 열쇠를 찾아요.', c:r=>({stones:3+Math.round(2*r), keys:1, lockN:5, size:38+Math.round(6*r), layers:3})},
-  {name:'짙은 구름', d:'구름 타일이 훨씬 많아졌어요.', c:r=>({clouds:12+Math.round(8*r), size:40+Math.round(8*r), layers:3})},
-  {name:'두 번 포장', isNew:true, d:'두 번 싼 포장 타일은 왼쪽·오른쪽에 더해 바로 위아래 칸까지 비어야 고를 수 있어요.', c:r=>({wrap2:2+Math.round(2*r), wrap:2, size:36+Math.round(6*r), layers:3})},
-  {name:'리본과 자물쇠', d:'리본 자물쇠와 열쇠 자물쇠가 함께 나와요.', c:r=>({ribbons:4+Math.round(2*r), keys:1, lockN:5+Math.round(3*r), size:40+Math.round(6*r), layers:3})},
-  {name:'돌의 탑', d:'4층 탑에 돌 타일까지 박혀 있어요.', c:r=>({stones:3+Math.round(3*r), size:40+Math.round(8*r), layers:4})},
-  {name:'섞어 판 1', d:'지금까지 나온 방해 요소 중 세 가지가 섞여 나와요.', c:(r,L)=>mjMix(L,3,r)},
-  {name:'큰 판과 포장', d:'큰 판에 포장 타일이 많이 나와요.', c:r=>({wrap:6+Math.round(4*r), size:50+Math.round(10*r), layers:3})},
-  {name:'열쇠 사냥', d:'열쇠와 자물쇠 두 쌍에 구름까지 나와요.', c:r=>({keys:2, lockN:5+Math.round(3*r), clouds:8, size:44+Math.round(8*r), layers:3})},
+  {name:'돌 타일', isNew:true, d:'회색 돌 타일은 고를 수도 없앨 수도 없어요. 돌이 아닌 타일만 모두 짝지으면 성공이에요.', c:r=>({size:70+Math.round(6*r), layers:5, stones:2+Math.round(2*r), curtain:.22})},
+  {name:'리본 자물쇠', isNew:true, d:'리본으로 묶인 타일은 적힌 숫자만큼 다른 짝을 맞추면 풀려요. 커튼도 함께 나와요.', c:r=>({size:70+Math.round(6*r), layers:5, ribbons:4+Math.round(4*r), curtain:.22})},
+  {name:'큰 커튼', isNew:true, d:'커튼이 더 넓게 덮여 있어요. 황금 열쇠 타일을 빨리 찾아야 해요.', c:r=>({size:72+Math.round(6*r), layers:5, curtain:.34})},
+  {name:'높은 탑', d:'타일이 5층까지 촘촘히 쌓였어요.', c:r=>({size:72+Math.round(8*r), layers:5, curtain:.20})},
+  {name:'돌과 커튼', d:'돌 타일과 커튼이 함께 나와요.', c:r=>({size:74+Math.round(6*r), layers:5, stones:3+Math.round(2*r), curtain:.26})},
+  {name:'리본과 커튼', d:'리본 자물쇠와 커튼이 함께 나와요.', c:r=>({size:74+Math.round(6*r), layers:5, ribbons:5+Math.round(3*r), curtain:.26})},
+  {name:'겹겹이', d:'타일이 5층으로 아주 촘촘하게 겹쳐 있어요.', c:r=>({size:76+Math.round(8*r), layers:5, curtain:.24})},
+  {name:'큰 판', d:'타일이 아주 많은 큰 판이에요.', c:r=>({size:82+Math.round(4*r), layers:5, curtain:.26})},
+  {name:'돌과 리본', d:'돌 타일 사이에서 리본을 풀어요.', c:r=>({size:76+Math.round(6*r), layers:5, stones:3+Math.round(2*r), ribbons:4+Math.round(3*r), curtain:.24})},
+  {name:'짙은 커튼', d:'커튼이 아주 넓게 덮여 있어요.', c:r=>({size:78+Math.round(6*r), layers:5, curtain:.36})},
+  {name:'이중 잠금', d:'리본과 커튼이 함께 나와요.', c:r=>({size:78+Math.round(6*r), layers:5, ribbons:6+Math.round(3*r), curtain:.30})},
+  {name:'돌의 탑', d:'5층 탑에 돌 타일까지 박혀 있어요.', c:r=>({size:78+Math.round(6*r), layers:5, stones:4+Math.round(2*r), curtain:.26})},
+  {name:'섞어 판 1', d:'돌·리본·커튼 중 세 가지가 섞여 나와요.', c:(r,L)=>mjMix(L,3,r)},
+  {name:'큰 판과 커튼', d:'큰 판에 커튼이 넓게 덮여요.', c:r=>({size:84, layers:5, curtain:.32})},
+  {name:'열쇠 사냥', d:'넓은 커튼과 리본이 함께 나와요.', c:r=>({size:80+Math.round(4*r), layers:5, curtain:.34, ribbons:4})},
   {name:'섞어 판 2', d:'네 가지 방해 요소가 섞여 나와요.', c:(r,L)=>mjMix(L,4,r)},
-  {name:'별빛 마지막 장', d:'마지막 장이에요! 모든 방해 요소가 나올 수 있어요.', c:(r,L)=>Object.assign(mjMix(L,5,r),{size:52+Math.round(10*r), layers:4})},
+  {name:'큰 판의 탑', d:'아주 큰 판이 5층으로 쌓였어요.', c:r=>({size:84, layers:5, stones:2, ribbons:4, curtain:.30})},
+  {name:'별빛 마지막 장', d:'마지막 장이에요! 모든 방해 요소가 나올 수 있어요.', c:(r,L)=>Object.assign(mjMix(L,5,r),{size:86, layers:5, curtain:.32})},
 ];
 function mjMix(L,k,r){
-  const pool=[r=>({stones:3}), r=>({keys:1,lockN:5}), r=>({wrap:4}), r=>({clouds:10}), r=>({ribbons:4}), r=>({wrap2:2})];
+  const pool=[r=>({stones:3}), r=>({ribbons:5}), r=>({curtain:.32}), r=>({stones:2, ribbons:3}), r=>({ribbons:3, curtain:.28}), r=>({stones:2, curtain:.28})];
   let seed=L*104729; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-  const o={size:42+Math.round(10*r), layers:3};
+  const o={size:76+Math.round(6*r), layers:5, curtain:.22, stones:0, ribbons:0};
   [...pool.keys()].sort(()=>rnd()-.5).slice(0,Math.min(k,pool.length)).forEach(i=>Object.assign(o,pool[i](r)));
   return o;
 }
 const mjChapterOf = L => L>100 ? Math.min(MJ_CHAPTERS.length-1, Math.floor((L-101)/50)) : -1;
-function mjChapterName(from){ const c=mjChapterOf(from); if(c>=0) return MJ_CHAPTERS[c].name; return from>50?'구름·리본 자물쇠':''; }
-function mjCfg(L){ const ci=mjChapterOf(L), pos=(L-101)%50, r=Math.min(1,pos/45); const c=MJ_CHAPTERS[ci].c(r,L);
-  if(L%10===0){ c.size=(c.size||40)+4; ['stones','wrap','wrap2','clouds','ribbons','lockN'].forEach(k=>{if(c[k])c[k]+=1;}); }
-  c.size=Math.min(64, c.size||40); return c; }
-const MJ_CLEAR_COINS = 1;
+function mjChapterName(from){ const c=mjChapterOf(from); if(c>=0) return c%2===0?'돌·리본·커튼':'돌·리본·커튼'; return from>50?'돌·리본·커튼':''; }
+/* 단계별 난이도 사양: cols×rows 판, layers(겹침 층수), size(타일 수 목표), kinds(그림 종류 수), curtain(커튼 면적 비율), stones, ribbons */
+function mjBaseSpec(L){
+  if(L<=1) return {cols:4, rows:3, layers:2, size:16, kinds:6, curtain:0, stones:0, ribbons:0};
+  if(L<=2) return {cols:4, rows:4, layers:2, size:24, kinds:8, curtain:0, stones:0, ribbons:0};
+  if(L<=10){
+    const t=[32,34,36,40,42,44,46,50][L-3];
+    return {cols: L<=5?5:6, rows:5, layers: L<=8?3:4, size:t, kinds: L<=5?12:(L<=8?14:16), curtain:0, stones:0, ribbons:0};
+  }
+  if(L<=20){
+    const size=Math.min(66, 50+Math.floor((L-11)/2)*2+(L%10===0?4:0))&~1;
+    return {cols:6, rows:6, layers:4, size, kinds: L<16?16:18, curtain: L<16?0.20:0.24, stones:0, ribbons:0};
+  }
+  if(L<=30){
+    const size=Math.min(76, 60+Math.floor((L-21)/2)*2+(L%10===0?4:0))&~1;
+    return {cols:6, rows:6, layers: L<26?4:5, size, kinds:18, curtain: L<26?0.24:0.28, stones:0, ribbons:0};
+  }
+  const size=Math.min(86, 70+Math.floor((L-31)/4)*2+(L%10===0?4:0))&~1;
+  return {cols:6, rows:6, layers:5, size, kinds:18, curtain:Math.min(.30, 0.26+Math.floor((L-31)/20)*0.02), stones:0, ribbons:0};
+}
+function mjSpec(L){
+  L=Math.max(1, Math.min(MJ_LEVELS, L|0));
+  if(L<=100) return mjBaseSpec(L);
+  const ci=mjChapterOf(L), pos=(L-101)%50, r=Math.min(1,pos/45);
+  const c=Object.assign({cols:6, rows:6, layers:5, size:72, kinds:18, curtain:.22, stones:0, ribbons:0}, MJ_CHAPTERS[ci].c(r,L));
+  if(L%10===0){ c.size=Math.min(88, (c.size|0)+4); if(c.stones) c.stones+=1; if(c.ribbons) c.ribbons+=1; }
+  c.size=Math.min(88, Math.max(12, (c.size|0)&~1));
+  c.layers=Math.max(2, Math.min(5, c.layers||5));
+  c.kinds=Math.max(4, Math.min(18, c.kinds||18));
+  return c;
+}
+function mjCfg(L){ return mjSpec(L); }
 const MJ = (() => {
   /* 좌표 규칙:
-     - 타일 1개의 크기는 2×2 유닛 (x, y는 짝수 또는 반칸=1 오프셋).
-     - 같은 층(z)에서 두 타일은 |ox-tx| < 2 && |oy-ty| < 2 이면 겹침 → 배치에서 수학적으로 완전 금지!
-     - 위층 막힘: o.z > t.z 인 어떤 타일이라도 |ox-tx| < 2 && |oy-ty| < 2 이면 막힘.
-     - 옆 막힘:   o.z === t.z 이고 |oy-ty| < 2 이면서
-                  왼쪽(ox < tx && tx - ox <= 2.01) AND 오른쪽(ox > tx && ox - tx <= 2.01)이 모두 있으면 막힘.
-     - 자유 타일: !topBlocked && !(leftBlocked && rightBlocked). */
-  const TU = 2; // tile footprint width & height in coordinate units
+     - 타일 1개의 크기는 2×2 유닛. 같은 층(z)에서 겹침(|dx|<2 && |dy|<2)은 금지!
+     - 위층 막힘: o.z > t.z 인 어떤 타일이라도 |ox-tx| < 2 && |oy-ty| < 2 이면 아직 못 고름(파란 뒷면).
+     - 선택 규칙(트레이 2매치): 위에 덮인 타일만 없으면 좌우가 막혀 있어도 모두 고를 수 있어요.
+     - 커튼: curtain.lockIds 에 든 타일은 커튼이 열릴 때까지 고를 수 없어요. 황금 열쇠(king=-1) 2개를 짝지으면 열려요. */
+  const TU = 2;
+  const TRAY_MAX = 4;
+  const KEY = -1;
   let el=null, cv=null, ctx=null, dpr=1, raf=0, running=false;
-  let tiles=[], selId=null, hintIds=[], history=[], level=1, startTs=0, hintsUsed=0, ended=false;
-  let flyFX=[], sparks=[], shakeMap=new Map();
+  let tiles=[], tray=[], history=[], hintIds=[], level=1, startTs=0, hintsUsed=0, ended=false;
+  let curtain=null, curtainShake=0;
+  let sparks=[], floaters=[], shakeMap=new Map();
   let tileW=36, tileH=46, offX=0, offY=0, depthX=5, depthY=7, busy=false;
   let pressId=null, press=null;
-  let score=0, combo=0, maxCombo=0, prevMatches=null, floaters=[];
+  let score=0, iq=0, combo=0, maxCombo=0, prevHint=null;
+  let pendingSlot=-1, pendingUntil=0;
+  let slotEls=[], trayEl=null;
   const TILE_THEME_IDS=['dress','vita','fruit','gem'];
   const BOARD_THEME_IDS=['pastel','green','wood','navy'];
 
@@ -3456,152 +3522,201 @@ const MJ = (() => {
     pts.push(cand);
     return true;
   }
+  function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-  // 30 handcrafted, symmetric, strictly non-overlapping layered shapes (easy 1–10, mid 11–20, hard 21–30)
-  /* 101단계부터: 단계마다 정해진 무늬로 좌우 대칭 판을 만들어요 */
+  /* ---------- 빽빽한 겹침 판 생성 (1~5층) ---------- */
   function genLayout(L, cfg, salt){
-    let seed=(L*2654435761 + (salt||0)*97) % 2147483647 || 7; const rnd=()=>{seed=(seed*48271)%2147483647;return seed/2147483647;};
-    const target=cfg.size&~1, layers=cfg.layers||3;
-    const cols = target>=48 ? 6 : 5, rows = target>=40 ? 6 : 5;
-    const maxX=(cols-1)*2, pts=[];
-    const mir=x=>maxX-x, key=p=>p.join(',');
-    const has=new Set();
-    const addP=(x,y,z)=>{const c=[x,y,z];if(!addSafe(pts,c))return false;has.add(key(c));return true;};
-    // 1층: 대칭 무늬
-    const half=Math.ceil(cols/2), cells=[];
-    for(let j=0;j<rows;j++)for(let i=0;i<half;i++)cells.push([i*2,j*2]);
-    const dens=Math.min(.95, .62 + target/140);
-    for(const [x,y] of cells){ if(rnd()>dens) continue; const before=pts.length; if(addP(x,y,0) && mir(x)!==x && !addP(mir(x),y,0)) pts.length=before; }
-    // 위층: 아래 타일 위에 겹쳐 쌓기 (반 칸 어긋나게도)
+    let seed=(L*2654435761 + (salt||0)*97 + 13) % 2147483647 || 7; const rnd=()=>{seed=(seed*48271)%2147483647;return seed/2147483647;};
+    const cols=cfg.cols||6, rows=cfg.rows||6, layers=Math.max(1,cfg.layers||3), target=Math.max(8, cfg.size&~1);
+    const maxX=(cols-1)*2, maxY=(rows-1)*2, pts=[];
+    const addP=(x,y,z)=>{ if(x<0||x>maxX||y<0||y>maxY) return false; return addSafe(pts,[x,y,z]); };
+    const fracs = layers<=2 ? [0.68,0.32] : layers===3 ? [0.58,0.26,0.16] : layers===4 ? [0.50,0.27,0.14,0.09] : [0.46,0.27,0.14,0.08,0.05];
+    // 1층: 판을 빽빽하게 채우기
+    const baseWant = Math.min(cols*rows, Math.round(target*fracs[0]));
+    const cells=[]; for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) cells.push([i*2,j*2]);
+    for(let i=cells.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [cells[i],cells[j]]=[cells[j],cells[i]]; }
+    for(const [x,y] of cells){ if(pts.length>=baseWant) break; addP(x,y,0); }
+    // 2층 이상: 아래 타일 위에 반 칸~한 칸 어긋나게 겹쳐 쌓기
     for(let z=1; z<layers; z++){
       const below=pts.filter(p=>p[2]===z-1);
-      const cand=[];
-      for(const p of below){ if(p[0]>maxX/2) continue; cand.push([p[0],p[1]]); cand.push([p[0]+1,p[1]+1]); cand.push([p[0]+1,p[1]]); }
-      cand.sort(()=>rnd()-.5);
-      const want=Math.round(below.length*(z===1?.55:.5));
+      if(!below.length) break;
+      const want = z===layers-1 ? Math.max(0, target-pts.length) : Math.round(target*(fracs[z]||0.05));
+      const cand=[], seen=new Set();
+      const push=(x,y)=>{
+        if(x<0||x>maxX||y<0||y>maxY) return;
+        if(x+2>maxX+2 || y+2>maxY+2) return;
+        const k=x+','+y; if(seen.has(k)) return; seen.add(k);
+        if(!below.some(b=>Math.abs(b[0]-x)<TU && Math.abs(b[1]-y)<TU)) return;
+        if(pts.some(p=>p[2]===z && Math.abs(p[0]-x)<TU && Math.abs(p[1]-y)<TU)) return;
+        cand.push([x,y]);
+      };
+      for(const p of below){ push(p[0],p[1]); push(p[0]+1,p[1]+1); push(p[0]+1,p[1]-1); push(p[0]-1,p[1]+1); push(p[0]-1,p[1]-1); push(p[0]+1,p[1]); push(p[0]-1,p[1]); push(p[0],p[1]+1); push(p[0],p[1]-1); }
+      for(let i=cand.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [cand[i],cand[j]]=[cand[j],cand[i]]; }
       let added=0;
-      for(const [x,y] of cand){
-        if(added>=want) break;
-        const sup=below.some(b=>Math.abs(b[0]-x)<2&&Math.abs(b[1]-y)<2); if(!sup) continue;
-        const before=pts.length;
-        if(!addP(x,y,z)) continue;
-        if(mir(x)!==x){ if(!addP(mir(x),y,z)){ pts.length=before; continue; } added+=2; } else added++;
-      }
+      for(const [x,y] of cand){ if(added>=want) break; if(addP(x,y,z)) added++; }
     }
-    // 개수 맞추기: 위층부터 대칭으로 덜어 내요
-    const removeOne=()=>{ for(let z=layers-1;z>=0;z--){ const top=pts.filter(p=>p[2]===z); if(!top.length) continue;
-        const p=top[Math.floor(rnd()*top.length)]; const i=pts.indexOf(p); pts.splice(i,1);
-        if(p[0]!==mir(p[0])){ const j=pts.findIndex(q=>q[0]===mir(p[0])&&q[1]===p[1]&&q[2]===p[2]); if(j>=0) pts.splice(j,1); }
-        return true; } return false; };
-    while(pts.length>target && removeOne());
-    if(pts.length%2===1){ const c=pts.findIndex(p=>p[0]===mir(p[0])); if(c>=0) pts.splice(c,1); else pts.pop(); }
-    return pts;
-  }
-  function shapeCoords(L){
-    if(L>100) return genLayout(L, mjCfg(L), 0);
-    const tier = Math.floor((L-1)/10); // 0: easy (12–16), 1: mid (18–24), 2: hard (24–32)
-    const pat = (L-1) % 10;
-    const layouts = [
-      // 0: 클래식 하트 (base 12)
-      [[0,0,0],[2,0,0],[4,0,0],[6,0,0],[0,2,0],[2,2,0],[4,2,0],[6,2,0],[2,4,0],[4,4,0],[2,1,1],[4,1,1]],
-      // 1: 왕관 (base 14)
-      [[0,0,0],[2,0,0],[4,0,0],[6,0,0],[0,2,0],[2,2,0],[4,2,0],[6,2,0],[0,4,0],[2,4,0],[4,4,0],[6,4,0],[2,2,1],[4,2,1]],
-      // 2: 별 피라미드 (base 14) — 이전 중복 좌표 [3,2,2]×2 완전 제거!
-      [[0,2,0],[2,2,0],[4,2,0],[6,2,0],[2,0,0],[4,0,0],[2,4,0],[4,4,0],[2,1,1],[4,1,1],[2,3,1],[4,3,1],[2,2,2],[4,2,2]],
-      // 3: 나비 (base 14) — z=0 겹침 완전 제거!
-      [[0,0,0],[0,2,0],[0,4,0],[2,0,0],[2,2,0],[2,4,0],[4,0,0],[4,2,0],[4,4,0],[6,0,0],[6,2,0],[6,4,0],[1,2,1],[5,2,1]],
-      // 4: 마법의 성 (base 14)
-      [[0,0,0],[0,2,0],[0,4,0],[2,2,0],[2,4,0],[4,2,0],[4,4,0],[6,0,0],[6,2,0],[6,4,0],[0,2,1],[6,2,1],[2,3,1],[4,3,1]],
-      // 5: 다이아몬드 (base 12)
-      [[2,0,0],[4,0,0],[0,2,0],[2,2,0],[4,2,0],[6,2,0],[0,4,0],[2,4,0],[4,4,0],[6,4,0],[2,6,0],[4,6,0]],
-      // 6: 트윈 타워 (base 16)
-      [[0,0,0],[2,0,0],[0,2,0],[2,2,0],[0,4,0],[2,4,0],[4,0,0],[6,0,0],[4,2,0],[6,2,0],[4,4,0],[6,4,0],[1,1,1],[1,3,1],[5,1,1],[5,3,1]],
-      // 7: 리본 (base 14)
-      [[0,0,0],[0,2,0],[0,4,0],[2,2,0],[4,2,0],[6,0,0],[6,2,0],[6,4,0],[2,0,0],[4,0,0],[2,4,0],[4,4,0],[3,2,1],[3,2,2]],
-      // 8: 꽃봉오리 (base 14)
-      [[2,0,0],[4,0,0],[0,2,0],[2,2,0],[4,2,0],[6,2,0],[2,4,0],[4,4,0],[2,2,1],[4,2,1],[1,1,1],[5,1,1],[3,2,2],[3,0,1]],
-      // 9: 계단 아치 (base 16)
-      [[0,0,0],[2,0,0],[4,0,0],[6,0,0],[0,2,0],[2,2,0],[4,2,0],[6,2,0],[0,4,0],[6,4,0],[2,1,1],[4,1,1],[0,1,1],[6,1,1],[3,1,2],[3,3,0]]
-    ];
-    // Start with mathematically validated copy of base layout
-    let pts = [];
-    for(const c of layouts[pat]) addSafe(pts, [c[0], c[1], c[2]]);
-
-    // Symmetric expansion slots for extra challenge every 10 levels (all validated via addSafe!)
-    const symPairs = [
-      [[0,6,0],[6,6,0]], [[2,6,0],[4,6,0]],
-      [[0,0,1],[6,0,1]], [[0,4,1],[6,4,1]],
-      [[1,2,1],[5,2,1]], [[2,0,1],[4,0,1]], [[2,4,1],[4,4,1]],
-      [[0,2,1],[6,2,1]], [[1,3,1],[5,3,1]], [[1,1,1],[5,1,1]],
-      [[2,2,1],[4,2,1]], [[2,1,1],[4,1,1]], [[2,3,1],[4,3,1]],
-      [[2,2,2],[4,2,2]], [[1,2,2],[5,2,2]], [[3,0,1],[3,4,1]],
-      [[0,2,2],[6,2,2]], [[2,0,2],[4,0,2]], [[2,4,2],[4,4,2]],
-      [[3,1,2],[3,3,2]], [[3,1,1],[3,3,1]]
-    ];
-    const targetCount = L>30 ? Math.min(60, 26+Math.floor((L-31)/5)*2+(L%10===0?4:0)) : tier===0 ? (L<=3?12:14+(L>=7?2:0)) : (tier===1 ? 18+Math.floor((L-11)/3)*2 : 24+Math.floor((L-21)/2)*2);
-    for(const [a,b] of symPairs){
-      if(pts.length >= targetCount) break;
-      const before = pts.length;
-      if(addSafe(pts, a)){
-        if(!addSafe(pts, b)) pts.length = before; // add as symmetric pair only!
-      }
-    }
-    if(pts.length % 2 === 1) pts.pop();
+    // 목표보다 많으면 위층부터 덜어 내고, 홀수면 위층 타일 하나 더 정리
+    const dropTop=()=>{ let idx=-1, top=-1; for(let i=pts.length-1;i>=0;i--){ if(pts[i][2]>top){ top=pts[i][2]; idx=i; } } if(idx>=0) pts.splice(idx,1); };
+    while(pts.length>target) dropTop();
+    if(pts.length%2===1) dropTop();
     return pts;
   }
 
-  function isFree(t, list=tiles){
-    if(t.gone) return false;
-    let blockL=false, blockR=false;
+  /* ---------- 커튼 배치 (고레벨: 11단계부터) ---------- */
+  function placeCurtain(cfg){
+    curtain=null;
+    const frac=cfg.curtain||0;
+    if(!(frac>0) || !tiles.length) return;
+    const xs=tiles.map(t=>t.x), ys=tiles.map(t=>t.y);
+    const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+    const cols=Math.round((maxX-minX)/2)+1, rows=Math.round((maxY-minY)/2)+1;
+    let wCols=Math.max(2, Math.min(cols-1, Math.round(cols*0.42)));
+    let hRows=Math.max(2, Math.min(rows-1, Math.round(rows*frac/(wCols/cols))));
+    const c1=cols-1, c0=cols-wCols;
+    let r0=Math.max(0, Math.round((rows-hRows)*0.25)); let r1=Math.min(rows-1, r0+hRows-1);
+    const cx0=minX+c0*2, cx1=minX+(c1+1)*2, cy0=minY+r0*2, cy1=minY+(r1+1)*2;
+    const lockIds=new Set();
+    for(const t of tiles){ const tx=t.x+1, ty=t.y+1; if(tx>=cx0 && tx<=cx1 && ty>=cy0 && ty<=cy1) lockIds.add(t.id); }
+    curtain={open:false, roll:0, x0:cx0, x1:cx1, y0:cy0, y1:cy1, lockIds, cols:wCols, rows:hRows};
+  }
+
+  /* ---------- 선택·막힘 규칙 ---------- */
+  function isOpenIn(t, list){
     for(const o of list){
       if(o.gone || o.id===t.id) continue;
-      // 1) Top blocker: ANY higher layer (z > t.z) overlapping this tile's 2×2 footprint
       if(o.z > t.z && Math.abs(o.x - t.x) < TU && Math.abs(o.y - t.y) < TU) return false;
-      // 2) Side blockers on same layer (z === t.z) with vertical overlap
-      if(o.z === t.z && Math.abs(o.y - t.y) < TU){
-        const dx = o.x - t.x;
-        if(dx < 0 && -dx <= TU + 0.05) blockL = true;
-        if(dx > 0 &&  dx <= TU + 0.05) blockR = true;
-      }
     }
-    if(t.wrap){ if(blockL||blockR) return false;
-      if(t.wrap>=2){ for(const o of list){ if(o.gone||o.id===t.id||o.z!==t.z) continue; if(Math.abs(o.x-t.x)<TU && Math.abs(o.y-t.y)<=TU+0.05) return false; } } }
-    return !(blockL && blockR);
+    return true;
   }
-
-  const canPick = (t,list=tiles) => !t.stone && !t.klock && isFree(t,list) && !(t.lock>0);
-  function findPair(list=tiles, ignoreLocks=false){
-    const free = list.filter(t=>ignoreLocks?(!t.stone&&isFree(t,list)):canPick(t,list));
-    for(let i=0;i<free.length;i++){
-      for(let j=i+1;j<free.length;j++){
-        if(free[i].kind === free[j].kind) return [free[i].id, free[j].id];
-      }
-    }
+  function isOpen(t){ if(t.gone) return false; return isOpenIn(t, tiles); }
+  function isCurtainLocked(t){ return !!(curtain && !curtain.open && curtain.lockIds.has(t.id)); }
+  function canPick(t){
+    if(t.gone || t.stone) return false;
+    if(t.lock>0) return false;
+    if(isCurtainLocked(t)) return false;
+    return isOpen(t);
+  }
+  function blockReason(t){
+    if(t.gone) return null;
+    if(t.stone) return 'stone';
+    if(isCurtainLocked(t)) return 'curtain';
+    if(t.lock>0) return 'ribbon';
+    if(!isOpen(t)) return 'top';
     return null;
   }
-
-  /* 즉시 맞출 수 있는 자유 타일 짝의 개수 (HUD '맞출 짝' 표시용) */
-  function countMatches(list=tiles){
+  function trayHasKind(k){ return tray.some(e=>e.kind===k); }
+  function countMatches(){
     const cnt=new Map();
-    for(const t of list){ if(!canPick(t,list)) continue; const k=t.kind; cnt.set(k,(cnt.get(k)||0)+1); }
+    for(const t of tiles){ if(!canPick(t)) continue; cnt.set(t.kind,(cnt.get(t.kind)||0)+1); }
+    for(const e of tray){ cnt.set(e.kind,(cnt.get(e.kind)||0)+1); }
     let n=0; for(const v of cnt.values()) n+=Math.floor(v/2);
     return n;
   }
-  /* 막힌 구체적인 이유: top(위) / side(양옆) / updown(위아래 포장) / null */
-  function blockReason(t, list=tiles){
-    let bl=false, br=false, bu=false, bd=false;
-    for(const o of list){
-      if(o.gone||o.id===t.id) continue;
-      if(o.z>t.z && Math.abs(o.x-t.x)<TU && Math.abs(o.y-t.y)<TU) return 'top';
-      if(o.z===t.z && Math.abs(o.y-t.y)<TU){ const dx=o.x-t.x; if(dx<0 && -dx<=TU+0.05) bl=true; if(dx>0 && dx<=TU+0.05) br=true; }
-      if(t.wrap>=2 && o.z===t.z && Math.abs(o.x-t.x)<TU && Math.abs(o.y-t.y)<=TU+0.05){ if(o.y>t.y) bd=true; if(o.y<t.y) bu=true; }
+  /* 힌트: 트레이에 1개 올라가 있는 타일과 같은 그림이 보드에 열려 있으면 우선, 아니면 보드 위 열린 같은 그림 2개.
+     생성할 때 매긴 '풀이 순서(step)'가 가장 빠른 짝을 골라 힌트만 따라가도 막히지 않게 해요. */
+  function findHint(){
+    for(const e of tray){
+      const cs=tiles.filter(t=>canPick(t) && t.kind===e.kind);
+      if(cs.length){ cs.sort((a,b)=>(a.step||0)-(b.step||0)); return {ids:[cs[0].id], trayKind:e.kind}; }
     }
-    if(t.wrap){ if(bl||br) return 'side'; if(t.wrap>=2&&(bu||bd)) return 'updown'; return null; }
-    if(bl&&br) return 'side';
-    return null;
+    const free=tiles.filter(t=>canPick(t));
+    const byKind=new Map();
+    for(const t of free){ if(!byKind.has(t.kind)) byKind.set(t.kind,[]); byKind.get(t.kind).push(t); }
+    let best=null, bestStep=1e9;
+    for(const arr of byKind.values()){
+      if(arr.length<2) continue;
+      arr.sort((a,b)=>(a.step||0)-(b.step||0));
+      const st=Math.max(arr[0].step||0, arr[1].step||0);
+      if(st<bestStep){ bestStep=st; best=[arr[0].id, arr[1].id]; }
+    }
+    return best ? {ids:best, trayKind:null} : null;
   }
 
-  /* ---------- 콤보·점수 HUD ---------- */
+  /* ---------- 풀 수 있는 배치 생성 (역순 벗기기) ----------
+     boardTiles: 이번에 그림을 배정할 보드 타일(돌 제외)
+     trayKinds : 트레이에 남아 있는 타일들의 그림 (섞기 때 사용)
+     needKey   : 커튼이 닫혀 있어 황금 열쇠 짝(-1)을 이번 배정에 포함해야 하는지 */
+  function dealBoard(boardTiles, numTypes, trayKinds, needKey){
+    const sim = boardTiles.map(t=>({id:t.id, x:t.x, y:t.y, z:t.z, gone:false, lock:t.lock||0, cl: !!(curtain && curtain.lockIds.has(t.id)), kind:null, step:0}));
+    let open = !needKey, matches = 0, stepIdx = 0;
+    for(const k of trayKinds){
+      const free = sim.filter(t=>!t.gone && isOpenIn(t,sim) && t.lock<=matches && (open || !t.cl));
+      if(!free.length) return false;
+      const a = free[Math.floor(Math.random()*free.length)];
+      a.kind=k; a.step=stepIdx++; a.gone=true; matches++;
+      if(k<0) open=true;
+    }
+    if(!open){
+      const free = sim.filter(t=>!t.gone && isOpenIn(t,sim) && t.lock<=matches && !t.cl);
+      if(free.length<2) return false;
+      const i1=Math.floor(Math.random()*free.length); let i2=Math.floor(Math.random()*(free.length-1)); if(i2>=i1) i2++;
+      free[i1].kind=KEY; free[i2].kind=KEY; free[i1].step=free[i2].step=stepIdx++; free[i1].gone=true; free[i2].gone=true; matches++; open=true;
+    }
+    const rest = sim.filter(t=>!t.gone);
+    if(rest.length%2) return false;
+    const pairs = rest.length/2;
+    const pool=[]; for(let i=0;i<pairs;i++) pool.push(i % Math.max(2, numTypes|0));
+    shuffleArr(pool);
+    for(let s=0;s<pairs;s++){
+      const free = sim.filter(t=>!t.gone && isOpenIn(t,sim) && t.lock<=matches);
+      if(free.length<2) return false;
+      const i1=Math.floor(Math.random()*free.length); let i2=Math.floor(Math.random()*(free.length-1)); if(i2>=i1) i2++;
+      free[i1].kind=pool[s]; free[i2].kind=pool[s]; free[i1].step=free[i2].step=stepIdx++; free[i1].gone=true; free[i2].gone=true; matches++;
+    }
+    const byId=new Map(sim.map(o=>[o.id,o]));
+    for(const t of boardTiles){ const o=byId.get(t.id); t.kind=o.kind; t.step=o.step; }
+    return true;
+  }
+
+  /* ---------- 레벨 구성 ---------- */
+  function newTiles(coords){
+    return coords.map((p,i)=>({id:i+1, x:p[0], y:p[1], z:p[2], kind:0, step:0, gone:false, inTray:false, stone:false, lock:0, reveal:0, wasOpen:false}));
+  }
+  function buildLevel(L){
+    const cfg=mjSpec(L);
+    const numTypes=Math.max(4, Math.min(18, cfg.kinds|0));
+    for(let salt=0; salt<26; salt++){
+      tiles=newTiles(genLayout(L, cfg, salt));
+      placeCurtain(cfg);
+      if(cfg.stones){
+        // 돌은 아래에 다른 타일을 막지 않는(밑에 아무 타일도 없는) 자리에만 놓아요
+        const cand=shuffleArr(tiles.filter(t=> !tiles.some(o=>o.z<t.z && Math.abs(o.x-t.x)<TU && Math.abs(o.y-t.y)<TU)));
+        const ns=Math.min(cand.length, Math.max(0, cfg.stones|0));
+        cand.slice(0,ns).forEach(t=>{ t.stone=true; });
+      }
+      if(tiles.filter(t=>!t.stone).length%2===1){ const s=tiles.find(t=>t.stone); if(s) s.stone=false; }
+      if(cfg.ribbons){
+        const cand=shuffleArr(tiles.filter(t=>!t.stone && !isCurtainLocked(t)));
+        const n=Math.min(Math.max(0, cand.length-4), cfg.ribbons|0);
+        cand.slice(0,n).forEach((t,i)=>{ t.lock=2+(i%3); });
+      }
+      const boardTiles=tiles.filter(t=>!t.stone);
+      for(let a=0;a<12;a++){ if(dealBoard(boardTiles, numTypes, [], !!(curtain && !curtain.open))) return true; }
+    }
+    // 안전장치: 그래도 실패하면 장식 방해 요소를 걷어 내고 한 번 더
+    tiles.forEach(t=>{ t.stone=false; t.lock=0; });
+    if(curtain) curtain.open=true;
+    for(let a=0;a<12;a++){ if(dealBoard(tiles, numTypes, [], false)) return true; }
+    const flat=[]; for(let i=0;i<tiles.length/2;i++){ flat.push(i%numTypes, i%numTypes); }
+    tiles.forEach((t,i)=>{ t.kind=flat[i]??0; t.step=Math.floor(i/2); });
+    return false;
+  }
+
+  /* ---------- 트레이·연출 ---------- */
+  function snap(){
+    return {
+      tray: tray.map(e=>({id:e.id, kind:e.kind})),
+      st: tiles.map(t=>[t.gone?1:0, t.inTray?1:0, t.lock]),
+      score, iq, combo, maxCombo,
+      curOpen: curtain?!!curtain.open:false, curRoll: curtain?(curtain.roll||0):0
+    };
+  }
+  function restore(s){
+    tray=s.tray.map(e=>({id:e.id, kind:e.kind}));
+    tiles.forEach((t,i)=>{ const a=s.st[i]; if(!a) return; t.gone=!!a[0]; t.inTray=!!a[1]; t.lock=a[2]; });
+    score=s.score; iq=s.iq; combo=s.combo; maxCombo=s.maxCombo;
+    if(curtain){ curtain.open=s.curOpen; curtain.roll=s.curRoll; }
+  }
   function resetCombo(){
     if(!combo) return;
     combo=0;
@@ -3612,6 +3727,7 @@ const MJ = (() => {
     const cp=el.querySelector('#mjCombo'); if(cp) cp.textContent=combo;
     const pill=el.querySelector('#mjComboPill'); if(pill) pill.classList.toggle('hot', combo>=5);
     const sc=el.querySelector('#mjScore'); if(sc) sc.textContent=score.toLocaleString('ko-KR');
+    const iqEl=el.querySelector('#mjIQ'); if(iqEl) iqEl.textContent=iq;
   }
   function showComboBadge(comboN, gain){
     const b=el.querySelector('#mjComboBadge'); if(!b) return;
@@ -3624,63 +3740,229 @@ const MJ = (() => {
     floaters.push({x,y,text,col:col||'#ff5f9e',life:1});
     if(floaters.length>12) floaters.shift();
   }
-
-  // True Reverse-Peel Solvable Generator:
-  // Repeatedly pick 2 currently free outer tiles, assign them a matching symbol, remove virtually.
-  // Guarantees 100% solvable layout with zero deadlocked deals!
-  function dealSolvable(tileList, numTypes){
-    tileList = tileList.filter(t=>!t.stone);
-    const pairCount = tileList.length / 2;
-    const kindsPool = [];
-    for(let i=0;i<pairCount;i++) kindsPool.push(i % numTypes);
-    // Shuffle pair symbols
-    for(let i=kindsPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kindsPool[i],kindsPool[j]]=[kindsPool[j],kindsPool[i]];}
-
-    for(let attempt=0; attempt<60; attempt++){
-      const sim = tileList.map(t=>({id:t.id, x:t.x, y:t.y, z:t.z, gone:false, stone:t.stone, wrap:t.wrap}));
-      const extra = (typeof tiles!=='undefined'?tiles:[]).filter(o=>o.stone && !tileList.includes(o)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z,gone:false,stone:true}));
-      sim.push(...extra);
-      const assign = new Map(), stepOf = new Map();
-      let ok = true;
-      for(let step=0; step<pairCount; step++){
-        const free = sim.filter(t=>!t.stone && isFree(t, sim));
-        if(free.length < 2){ ok = false; break; }
-        // Random pair among currently free outer tiles
-        const i1 = Math.floor(Math.random()*free.length);
-        let i2 = Math.floor(Math.random()*(free.length-1));
-        if(i2 >= i1) i2++;
-        const a = free[i1], b = free[i2];
-        const k = kindsPool[step];
-        assign.set(a.id, k);
-        assign.set(b.id, k);
-        stepOf.set(a.id, step); stepOf.set(b.id, step);
-        a.gone = true; b.gone = true;
-      }
-      if(ok){
-        for(const t of tileList){ t.kind = assign.get(t.id); t.step = stepOf.get(t.id); }
-        return true;
-      }
+  function spawnSparks(cx,cy,n){
+    if(sparks.length>90) return;
+    const cols=['#ffd95e','#ff8fc2','#b9a0ff','#7cd6ff','#ffffff'];
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2, sp=1.8+Math.random()*4.2;
+      sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.2,r:2.5+Math.random()*3.5,life:1,col:cols[i%cols.length]});
     }
-    // Fallback (should never trigger on valid layouts)
-    const flat=[]; for(const k of kindsPool) flat.push(k,k);
-    tileList.forEach((t,i)=>{t.kind=flat[i];});
-    return false;
+  }
+  function shakeTray(){ if(!trayEl) return; trayEl.classList.remove('shake'); void trayEl.offsetWidth; trayEl.classList.add('shake'); }
+
+  function drawKeyArt(c2, w, h){
+    const s=Math.min(w,h);
+    c2.save();
+    const gold=c2.createLinearGradient(-s*.18,-s*.45,s*.2,s*.45);
+    gold.addColorStop(0,'#fff09a'); gold.addColorStop(.5,'#f7c23c'); gold.addColorStop(1,'#c98a12');
+    c2.strokeStyle='#8a5a08'; c2.lineJoin='round'; c2.lineCap='round';
+    const r=s*0.185, cy=-s*0.26, lw=Math.max(1.5, s*0.045);
+    // 손잡이 고리
+    c2.beginPath(); c2.arc(0,cy,r,0,Math.PI*2); c2.fillStyle=gold; c2.fill(); c2.lineWidth=lw; c2.stroke();
+    c2.beginPath(); c2.arc(0,cy,r*0.42,0,Math.PI*2); c2.fillStyle='#fff9e3'; c2.fill(); c2.lineWidth=Math.max(1,s*0.025); c2.strokeStyle='#c98a12'; c2.stroke();
+    // 기둥
+    c2.fillStyle=gold; c2.strokeStyle='#8a5a08'; c2.lineWidth=lw;
+    c2.beginPath(); c2.roundRect(-s*0.055, cy+r-s*0.02, s*0.11, s*0.62, s*0.03); c2.fill(); c2.stroke();
+    // 날개(이빨)
+    c2.beginPath(); c2.roundRect(s*0.045, cy+r+s*0.30, s*0.15, s*0.08, s*0.02); c2.fill(); c2.stroke();
+    c2.beginPath(); c2.roundRect(s*0.045, cy+r+s*0.47, s*0.115, s*0.08, s*0.02); c2.fill(); c2.stroke();
+    c2.restore();
   }
 
+  function drawSmallTile(c2, th, kind, w, h, pal){
+    const rad=Math.max(5, w*0.16);
+    c2.clearRect(0,0,w,h);
+    c2.fillStyle='rgba(50,25,8,.35)'; c2.beginPath(); c2.roundRect(2, 3, w-3, h-3, rad); c2.fill();
+    const g=c2.createLinearGradient(0,0,0,h); g.addColorStop(0,pal.face0); g.addColorStop(1,pal.face1);
+    c2.fillStyle=g; c2.strokeStyle=pal.border; c2.lineWidth=Math.max(1.2, w*0.04);
+    c2.beginPath(); c2.roundRect(1, 1, w-3.5, h-3.5, rad); c2.fill(); c2.stroke();
+    c2.strokeStyle=pal.inner; c2.lineWidth=1; c2.beginPath(); c2.roundRect(2.5,2.5,w-6.5,h-6.5,Math.max(3,rad-2)); c2.stroke();
+    c2.save(); c2.translate((w-1.5)/2, (h-1.5)/2);
+    if(kind===KEY) drawKeyArt(c2, w-5, h-5);
+    else drawMjTileSymbol(c2, th, kind, Math.min(w,h)*0.92, w*0.78, h*0.72);
+    c2.restore();
+  }
+
+  function renderTray(){
+    if(!el || !slotEls.length) return;
+    const now=performance.now();
+    const th=tileTheme(), pal=mjTilePalette(th,false,false,true);
+    slotEls.forEach((s,i)=>{
+      const e=tray[i];
+      const c2=s.querySelector('canvas').getContext('2d');
+      s.classList.toggle('on', !!e);
+      s.dataset.kind=e?String(e.kind):'';
+      c2.setTransform(1,0,0,1,0,0); c2.clearRect(0,0,86,100);
+      if(e){ c2.setTransform(2,0,0,2,0,0); drawSmallTile(c2, th, e.kind, 43, 50, pal); }
+      s.style.visibility=(i===pendingSlot) ? 'hidden' : '';
+      s.classList.toggle('hintSlot', !!e && hintIds.length===1 && tiles.some(t=>!t.gone && hintIds.includes(t.id) && t.kind===e.kind));
+    });
+    if(pendingSlot>=0){
+      const wait=Math.max(20, pendingUntil-now+15);
+      setTimeout(()=>{ if(pendingSlot>=0 && performance.now()>=pendingUntil){ pendingSlot=-1; renderTray(); } }, wait);
+    }
+  }
+
+  function flyTileToTray(rect, slot, kind){
+    const slotEl=slotEls[slot]||slotEls[Math.max(0,slotEls.length-1)];
+    if(!slotEl) return;
+    const sr=slotEl.getBoundingClientRect();
+    const w=Math.max(24, rect.w), h=Math.max(28, rect.h);
+    const dx=(sr.left+sr.width/2)-(rect.x+w/2), dy=(sr.top+sr.height/2)-(rect.y+h/2);
+    const sc=Math.max(0.5, Math.min(0.95, (sr.height*0.86)/h));
+    const d=document.createElement('canvas');
+    d.className='mjFly'; d.width=Math.round(w*2); d.height=Math.round(h*2);
+    d.style.cssText=`position:fixed;left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px;pointer-events:none;z-index:70;transition:transform .23s cubic-bezier(.35,.7,.35,1),opacity .23s;will-change:transform;`;
+    const c2=d.getContext('2d'); c2.setTransform(2,0,0,2,0,0);
+    drawSmallTile(c2, tileTheme(), kind, w, h, mjTilePalette(tileTheme(),false,false,true));
+    el.appendChild(d);
+    requestAnimationFrame(()=>{ d.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`; });
+    setTimeout(()=>{ try{ d.remove(); }catch(_){} }, 300);
+  }
+
+  /* ---------- 타일 탭 → 트레이 → 2매치 ---------- */
+  function tapTile(id){
+    const hit=tiles.find(t=>t.id===id && !t.gone);
+    if(!hit) return;
+    const why=blockReason(hit);
+    if(why){
+      shakeMap.set(hit.id,1.0);
+      resetCombo(); sfx.mjNo();
+      toast(why==='top' ? '위에 얹힌 타일이 있어요' : why==='curtain' ? '빨간 커튼에 가려져 있어요! 황금 열쇠 2개를 먼저 짝지어요' : why==='ribbon' ? `리본이 묶여 있어요. 짝을 ${hit.lock}번 더 맞추면 풀려요` : why==='stone' ? '돌 타일은 고를 수 없어요' : '지금은 고를 수 없어요');
+      return;
+    }
+    if(tray.length>=TRAY_MAX && !trayHasKind(hit.kind)){
+      resetCombo(); sfx.mjNo(); shakeTray();
+      toast('트레이가 꽉 찼어요! 되돌리기나 섞기를 써 보세요');
+      if(!findHint()) showStuckPanel();
+      return;
+    }
+    history.push(snap());
+    if(history.length>150) history.shift();
+    const fromRect=tileRect(hit), cvr=cv.getBoundingClientRect();
+    hit.gone=true; hit.inTray=true;
+    const slot=tray.length;
+    tray.push({id:hit.id, kind:hit.kind});
+    pendingSlot=slot; pendingUntil=performance.now()+200;
+    sfx.mjPick();
+    flyTileToTray({x:cvr.left+fromRect.x, y:cvr.top+fromRect.y, w:fromRect.w, h:fromRect.h}, slot, hit.kind);
+    hintIds=[];
+    // 같은 그림 2개 매치
+    let matchIdx=-1;
+    for(let i=0;i<tray.length-1;i++) if(tray[i].kind===hit.kind){ matchIdx=i; break; }
+    if(matchIdx>=0){
+      const a=tray[matchIdx];
+      tray.splice(tray.length-1,1); tray.splice(matchIdx,1);
+      const ta=tiles.find(t=>t.id===a.id), tb=hit;
+      if(ta) ta.inTray=false; if(tb) tb.inTray=false;
+      combo++; if(combo>maxCombo) maxCombo=combo;
+      const comboBonus=combo>=2 ? Math.min(400, 50*(combo-1)) : 0;
+      const gain=100+comboBonus;
+      const iqGain=10+Math.min(20, Math.max(0,(combo-1)*5));
+      score+=gain; iq+=iqGain;
+      let opened=0;
+      for(const t of tiles){ if(t.lock>0 && !t.gone){ t.lock--; if(!t.lock) opened++; } }
+      if(hit.kind===KEY && curtain && !curtain.open){ curtain.open=true; toast('황금 열쇠로 자물쇠가 열렸어요! 커튼이 걷혀요'); }
+      else if(opened) toast('리본이 풀렸어요!');
+      sfx.mjMatch(combo);
+      const W=cv.width/dpr, H=cv.height/dpr;
+      spawnSparks(W/2, Math.min(26,H*0.08), combo>=5?26:16);
+      addFloater(W/2, Math.min(34,H*0.12), `+${gain}  IQ+${iqGain}`, combo>=5?'#e8741a':'#d6337c');
+      if(combo>=2) showComboBadge(combo, gain);
+      pendingSlot=-1;
+      updateHud();
+      if(tiles.every(t=>t.gone||t.stone) && tray.length===0) win();
+    } else {
+      updateHud();
+      if(tray.length>=TRAY_MAX){
+        if(!findHint()){
+          sfx.mjNo(); toast('트레이가 꽉 찼어요! 되돌리기나 섞기를 써 보세요');
+          setTimeout(()=>{ if(!ended && tray.length>=TRAY_MAX && !findHint() && el.querySelector('#mjPanel').hidden) showStuckPanel(); }, 230);
+        } else {
+          toast('트레이가 꽉 찼어요! 같은 그림 타일을 눌러 짝을 맞춰요');
+        }
+      }
+    }
+  }
+
+  function undo(){
+    if(ended||busy||!history.length) return;
+    const s=history.pop();
+    restore(s);
+    hintIds=[]; pendingSlot=-1; sfx.tap();
+    updateHud();
+  }
+  function showStuckPanel(){
+    if(!el.querySelector('#mjPanel').hidden) return;
+    showPanel(`<h2>🧺 트레이가 꽉 찼어요!</h2>
+      <p>4칸이 모두 다른 그림으로 찼어요.<br>되돌리기로 마지막 타일을 보드에 돌려놓거나,<br>섞기로 다시 풀 수 있게 바꿔 보세요.</p>`,
+      [{label:'되돌리기', cls:'main', fn:undo}, {label:'섞기', fn:doShuffle}, {label:'다시 도전', fn:()=>startLevel(level)}, {label:'레벨 목록', fn:showMap}]);
+  }
+
+  /* ---------- 버튼 동작 ---------- */
+  function doShuffle(){
+    if(ended||busy) return;
+    resetCombo(); hidePanel(); history=[];
+    const alive=tiles.filter(t=>!t.gone && !t.stone);
+    if(!alive.length) return;
+    const numTypes=mjSpec(level).kinds|0;
+    const trayKinds=tray.map(e=>e.kind);
+    let ok=false;
+    for(let a=0;a<24;a++){ if(dealBoard(alive, numTypes, trayKinds, !!(curtain && !curtain.open))){ ok=true; break; } }
+    if(!ok){
+      // 그래도 안 되면 리본을 풀고 한 번 더
+      const locks=alive.filter(t=>t.lock>0).map(t=>[t,t.lock]); locks.forEach(([t])=>t.lock=0);
+      for(let a=0;a<24;a++){ if(dealBoard(alive, numTypes, trayKinds, !!(curtain && !curtain.open))){ ok=true; break; } }
+      if(!ok) locks.forEach(([t,v])=>{ t.lock=v; });
+    }
+    hintIds=[]; pendingSlot=-1; sfx.open(); updateHud();
+    toast(ok ? '풀 수 있게 타일을 다시 섞었어요!' : '지금은 섞을 수 없어요');
+  }
+
+  function updateHud(){
+    if(!el) return;
+    // 안전장치: 더 이상 고를 수 있는 힌트가 없는데 리본이 남아 있으면 풀어 줌
+    if(!ended && tray.length<TRAY_MAX && tiles.some(t=>!t.gone&&!t.stone&&t.lock>0) && !findHint()){
+      tiles.forEach(t=>{ if(t.lock>0&&!t.gone) t.lock=0; });
+      toast('리본이 모두 풀렸어요!');
+    }
+    const remBoard=tiles.filter(t=>!t.gone&&!t.stone).length;
+    el.querySelector('#mjPairs').textContent=Math.round((remBoard+tray.length)/2);
+    const mc=countMatches();
+    el.querySelector('#mjMatches').textContent=mc;
+    el.querySelector('#mjIQ').textContent=iq;
+    el.querySelector('#mjScore').textContent=score.toLocaleString('ko-KR');
+    el.querySelector('#mjCombo').textContent=combo;
+    el.querySelector('#mjUndo').disabled=!history.length||ended;
+    el.querySelector('#mjHint').disabled=ended;
+    el.querySelector('#mjShuffle').disabled=ended;
+    updateComboHud();
+    const h=findHint();
+    const none=!ended && remBoard>0 && !h;
+    el.querySelector('#mjShuffle').classList.toggle('alert', none);
+    const mp=el.querySelector('#mjMatchPill'); if(mp) mp.classList.toggle('warn', none);
+    const panelOpen=!el.querySelector('#mjPanel').hidden;
+    if(!ended && prevHint===true && !h && remBoard>0 && !panelOpen) toast(tray.length>=TRAY_MAX ? '트레이가 꽉 찼어요! 되돌리기나 섞기를 써 보세요' : '맞출 수 있는 짝이 없어요! 섞기를 눌러 주세요');
+    prevHint=!!h && remBoard>0;
+    renderTray();
+  }
+
+  /* ---------- 화면 구성 ---------- */
   function buildDom(){
-    el = document.createElement('div'); el.id='mj'; el.hidden=true;
+    el=document.createElement('div'); el.id='mj'; el.hidden=true;
     el.innerHTML=`
       <div class="mjTop">
-        <button class="pzIconBtn" id="mjMap" aria-label="레벨 목록">${ico('star')}</button>
+        <button class="mjRoundBtn" id="mjMap" aria-label="레벨 목록">${ico('left')}</button>
         <div class="pzTitle" id="mjTitle">별빛 마작</div>
         <div class="mjTopR">
-          <button class="pzIconBtn" id="mjTheme" aria-label="테마">🎨</button>
-          <button class="pzIconBtn" id="mjMute" aria-label="소리">${ico('sound')}</button>
-          <button class="pzIconBtn" id="mjClose" aria-label="닫기">✕</button>
+          <button class="mjRoundBtn" id="mjTheme" aria-label="테마">🎨</button>
+          <button class="mjRoundBtn" id="mjMute" aria-label="소리">${ico('sound')}</button>
+          <button class="mjRoundBtn" id="mjClose" aria-label="닫기">✕</button>
         </div>
       </div>
       <div class="mjHud">
         <div class="mjHudRow">
+          <span class="mjHudPill mjIQPill" id="mjIQPill">🧠 IQ: <b id="mjIQ">0</b></span>
           <span class="mjHudPill mjScorePill">${ico('star')} 점수 <b id="mjScore">0</b></span>
           <span class="mjHudPill mjMatchPill" id="mjMatchPill">${ico('target')} 맞출 짝 <b id="mjMatches">0</b></span>
           <span class="mjHudPill">${ico('gem')} 남은 짝 <b id="mjPairs">0</b></span>
@@ -3691,16 +3973,20 @@ const MJ = (() => {
           <span class="mjHudPill">${ico('coin')} +${MJ_CLEAR_COINS}</span>
         </div>
       </div>
+      <div class="mjTray" id="mjTray" aria-label="4칸 트레이">
+        ${[0,1,2,3].map(i=>`<div class="mjTraySlot" data-i="${i}"><canvas width="86" height="100"></canvas></div>`).join('')}
+      </div>
       <div class="mjBoardWrap" id="mjWrap"><canvas id="mjCanvas"></canvas><div class="mjComboBadge" id="mjComboBadge" aria-live="polite"></div></div>
       <div class="mjFoot">
-        <button class="mjBtn" id="mjHint">${ico('bulb')} 힌트</button>
-        <button class="mjBtn" id="mjUndo">${ico('reset')} 되돌리기</button>
-        <button class="mjBtn" id="mjShuffle">${ico('dice')} 섞기</button>
+        <button class="mjBtn" id="mjShuffle">${ico('dice')}<span>섞기</span></button>
+        <button class="mjBtn" id="mjHint">${ico('bulb')}<span>힌트</span></button>
+        <button class="mjBtn" id="mjUndo">${ico('reset')}<span>되돌리기</span></button>
       </div>
       <div class="pzPanel" id="mjPanel" hidden><div class="pzCard" id="mjCard"></div></div>
       <div class="pzPanel" id="mjThemePanel" hidden><div class="pzCard mjThemeCard" id="mjThemeCard"></div></div>`;
     document.body.appendChild(el);
-    cv = el.querySelector('#mjCanvas'); ctx = cv.getContext('2d');
+    cv=el.querySelector('#mjCanvas'); ctx=cv.getContext('2d');
+    trayEl=el.querySelector('#mjTray'); slotEls=[...el.querySelectorAll('.mjTraySlot')];
     el.querySelector('#mjClose').onclick=()=>{sfx.tap();close();};
     el.querySelector('#mjMap').onclick=()=>{sfx.tap();showMap();};
     el.querySelector('#mjTheme').onclick=()=>{sfx.tap();openThemePicker();};
@@ -3709,29 +3995,22 @@ const MJ = (() => {
     el.querySelector('#mjMute').onclick=()=>{S.sound=!S.sound;save();AUDIO.setEnabled();el.querySelector('#mjMute').style.opacity=S.sound?'1':'.45';if(S.sound)sfx.tap();};
     el.querySelector('#mjHint').onclick=()=>{
       if(ended||busy) return;
-      const pr = findPair();
-      if(pr){ hintIds=pr; hintsUsed++; sfx.tap(); }
-      else { sfx.no(); toast('섞기 버튼을 눌러 주세요!'); updateShuffleAlert(); }
-    };
-    el.querySelector('#mjUndo').onclick=()=>{
-      if(ended||busy||!history.length) return;
-      const rec = history.pop();
-      for(const t of tiles){
-        if(t.id===rec.a.id){ t.gone=false; t.kind=rec.a.kind; }
-        if(t.id===rec.b.id){ t.gone=false; t.kind=rec.b.kind; }
+      const h=findHint();
+      if(h){
+        hintIds=h.ids; hintsUsed++; sfx.tap();
+        toast(h.ids.length===1 ? '트레이에 있는 타일과 같은 그림이에요!' : '같은 그림 2개를 찾았어요!');
+        updateHud();
+      } else {
+        sfx.no(); toast(tray.length>=TRAY_MAX ? '트레이가 꽉 찼어요! 되돌리기나 섞기를 써 보세요' : '맞출 수 있는 짝이 없어요! 섞기를 눌러 주세요');
       }
-      if(rec.locks){ for(const [id,v] of rec.locks){ const t=tiles.find(x=>x.id===id); if(t) t.lock=v; } }
-      if(rec.klocks){ for(const [id,v] of rec.klocks){ const t=tiles.find(x=>x.id===id); if(t) t.klock=v; } }
-      if(typeof rec.gain==='number') score=Math.max(0,score-rec.gain);
-      combo=Math.max(0, rec.comboBefore|0);
-      selId=null; hintIds=[]; sfx.tap(); updateHud();
     };
+    el.querySelector('#mjUndo').onclick=()=>{ if(ended||busy||!history.length) return; undo(); };
     el.querySelector('#mjShuffle').onclick=()=>{ if(!ended&&!busy) doShuffle(); };
     cv.addEventListener('pointerdown', onDown);
     cv.addEventListener('pointerup', onUp);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
-    window.addEventListener('resize', ()=>{ if(running) layout(); });
+    window.addEventListener('resize', ()=>{ if(running){ layout(); } });
   }
 
   function showPanel(html,btns){
@@ -3747,179 +4026,84 @@ const MJ = (() => {
     const map=renderWindingMap(MJ_LEVELS, P2.max, P2.stars, L=>L%10===0, L=>startLevel(L), {key:'mj', reopen:showMap, chapterName:mjChapterName});
     const h=`<h2>${ico('star')} 별빛 마작</h2>
       <div class="walletPill"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>최고 ${P2.max}/${MJ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
-      <p style="margin:4px 0 6px;font-size:13px">밝게 빛나는 같은 그림 타일을 2개 골라요!<br>위나 양옆이 막힌 어두운 타일은 아직 못 골라요.<br><small>51단계부터 50단계마다 새 방해 요소가 나와요.</small></p>
+      <p style="margin:4px 0 6px;font-size:13px">위에 얹힌 타일이 없는 타일을 눌러 <b>4칸 트레이</b>에 담아요!<br>같은 그림 2개가 모이면 사라지고, 파란 뒷면 타일은 덮개를 치우면 열려요.<br><small>11단계부터 빨간 커튼, 101단계부터 50단계마다 새 방해 요소가 나와요.</small></p>
       ${map.html}`;
     showPanel(h,[{label:'게임 선택',fn:()=>{close();openGameMenu();}},{label:'닫기',fn:close}]);
     map.bind(el.querySelector('#mjCard'));
   }
 
   function startLevel(L){
-    level=L; hidePanel(); ended=false; busy=false; selId=null; hintIds=[]; history=[]; flyFX=[]; sparks=[]; shakeMap.clear(); press=null; pressId=null;
-    score=0; combo=0; maxCombo=0; prevMatches=null; floaters=[];
-    const coords = shapeCoords(L);
-    const numTypes = mjTypes(Math.min(L,100));
-    tiles = coords.map((p,i)=>({id:i+1, x:p[0], y:p[1], z:p[2], kind:0, gone:false, cloud:false, lock:0}));
-    if(L>100) setupHighMj(L, numTypes); else { dealSolvable(tiles, numTypes); setupMjObstacles(L); }
-    startTs = performance.now(); hintsUsed = 0;
-    el.querySelector('#mjTitle').textContent = `별빛 마작 · ${L}단계`;
-    applyTheme();
-    layout(); updateHud(); mjIntro(L);
-  }
-  /* 방해 요소 놓기: 구름 타일(열리기 전엔 그림이 안 보여요), 리본 자물쇠(짝을 몇 번 더 맞추면 풀려요) */
-  function setupMjObstacles(L){
-    const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-    if(L>=MJ_OBS_CLOUD){
-      const n=Math.min(16, 4+Math.floor((L-MJ_OBS_CLOUD)/5)*2+(L%10===0?2:0));
-      sh(tiles.filter(t=>!isFree(t))).slice(0,n).forEach(t=>t.cloud=true);
-    }
-    if(L>=MJ_OBS_LOCK){
-      let n=Math.min(8, 2+Math.floor((L-MJ_OBS_LOCK)/6)*2+(L%10===0?2:0));
-      // 처음부터 고를 짝이 하나도 없으면 안 되니까, 묶지 않은 타일로 짝이 남는 배치만 써요
-      for(let tries=0; tries<40 && n>0; tries++){
-        tiles.forEach(t=>t.lock=0);
-        sh(tiles.filter(t=>!t.cloud)).slice(0,n).forEach((t,i)=>t.lock=3+((i+L)%4));
-        if(findPair()) break;
-        if(tries%10===9) n-=2;
-        if(n<=0) tiles.forEach(t=>t.lock=0);
-      }
-    }
-  }
-  function setupHighMj(L, numTypes){
-    const cfg=mjCfg(L);
-    const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-    for(let salt=0; salt<12; salt++){
-      if(salt>0){ const coords=genLayout(L,cfg,salt); tiles=coords.map((p,i)=>({id:i+1,x:p[0],y:p[1],z:p[2],kind:0,gone:false,cloud:false,lock:0})); }
-      tiles.forEach(t=>{t.stone=false;t.wrap=0;t.klock=0;});
-      const maxZ=Math.max(...tiles.map(t=>t.z));
-      // 돌: 맨 위층이 아닌 곳에 짝수 개
-      let ns=(cfg.stones||0); if((tiles.length-ns)%2) ns++;
-      sh(tiles.filter(t=>t.z<maxZ||maxZ===0)).slice(0,ns).forEach(t=>t.stone=true);
-      if((tiles.filter(t=>!t.stone).length)%2){ const s=tiles.find(t=>t.stone); if(s) s.stone=false; }
-      const normal=()=>tiles.filter(t=>!t.stone&&!t.wrap);
-      sh(normal()).slice(0,cfg.wrap2||0).forEach(t=>t.wrap=2);
-      sh(normal()).slice(0,cfg.wrap||0).forEach(t=>t.wrap=1);
-      if(!dealSolvable(tiles, numTypes)){ if(salt===11){ tiles.forEach(t=>{t.wrap=0;}); dealSolvable(tiles,numTypes);} else continue; }
-      // 열쇠·자물쇠: 먼저 풀리는 짝을 열쇠로, 그 뒤에 풀리는 타일에 자물쇠
-      const pairs=tiles.filter(t=>!t.stone).length/2;
-      const used=new Set();
-      for(let kidx=1; kidx<=(cfg.keys||0); kidx++){
-        const ks=Math.max(0, Math.floor(pairs*(0.12+0.15*(kidx-1))) + Math.floor(Math.random()*2));
-        const kp=tiles.filter(t=>t.step===ks&&!t.stone);
-        if(kp.length!==2) continue;
-        kp.forEach(t=>{t.kind=-kidx; t.cloud=false; t.wrap=0;});
-        sh(tiles.filter(t=>!t.stone&&t.step>ks&&!used.has(t.id)&&t.kind>=0)).slice(0,cfg.lockN||4).forEach(t=>{t.klock=kidx; used.add(t.id);});
-      }
-      // 구름, 리본
-      if(cfg.clouds) sh(tiles.filter(t=>!t.stone&&!isFree(t)&&t.kind>=0)).slice(0,cfg.clouds).forEach(t=>t.cloud=true);
-      if(cfg.ribbons){ let n=cfg.ribbons; for(let tries=0;tries<30&&n>0;tries++){ tiles.forEach(t=>t.lock=0);
-          sh(tiles.filter(t=>!t.stone&&!t.cloud&&!t.klock&&t.kind>=0)).slice(0,n).forEach((t,i)=>t.lock=3+((i+L)%3));
-          if(findPair()) break; if(tries%10===9) n--; } if(n<=0) tiles.forEach(t=>t.lock=0); }
-      if(findPair()) return;
-    }
+    if(!el) buildDom();
+    level=Math.max(1, Math.min(MJ_LEVELS, L|0)); hidePanel(); ended=false; busy=false; hintIds=[]; history=[]; tray=[]; sparks=[]; floaters=[]; shakeMap.clear(); press=null; pressId=null; pendingSlot=-1;
+    score=0; iq=0; combo=0; maxCombo=0; prevHint=null; curtainShake=0;
+    buildLevel(level);
+    for(const t of tiles){ t.wasOpen=isOpen(t) && !isCurtainLocked(t); t.reveal=0; }
+    startTs=performance.now(); hintsUsed=0;
+    el.querySelector('#mjTitle').textContent=`별빛 마작 · ${level}단계`;
+    applyTheme(); layout(); updateHud(); mjIntro(level);
   }
   function mjIntro(L){
-    const ci=mjChapterOf(L);
-    if(ci>=0 && (L-101)%50===0){ const P2=prog(); P2.seen=P2.seen||[]; const C=MJ_CHAPTERS[ci], key='ch'+ci;
-      if(!P2.seen.includes(key)){ P2.seen.push(key); saveProg(); showPanel(`<h2>${C.isNew?'새 방해 요소':'더 어려워졌어요'}: ${C.name}</h2><p>${C.d}</p>`,[{label:'시작해요',cls:'main'}]); }
-      return; }
     const P2=prog(); P2.seen=P2.seen||[];
-    const info = L===MJ_OBS_CLOUD ? {k:'cloud',t:'새 방해 요소: 구름 타일',d:'구름에 가려진 타일은 그림이 안 보여요. 위와 옆이 열려서 고를 수 있게 되면 구름이 걷혀요.'}
-               : L===MJ_OBS_LOCK ? {k:'lock',t:'새 방해 요소: 리본 자물쇠',d:'리본으로 묶인 타일은 아직 못 골라요. 숫자만큼 다른 짝을 맞추면 리본이 풀려요.'} : null;
-    if(!info || P2.seen.includes(info.k)) return;
-    P2.seen.push(info.k); saveProg();
-    showPanel(`<h2>${info.t}</h2><p>${info.d}</p>`,[{label:'시작해요',cls:'main'}]);
+    const ci=mjChapterOf(L);
+    if(ci>=0 && (L-101)%50===0){
+      const C=MJ_CHAPTERS[ci], key='ch'+ci;
+      if(!P2.seen.includes(key)){ P2.seen.push(key); saveProg(); showPanel(`<h2>${C.isNew?'새 방해 요소':'더 어려워졌어요'}: ${C.name}</h2><p>${C.d}</p>`,[{label:'시작해요',cls:'main'}]); return; }
+    }
+    const tips=[];
+    if(L===1) tips.push({k:'tray', t:'4칸 트레이에 담아 2개 맞추기', d:'위에 얹힌 타일이 없는 타일을 누르면 위쪽 4칸 트레이로 쏙 담겨요.<br>트레이에 같은 그림 타일이 2개 모이면 반짝하며 사라져요!<br>파란 뒷면 타일은 위 타일을 치우면 앞면이 열려요.'});
+    if(L===11) tips.push({k:'curtain', t:'빨간 커튼과 황금 열쇠', d:'빨간 커튼에 가려진 타일은 고를 수 없어요.<br>보드에 있는 황금 열쇠 타일 2개를 짝지으면 자물쇠가 열리고 커튼이 걷혀요!'});
+    for(const tip of tips){
+      if(!P2.seen.includes(tip.k)){ P2.seen.push(tip.k); saveProg(); showPanel(`<h2>${tip.t}</h2><p>${tip.d}</p>`,[{label:'시작해요',cls:'main'}]); return; }
+    }
   }
 
-  function doShuffle(){
-    tiles.forEach(t=>{t.klock=0;});
-    resetCombo();
-    const alive = tiles.filter(t=>!t.gone && !t.stone);
-    if(alive.length < 2) return;
-    const numTypes = mjTypes(Math.min(level,100));
-    if(!dealSolvable(alive, numTypes)){
-      // 남은 타일이 겹쳐서 더 풀 수 없으면, 맨 위에 한 줄씩 펼쳐 놓아요
-      const topZ=Math.max(0,...tiles.filter(t=>t.stone).map(t=>t.z+1)), perRow=Math.min(5,Math.max(2,Math.ceil(Math.sqrt(alive.length))));
-      const minX=Math.min(...tiles.map(t=>t.x)), minY=Math.min(...tiles.map(t=>t.y));
-      alive.forEach((t,i)=>{t.x=minX+(i%perRow)*TU; t.y=minY+Math.floor(i/perRow)*TU; t.z=topZ; t.wrap=0; t.lock=0; t.cloud=false;});
-      dealSolvable(alive, numTypes); layout();
-      selId=null; hintIds=[]; sfx.open(); updateHud(); toast('남은 타일을 펼쳐서 다시 섞었어요!'); return;
-    }
-    selId=null; hintIds=[]; sfx.open(); updateHud();
-    toast('풀 수 있게 타일을 다시 섞었어요!');
-  }
-
-  function updateShuffleAlert(){
-    const btn=el.querySelector('#mjShuffle');
-    const alive=tiles.filter(t=>!t.gone);
-    const none = !ended && alive.some(t=>!t.stone) && countMatches()===0;
-    btn.classList.toggle('alert', none);
-    const mp=el.querySelector('#mjMatchPill');
-    if(mp) mp.classList.toggle('warn', none);
-  }
-
-  function updateHud(){
-    for(const t of tiles){ if(t.cloud && !t.gone && isFree(t)) t.cloud=false; }
-    if(!ended && tiles.some(t=>!t.gone&&t.lock>0) && !findPair() && findPair(tiles,true)){
-      tiles.forEach(t=>t.lock=0); toast('리본이 모두 풀렸어요!');
-    }
-    if(!ended && tiles.some(t=>!t.gone&&t.klock) && !findPair()){
-      const keysLeft=tiles.some(t=>!t.gone&&t.kind<0&&isFree(t));
-      if(!keysLeft){ tiles.forEach(t=>t.klock=0); toast('자물쇠가 모두 열렸어요!'); }
-    }
-    const rem = tiles.filter(t=>!t.gone&&!t.stone).length / 2;
-    el.querySelector('#mjPairs').textContent = rem;
-    const mc = countMatches();
-    el.querySelector('#mjMatches').textContent = mc;
-    if(!ended && prevMatches!==null && prevMatches>0 && mc===0 && tiles.some(t=>!t.gone&&!t.stone)){
-      toast('맞출 수 있는 짝이 없어요! 섞기를 눌러 주세요');
-    }
-    prevMatches = mc;
-    el.querySelector('#mjUndo').disabled = !history.length || ended;
-    updateComboHud();
-    updateShuffleAlert();
-  }
-
+  /* ---------- 좌표·히트 ---------- */
   function layout(){
-    dpr = Math.min(3, window.devicePixelRatio||1);
-    const wrap = el.querySelector('#mjWrap').getBoundingClientRect();
-    const W = Math.max(260, wrap.width||window.innerWidth-20);
-    const H = Math.max(240, wrap.height||window.innerHeight*.58);
-    cv.style.width = W+'px'; cv.style.height = H+'px';
-    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    dpr=Math.min(3, window.devicePixelRatio||1);
+    const wrap=el.querySelector('#mjWrap').getBoundingClientRect();
+    const W=Math.max(260, wrap.width||window.innerWidth-20);
+    const H=Math.max(220, wrap.height||window.innerHeight*.5);
+    cv.style.width=W+'px'; cv.style.height=H+'px';
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
     if(!tiles.length) return;
     let minX=99,maxX=-99,minY=99,maxY=-99,maxZ=0;
     for(const t of tiles){minX=Math.min(minX,t.x);maxX=Math.max(maxX,t.x);minY=Math.min(minY,t.y);maxY=Math.max(maxY,t.y);maxZ=Math.max(maxZ,t.z);}
-    const spanX = (maxX-minX)/TU + 1.38;
-    const spanY = (maxY-minY)/TU + 1.48;
-    tileW = Math.floor(Math.min((W-22)/spanX, (H-30)/(spanY*1.24), 72));
-    tileH = Math.round(tileW * 1.24);
-    depthX = Math.max(4, Math.round(tileW * 0.11));
-    depthY = Math.max(5, Math.round(tileH * 0.11));
-    const boardW = ((maxX-minX)/TU + 1) * tileW;
-    const boardH = ((maxY-minY)/TU + 1) * tileH;
-    offX = Math.round((W - boardW)/2 - minX/TU * tileW + maxZ*depthX*0.28);
-    offY = Math.round((H - boardH)/2 - minY/TU * tileH + maxZ*depthY*0.42);
+    const spanX=(maxX-minX)/TU + 1.38;
+    const spanY=(maxY-minY)/TU + 1.48;
+    tileW=Math.floor(Math.min((W-20)/spanX, (H-26)/(spanY*1.24), 72));
+    tileH=Math.round(tileW*1.24);
+    depthX=Math.max(4, Math.round(tileW*0.11));
+    depthY=Math.max(5, Math.round(tileH*0.11));
+    const boardW=((maxX-minX)/TU + 1)*tileW;
+    const boardH=((maxY-minY)/TU + 1)*tileH;
+    offX=Math.round((W-boardW)/2 - minX/TU*tileW + maxZ*depthX*0.28);
+    offY=Math.round((H-boardH)/2 - minY/TU*tileH + maxZ*depthY*0.42 + 3);
   }
-
   function tileRect(t){
-    const x = offX + (t.x/TU) * tileW - t.z * depthX * 0.72;
-    const y = offY + (t.y/TU) * tileH - t.z * depthY * 0.92;
-    const lift = (selId===t.id) ? -6 : (hintIds.includes(t.id) ? -3 : 0);
-    return {x, y: y+lift, w:tileW*0.96, h:tileH*0.96};
+    const x=offX + (t.x/TU)*tileW - t.z*depthX*0.72;
+    const y=offY + (t.y/TU)*tileH - t.z*depthY*0.92;
+    const lift=hintIds.includes(t.id) ? -3 : 0;
+    return {x, y:y+lift, w:tileW*0.96, h:tileH*0.96};
   }
-  /* 윗면(x~x+w, y~y+h)에 입체 두께(오른쪽 depthX*0.55, 아래쪽 depthY*0.75)까지 더한 히트 영역 */
   function hitBox(t){
     const r=tileRect(t);
     return {x:r.x-1, y:r.y-1, w:r.w+depthX*0.55+2, h:r.h+depthY*0.75+2};
   }
-  /* 그려지는 순서의 역순(위층 z 우선 → 아래쪽 y → 오른쪽 x)으로 검사 */
   function hitTest(px,py){
-    const sorted = tiles.filter(t=>!t.gone).sort((a,b)=>(b.z-a.z)||(b.y-a.y)||(b.x-a.x));
-    for(const t of sorted){
-      const rc = hitBox(t);
-      if(px>=rc.x && px<=rc.x+rc.w && py>=rc.y && py<=rc.y+rc.h) return t;
-    }
+    const sorted=tiles.filter(t=>!t.gone && !isCurtainLocked(t)).sort((a,b)=>(b.z-a.z)||(b.y-a.y)||(b.x-a.x));
+    for(const t of sorted){ const rc=hitBox(t); if(px>=rc.x && px<=rc.x+rc.w && py>=rc.y && py<=rc.y+rc.h) return t; }
     return null;
+  }
+  function curtainRectPx(){
+    if(!curtain) return null;
+    const x=offX + (curtain.x0/TU)*tileW, y=offY + (curtain.y0/TU)*tileH;
+    const w=(curtain.x1-curtain.x0)/TU*tileW, h=(curtain.y1-curtain.y0)/TU*tileH;
+    return {x:x-4, y:y-4, w:w+8, h:h+8};
+  }
+  function inCurtain(px,py){
+    const r=curtainRectPx(); if(!r || !curtain || curtain.open) return false;
+    const hv=r.h*(1-(curtain.roll||0));
+    return px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+hv;
   }
   function onDown(e){
     if(ended||busy) return;
@@ -3927,8 +4111,8 @@ const MJ = (() => {
     const r=cv.getBoundingClientRect();
     const px=e.clientX-r.left, py=e.clientY-r.top;
     const hit=hitTest(px,py);
-    pressId = hit ? hit.id : null;
-    press = {id:pressId, cx:e.clientX, cy:e.clientY, px, py};
+    pressId=hit ? hit.id : null;
+    press={id:pressId, cx:e.clientX, cy:e.clientY, px, py};
     try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   }
   function onUp(e){
@@ -3938,93 +4122,221 @@ const MJ = (() => {
     const cx=(e&&typeof e.clientX==='number')?e.clientX:p.cx, cy=(e&&typeof e.clientY==='number')?e.clientY:p.cy;
     const moved=Math.hypot(cx-p.cx, cy-p.cy);
     const r=cv.getBoundingClientRect();
-    const cur=hitTest(cx-r.left, cy-r.top);
-    if(!p.id){ if(moved<=18 && !cur) selId=null; return; }   // 빈칸을 누르고 손가락이 거의 움직이지 않았을 때만 선택 해제
+    const px=cx-r.left, py=cy-r.top;
+    const cur=hitTest(px,py);
+    if(!p.id){
+      if(moved<=18 && !cur && inCurtain(px,py)){ curtainShake=1; resetCombo(); sfx.mjNo(); toast('빨간 커튼에 가려져 있어요! 황금 열쇠 2개를 짝지어 열어요'); }
+      return;
+    }
     const same=!!(cur && cur.id===p.id);
-    if(!same && moved>18) return;                            // 손가락이 크게 벗어나면 취소
-    if(cur && cur.id!==p.id) return;                         // 다른 타일 위에서 떼면 취소
-    selectTile(p.id);
+    if(!same && moved>18) return;
+    if(cur && cur.id!==p.id) return;
+    tapTile(p.id);
   }
   function onCancel(){ press=null; pressId=null; }
-  function selectTile(id){
-    const hit=tiles.find(t=>t.id===id && !t.gone);
-    if(!hit){ selId=null; return; }
-    if(!isFree(hit)){
-      shakeMap.set(hit.id, 1.0);
-      resetCombo(); sfx.mjNo();
-      const why=blockReason(hit);
-      toast(why==='top' ? '위가 막혀 있어요' : why==='side' ? '양옆이 막혀 있어요' : why==='updown' ? '위아래가 막혀 있어요' : '지금은 고를 수 없어요');
-      return;
+
+  /* ---------- 그리기 ---------- */
+  function drawBackTile(x,y,w,h,rad){
+    // 3D 파란 옆면
+    ctx.fillStyle='#1b3084'; ctx.beginPath(); ctx.roundRect(x+depthX*0.42, y+depthY*0.58, w, h, rad); ctx.fill();
+    ctx.fillStyle='#2947b6'; ctx.beginPath(); ctx.roundRect(x+depthX*0.18, y+depthY*0.26, w, h, rad); ctx.fill();
+    const g=ctx.createLinearGradient(x,y,x+w,y+h);
+    g.addColorStop(0,'#507df2'); g.addColorStop(.5,'#3a62dc'); g.addColorStop(1,'#2b4dbe');
+    ctx.fillStyle=g; ctx.strokeStyle='#8fb0ff'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.roundRect(x,y,w,h,rad); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle='rgba(205,222,255,.6)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.roundRect(x+2.5,y+2.5,w-5,h-5,Math.max(4,rad-2)); ctx.stroke();
+    // 구름 무늬
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x+2.5,y+2.5,w-5,h-5,Math.max(4,rad-2)); ctx.clip();
+    ctx.strokeStyle='rgba(190,212,255,.8)'; ctx.fillStyle='rgba(190,212,255,.6)'; ctx.lineWidth=Math.max(1.4,w*0.036); ctx.lineCap='round';
+    const u=w/44;
+    const cloud=(cx,cy,s)=>{
+      ctx.beginPath(); ctx.arc(cx-s*0.52,cy,s*0.42,Math.PI*0.1,Math.PI*1.35); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx,cy-s*0.1,s*0.5,Math.PI*0.95,Math.PI*2.25); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx+s*0.56,cy+s*0.08,s*0.36,Math.PI*1.5,Math.PI*2.95); ctx.stroke();
+    };
+    cloud(x+w*0.28, y+h*0.32, 11*u);
+    ctx.beginPath(); ctx.arc(x+w*0.28, y+h*0.32, 2.6*u, 0, Math.PI*2); ctx.fill();
+    cloud(x+w*0.7, y+h*0.7, 9.5*u);
+    ctx.beginPath(); ctx.arc(x+w*0.78, y+h*0.24, 2*u, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x+w*0.22, y+h*0.78, 1.8*u, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRibbon(x,y,w,h){
+    ctx.save(); ctx.translate(x+w/2, y+h/2);
+    ctx.strokeStyle='rgba(255,120,175,.9)'; ctx.lineWidth=Math.max(4,w*0.13); ctx.lineCap='butt';
+    ctx.beginPath(); ctx.moveTo(-w/2+2,0); ctx.lineTo(w/2-2,0); ctx.moveTo(0,-h/2+2); ctx.lineTo(0,h/2-2); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(-w/2+2,-w*0.04); ctx.lineTo(w/2-2,-w*0.04); ctx.stroke();
+    ctx.restore();
+  }
+  function drawLockBadge(x,y,w,h,n){
+    ctx.save(); ctx.translate(x+w*0.5, y+h*0.43);
+    const br=Math.max(9,w*0.2);
+    ctx.fillStyle='#ff5f9e'; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,0,br,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`${Math.round(br*1.25)}px Jua,-apple-system,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(n),0,br*0.06);
+    ctx.restore();
+  }
+
+  function drawTile(t, now){
+    const rc=tileRect(t), hinted=hintIds.includes(t.id), pressed=(pressId===t.id)&&!ended&&!busy;
+    let sx=0;
+    if(shakeMap.has(t.id)){
+      const s=shakeMap.get(t.id)-0.12;
+      if(s<=0) shakeMap.delete(t.id);
+      else { shakeMap.set(t.id,s); sx=Math.sin(s*24)*4*s; }
     }
-    if(hit.stone){ shakeMap.set(hit.id,1.0); resetCombo(); sfx.mjNo(); toast('돌 타일은 고를 수 없어요'); return; }
-    if(hit.klock){ shakeMap.set(hit.id,1.0); resetCombo(); sfx.mjNo(); toast('같은 색 열쇠 두 개를 먼저 짝지어요'); return; }
-    if(hit.lock>0){
-      shakeMap.set(hit.id, 1.0); resetCombo(); sfx.mjNo();
-      toast(`리본이 묶여 있어요. 짝을 ${hit.lock}번 더 맞추면 풀려요`);
-      return;
-    }
-    if(selId === hit.id){ selId=null; sfx.mjPick(); return; }
-    if(selId === null){ selId=hit.id; sfx.mjPick(); return; }
-    const prev = tiles.find(t=>t.id===selId);
-    if(prev && !prev.gone && prev.kind === hit.kind){
-      const r1=tileRect(prev), r2=tileRect(hit);
-      const comboBefore=combo;
-      combo++;
-      if(combo>maxCombo) maxCombo=combo;
-      const comboBonus = combo>=2 ? Math.min(400, 50*(combo-1)) : 0;
-      const gain = 100 + comboBonus;
-      score += gain;
-      history.push({a:{id:prev.id,kind:prev.kind}, b:{id:hit.id,kind:hit.kind}, locks:tiles.filter(t=>t.lock>0).map(t=>[t.id,t.lock]), klocks:tiles.filter(t=>t.klock).map(t=>[t.id,t.klock]), gain, comboBefore});
-      if(prev.kind<0){ const kid=-prev.kind; let n=0; tiles.forEach(t=>{if(t.klock===kid){t.klock=0;n++;}}); if(n) toast('자물쇠가 열렸어요!'); }
-      prev.gone = true; hit.gone = true;
-      let opened=0; for(const t of tiles){ if(t.lock>0 && !t.gone){ t.lock--; if(!t.lock) opened++; } }
-      if(opened){ toast('리본이 풀렸어요!'); }
-      selId=null; hintIds=[];
-      sfx.mjMatch(combo);
-      const W=cv.width/dpr, H=cv.height/dpr;
-      flyFX.push({x:r1.x+r1.w/2,y:r1.y+r1.h/2,tx:W/2,ty:H/2,kind:prev.kind,t:0});
-      flyFX.push({x:r2.x+r2.w/2,y:r2.y+r2.h/2,tx:W/2,ty:H/2,kind:hit.kind,t:0});
-      spawnSparks(W/2,H/2, combo>=5?26:16);
-      addFloater(W/2, H*0.42, `+${gain}`, combo>=5?'#e8741a':'#d6337c');
-      if(combo>=2) showComboBadge(combo, gain);
-      updateHud();
-      if(tiles.every(t=>t.gone||t.stone)) win();
+    const psc=pressed?0.955:1, w=rc.w*psc, h=rc.h*psc;
+    const x=rc.x+sx+(rc.w-w)/2, y=rc.y+(rc.h-h)/2+(pressed?Math.max(1.5,depthY*0.34):0), rad=Math.max(6, w*0.18);
+    const th=tileTheme();
+    const covered=!isOpen(t) || isCurtainLocked(t);
+    const rev=t.reveal||0;
+    ctx.save();
+    ctx.fillStyle=covered ? 'rgba(8,20,66,.5)' : 'rgba(55,38,86,.26)';
+    ctx.beginPath(); ctx.roundRect(x+depthX*0.65, y+depthY*0.95, w, h, rad); ctx.fill();
+    if(covered){
+      drawBackTile(x,y,w,h,rad);
     } else {
-      // Snappy direct switch to the newly tapped free tile
-      selId = hit.id; sfx.mjPick();
+      const pal=mjTilePalette(th, false, hinted, true);
+      ctx.fillStyle=pal.sideBack; ctx.beginPath(); ctx.roundRect(x+depthX*0.42, y+depthY*0.58, w, h, rad); ctx.fill();
+      ctx.fillStyle=pal.sideFront; ctx.beginPath(); ctx.roundRect(x+depthX*0.18, y+depthY*0.26, w, h, rad); ctx.fill();
+      const g=ctx.createLinearGradient(x,y,x,y+h);
+      g.addColorStop(0,pal.face0); g.addColorStop(1,pal.face1);
+      ctx.fillStyle=g; ctx.strokeStyle=pal.border; ctx.lineWidth=hinted?2.8:1.5;
+      ctx.beginPath(); ctx.roundRect(x,y,w,h,rad); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle=pal.inner; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.roundRect(x+2,y+2,w-4,h-4,Math.max(4,rad-2)); ctx.stroke();
+      const pop=rev>0 ? 1+0.10*Math.sin(rev*Math.PI) : 1;
+      ctx.save(); ctx.translate(x+w/2, y+h/2); ctx.scale(pop,pop);
+      if(t.stone){
+        const sg=ctx.createLinearGradient(0,-h/2,0,h/2); sg.addColorStop(0,'#d9d6df'); sg.addColorStop(1,'#a9a4b5');
+        ctx.fillStyle=sg; ctx.beginPath(); ctx.roundRect(-w/2+2,-h/2+2,w-4,h-4,Math.max(4,rad-2)); ctx.fill();
+        ctx.fillStyle='rgba(110,100,130,.35)';
+        for(const [px,py,pr] of [[-.18,-.2,.12],[.16,-.05,.09],[-.05,.22,.1],[.2,.25,.06]]){ ctx.beginPath(); ctx.arc(px*w,py*h,pr*w,0,Math.PI*2); ctx.fill(); }
+      } else if(t.kind===KEY){
+        drawKeyArt(ctx, w, h);
+      } else {
+        drawMjTileSymbol(ctx, th, t.kind, Math.min(w,h)*0.94, w-4, h-4);
+      }
+      ctx.restore();
+      if(rev>0){ ctx.strokeStyle=`rgba(255,255,255,${(rev*0.8).toFixed(2)})`; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect(x-1,y-1,w+2,h+2,rad+1); ctx.stroke(); }
+      if(t.lock>0){ drawRibbon(x,y,w,h); drawLockBadge(x,y,w,h,t.lock); }
     }
+    if(hinted){
+      const p=0.45+0.4*Math.sin(now*0.008);
+      ctx.strokeStyle=`rgba(255,190,45,${p.toFixed(2)})`; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.roundRect(x-1,y-1,w+2,h+2,rad+1); ctx.stroke();
+    }
+    ctx.restore();
   }
 
-  function spawnSparks(cx,cy,n){
-    if(sparks.length>90) return;
-    const cols=['#ffd95e','#ff8fc2','#b9a0ff','#7cd6ff','#ffffff'];
-    for(let i=0;i<n;i++){
-      const a=Math.random()*Math.PI*2, sp=1.8+Math.random()*4.2;
-      sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.2,r:2.5+Math.random()*3.5,life:1,col:cols[i%cols.length]});
+  /* ---------- 커튼 + 황금 사슬 자물쇠 ---------- */
+  function drawRod(x,y,w,h){
+    const g=ctx.createLinearGradient(0,y,0,y+h);
+    g.addColorStop(0,'#f7dc8a'); g.addColorStop(.45,'#d9a13a'); g.addColorStop(1,'#8f5d12');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(x,y,w,h,h/2); ctx.fill();
+    ctx.strokeStyle='rgba(90,50,5,.55)'; ctx.lineWidth=1.2; ctx.stroke();
+    ctx.fillStyle='rgba(255,250,220,.5)'; ctx.beginPath(); ctx.roundRect(x+4,y+1.4,w-8,Math.max(1.5,h*0.22),h*0.11); ctx.fill();
+  }
+  function drawChain(cx,y0,y1){
+    ctx.save();
+    let k=0;
+    for(let y=y0; y<=y1; y+=9.5, k++){
+      const odd=k%2===1;
+      ctx.beginPath();
+      if(odd) ctx.ellipse(cx,y,3.2,5.2,0,0,Math.PI*2); else ctx.ellipse(cx,y,5.2,4.0,0,0,Math.PI*2);
+      ctx.strokeStyle='#8a5a10'; ctx.lineWidth=3.2; ctx.stroke();
+      ctx.strokeStyle='#ffd95a'; ctx.lineWidth=1.7; ctx.stroke();
     }
+    ctx.restore();
+  }
+  function drawPadlock(cx,cy){
+    ctx.save(); ctx.translate(cx,cy);
+    const gold=ctx.createLinearGradient(-15,-18,15,18);
+    gold.addColorStop(0,'#ffe98c'); gold.addColorStop(.5,'#f2bd3a'); gold.addColorStop(1,'#b97d12');
+    ctx.strokeStyle='#8a5a10'; ctx.lineWidth=6.5; ctx.beginPath(); ctx.arc(0,-12,9,Math.PI,0); ctx.stroke();
+    ctx.strokeStyle='#f7cf55'; ctx.lineWidth=3.2; ctx.beginPath(); ctx.arc(0,-12,9,Math.PI,0); ctx.stroke();
+    ctx.fillStyle=gold; ctx.strokeStyle='#8a5a10'; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.roundRect(-15,-7,30,26,6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.42)'; ctx.beginPath(); ctx.roundRect(-11,-4,22,5,2.5); ctx.fill();
+    ctx.fillStyle='#6b4308'; ctx.beginPath(); ctx.arc(0,4,3.6,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-1.8,4,3.6,9,1.5); ctx.fill();
+    ctx.restore();
+  }
+  function drawCurtain(now){
+    if(!curtain) return;
+    const roll=curtain.roll||0;
+    if(roll>=1) return;
+    const r=curtainRectPx();
+    let sx=0;
+    if(curtainShake>0){ sx=Math.sin(curtainShake*42)*5*curtainShake; curtainShake=Math.max(0, curtainShake-0.045); }
+    const x=r.x+sx, w=r.w, top=r.y, fullH=r.h;
+    const hv=fullH*(1-roll);
+    if(hv<3) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x-14, top-16, w+28, hv+30); ctx.clip();
+    ctx.fillStyle='rgba(40,5,5,.35)'; ctx.beginPath(); ctx.roundRect(x+3, top+5, w, hv, 7); ctx.fill();
+    const g=ctx.createLinearGradient(x,0,x+w,0);
+    g.addColorStop(0,'#9c1319'); g.addColorStop(.12,'#d6272f'); g.addColorStop(.24,'#b51a21'); g.addColorStop(.38,'#e2343a'); g.addColorStop(.52,'#bc1e24'); g.addColorStop(.68,'#dd2f35'); g.addColorStop(.84,'#ab191f'); g.addColorStop(1,'#8e1017');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(x, top, w, hv, 5); ctx.fill();
+    ctx.strokeStyle='rgba(90,8,12,.32)'; ctx.lineWidth=2;
+    for(let i=1;i<7;i++){ const px=x+w*i/7; ctx.beginPath(); ctx.moveTo(px, top+5); ctx.lineTo(px, top+hv-2); ctx.stroke(); }
+    ctx.strokeStyle='rgba(255,130,130,.22)'; ctx.lineWidth=1.4;
+    for(let i=1;i<7;i++){ const px=x+w*(i-0.5)/7; ctx.beginPath(); ctx.moveTo(px, top+5); ctx.lineTo(px, top+hv-2); ctx.stroke(); }
+    ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x+3, top+3); ctx.lineTo(x+w-3, top+3); ctx.stroke();
+    drawRod(x-8, top-7, w+16, 12);
+    drawRod(x-8, top+hv-5, w+16, 11);
+    if(!curtain.open){
+      const cx=x+w/2, chainTop=top+3, lockY=top+hv-46;
+      drawChain(cx, chainTop, lockY);
+      drawPadlock(cx, lockY+13);
+    }
+    ctx.restore();
   }
 
-  function win(){
-    ended=true; sfx.fan();
+  function loop(now){
+    if(!running) return;
+    raf=requestAnimationFrame(loop);
     const W=cv.width/dpr, H=cv.height/dpr;
-    for(let k=0;k<4;k++) spawnSparks(W*(0.2+k*0.2), H*(0.28+Math.random()*0.25), 18);
-    const sec = Math.floor((performance.now()-startTs)/1000);
-    const stars = hintsUsed===0 && sec<=Math.round(60+tiles.length*2.8) ? 3 : (hintsUsed<=2 ? 2 : 1);
-    const P2=prog();
-    P2.stars[level]=Math.max(P2.stars[level]|0, stars);
-    if(level>=P2.max && level<MJ_LEVELS) P2.max=level+1;
-    awardGame(MJ_CLEAR_COINS,0); saveProg();
-    setTimeout(()=>{
-      const mm=Math.floor(sec/60), ss=String(sec%60).padStart(2,'0');
-      showPanel(`<h2>${ico('party')} 레벨 ${level} 성공!</h2>
-        <div class="pzStars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}">⭐</span>`).join('')}</div>
-        <p>걸린 시간 <b>${mm}:${ss}</b> · 힌트 ${hintsUsed}번</p>
-        <p>점수 <b>${score.toLocaleString('ko-KR')}</b> · 최고 콤보 <b>${maxCombo}</b></p>
-        <div class="reward">${ico('coin')} +${MJ_CLEAR_COINS}</div>`,
-        [...(level<MJ_LEVELS?[{label:`다음 레벨 ${level+1}`,cls:'main',fn:()=>startLevel(level+1)}]:[]),
-         {label:`${ico('reset')} 다시 하기`,fn:()=>startLevel(level)},
-         {label:'레벨 목록',fn:showMap}]);
-    }, 650);
+    ctx.save(); ctx.scale(dpr,dpr);
+    ctx.clearRect(0,0,W,H);
+    if(!ended && startTs){
+      const sec=Math.floor((now-startTs)/1000);
+      el.querySelector('#mjTime').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+    }
+    if(curtain && curtain.open && curtain.roll<1) curtain.roll=Math.min(1, curtain.roll+0.022);
+    for(const t of tiles){
+      if(t.gone) continue;
+      const op=isOpen(t) && !isCurtainLocked(t);
+      if(op && !t.wasOpen) t.reveal=1;
+      t.wasOpen=op;
+      if(t.reveal>0) t.reveal=Math.max(0, t.reveal-0.06);
+    }
+    const sorted=tiles.filter(t=>!t.gone).sort((a,b)=>(a.z-b.z)||(a.y-b.y)||(a.x-b.x));
+    for(const t of sorted) drawTile(t, now);
+    drawCurtain(now);
+
+    for(let i=floaters.length-1;i>=0;i--){
+      const f=floaters[i]; f.life-=0.022; f.y-=0.55;
+      if(f.life<=0){ floaters.splice(i,1); continue; }
+      ctx.save(); ctx.globalAlpha=Math.min(1,f.life*1.6);
+      ctx.font=`900 ${Math.round(Math.max(18,tileW*0.44))}px Jua,-apple-system,sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.92)';
+      ctx.strokeText(f.text,f.x,f.y); ctx.fillStyle=f.col; ctx.fillText(f.text,f.x,f.y);
+      ctx.restore();
+    }
+    for(let i=sparks.length-1;i>=0;i--){
+      const p=sparks[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.08; p.life-=0.025;
+      if(p.life<=0){ sparks.splice(i,1); continue; }
+      ctx.save(); ctx.globalAlpha=p.life; ctx.fillStyle=p.col;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
   /* ---------- 테마 선택 (타일 디자인 4종 · 보드 배경 4종) ---------- */
@@ -4042,6 +4354,7 @@ const MJ = (() => {
   function setTileTheme(id){
     if(!TILE_THEME_IDS.includes(id)) return;
     prog().tileTheme=id; save();
+    if(el) renderTray();
   }
   function setBoardTheme(id){
     if(!BOARD_THEME_IDS.includes(id)) return;
@@ -4065,141 +4378,29 @@ const MJ = (() => {
     panel.hidden=false;
   }
 
-  function drawTile(t, now){
-    const rc=tileRect(t), free=isFree(t)&&!t.stone&&!t.klock, sel=selId===t.id, hinted=hintIds.includes(t.id), pressed=(pressId===t.id)&&!ended&&!busy;
-    let sx=0;
-    if(shakeMap.has(t.id)){
-      const s=shakeMap.get(t.id)-0.12;
-      if(s<=0) shakeMap.delete(t.id);
-      else { shakeMap.set(t.id,s); sx=Math.sin(s*24)*4*s; }
-    }
-    /* 누르고 있는 동안 살짝 줄어들며 아래로 눌린 시각 피드백 */
-    const psc=pressed?0.955:1, w=rc.w*psc, h=rc.h*psc;
-    const x=rc.x+sx+(rc.w-w)/2, y=rc.y+(rc.h-h)/2+(pressed?Math.max(1.5,depthY*0.34):0), rad=Math.max(6, w*0.18);
-
-    const th=tileTheme();
-    const pal=mjTilePalette(th, sel, hinted, free);
-    ctx.save();
-    ctx.fillStyle = pal.shadow;
-    ctx.beginPath(); ctx.roundRect(x+depthX*0.65, y+depthY*0.95, w, h, rad); ctx.fill();
-
-    ctx.fillStyle = pal.sideBack;
-    ctx.beginPath(); ctx.roundRect(x+depthX*0.42, y+depthY*0.58, w, h, rad); ctx.fill();
-    ctx.fillStyle = pal.sideFront;
-    ctx.beginPath(); ctx.roundRect(x+depthX*0.18, y+depthY*0.26, w, h, rad); ctx.fill();
-
-    const g = ctx.createLinearGradient(x,y,x,y+h);
-    g.addColorStop(0,pal.face0); g.addColorStop(1,pal.face1);
-    ctx.fillStyle = g;
-    ctx.strokeStyle = pal.border;
-    ctx.lineWidth = sel || hinted ? 2.8 : 1.5;
-    ctx.beginPath(); ctx.roundRect(x,y,w,h,rad); ctx.fill(); ctx.stroke();
-
-    ctx.strokeStyle = pal.inner; ctx.lineWidth=1.2;
-    ctx.beginPath(); ctx.roundRect(x+2,y+2,w-4,h-4,Math.max(4,rad-2)); ctx.stroke();
-
-    ctx.save(); ctx.translate(x+w/2, y+h/2);
-    if(t.stone){
-      const sg=ctx.createLinearGradient(0,-h/2,0,h/2); sg.addColorStop(0,'#d9d6df'); sg.addColorStop(1,'#a9a4b5');
-      ctx.fillStyle=sg; ctx.beginPath(); ctx.roundRect(-w/2+2,-h/2+2,w-4,h-4,Math.max(4,rad-2)); ctx.fill();
-      ctx.fillStyle='rgba(110,100,130,.35)';
-      for(const [px,py,pr] of [[-.18,-.2,.12],[.16,-.05,.09],[-.05,.22,.1],[.2,.25,.06]]){ctx.beginPath();ctx.arc(px*w,py*h,pr*w,0,Math.PI*2);ctx.fill();}
-    } else if(t.kind<0 && !t.cloud){
-      const kc=t.kind===-1?['#ffd34d','#c78a00']:['#8fd8ff','#2f86d6'];
-      ctx.strokeStyle=kc[1]; ctx.fillStyle=kc[0]; ctx.lineWidth=Math.max(2,w*0.05);
-      const s=Math.min(w,h)*0.3;
-      ctx.beginPath(); ctx.arc(-s*0.45,-s*0.35,s*0.45,0,Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(-s*0.45,-s*0.35,s*0.18,0,Math.PI*2); ctx.fillStyle='#fffdf5'; ctx.fill();
-      ctx.fillStyle=kc[0]; ctx.beginPath(); ctx.roundRect(-s*0.1,-s*0.45,s*1.2,s*0.22,3); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.rect(s*0.65,-s*0.25,s*0.16,s*0.3); ctx.rect(s*0.35,-s*0.25,s*0.16,s*0.22); ctx.fill(); ctx.stroke();
-    } else if(t.cloud){
-      const cg=ctx.createLinearGradient(0,-h/2,0,h/2); cg.addColorStop(0,'#eef3ff'); cg.addColorStop(1,'#d5ddf5');
-      ctx.fillStyle=cg; ctx.beginPath(); ctx.roundRect(-w/2+3,-h/2+3,w-6,h-6,Math.max(4,rad-3)); ctx.fill();
-      const cr=Math.min(w,h)*0.17; ctx.fillStyle='#ffffff';
-      ctx.beginPath(); ctx.arc(-cr*1.05,cr*0.25,cr*0.85,0,Math.PI*2); ctx.arc(0,-cr*0.25,cr*1.1,0,Math.PI*2); ctx.arc(cr*1.1,cr*0.25,cr*0.85,0,Math.PI*2); ctx.rect(-cr*1.05,cr*0.25,cr*2.15,cr*0.85); ctx.fill();
-      ctx.fillStyle='rgba(150,160,215,.35)'; ctx.beginPath(); ctx.arc(-cr*0.2,cr*0.05,cr*0.28,0,Math.PI*2); ctx.arc(cr*0.55,cr*0.35,cr*0.2,0,Math.PI*2); ctx.fill();
-    } else {
-      if(!free) ctx.globalAlpha = pal.symAlpha;
-      drawMjTileSymbol(ctx, th, t.kind, Math.min(w,h)*0.94, w-4, h-4);
-    }
-    ctx.restore();
-    if(t.wrap && !t.stone){
-      ctx.save(); ctx.translate(x+w/2, y+h/2);
-      ctx.fillStyle='rgba(255,236,246,.55)'; ctx.beginPath(); ctx.roundRect(-w/2+2,-h/2+2,w-4,h-4,Math.max(4,rad-2)); ctx.fill();
-      ctx.fillStyle=t.wrap>=2?'rgba(130,110,230,.85)':'rgba(255,140,190,.85)';
-      ctx.fillRect(-w/2+2,-h/2+2,w*0.14,h-4); ctx.fillRect(w/2-2-w*0.14,-h/2+2,w*0.14,h-4);
-      if(t.wrap>=2){ ctx.fillRect(-w/2+2,-h/2+2,w-4,h*0.1); ctx.fillRect(-w/2+2,h/2-2-h*0.1,w-4,h*0.1); }
-      ctx.restore();
-    }
-    if(t.klock){
-      ctx.save(); ctx.translate(x+w*0.78, y+h*0.2);
-      const kc=t.klock===1?['#ffd34d','#c78a00']:['#8fd8ff','#2f86d6'], s=Math.max(9,w*0.17);
-      ctx.strokeStyle=kc[1]; ctx.lineWidth=Math.max(2,s*0.28); ctx.beginPath(); ctx.arc(0,-s*0.35,s*0.55,Math.PI,0); ctx.stroke();
-      ctx.fillStyle=kc[0]; ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.roundRect(-s*0.8,-s*0.35,s*1.6,s*1.25,3); ctx.fill(); ctx.stroke();
-      ctx.fillStyle=kc[1]; ctx.beginPath(); ctx.arc(0,s*0.2,s*0.2,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-    }
-    if(t.lock>0){
-      ctx.save(); ctx.translate(x+w/2, y+h/2);
-      ctx.strokeStyle='rgba(255,120,175,.9)'; ctx.lineWidth=Math.max(4,w*0.13); ctx.lineCap='butt';
-      ctx.beginPath(); ctx.moveTo(-w/2+2,0); ctx.lineTo(w/2-2,0); ctx.moveTo(0,-h/2+2); ctx.lineTo(0,h/2-2); ctx.stroke();
-      ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=1.2;
-      ctx.beginPath(); ctx.moveTo(-w/2+2,-w*0.04); ctx.lineTo(w/2-2,-w*0.04); ctx.stroke();
-      const br=Math.max(9,w*0.2);
-      ctx.fillStyle='#ff5f9e'; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(0,0,br,0,Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle='#fff'; ctx.font=`${Math.round(br*1.25)}px Jua,-apple-system,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(String(t.lock),0,br*0.06);
-      ctx.restore();
-    }
-
-    if(hinted){
-      const p=0.45+0.4*Math.sin(now*0.008);
-      ctx.strokeStyle=`rgba(255,190,45,${p.toFixed(2)})`; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.roundRect(x-1,y-1,w+2,h+2,rad+1); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function loop(now){
-    if(!running) return;
-    raf = requestAnimationFrame(loop);
+  function win(){
+    ended=true; updateHud(); sfx.fan();
     const W=cv.width/dpr, H=cv.height/dpr;
-    ctx.save(); ctx.scale(dpr,dpr);
-    ctx.clearRect(0,0,W,H);
-    if(!ended && startTs){
-      const sec=Math.floor((now-startTs)/1000);
-      el.querySelector('#mjTime').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-    }
-    const sorted = tiles.filter(t=>!t.gone).sort((a,b)=>(a.z-b.z)||(a.y-b.y)||(a.x-b.x));
-    for(const t of sorted) drawTile(t, now);
-
-    for(let i=flyFX.length-1;i>=0;i--){
-      const f=flyFX[i]; f.t+=0.055;
-      if(f.t>=1){ flyFX.splice(i,1); continue; }
-      const e=1-Math.pow(1-f.t,3);
-      const x=f.x+(f.tx-f.x)*e, y=f.y+(f.ty-f.y)*e, sc=1-f.t*0.5;
-      ctx.save(); ctx.globalAlpha=1-f.t*0.8; ctx.translate(x,y); ctx.scale(sc,sc);
-      if(f.kind>=0) drawMjTileSymbol(ctx, tileTheme(), f.kind, tileW*0.9);
-      ctx.restore();
-    }
-    for(let i=floaters.length-1;i>=0;i--){
-      const f=floaters[i]; f.life-=0.022; f.y-=0.55;
-      if(f.life<=0){ floaters.splice(i,1); continue; }
-      ctx.save(); ctx.globalAlpha=Math.min(1,f.life*1.6);
-      ctx.font=`900 ${Math.round(Math.max(18,tileW*0.46))}px Jua,-apple-system,sans-serif`;
-      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.92)';
-      ctx.strokeText(f.text,f.x,f.y); ctx.fillStyle=f.col; ctx.fillText(f.text,f.x,f.y);
-      ctx.restore();
-    }
-    for(let i=sparks.length-1;i>=0;i--){
-      const p=sparks[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.08; p.life-=0.025;
-      if(p.life<=0){ sparks.splice(i,1); continue; }
-      ctx.save(); ctx.globalAlpha=p.life; ctx.fillStyle=p.col;
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-    }
-    ctx.restore();
+    for(let k=0;k<4;k++) spawnSparks(W*(0.2+k*0.2), H*(0.28+Math.random()*0.25), 18);
+    const sec=Math.floor((performance.now()-startTs)/1000);
+    const stars=hintsUsed===0 && sec<=Math.round(90+tiles.length*2.6) ? 3 : (hintsUsed<=2 ? 2 : 1);
+    const P2=prog();
+    P2.stars[level]=Math.max(P2.stars[level]|0, stars);
+    if(level>=P2.max && level<MJ_LEVELS) P2.max=level+1;
+    awardGame(MJ_CLEAR_COINS,0); saveProg();
+    const wonLevel=level;
+    setTimeout(()=>{
+      if(!ended || level!==wonLevel) return;
+      const mm=Math.floor(sec/60), ss=String(sec%60).padStart(2,'0');
+      showPanel(`<h2>${ico('party')} 레벨 ${level} 성공!</h2>
+        <div class="pzStars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}">⭐</span>`).join('')}</div>
+        <p>걸린 시간 <b>${mm}:${ss}</b> · 힌트 ${hintsUsed}번</p>
+        <p>IQ <b>${iq}</b> · 점수 <b>${score.toLocaleString('ko-KR')}</b> · 최고 콤보 <b>${maxCombo}</b></p>
+        <div class="reward">${ico('coin')} +${MJ_CLEAR_COINS}</div>`,
+        [...(level<MJ_LEVELS?[{label:`다음 레벨 ${level+1}`,cls:'main',fn:()=>startLevel(level+1)}]:[]),
+         {label:`${ico('reset')} 다시 하기`,fn:()=>startLevel(level)},
+         {label:'레벨 목록',fn:showMap}]);
+    }, 650);
   }
 
   function open(directLevel){
@@ -4219,7 +4420,8 @@ const MJ = (() => {
     AUDIO.setBgm('dress');
     renderWallet();
   }
-  return {open, close, startLevel, showMap, prog, openThemePicker, setTileTheme, setBoardTheme, _test:{canPick, cfg:mjCfg, rect:tileRect, hitBox, hitTest, get selId(){return selId;}, get pressId(){return pressId;}, get ended(){return ended;}, doShuffle, get tiles(){return tiles;}, get level(){return level;}, shapeCoords, dealSolvable, findPair, isFree, TU, countMatches, blockReason, get score(){return score;}, get combo(){return combo;}, get maxCombo(){return maxCombo;}, get sfxLog(){return AUDIO._mjLog;}, tileTheme, boardTheme, updateHud}};
+  return {open, close, startLevel, showMap, prog, openThemePicker, setTileTheme, setBoardTheme,
+    _test:{ canPick, isOpen, isCurtainLocked, blockReason, cfg:mjSpec, spec:mjSpec, rect:tileRect, hitBox, hitTest, get pressId(){return pressId;}, get ended(){return ended;}, doShuffle, undo, tapTile, get tiles(){return tiles;}, get tray(){return tray;}, get level(){return level;}, get score(){return score;}, get iq(){return iq;}, get combo(){return combo;}, get maxCombo(){return maxCombo;}, get sfxLog(){return AUDIO._mjLog;}, get curtain(){return curtain;}, get hintIds(){return hintIds;}, tileTheme, boardTheme, updateHud, findHint, countMatches, genLayout, dealBoard, curtainRectPx, TRAY_MAX, KEY }};
 })();
 
 /* ==================================================================
@@ -4264,7 +4466,7 @@ function openGameMenu(){
         <div class="hubArt"><canvas id="hubMjCv"></canvas></div>
         <div class="hubMeta">
           <div class="hubName">별빛 마작</div>
-          <div class="hubDesc">예쁜 그림 타일을 짝지어요 · 1000단계</div>
+          <div class="hubDesc">4칸 트레이에 담아 같은 그림 2개 맞추기 · 1000단계</div>
           <div class="hubProg">${ico('star')} ${mStars}/${MJ_LEVELS*3} · 최고 ${mp.max||1}단계</div>
         </div>
         <span class="hubPlay">하기</span>
