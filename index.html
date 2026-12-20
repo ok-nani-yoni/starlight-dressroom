@@ -447,6 +447,11 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
   box-shadow:inset 0 2px 10px rgba(120,80,165,.09);
 }
 .roadInner{position:relative;width:100%;margin:0 auto}
+.chapNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0}
+.chapNav button{min-height:40px;padding:0 14px;border-radius:20px;background:#f3ecff;color:#6a4a8e;font-size:14px}
+.chapNav button:disabled{opacity:.35}
+.chapNav b{font-size:14px;color:#6a4a8e;text-align:center;flex:1}
+.chapNav small{display:block;font-size:11.5px;color:#9a7fb8}
 .roadSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .roadNode{
   position:absolute;width:54px;height:54px;border-radius:50%;transform:translate(-50%,-50%);
@@ -1105,7 +1110,7 @@ const CATS = TABS.map(t=>t.cat);
 const CHARS = [
   {id:'ayla',  name:'아일라', body:'body_ayla', base:'ayla', price:0,
    def:{bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:null,wing:null,fx:null}},
-  {id:'stella',name:'스텔라', body:'body_stella', base:'stella', price:0,
+  {id:'stella',name:'스텔라', body:'body_stella', base:'stella', price:10, desc:'반짝이는 초록 눈의 친구',
    def:{bg:'bg_room',hair:'hair_twin',face:'face_wink',outfit:'outfit_fairy',shoes:'shoes_sneaker',head:'head_flower',hand:null,wing:'wing_fairy',fx:null}},
   /* 코인으로 사는 친구들 (기존 인형에서 눈 색을 바꿔 만든 그림) */
   {id:'hana',  name:'하나', body:'body_hana', base:'ayla', price:10, desc:'보랏빛 눈의 친구',
@@ -1114,7 +1119,19 @@ const CHARS = [
    def:{bg:'bg_field',hair:'hair_long',face:'face_smile',outfit:'outfit_uniform',shoes:'shoes_mary',head:'head_ribbon',hand:null,wing:null,fx:null}},
   {id:'luna',  name:'루나', body:'body_luna', base:'stella', price:10, desc:'황금빛 눈의 친구',
    def:{bg:'bg_stage',hair:'hair_twin',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_sneaker',head:'head_tiara',hand:null,wing:null,fx:null}}];
-const CHAR_BASE_OWNED=['ayla','stella'];
+/* 처음 시작하면 종류마다 기본 아이템 하나만 열려 있고, 나머지는 코인으로 하나씩 사요 */
+const FREE_ITEMS={bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:'hand_wand',wing:'wing_fairy',fx:'fx_sparkle'};
+const OLD_FREE_ITEMS = PARTS.filter(p=>p.unlocked&&p.category!=='body').map(p=>p.id); // 예전 버전에서 처음부터 열려 있던 것
+PARTS.forEach(p=>{ if(p.category!=='body') p.unlocked = Object.values(FREE_ITEMS).includes(p.id); });
+const CHAR_BASE_OWNED=['ayla'];
+/* 입고 있는 것이 잠겨 있으면 기본 아이템으로 바꿔요 */
+function lookFix(s){
+  for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
+    for(const t of TABS){const cat=t.cat,id=st[cat];
+      if(id && P[id] && P[id].category===cat && isUnlockedIn(s,P[id])) continue;
+      const d=c.def[cat];
+      st[cat] = (d && P[d] && isUnlockedIn(s,P[d])) ? d : ((t.opt && !['shoes','head'].includes(cat)) ? null : FREE_ITEMS[cat]);}}
+}
 const ownsChar = c => !!S.admin || !c.price || (S.ownedChars||[]).includes(c.id);
 const MISSIONS = [
   {id:'ball',   name:'별빛 무도회',  icon:'moon',emoji:'별빛', tags:['무도회','반짝','밤','드레스']},
@@ -1126,13 +1143,19 @@ const PRICE = {'일반':20,'희귀':40,'전설':80}, CHEST_COST = 40, REWARD = [
 /* ---------------- 저장 ---------------- */
 const KEY = 'starlight-dressroom-v1';
 const store = (()=>{let mem={};try{const t='__t';localStorage.setItem(t,'1');localStorage.removeItem(t);return localStorage;}catch(e){return {getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v);},removeItem:k=>{delete mem[k];}};}})();
-function freshSave(){return {v:1,coins:30,keys:0,unlocked:[],cur:0,mode:'free',mission:0,sound:true,sparkle:true,mj:{max:1,stars:{}},
+function freshSave(){return {v:1,shop2:1,coins:30,ownedChars:['ayla'],keys:0,unlocked:[],cur:0,mode:'free',mission:0,sound:true,sparkle:true,mj:{max:1,stars:{}},
   chars:Object.fromEntries(CHARS.map(c=>[c.id,{...c.def}]))};}
 function loadSave(){
   let s=freshSave();
-  try{const raw=store.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1)s=Object.assign(s,o);}}catch(e){}
-  for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
-    for(const cat of CATS){const id=st[cat];if(id && !(P[id]&&P[id].category===cat&&isUnlockedIn(s,P[id]))) st[cat]=c.def[cat];}}
+  let had=false, oldShop=false;
+  try{const raw=store.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1){oldShop=!o.shop2;s=Object.assign(s,o);had=true;}}}catch(e){}
+  if(!Array.isArray(s.unlocked)) s.unlocked=[];
+  if(oldShop){
+    // 이미 하던 친구는 예전에 쓰던 아이템과 친구를 그대로 가져요
+    if(had){ s.unlocked=[...new Set([...s.unlocked,...OLD_FREE_ITEMS])]; s.ownedChars=[...new Set([...(Array.isArray(s.ownedChars)?s.ownedChars:[]),'ayla','stella'])]; }
+    s.shop2=1;
+  }
+  lookFix(s);
   s.cur=Math.min(Math.max(0,s.cur|0),CHARS.length-1);s.mission=(s.mission|0)%MISSIONS.length;
   s.mode='free';
   if(!Array.isArray(s.ownedChars)) s.ownedChars=[...CHAR_BASE_OWNED];
@@ -1372,7 +1395,7 @@ function openCharPicker(){
     const ok=S.coins>=c.price;
     modal(`<h2>${c.name} 데려오기</h2><div class="charImg big"><img alt="" src="${srcOf(P[c.body])}"></div><p>${c.desc||''}</p>
       <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>퍼즐 한 판을 깨면 1개씩 모여요.`}</p>`,
-      [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;save();renderWallet();renderStage();renderGrid();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
+      [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;lookFix(S);save();renderWallet();renderStage();renderGrid();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
        ...(ok?[]:[{label:`${ico('game')} 퍼즐하러 가기`,cls:'gold',fn:openGameMenu}]),{label:'다른 친구 보기',fn:openCharPicker}]);});
 }
 
@@ -1482,15 +1505,15 @@ function askAdminPin(back){
 }
 function setAdmin(on,back){
   S.admin=!!on;
-  if(!S.admin){ // 끄면 잠긴 아이템은 처음 옷으로 돌려 놓아요
-    for(const c of CHARS){const st=S.chars[c.id];for(const cat of CATS){const id=st[cat];if(id&&P[id]&&!isUnlocked(P[id]))st[cat]=c.def[cat];}}
+  if(!S.admin){ // 끄면 잠긴 아이템은 기본 아이템으로 돌려 놓고, 안 산 친구에서는 나와요
+    lookFix(S); if(!ownsChar(CHARS[S.cur])) S.cur=0;
   }
   save();renderAll();toast(S.admin?'관리자 모드: 모든 아이템이 열렸어요':'관리자 모드를 껐어요');
   if(back)back();
 }
 function askWipe(){
   modal(`<h2>${ico('broom')} 처음부터 다시</h2><p>코인, 모은 아이템, 코디가 모두 지워져요.<br>정말 지울까요?</p>`,
-    [{label:'네, 모두 지워요',cls:'gold',fn:()=>{S=freshSave();save();curTab='outfit';applyFx();hydrateStaticIcons(); renderAll();toast('새로 시작해요!');}},{label:'아니요'}]);
+    [{label:'네, 모두 지워요',cls:'gold',fn:()=>{S=freshSave();lookFix(S);save();curTab='outfit';applyFx();hydrateStaticIcons(); renderAll();toast('새로 시작해요!');}},{label:'아니요'}]);
 }
 function applyFx(){document.body.classList.toggle('nofx',!S.sparkle);}
 
@@ -1530,7 +1553,7 @@ function awardGame(coins, keys=0){
    - 레벨 20개: 이동 횟수 안에 점수와 모으기 목표를 채우면 성공, 별 1~3개
    보상: 스테이지를 깰 때마다 코인 1개.
    진행 기록은 S.pz = {max, stars:{레벨:별}} 에 저장해요. */
-const PZ_LEVELS = 100;
+const PZ_LEVELS = 1000;
 /* 난이도: 레벨이 오를수록 조금씩 어려워지고, 10단계마다 '어려운 판'이에요.
    방해 요소는 50단계마다 새로 나와요: 51단계부터 '얼음판', 76단계부터 '별똥별 내리기'(둘 다 51~100 구간) */
 const pzHard = L => L%10===0;
@@ -1566,9 +1589,61 @@ function pzLevel(L){
   if(ice) goals.push({k:'ice', n:ice});
   if(drops) goals.push({k:'drop', n:drops});
   t1 = Math.round(t1/100)*100;
-  return {L, hard, colors, moves, t1, t2:Math.round(t1*1.6/100)*100, t3:Math.round(t1*2.3/100)*100, goals, ice, thick, drops};
+  if(L>100) return pzLevelHigh(L);
+  return {L, hard, colors, moves, t1, t2:Math.round(t1*1.6/100)*100, t3:Math.round(t1*2.3/100)*100, goals, ice, thick, drops, ob:{}};
 }
-const pzGoalName = q => q.k==='ice' ? '얼음' : q.k==='drop' ? '별똥별' : PZ_COLORS[q.c].name;
+/* 101~1000단계: 50단계마다 새 방해 요소나 더 어려운 변형이 나와요 */
+const PZ_CHAPTERS = [
+  {name:'솜사탕 블록', isNew:true, d:'사탕 자리를 막는 솜사탕이에요. 바로 옆에서 사탕을 터뜨리면 없어져요.', ob:r=>({blk:{n:6+Math.round(6*r),lay:1}})},
+  {name:'리본 사슬', isNew:true, d:'리본에 묶인 사탕은 옮길 수 없어요. 그 사탕이 들어가게 맞추면 리본이 풀려요.', ob:r=>({ch:6+Math.round(6*r), blk:{n:4,lay:1}})},
+  {name:'두꺼운 솜사탕', d:'솜사탕이 두세 겹으로 두꺼워졌어요. 겹 수만큼 옆에서 터뜨려야 해요.', ob:r=>({blk:{n:8+Math.round(6*r),lay:r<.5?2:3}})},
+  {name:'보라 젤리', isNew:true, d:'젤리는 옆에서 터뜨리면 없어져요. 한 번도 젤리를 못 건드린 차례에는 젤리가 옆 칸으로 번져요.', ob:r=>({jam:{n:3+Math.round(3*r)}, blk:{n:4,lay:1}})},
+  {name:'색깔 풍선', isNew:true, d:'풍선은 같은 색 사탕을 바로 옆에서 맞춰야 터져요. 줄무늬·포장 사탕으로도 터뜨릴 수 있어요.', ob:r=>({bal:{n:6+Math.round(6*r),lay:1}})},
+  {name:'구멍 난 판', isNew:true, d:'판 모양이 바뀌어서 빈 구멍이 생겼어요. 사탕은 구멍을 건너뛰고 내려와요.', ob:r=>({holes:1, blk:{n:6+Math.round(4*r),lay:1}})},
+  {name:'잠꾸러기 시계 사탕', isNew:true, d:'시계 사탕의 숫자는 한 번 움직일 때마다 줄어요. 0이 되기 전에 터뜨리지 않으면 솜사탕 블록으로 변해요.', ob:r=>({clock:{n:2+Math.round(2*r),t:9}, ch:4})},
+  {name:'선물 상자', isNew:true, d:'두 겹 선물 상자예요. 옆에서 두 번 터뜨리면 열리고 줄무늬 사탕이 나와요.', ob:r=>({gift:{n:4+Math.round(4*r)}, blk:{n:4,lay:1}})},
+  {name:'얼음 위 리본 사슬', d:'얼음판 위에 리본 사슬이 함께 나와요.', ob:r=>({ch:8+Math.round(4*r), ice:10+Math.round(6*r)})},
+  {name:'젤리 가득한 판', d:'처음부터 젤리가 많아요. 번지기 전에 부지런히 없애요.', ob:r=>({jam:{n:6+Math.round(4*r)}})},
+  {name:'두 겹 풍선', d:'풍선이 두 겹이 됐어요. 같은 색으로 두 번 맞춰야 터져요.', ob:r=>({bal:{n:6+Math.round(6*r),lay:2}})},
+  {name:'구멍 판과 별똥별', d:'구멍 난 판에서 별똥별을 맨 아래까지 내려보내요.', ob:r=>({holes:1, drops:2+Math.round(r)})},
+  {name:'급한 시계 사탕', d:'시계 사탕의 숫자가 더 빨리 줄어요.', ob:r=>({clock:{n:3+Math.round(2*r),t:6}})},
+  {name:'솜사탕 성벽', d:'세 겹 솜사탕이 성벽처럼 늘어서 있어요.', ob:r=>({blk:{n:10+Math.round(6*r),lay:3}})},
+  {name:'풍선과 사슬', d:'색깔 풍선과 리본 사슬이 함께 나와요.', ob:r=>({bal:{n:6,lay:1}, ch:6+Math.round(4*r)})},
+  {name:'선물 상자와 젤리', d:'선물 상자와 번지는 젤리가 함께 나와요.', ob:r=>({gift:{n:6}, jam:{n:3+Math.round(2*r)}})},
+  {name:'방해 요소 섞어 찌개', d:'지금까지 나온 방해 요소 중 세 가지가 섞여 나와요.', ob:(r,L)=>pzMix(L,3,r)},
+  {name:'별빛 대모험', d:'마지막 장이에요! 네 가지 방해 요소가 한꺼번에 나와요.', ob:(r,L)=>pzMix(L,4,r)},
+];
+function pzMix(L,k,r){
+  const pool=[r=>({blk:{n:6+Math.round(4*r),lay:2}}), r=>({ch:6}), r=>({jam:{n:3}}), r=>({bal:{n:6,lay:1}}), r=>({clock:{n:2,t:8}}), r=>({gift:{n:4}}), r=>({ice:10}), r=>({holes:1})];
+  let seed=L*7919; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const idx=[...pool.keys()].sort(()=>rnd()-.5).slice(0,k), ob={};
+  idx.forEach(i=>Object.assign(ob,pool[i](r)));
+  return ob;
+}
+const pzChapterOf = L => L>100 ? Math.min(PZ_CHAPTERS.length-1, Math.floor((L-101)/50)) : -1;
+function pzChapterName(from){ const c=pzChapterOf(from); if(c>=0) return PZ_CHAPTERS[c].name; return from>50?'얼음판·별똥별':''; }
+function pzLevelHigh(L){
+  const hard=pzHard(L), ci=pzChapterOf(L), pos=(L-101)%50, r=Math.min(1,pos/45)*(0.85+0.15*Math.min(1,(L-101)/900));
+  const ob=PZ_CHAPTERS[ci].ob(r,L);
+  if(hard){ for(const k in ob){ const v=ob[k]; if(typeof v==='number') ob[k]=Math.round(v*1.25)+1; else if(v&&v.n) v.n=Math.round(v.n*1.25)+1; } }
+  const colors=6;
+  let moves = 28 - (hard?2:0) + (ob.jam?2:0) + (ob.clock?1:0) + ((ob.blk&&ob.blk.lay>=2)?2:0) + (ob.bal?2:0) + (ob.drops?1:0);
+  const t1 = Math.round((9000 + (L-100)*8)*(hard?1.1:1)/100)*100;
+  const goals=[];
+  const n=x=>typeof x==='number'?x:(x&&x.n)||0;
+  if(!ob.blk && !ob.bal && !ob.gift && !ob.jam && !ob.ice && !ob.drops) goals.push({c:(L*2)%colors, n:20});
+  if(ob.blk) goals.push({k:'blk', n:n(ob.blk)});
+  if(ob.ch) goals.push({k:'ch', n:n(ob.ch)});
+  if(ob.jam) goals.push({k:'jam', n:0});           // 젤리는 모두 없애면 달성 (개수는 판에서 정해져요)
+  if(ob.bal) goals.push({k:'bal', n:n(ob.bal)});
+  if(ob.gift) goals.push({k:'gift', n:n(ob.gift)});
+  if(ob.ice) goals.push({k:'ice', n:n(ob.ice)});
+  if(ob.drops) goals.push({k:'drop', n:n(ob.drops)});
+  return {L, hard, colors, moves, t1, t2:Math.round(t1*1.6/100)*100, t3:Math.round(t1*2.3/100)*100, goals,
+          ice:n(ob.ice), thick:0, drops:n(ob.drops), ob};
+}
+const PZ_GOAL_NAMES={ice:'얼음',drop:'별똥별',blk:'솜사탕',ch:'리본 사슬',jam:'젤리',bal:'풍선',gift:'선물 상자'};
+const pzGoalName = q => q.k ? PZ_GOAL_NAMES[q.k] : PZ_COLORS[q.c].name;
 const PZ_COLORS = [
   {name:'하트',  c1:'#ffd2e4', c2:'#ff5a98', c3:'#c2185b'},
   {name:'별',    c1:'#fff7c2', c2:'#ffc529', c3:'#d08a00'},
@@ -1619,6 +1694,49 @@ function dropSprite(px){
     x.strokeStyle='#7a4a00';x.lineWidth=px*.025;x.beginPath();x.arc(0,r*.08,r*.14,.15*Math.PI,.85*Math.PI);x.stroke();
   }
   pzSpriteCache.set(key,cv); return cv;
+}
+function blockSprite(b,px){
+  const key='blk|'+b.k+'|'+b.n+'|'+(b.c===undefined?'':b.c)+'|'+px; let cv=pzSpriteCache.get(key); if(cv) return cv;
+  cv=document.createElement('canvas'); cv.width=cv.height=px; const x=cv.getContext('2d'); x.translate(px/2,px/2); const r=px*.42;
+  if(b.k==='blk'){ // 솜사탕 블록: 겹 수만큼 진해져요
+    const cols=[['#ffe8f3','#ffaed2'],['#ffc9e1','#ff86b8'],['#ffa3cb','#e2568f']][Math.min(2,b.n-1)];
+    const gr=x.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r*1.2);gr.addColorStop(0,cols[0]);gr.addColorStop(1,cols[1]);
+    x.fillStyle=gr;x.strokeStyle='rgba(220,120,170,.6)';x.lineWidth=px*.03;x.beginPath();
+    for(const [cx,cy,cr] of [[-r*.45,r*.15,r*.45],[0,-r*.25,r*.55],[r*.45,r*.15,r*.45],[0,r*.35,r*.45]])x.moveTo(cx+cr,cy),x.arc(cx,cy,cr,0,Math.PI*2);
+    x.fill();x.strokeStyle='#d0548c';x.lineWidth=px*.035;x.stroke();
+    x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(-r*.2,-r*.45,r*.22,r*.1,-.4,0,Math.PI*2);x.fill();
+    x.fillStyle='#b03a72';x.beginPath();x.arc(-r*.22,r*.05,r*.07,0,Math.PI*2);x.arc(r*.22,r*.05,r*.07,0,Math.PI*2);x.fill();
+    if(b.n>1){x.fillStyle='#c2427f';for(let i=0;i<b.n;i++){x.beginPath();x.arc((i-(b.n-1)/2)*r*.32,r*.62,r*.09,0,Math.PI*2);x.fill();}}
+  } else if(b.k==='jam'){ // 보라 젤리
+    const gr=x.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r*1.1);gr.addColorStop(0,'#e7d3ff');gr.addColorStop(.6,'#a874f2');gr.addColorStop(1,'#7442c9');
+    x.fillStyle=gr;x.beginPath();x.moveTo(-r*.9,r*.5);x.bezierCurveTo(-r*1.05,-r*.6,-r*.3,-r*1.0,0,-r*.85);x.bezierCurveTo(r*.4,-r*1.0,r*1.05,-r*.55,r*.9,r*.5);
+    x.bezierCurveTo(r*.7,r*.95,r*.35,r*.6,r*.15,r*.9);x.bezierCurveTo(-r*.1,r*.6,-r*.5,r*.98,-r*.9,r*.5);x.fill();
+    x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(-r*.35,-r*.4,r*.22,r*.12,-.5,0,Math.PI*2);x.fill();
+    x.fillStyle='#4b2490';x.beginPath();x.arc(-r*.25,0,r*.08,0,Math.PI*2);x.arc(r*.25,0,r*.08,0,Math.PI*2);x.fill();
+  } else if(b.k==='bal'){ // 색깔 풍선
+    const C=PZ_COLORS[b.c]||PZ_COLORS[0];
+    x.strokeStyle='rgba(120,90,140,.7)';x.lineWidth=px*.025;x.beginPath();x.moveTo(0,r*.55);x.quadraticCurveTo(-r*.2,r*.8,0,r*.98);x.stroke();
+    const gr=x.createRadialGradient(-r*.25,-r*.35,r*.08,0,-r*.1,r*.8);gr.addColorStop(0,C.c1);gr.addColorStop(.6,C.c2);gr.addColorStop(1,C.c3);
+    x.fillStyle=gr;x.beginPath();x.ellipse(0,-r*.12,r*.74,r*.84,0,0,Math.PI*2);x.fill();x.strokeStyle=C.c3;x.lineWidth=px*.025;x.stroke();
+    x.beginPath();x.moveTo(-r*.1,r*.62);x.lineTo(r*.1,r*.62);x.lineTo(0,r*.5);x.closePath();x.fillStyle=C.c3;x.fill();
+    x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(-r*.25,-r*.4,r*.14,r*.22,-.4,0,Math.PI*2);x.fill();
+    if(b.n>1){x.strokeStyle='#fff';x.lineWidth=px*.05;x.beginPath();x.ellipse(0,-r*.12,r*.84,r*.94,0,0,Math.PI*2);x.stroke();}
+  } else if(b.k==='gift'){ // 선물 상자
+    const gr=x.createLinearGradient(0,-r,0,r);gr.addColorStop(0,b.n>1?'#9fd8ff':'#c9ebff');gr.addColorStop(1,b.n>1?'#5aa8e8':'#8cc8f0');
+    x.fillStyle=gr;x.fillRect(-r*.75,-r*.45,r*1.5,r*1.2);x.fillStyle=b.n>1?'#6fb6ee':'#a6d8f7';x.fillRect(-r*.85,-r*.65,r*1.7,r*.32);
+    x.fillStyle='#ff6fa8';x.fillRect(-r*.12,-r*.65,r*.24,r*1.4);x.fillRect(-r*.75,r*.02,r*1.5,r*.2);
+    x.beginPath();x.ellipse(-r*.25,-r*.78,r*.24,r*.14,-.5,0,Math.PI*2);x.ellipse(r*.25,-r*.78,r*.24,r*.14,.5,0,Math.PI*2);x.fill();
+  }
+  pzSpriteCache.set(key,cv); return cv;
+}
+function obsIconSprite(k,px){
+  if(k==='blk'||k==='jam'||k==='gift') return blockSprite({k,n:k==='gift'?2:1},px);
+  if(k==='bal') return blockSprite({k,n:1,c:0},px);
+  const cv=document.createElement('canvas'); cv.width=cv.height=px; const x=cv.getContext('2d'); x.translate(px/2,px/2); const r=px*.4;
+  if(k==='ch'){ x.drawImage(pzSprite(1,'',px),-px/2,-px/2,px,px); x.strokeStyle='rgba(255,105,165,.95)';x.lineWidth=px*.12;x.lineCap='round';x.beginPath();x.moveTo(-r,-r);x.lineTo(r,r);x.moveTo(r,-r);x.lineTo(-r,r);x.stroke(); }
+  else if(k==='clock'){ x.drawImage(pzSprite(3,'',px),-px/2,-px/2,px,px); x.fillStyle='#7d55e0';x.strokeStyle='#fff';x.lineWidth=px*.04;x.beginPath();x.arc(r*.6,r*.6,r*.45,0,Math.PI*2);x.fill();x.stroke();x.fillStyle='#fff';x.font=`${Math.round(r*.6)}px Jua,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('9',r*.6,r*.64); }
+  else if(k==='holes'){ x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(i===1&&j===1)continue;x.fillRect(-r+i*r*.7,-r+j*r*.7,r*.6,r*.6);} }
+  return cv;
 }
 function iceIconSprite(px){
   const cv=document.createElement('canvas'); cv.width=cv.height=px; const x=cv.getContext('2d'), w=px*.84, o=px*.08, r=px*.2;
@@ -1703,6 +1821,9 @@ const PZ = (()=>{
   let tweens=[], parts=[], beams=[], pops=[], lastAct=0, hint=null, uid=1, shakeT=0, SPEED=1;
   let skipWin=false, winFinished=false, bonusLeft=0;
   let ice=[], dropsToSpawn=0, dropsOnBoard=0;
+  let blocks=[], voids=[], jamHit=false;
+  const isVoid=(r,c)=>!!(voids[r]&&voids[r][c]), blockAt=(r,c)=>blocks[r]&&blocks[r][c];
+  const isSlot=(r,c)=>!isVoid(r,c)&&!blockAt(r,c);
 
   function buildDom(){
     el=document.createElement('div'); el.id='pz'; el.hidden=true;
@@ -1763,14 +1884,14 @@ const PZ = (()=>{
   function hidePanel(){el.querySelector('#pzPanel').hidden=true;}
   function setSkipVisible(v){const sb=el&&el.querySelector('#pzSkip');if(sb)sb.hidden=!v;}
   const iconURLs=new Map();
-  function goalIcon(q){ if(q.k==='ice') return iconObs('ice'); if(q.k==='drop') return iconObs('drop'); return iconCanvas(q.c,'',22); }
-  function iconObs(k){const key='obs|'+k;if(!iconURLs.has(key)){const px=Math.round(44*(window.devicePixelRatio||1));const c=k==='drop'?dropSprite(px):iceIconSprite(px);iconURLs.set(key,c.toDataURL());}return iconURLs.get(key);}
+  function goalIcon(q){ if(q.k) return iconObs(q.k); return iconCanvas(q.c,'',22); }
+  function iconObs(k){const key='obs|'+k;if(!iconURLs.has(key)){const px=Math.round(44*(window.devicePixelRatio||1));const c=k==='drop'?dropSprite(px):k==='ice'?iceIconSprite(px):obsIconSprite(k,px);iconURLs.set(key,c.toDataURL());}return iconURLs.get(key);}
   function iconCanvas(t,s,cssPx){const k=t+'|'+(s||'')+'|'+cssPx;if(!iconURLs.has(k)){const c=pzSprite(t,s||'',Math.round(cssPx*2*(window.devicePixelRatio||1)));iconURLs.set(k,c.toDataURL());}return iconURLs.get(k);}
   function showMap(){
     const P2=prog();
-    const map=renderWindingMap(PZ_LEVELS, P2.max, P2.stars, pzHard, L=>{hidePanel();startLevel(L);});
+    const map=renderWindingMap(PZ_LEVELS, P2.max, P2.stars, pzHard, L=>{hidePanel();startLevel(L);}, {key:'pz', reopen:showMap, chapterName:pzChapterName});
     let h=`<h2>${ico('star')} 별사탕 팡팡</h2><div class="walletPill"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>최고 ${P2.max}/${PZ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
-      <p style="margin:4px 0 6px;font-size:13px">같은 사탕을 3개 이상 맞춰요! (클리어 코인 +1)<br><small>10단계마다 어려운 판이 있어요. 51단계부터 얼음판, 76단계부터 별똥별 내리기가 나와요.</small></p>${map.html}<div class="pzHow">
+      <p style="margin:4px 0 6px;font-size:13px">같은 사탕을 3개 이상 맞춰요! (클리어 코인 +1)<br><small>10단계마다 어려운 판이 있어요. 51단계부터 50단계마다 새 방해 요소가 나와요.</small></p>${map.html}<div class="pzHow">
       <img alt="" src="${iconCanvas(1,'h',30)}" width="30" height="30"><span>4개를 맞추면 <b>줄무늬 사탕</b>: 한 줄을 싹!</span>
       <img alt="" src="${iconCanvas(0,'w',30)}" width="30" height="30"><span>ㄱ·ㅗ 모양이면 <b>포장 사탕</b>: 주변 3×3 펑!</span>
       <img alt="" src="${iconCanvas(0,'r',30)}" width="30" height="30"><span>5개를 맞추면 <b>무지개 별</b>: 같은 색 전부!</span>
@@ -1785,33 +1906,99 @@ const PZ = (()=>{
   const newDrop=()=>({id:uid++,t:-2,s:'',drop:true,x:0,y:0,sc:1,al:1});
   const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   /* 방해 요소 놓기: 얼음판(좌우 대칭), 별똥별(맨 윗줄에서 출발) */
+  function jamCount(){let n=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const b=blockAt(r,c);if(b&&b.k==='jam')n++;}return n;}
+  /* 구멍 판 모양 (좌우 대칭) */
+  const HOLE_SHAPES=[
+    [[0,0],[0,7],[7,0],[7,7],[0,1],[0,6],[1,0],[1,7]],
+    [[3,0],[4,0],[3,7],[4,7],[0,3],[0,4],[7,3],[7,4]],
+    [[3,3],[3,4],[4,3],[4,4]],
+    [[0,0],[0,7],[1,0],[1,7],[2,0],[2,7],[7,3],[7,4]],
+    [[2,2],[2,5],[5,2],[5,5]],
+    [[0,3],[0,4],[1,3],[1,4],[6,0],[6,7],[7,0],[7,7]]];
+  function placeSym(n, ok, put){
+    const cells=shuf([...Array(N*N/2)].map((_,i)=>({r:Math.floor(i/(N/2)),c:i%(N/2)})));
+    let placed=0;
+    for(const p of cells){ if(placed>=n)break; if(!ok(p.r,p.c)||!ok(p.r,N-1-p.c))continue; put(p.r,p.c); placed++; if(placed<n){put(p.r,N-1-p.c);placed++;} }
+    return placed;
+  }
+  function setupHighObstacles(){
+    const ob=lv.ob||{}; let realBlk=0, realBal=0, realGift=0, realCh=0;
+    const free=(r,c)=>r>=1&&isSlot(r,c)&&g[r][c]&&!g[r][c].drop;
+    if(ob.blk) realBlk=placeSym(ob.blk.n, free, (r,c)=>{blocks[r][c]={k:'blk',n:ob.blk.lay||1};g[r][c]=null;});
+    if(ob.gift) realGift=placeSym(ob.gift.n, free, (r,c)=>{blocks[r][c]={k:'gift',n:2};g[r][c]=null;});
+    if(ob.bal) realBal=placeSym(ob.bal.n, free, (r,c)=>{blocks[r][c]={k:'bal',n:ob.bal.lay||1,c:Math.floor(Math.random()*lv.colors)};g[r][c]=null;});
+    if(ob.jam) placeSym(ob.jam.n, (r,c)=>free(r,c)&&r>=3, (r,c)=>{blocks[r][c]={k:'jam',n:1};g[r][c]=null;});
+    if(ob.ch) realCh=placeSym(ob.ch, (r,c)=>isSlot(r,c)&&g[r][c]&&!g[r][c].drop&&!g[r][c].ch, (r,c)=>{g[r][c].ch=1;});
+    if(ob.clock){ const cand=[];for(let r=1;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];if(T&&!T.drop&&!T.ch)cand.push(T);} shuf(cand).slice(0,ob.clock.n).forEach(T=>T.clock=ob.clock.t); }
+    lv.goals.forEach(q=>{ if(q.k==='blk')q.n=realBlk; if(q.k==='bal')q.n=realBal; if(q.k==='gift')q.n=realGift; if(q.k==='ch')q.n=realCh; });
+    // 처음부터 움직일 곳이 있게
+    for(let k=0;k<30&&!findMove();k++) quickShuffle();
+  }
+  function quickShuffle(){
+    const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];if(T&&!T.drop&&!T.ch)cells.push({r,c});}
+    for(let k=0;k<40;k++){const pool=shuf(cells.map(p=>g[p.r][p.c]));cells.forEach((p,i)=>{g[p.r][p.c]=pool[i];pool[i].x=p.c;pool[i].y=p.r;});if(!findGroups().length)break;}
+  }
   function setupObstacles(){
+    blocks=[...Array(N)].map(()=>Array(N).fill(null)); voids=[...Array(N)].map(()=>Array(N).fill(false)); jamHit=false;
     ice=[...Array(N)].map(()=>Array(N).fill(0));
+    if(lv.ob&&lv.ob.holes){ HOLE_SHAPES[lv.L%HOLE_SHAPES.length].forEach(([r,c])=>{voids[r][c]=true;g[r][c]=null;}); }
     if(lv.ice){
       const cells=shuf([...Array((N-2)*(N/2))].map((_,i)=>({r:2+Math.floor(i/(N/2)),c:i%(N/2)})));
       let placed=0;
-      for(const p of cells){ if(placed>=lv.ice)break; if(ice[p.r][p.c])continue; ice[p.r][p.c]=1; placed++; if(placed<lv.ice){ice[p.r][N-1-p.c]=1;placed++;} }
+      for(const p of cells){ if(placed>=lv.ice)break; if(ice[p.r][p.c]||voids[p.r][p.c]||voids[p.r][N-1-p.c])continue; ice[p.r][p.c]=1; placed++; if(placed<lv.ice){ice[p.r][N-1-p.c]=1;placed++;} }
+      const ii=lv.goals.findIndex(q=>q.k==='ice'); if(ii>=0) lv.goals[ii].n=placed;
       const iced=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(ice[r][c])iced.push({r,c});
       shuf(iced).slice(0,lv.thick).forEach(p=>ice[p.r][p.c]=2);
     }
     dropsToSpawn=lv.drops; dropsOnBoard=0;
-    const first=Math.min(2,dropsToSpawn), cols=shuf([...Array(N).keys()]);
+    const first=Math.min(2,dropsToSpawn), cols=shuf([...Array(N).keys()].filter(c=>!voids[0][c]&&g[0][c]));
     for(let i=0;i<first;i++){const c=cols[i],old=g[0][c],D=newDrop();D.x=old.x;D.y=old.y;g[0][c]=D;dropsToSpawn--;dropsOnBoard++;}
+    if(lv.L>100) setupHighObstacles();
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(voids[r][c]) ice[r][c]=0;
   }
+  function chapterIconKey(C){const o=C.ob(0,101);return o.blk?'blk':o.ch?'ch':o.jam?'jam':o.bal?'bal':o.gift?'gift':o.clock?'clock':o.holes?'holes':'blk';}
   function obstacleIntro(L){
     const P2=prog(); P2.seen=P2.seen||[];
+    const ci=pzChapterOf(L);
+    if(ci>=0 && (L-101)%50===0){ const C=PZ_CHAPTERS[ci], key='ch'+ci; P2.seen=P2.seen||[]; if(!P2.seen.includes(key)){ P2.seen.push(key); save2();
+      showPanel(`<h2>${C.isNew?'새 방해 요소':'더 어려워졌어요'}: ${C.name}</h2>${C.isNew?`<div style="margin:8px 0"><img alt="" src="${iconObs(chapterIconKey(C))}" width="64" height="64"></div>`:''}<p>${C.d}</p>`,[{label:'시작해요',cls:'main'}]); } return; }
     const info = L===PZ_OBS_ICE ? {k:'ice',t:'새 방해 요소: 얼음판',d:'사탕 밑에 얼음이 깔려 있어요. 그 자리의 사탕을 터뜨리면 얼음이 깨져요. 두꺼운 얼음은 두 번 터뜨려야 해요. 얼음을 모두 깨면 목표 달성!'}
                : L===PZ_OBS_DROP ? {k:'drop',t:'새 방해 요소: 별똥별',d:'별똥별은 사탕처럼 터지지 않아요. 아래 사탕을 터뜨려서 맨 아래 줄까지 내려보내면 모을 수 있어요.'} : null;
     if(!info || P2.seen.includes(info.k)) return;
     P2.seen.push(info.k); save2();
     showPanel(`<h2>${info.t}</h2><div style="margin:8px 0"><img alt="" src="${iconObs(info.k)}" width="64" height="64"></div><p>${info.d}</p>`,[{label:'시작해요',cls:'main'}]);
   }
+  function applyBlockHits(hits){
+    for(const p of hits.values()){const b=blockAt(p.r,p.c);if(!b)continue;b.n--;
+      for(let k=0;k<7;k++){const a=Math.random()*Math.PI*2;parts.push({x:p.c+.5,y:p.r+.5,vx:Math.cos(a)*3,vy:Math.sin(a)*3-2,life:1,col:b.k==='jam'?'#b07cff':b.k==='bal'?PZ_COLORS[b.c].c2:b.k==='gift'?'#ff8fb6':'#ffe6f2',sz:.08});}
+      if(b.k==='jam') jamHit=true;
+      if(b.n<=0){ blocks[p.r][p.c]=null; score+=150; scorePop(p.r,p.c,'+150');
+        const gi=lv.goals.findIndex(q=>q.k===b.k); if(gi>=0&&b.k!=='jam') collected[gi]++;
+        if(b.k==='gift'){const T=newTile(Math.floor(Math.random()*lv.colors),Math.random()<.5?'h':'v');T.x=p.c;T.y=p.r;g[p.r][p.c]=T;tone(1175,.12,'triangle',.05);}
+      } else tone(740,.06,'triangle',.04);
+    }
+  }
+  /* 한 번 움직인 뒤: 시계 사탕 숫자 줄이기, 젤리 번지기 */
+  function afterTurnObstacles(){
+    let changed=false;
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];if(T&&T.clock){T.clock--;if(T.clock<=0){g[r][c]=null;blocks[r][c]={k:'blk',n:2};changed=true;
+      const gi=lv.goals.findIndex(q=>q.k==='blk');if(gi>=0)lv.goals[gi].n++;else{lv.goals.push({k:'blk',n:1});collected.push(0);}
+      float('시계 사탕이 솜사탕이 됐어요',22);}}}
+    if(!jamHit&&jamCount()>0){
+      const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const b=blockAt(r,c);if(!b||b.k!=='jam')continue;for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const R=r+dr,C=c+dc;if(R>=0&&R<N&&C>=0&&C<N&&isSlot(R,C)&&g[R][C]&&!g[R][C].drop&&!g[R][C].ch&&!g[R][C].s)cand.push({r:R,c:C});}}
+      if(cand.length){const p=cand[Math.floor(Math.random()*cand.length)];g[p.r][p.c]=null;blocks[p.r][p.c]={k:'jam',n:1};changed=true;float('젤리가 번졌어요',22);}
+    }
+    jamHit=false;
+    if(changed) updateHud();
+    return changed;
+  }
   async function collectDrops(){
-    const got=[];for(let c=0;c<N;c++){const T=g[N-1][c];if(T&&T.drop)got.push(c);}
+    const bot=c=>{for(let r=N-1;r>=0;r--)if(isSlot(r,c))return r;return -1;};
+    const got=[];for(let c=0;c<N;c++){const r=bot(c);const T=r>=0?g[r][c]:null;if(T&&T.drop)got.push({r,c});}
     if(!got.length)return false;
-    await tween(got.map(c=>({T:g[N-1][c],s0:1,s1:1.4,a0:1,a1:0})),340,'soft');
+    await tween(got.map(p=>({T:g[p.r][p.c],s0:1,s1:1.4,a0:1,a1:0})),340,'soft');
     const gi=lv.goals.findIndex(q=>q.k==='drop');
-    for(const c of got){g[N-1][c]=null;dropsOnBoard=Math.max(0,dropsOnBoard-1);if(gi>=0)collected[gi]++;score+=500;scorePop(N-1,c,'+500');burstAt(N-1,c,1,16);}
+    for(const {r,c} of got){g[r][c]=null;dropsOnBoard=Math.max(0,dropsOnBoard-1);if(gi>=0)collected[gi]++;score+=500;scorePop(r,c,'+500');burstAt(r,c,1,16);}
     float('별똥별 도착!',26); sfxSpecial(2); updateHud(); return true;
   }
   function rndColor(){return Math.floor(Math.random()*lv.colors);}
@@ -1821,14 +2008,15 @@ const PZ = (()=>{
       if(findMove()) break;
     }
     if(dropsOnBoard){dropsToSpawn+=dropsOnBoard;dropsOnBoard=0;}
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(!isSlot(r,c)) g[r][c]=null;
   }
   function startLevel(L){
     skipWin=false; winFinished=false; bonusLeft=0; setSkipVisible(false);
     hidePanel();
-    lv=pzLevel(L); dropsOnBoard=0; dropsToSpawn=0; moves=lv.moves; score=0; collected=lv.goals.map(()=>0); busy=false; sel=null; ended=false; hint=null; lastAct=0; parts=[]; beams=[]; pops=[];
+    lv=pzLevel(L); blocks=[...Array(N)].map(()=>Array(N).fill(null)); voids=[...Array(N)].map(()=>Array(N).fill(false)); dropsOnBoard=0; dropsToSpawn=0; moves=lv.moves; score=0; collected=lv.goals.map(()=>0); busy=false; sel=null; ended=false; hint=null; lastAct=0; parts=[]; beams=[]; pops=[];
     el.querySelector('#pzTitle').innerHTML=lv.hard?`레벨 ${L} <span class="pzHardTag">어려운 판</span>`:`레벨 ${L}`; el.classList.toggle('hard',!!lv.hard);
     fillBoard(); setupObstacles(); updateHud();
-    const list=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];list.push({T,x0:T.x,y0:T.y,x1:c,y1:r,d:(N-r)*25+c*8});}
+    const list=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];if(T)list.push({T,x0:T.x,y0:T.y,x1:c,y1:r,d:(N-r)*25+c*8});}
     busy=true; tween(list,680,'settle').then(()=>{busy=false;}); if(lv.hard) setTimeout(()=>float('어려운 판이에요! 힘내요',26),300);
     const goalTxt=lv.goals.length?lv.goals.map(q=>`${pzGoalName(q)} ${q.n}개`).join(', ')+' 모으고 ':'';
     float(`${goalTxt}${lv.t1.toLocaleString()}점!`,22);
@@ -1842,7 +2030,7 @@ const PZ = (()=>{
     const max=lv.t3*1.05, pct=v=>Math.min(100,v/max*100);
     $p('#pzBarFill').style.width=pct(score)+'%';
     [[lv.t1,'#pzS1'],[lv.t2,'#pzS2'],[lv.t3,'#pzS3']].forEach(([t,id])=>{const e=$p(id);e.style.left=pct(t)+'%';e.classList.toggle('on',score>=t);});
-    $p('#pzGoals').innerHTML=lv.goals.map((q,i)=>{const left=Math.max(0,q.n-collected[i]);return `<span class="pzGoal${left?'':' done'}"><img alt="" src="${goalIcon(q)}" width="22" height="22">${left?left:'✓'}</span>`;}).join('')||'<span class="pzGoal">점수를 모아요</span>';
+    $p('#pzGoals').innerHTML=lv.goals.map((q,i)=>{const left=q.k==='jam'?jamCount():Math.max(0,q.n-collected[i]);return `<span class="pzGoal${left?'':' done'}"><img alt="" src="${goalIcon(q)}" width="22" height="22">${left?left:'✓'}</span>`;}).join('')||'<span class="pzGoal">점수를 모아요</span>';
   }
   function float(txt,size){const f=el.querySelector('#pzFloat');f.textContent=txt;f.style.fontSize=(size||30)+'px';f.classList.remove('show');void f.offsetWidth;f.classList.add('show');}
 
@@ -1872,7 +2060,8 @@ const PZ = (()=>{
     ctx.translate(sx,sy);
     // 판
     ctx.fillStyle='rgba(120,80,180,.22)'; rr(0,0,W,W,cz*.45); ctx.fill();
-    for(let r=0;r<N;r++)for(let c=0;c<N;c++){ctx.fillStyle=(r+c)%2?'rgba(255,255,255,.62)':'rgba(255,255,255,.44)';rr(c*cz+cz*.04,r*cz+cz*.04,cz*.92,cz*.92,cz*.22);ctx.fill();}
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(isVoid(r,c))continue;ctx.fillStyle=(r+c)%2?'rgba(255,255,255,.62)':'rgba(255,255,255,.44)';rr(c*cz+cz*.04,r*cz+cz*.04,cz*.92,cz*.92,cz*.22);ctx.fill();}
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){const b=blockAt(r,c);if(!b)continue;const sp=blockSprite(b,Math.round(cz));ctx.drawImage(sp,c*cz,r*cz,cz,cz);}
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=ice[r]&&ice[r][c];if(!k)continue;
       const x0=c*cz+cz*.04,y0=r*cz+cz*.04,w=cz*.92;
       const gi=ctx.createLinearGradient(x0,y0,x0+w,y0+w);
@@ -1894,6 +2083,15 @@ const PZ = (()=>{
       const sp=T.drop?dropSprite(px):pzSprite(T.t<0?0:T.t,T.s,px), s=cz*sc;
       ctx.globalAlpha=Math.max(0,Math.min(1,T.al)); ctx.drawImage(sp,T.x*cz+cz/2-s/2,T.y*cz+cz/2-s/2,s,s); ctx.globalAlpha=1;}
     ctx.restore();
+    // 리본 사슬과 시계 숫자
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r]&&g[r][c];if(!T||T.al<=0)continue;const cx=(T.x+.5)*cz,cy=(T.y+.5)*cz;
+      if(T.ch){ctx.save();ctx.translate(cx,cy);ctx.strokeStyle='rgba(255,105,165,.92)';ctx.lineWidth=cz*.13;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(-cz*.38,-cz*.38);ctx.lineTo(cz*.38,cz*.38);ctx.moveTo(cz*.38,-cz*.38);ctx.lineTo(-cz*.38,cz*.38);ctx.stroke();
+        ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=cz*.03;ctx.beginPath();ctx.moveTo(-cz*.36,-cz*.4);ctx.lineTo(cz*.36,cz*.32);ctx.stroke();
+        ctx.fillStyle='#ff5f9e';ctx.strokeStyle='#fff';ctx.lineWidth=cz*.03;ctx.beginPath();ctx.ellipse(-cz*.1,0,cz*.12,cz*.08,-.4,0,Math.PI*2);ctx.ellipse(cz*.1,0,cz*.12,cz*.08,.4,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,cz*.06,0,Math.PI*2);ctx.fill();ctx.restore();}
+      if(T.clock){const bx=cx+cz*.28,by=cy+cz*.28,br=cz*.17;ctx.fillStyle=T.clock<=3?'#ff5a7a':'#7d55e0';ctx.strokeStyle='#fff';ctx.lineWidth=cz*.035;
+        ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font=`${Math.round(br*1.3)}px Jua,-apple-system,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(T.clock),bx,by+br*.06);}}
     // 얼음판 표시: 사탕 위에도 얼음 테두리와 눈송이를 얹어 잘 보이게
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=ice[r]&&ice[r][c];if(!k)continue;
       const x0=c*cz+cz*.04,y0=r*cz+cz*.04,w=cz*.92;
@@ -1927,13 +2125,13 @@ const PZ = (()=>{
   /* ---------- 입력 ---------- */
   let down=null;
   function cellAt(e){const b=cv.getBoundingClientRect();const c=Math.floor((e.clientX-b.left)/(b.width/N)),r=Math.floor((e.clientY-b.top)/(b.height/N));return (r>=0&&r<N&&c>=0&&c<N)?{r,c}:null;}
-  function onDown(e){if(busy||ended)return;const p=cellAt(e);if(!p)return;e.preventDefault();down={p,x:e.clientX,y:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}}
+  function onDown(e){if(busy||ended)return;const p=cellAt(e);if(!p)return;if(!g[p.r][p.c]||g[p.r][p.c].ch){if(g[p.r][p.c]&&g[p.r][p.c].ch){float('리본에 묶여 있어요',22);sfx.no&&sfx.no();}return;}e.preventDefault();down={p,x:e.clientX,y:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}}
   function onMove(e){if(!down||busy||ended)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,th=cv.getBoundingClientRect().width/N*.32;
     if(Math.max(Math.abs(dx),Math.abs(dy))<th)return;
     const q=Math.abs(dx)>Math.abs(dy)?{r:down.p.r,c:down.p.c+(dx>0?1:-1)}:{r:down.p.r+(dy>0?1:-1),c:down.p.c};
-    const p=down.p;down=null;sel=null;if(q.r<0||q.r>=N||q.c<0||q.c>=N)return;trySwap(p,q);}
+    const p=down.p;down=null;sel=null;if(q.r<0||q.r>=N||q.c<0||q.c>=N)return;if(!g[q.r][q.c]||g[q.r][q.c].ch)return;trySwap(p,q);}
   function onUp(){if(!down)return;const p=down.p;down=null;
-    if(sel&&Math.abs(sel.r-p.r)+Math.abs(sel.c-p.c)===1){const a=sel;sel=null;trySwap(a,p);}
+    if(sel&&Math.abs(sel.r-p.r)+Math.abs(sel.c-p.c)===1&&g[p.r][p.c]&&!g[p.r][p.c].ch){const a=sel;sel=null;trySwap(a,p);}
     else if(sel&&sel.r===p.r&&sel.c===p.c){sel=null;}
     else{sel=p;sfx.tap();}}
 
@@ -1961,15 +2159,14 @@ const PZ = (()=>{
     for(let k=r-1;k>=0&&same(g[k][c],T);k--)v++;for(let k=r+1;k<N&&same(g[k][c],T);k++)v++;return Math.max(h,v);}
   function findMove(){
     for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;
-      const A=g[r][c],B=g[r2][c2];if(!A||!B)continue;
+      const A=g[r][c],B=g[r2][c2];if(!A||!B||A.ch||B.ch)continue;
       if(A.s==='r'||B.s==='r'||(A.s&&B.s))return [{r,c},{r:r2,c:c2}];
       g[r][c]=B;g[r2][c2]=A;const ok=lineAt(r,c)>=3||lineAt(r2,c2)>=3;g[r][c]=A;g[r2][c2]=B;if(ok)return [{r,c},{r:r2,c:c2}];}
     return null;
   }
   async function swapAnim(a,b){const A=g[a.r][a.c],B=g[b.r][b.c];await tween([{T:A,x0:a.c,y0:a.r,x1:b.c,y1:b.r},{T:B,x0:b.c,y0:b.r,x1:a.c,y1:a.r}],230,'soft');}
   async function trySwap(a,b){
-    if(busy||ended)return; busy=true; hint=null; lastAct=0;
-    const A=g[a.r][a.c],B=g[b.r][b.c];
+    if(busy||ended)return; const A=g[a.r][a.c],B=g[b.r][b.c]; if(!A||!B||A.ch||B.ch)return; busy=true; hint=null; lastAct=0; jamHit=false;
     tone(660,.06,'triangle',.05);
     await swapAnim(a,b); g[a.r][a.c]=B; g[b.r][b.c]=A;
     if(A.s==='r'||B.s==='r'||(A.s&&B.s)){
@@ -2007,21 +2204,30 @@ const PZ = (()=>{
 
   // 칸 묶음을 지우기: 특수 사탕이 섞여 있으면 효과가 퍼져요
   async function clearSet(set,chain,creates,noTrigger){
-    for(const [k,p] of [...set]){const T=g[p.r][p.c];if(T&&T.drop)set.delete(k);}
+    const hits=new Map();
+    const hitBlock=(r,c,col,spec)=>{const b=blockAt(r,c);if(!b)return;if(b.k==='bal'&&!spec&&col!==b.c)return;const key=r*N+c;if(!hits.has(key))hits.set(key,{r,c});};
+    for(const [k,p] of [...set]){const T=g[p.r][p.c];if(T&&T.drop)set.delete(k);else if(!T){if(blockAt(p.r,p.c))hitBlock(p.r,p.c,-9,true);set.delete(k);}}
     const queue=[...set.values()], seen=new Map(set);
     while(queue.length){const p=queue.shift();const T=g[p.r][p.c];if(!T||!T.s||T._fired)continue;T._fired=true;
-      const add=(r,c)=>{if(r>=0&&r<N&&c>=0&&c<N&&g[r][c]&&!g[r][c].drop&&!seen.has(r*N+c)){seen.set(r*N+c,{r,c});queue.push({r,c});}};
+      const add=(r,c)=>{if(r<0||r>=N||c<0||c>=N)return;if(blockAt(r,c)){hitBlock(r,c,-9,true);return;}if(g[r][c]&&!g[r][c].drop&&!seen.has(r*N+c)){seen.set(r*N+c,{r,c});queue.push({r,c});}};
       if(T.s==='h'){for(let i=0;i<N;i++)add(p.r,i);beams.push({k:'h',r:p.r,c:p.c,life:1});tone(1046,.12,'triangle',.03);}
       else if(T.s==='v'){for(let i=0;i<N;i++)add(i,p.c);beams.push({k:'v',r:p.r,c:p.c,life:1});tone(1046,.12,'triangle',.03);}
       else if(T.s==='w'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)add(p.r+dr,p.c+dc);beams.push({k:'ring',r:p.r,c:p.c,life:1,rad:1.6});shakeT=Math.max(shakeT,220);tone(330,.18,'sine',.05);}
       else if(T.s==='r'){const cnt=Array(6).fill(0);for(let r=0;r<N;r++)for(let c=0;c<N;c++){const X=g[r][c];if(X&&X.t>=0)cnt[X.t]++;}const col=cnt.indexOf(Math.max(...cnt));
         for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c]&&g[r][c].t===col)add(r,c);beams.push({k:'ring',r:p.r,c:p.c,life:1,rad:4});}
     }
-    const cells=[...seen.values()]; if(!cells.length)return;
+    // 리본 사슬: 묶인 사탕은 사라지지 않고 리본만 풀려요
+    const chIdx=lv.goals.findIndex(q=>q.k==='ch');
+    for(const [k,p] of [...seen]){const T=g[p.r][p.c];if(T&&T.ch){T.ch=0;seen.delete(k);if(chIdx>=0)collected[chIdx]++;burstAt(p.r,p.c,0,10);score+=80;}}
+    // 옆 칸 방해 요소
+    for(const p of seen.values()){const T=g[p.r][p.c];if(!T)continue;for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])hitBlock(p.r+dr,p.c+dc,T.t,!!T.s);}
+    applyBlockHits(hits);
+    const cells=[...seen.values()]; if(!cells.length){updateHud();return;}
     const createKeys=new Set(creates.map(q=>q.r*N+q.c));
     let gained=0, sx=0, sy=0;
     for(const p of cells){const T=g[p.r][p.c];if(!T)continue;const v=(T.s?120:60)*chain;gained+=v;sx+=p.c;sy+=p.r;
       lv.goals.forEach((q,i)=>{if(q.k===undefined&&T.t===q.c&&collected[i]<q.n)collected[i]++;});
+      if(T.clock){gained+=200;}
       if(ice[p.r]&&ice[p.r][p.c]>0){ice[p.r][p.c]--; if(!ice[p.r][p.c]){const ii=lv.goals.findIndex(q=>q.k==='ice');if(ii>=0)collected[ii]++;gained+=100;}
         for(let k=0;k<6;k++){const a=Math.random()*Math.PI*2;parts.push({x:p.c+.5,y:p.r+.5,vx:Math.cos(a)*3,vy:Math.sin(a)*3-2,life:1,col:k%2?'#d7f0ff':'#ffffff',sz:.07,star:true});}}
       burstAt(p.r,p.c,T.t,T.s?14:8);}
@@ -2035,15 +2241,19 @@ const PZ = (()=>{
   }
   async function gravity(){
     const list=[];
-    for(let c=0;c<N;c++){let w=N-1;
-      for(let r=N-1;r>=0;r--){const T=g[r][c];if(T){if(r!==w){g[w][c]=T;g[r][c]=null;list.push({T,x0:c,y0:T.y,x1:c,y1:w});}w--;}}
-      let k=0;for(let r=w;r>=0;r--){k++;let T;
+    for(let c=0;c<N;c++){
+      const slots=[];for(let r=0;r<N;r++)if(isSlot(r,c))slots.push(r);
+      const have=slots.map(r=>g[r][c]).filter(Boolean);
+      slots.forEach(r=>g[r][c]=null);
+      let si=slots.length-1;
+      for(let i=have.length-1;i>=0;i--,si--){const T=have[i],r=slots[si];g[r][c]=T;if(Math.abs(T.y-r)>.01||Math.abs(T.x-c)>.01)list.push({T,x0:c,y0:T.y,x1:c,y1:r});}
+      let k=0;for(;si>=0;si--){const r=slots[si];k++;let T;
         if(dropsToSpawn>0&&dropsOnBoard<2&&(dropsOnBoard===0||Math.random()<.35)){T=newDrop();dropsToSpawn--;dropsOnBoard++;}else T=newTile(rndColor());
         T.x=c;T.y=-k;g[r][c]=T;list.push({T,x0:c,y0:-k,x1:c,y1:r});}}
     const maxD=list.reduce((m,it)=>Math.max(m,it.y1-it.y0),0);
     await tween(list,Math.min(560,240+maxD*50),'settle');
   }
-  const hasHoles=()=>g.some(row=>row.some(T=>!T));
+  const hasHoles=()=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!g[r][c]&&isSlot(r,c))return true;return false;};
   async function resolve(swapCells){
     let chain=0;
     if(hasHoles())await gravity();
@@ -2071,18 +2281,20 @@ const PZ = (()=>{
   async function shuffle(){
     if(hasHoles())await gravity();
     for(let k=0;k<50;k++){
-      const pool=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!g[r][c].drop)pool.push(g[r][c]);
+      const mv=(r,c)=>g[r][c]&&!g[r][c].drop&&!g[r][c].ch;
+      const pool=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(mv(r,c))pool.push(g[r][c]);
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-      let i=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!g[r][c].drop)g[r][c]=pool[i++];
+      let i=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(mv(r,c))g[r][c]=pool[i++];
       if(!findGroups().length&&findMove())break;
-      if(k===49)fillBoard();
+      if(k===49){fillBoard();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c])g[r][c].x=c;}
     }
     const list=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const T=g[r][c];if(T)list.push({T,x0:T.x,y0:T.y,x1:c,y1:r});}
     await tween(list,480,'soft');
   }
-  const goalsDone=()=>lv.goals.every((q,i)=>collected[i]>=q.n);
+  const goalsDone=()=>lv.goals.every((q,i)=>q.k==='jam'?jamCount()===0:collected[i]>=q.n);
   async function afterMove(){
     if(score>=lv.t1&&goalsDone()){await win();return;}
+    if(lv.L>100&&afterTurnObstacles()){ if(!findMove()){float('사탕을 섞어요!',26);await shuffle();} }
     if(moves<=0){await lose();return;}
     busy=false;
   }
@@ -2147,11 +2359,11 @@ const PZ = (()=>{
   async function lose(){
     ended=true; updateHud(); tone(392,.2,'sine',.06); tone(330,.3,'sine',.06,.18); await wait(500);
     const need=[]; if(score<lv.t1)need.push(`점수 ${(lv.t1-score).toLocaleString()}점`);
-    lv.goals.forEach((q,i)=>{const left=q.n-collected[i];if(left>0)need.push(`${pzGoalName(q)} ${left}개`);});
+    lv.goals.forEach((q,i)=>{const left=q.k==='jam'?jamCount():q.n-collected[i];if(left>0)need.push(`${pzGoalName(q)} ${left}개`);});
     showPanel(`<h2>아쉬워요!</h2><p>이동을 다 썼어요.<br>${need.join(', ')}만 더 모으면 돼요.</p>`,
       [{label:`${ico('reset')} 다시 도전`,cls:'main',fn:()=>startLevel(lv.L)},{label:'레벨 목록',fn:showMap}]);
   }
-  return {open, close, _test:{get ice(){return ice;}, get dropsOnBoard(){return dropsOnBoard;}, get dropsToSpawn(){return dropsToSpawn;}, setSpeed(v){SPEED=v;}, get collected(){return collected;}, get g(){return g;}, get lv(){return lv;}, get score(){return score;}, get moves(){return moves;}, get busy(){return busy;}, trySwap, findMove, startLevel, findGroups}};
+  return {open, close, _test:{get blocks(){return blocks;}, get voids(){return voids;}, jamCount, get ice(){return ice;}, get dropsOnBoard(){return dropsOnBoard;}, get dropsToSpawn(){return dropsToSpawn;}, setSpeed(v){SPEED=v;}, get collected(){return collected;}, get g(){return g;}, get lv(){return lv;}, get score(){return score;}, get moves(){return moves;}, get busy(){return busy;}, trySwap, findMove, startLevel, findGroups}};
 })();
 
 /* ==================================================================
@@ -2307,12 +2519,20 @@ const TILE_ART = (() => {
 /* ==================================================================
    공용 구불구불 맵 도로 렌더러 (별빛 마작 30레벨 & 별사탕 팡팡 50레벨)
    ================================================================== */
-function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick){
+/* 지도는 50단계씩 나눠서 보여 줘요 (1000단계도 가볍게) */
+const MAP_CHAPTER = 50, _mapCh = {};
+function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick, opts){
+  opts = opts || {};
+  const key = opts.key || 'map', nCh = Math.ceil(total/MAP_CHAPTER);
+  const curCh = Math.floor((Math.min(maxOpen,total)-1)/MAP_CHAPTER);
+  let ch = (_mapCh[key]===undefined) ? curCh : _mapCh[key];
+  ch = Math.max(0, Math.min(nCh-1, ch)); _mapCh[key]=ch;
+  const from = ch*MAP_CHAPTER+1, to = Math.min(total, from+MAP_CHAPTER-1);
   const stepY = 74, topPad = 48, botPad = 56;
-  const W = 360, H = topPad + (total - 1) * stepY + botPad;
+  const W = 360, H = topPad + (to - from) * stepY + botPad;
   const pts = [];
-  for(let L=1; L<=total; L++){
-    const idx = L - 1;
+  for(let L=from; L<=to; L++){
+    const idx = L - from;
     // gentle S-curve road
     const x = W/2 + Math.sin(idx * 0.85) * 108;
     const y = topPad + idx * stepY;
@@ -2334,7 +2554,9 @@ function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick){
       + (ok && st>0 ? `<i class="rnStars">${'★'.repeat(st)}<em>${'☆'.repeat(3-st)}</em></i>` : '')
       + `</button>`;
   }
-  const html = `<div class="roadWrap"><div class="roadInner" style="height:${H}px">
+  const chName = opts.chapterName ? opts.chapterName(from) : '';
+  const nav = nCh>1 ? `<div class="chapNav"><button data-ch="${ch-1}" ${ch<=0?'disabled':''}>◀ 이전</button><b>${from}~${to}단계${chName?`<small>${chName}</small>`:''}</b><button data-ch="${ch+1}" ${ch>=nCh-1?'disabled':''}>다음 ▶</button></div>` : '';
+  const html = nav + `<div class="roadWrap"><div class="roadInner" style="height:${H}px">
     <svg class="roadSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <path d="${d}" fill="none" stroke="rgba(160,120,205,.18)" stroke-width="26" stroke-linecap="round"/>
       <path d="${d}" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="18" stroke-linecap="round"/>
@@ -2343,6 +2565,7 @@ function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick){
   return {
     html,
     bind(root){
+      root.querySelectorAll('.chapNav button').forEach(b=>b.onclick=()=>{ if(b.disabled)return; sfx.tap(); _mapCh[key]=+b.dataset.ch; opts.reopen&&opts.reopen(); });
       root.querySelectorAll('.roadNode').forEach(b=>b.onclick=()=>{
         const L=+b.dataset.l;
         if(!open(L)){sfx.no();toast('앞 레벨을 먼저 깨 주세요');return;}
@@ -2361,10 +2584,43 @@ function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick){
 /* ==================================================================
    별빛 마작 (MJ) — 30레벨 3D 아이보리 타일 솔리테어
    ================================================================== */
-const MJ_LEVELS = 100;
+const MJ_LEVELS = 1000;
 /* 방해 요소는 50단계마다 새로 나와요: 51단계부터 '구름 타일', 76단계부터 '리본 자물쇠' */
 const MJ_OBS_CLOUD = 51, MJ_OBS_LOCK = 76;
 const mjTypes = L => L<=10 ? 6 : L<=20 ? 10 : L<=30 ? 14 : L<=60 ? 16 : 18;
+/* 101~1000단계 마작: 50단계마다 새 방해 요소나 변형 */
+const MJ_CHAPTERS = [
+  {name:'돌 타일', isNew:true, d:'회색 돌 타일은 고를 수도 없앨 수도 없어요. 돌 옆을 막고 있는 타일만 생각해서 나머지를 모두 짝지으면 성공이에요.', c:r=>({stones:2+Math.round(2*r), size:28+Math.round(6*r), layers:2})},
+  {name:'열쇠와 자물쇠', isNew:true, d:'자물쇠가 달린 타일은 같은 색 열쇠 타일 두 개를 먼저 짝지어야 열려요.', c:r=>({keys:1, lockN:4+Math.round(4*r), size:30+Math.round(6*r), layers:2})},
+  {name:'포장 타일', isNew:true, d:'포장지로 싼 타일은 왼쪽과 오른쪽이 둘 다 비어야 고를 수 있어요.', c:r=>({wrap:2+Math.round(4*r), size:30+Math.round(6*r), layers:3})},
+  {name:'높은 탑', d:'타일이 4층까지 높이 쌓였어요.', c:r=>({size:36+Math.round(8*r), layers:4, clouds:4})},
+  {name:'돌과 구름', d:'돌 타일과 구름 타일이 함께 나와요.', c:r=>({stones:2+Math.round(2*r), clouds:6+Math.round(6*r), size:34+Math.round(6*r), layers:3})},
+  {name:'포장과 리본', d:'포장 타일과 리본 자물쇠가 함께 나와요.', c:r=>({wrap:3+Math.round(3*r), ribbons:3+Math.round(3*r), size:34+Math.round(6*r), layers:3})},
+  {name:'자물쇠 두 개', d:'색이 다른 열쇠와 자물쇠가 두 쌍 나와요.', c:r=>({keys:2, lockN:4+Math.round(3*r), size:36+Math.round(6*r), layers:3})},
+  {name:'큰 판', d:'타일이 아주 많은 큰 판이에요.', c:r=>({size:48+Math.round(12*r), layers:3, clouds:6})},
+  {name:'돌과 열쇠', d:'돌 타일 사이에서 열쇠를 찾아요.', c:r=>({stones:3+Math.round(2*r), keys:1, lockN:5, size:38+Math.round(6*r), layers:3})},
+  {name:'짙은 구름', d:'구름 타일이 훨씬 많아졌어요.', c:r=>({clouds:12+Math.round(8*r), size:40+Math.round(8*r), layers:3})},
+  {name:'두 번 포장', isNew:true, d:'두 번 싼 포장 타일은 왼쪽·오른쪽에 더해 바로 위아래 칸까지 비어야 고를 수 있어요.', c:r=>({wrap2:2+Math.round(2*r), wrap:2, size:36+Math.round(6*r), layers:3})},
+  {name:'리본과 자물쇠', d:'리본 자물쇠와 열쇠 자물쇠가 함께 나와요.', c:r=>({ribbons:4+Math.round(2*r), keys:1, lockN:5+Math.round(3*r), size:40+Math.round(6*r), layers:3})},
+  {name:'돌의 탑', d:'4층 탑에 돌 타일까지 박혀 있어요.', c:r=>({stones:3+Math.round(3*r), size:40+Math.round(8*r), layers:4})},
+  {name:'섞어 판 1', d:'지금까지 나온 방해 요소 중 세 가지가 섞여 나와요.', c:(r,L)=>mjMix(L,3,r)},
+  {name:'큰 판과 포장', d:'큰 판에 포장 타일이 많이 나와요.', c:r=>({wrap:6+Math.round(4*r), size:50+Math.round(10*r), layers:3})},
+  {name:'열쇠 사냥', d:'열쇠와 자물쇠 두 쌍에 구름까지 나와요.', c:r=>({keys:2, lockN:5+Math.round(3*r), clouds:8, size:44+Math.round(8*r), layers:3})},
+  {name:'섞어 판 2', d:'네 가지 방해 요소가 섞여 나와요.', c:(r,L)=>mjMix(L,4,r)},
+  {name:'별빛 마지막 장', d:'마지막 장이에요! 모든 방해 요소가 나올 수 있어요.', c:(r,L)=>Object.assign(mjMix(L,5,r),{size:52+Math.round(10*r), layers:4})},
+];
+function mjMix(L,k,r){
+  const pool=[r=>({stones:3}), r=>({keys:1,lockN:5}), r=>({wrap:4}), r=>({clouds:10}), r=>({ribbons:4}), r=>({wrap2:2})];
+  let seed=L*104729; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const o={size:42+Math.round(10*r), layers:3};
+  [...pool.keys()].sort(()=>rnd()-.5).slice(0,Math.min(k,pool.length)).forEach(i=>Object.assign(o,pool[i](r)));
+  return o;
+}
+const mjChapterOf = L => L>100 ? Math.min(MJ_CHAPTERS.length-1, Math.floor((L-101)/50)) : -1;
+function mjChapterName(from){ const c=mjChapterOf(from); if(c>=0) return MJ_CHAPTERS[c].name; return from>50?'구름·리본 자물쇠':''; }
+function mjCfg(L){ const ci=mjChapterOf(L), pos=(L-101)%50, r=Math.min(1,pos/45); const c=MJ_CHAPTERS[ci].c(r,L);
+  if(L%10===0){ c.size=(c.size||40)+4; ['stones','wrap','wrap2','clouds','ribbons','lockN'].forEach(k=>{if(c[k])c[k]+=1;}); }
+  c.size=Math.min(64, c.size||40); return c; }
 const MJ_CLEAR_COINS = 1;
 const MJ = (() => {
   /* 좌표 규칙:
@@ -2398,7 +2654,47 @@ const MJ = (() => {
   }
 
   // 30 handcrafted, symmetric, strictly non-overlapping layered shapes (easy 1–10, mid 11–20, hard 21–30)
+  /* 101단계부터: 단계마다 정해진 무늬로 좌우 대칭 판을 만들어요 */
+  function genLayout(L, cfg, salt){
+    let seed=(L*2654435761 + (salt||0)*97) % 2147483647 || 7; const rnd=()=>{seed=(seed*48271)%2147483647;return seed/2147483647;};
+    const target=cfg.size&~1, layers=cfg.layers||3;
+    const cols = target>=48 ? 6 : 5, rows = target>=40 ? 6 : 5;
+    const maxX=(cols-1)*2, pts=[];
+    const mir=x=>maxX-x, key=p=>p.join(',');
+    const has=new Set();
+    const addP=(x,y,z)=>{const c=[x,y,z];if(!addSafe(pts,c))return false;has.add(key(c));return true;};
+    // 1층: 대칭 무늬
+    const half=Math.ceil(cols/2), cells=[];
+    for(let j=0;j<rows;j++)for(let i=0;i<half;i++)cells.push([i*2,j*2]);
+    const dens=Math.min(.95, .62 + target/140);
+    for(const [x,y] of cells){ if(rnd()>dens) continue; const before=pts.length; if(addP(x,y,0) && mir(x)!==x && !addP(mir(x),y,0)) pts.length=before; }
+    // 위층: 아래 타일 위에 겹쳐 쌓기 (반 칸 어긋나게도)
+    for(let z=1; z<layers; z++){
+      const below=pts.filter(p=>p[2]===z-1);
+      const cand=[];
+      for(const p of below){ if(p[0]>maxX/2) continue; cand.push([p[0],p[1]]); cand.push([p[0]+1,p[1]+1]); cand.push([p[0]+1,p[1]]); }
+      cand.sort(()=>rnd()-.5);
+      const want=Math.round(below.length*(z===1?.55:.5));
+      let added=0;
+      for(const [x,y] of cand){
+        if(added>=want) break;
+        const sup=below.some(b=>Math.abs(b[0]-x)<2&&Math.abs(b[1]-y)<2); if(!sup) continue;
+        const before=pts.length;
+        if(!addP(x,y,z)) continue;
+        if(mir(x)!==x){ if(!addP(mir(x),y,z)){ pts.length=before; continue; } added+=2; } else added++;
+      }
+    }
+    // 개수 맞추기: 위층부터 대칭으로 덜어 내요
+    const removeOne=()=>{ for(let z=layers-1;z>=0;z--){ const top=pts.filter(p=>p[2]===z); if(!top.length) continue;
+        const p=top[Math.floor(rnd()*top.length)]; const i=pts.indexOf(p); pts.splice(i,1);
+        if(p[0]!==mir(p[0])){ const j=pts.findIndex(q=>q[0]===mir(p[0])&&q[1]===p[1]&&q[2]===p[2]); if(j>=0) pts.splice(j,1); }
+        return true; } return false; };
+    while(pts.length>target && removeOne());
+    if(pts.length%2===1){ const c=pts.findIndex(p=>p[0]===mir(p[0])); if(c>=0) pts.splice(c,1); else pts.pop(); }
+    return pts;
+  }
   function shapeCoords(L){
+    if(L>100) return genLayout(L, mjCfg(L), 0);
     const tier = Math.floor((L-1)/10); // 0: easy (12–16), 1: mid (18–24), 2: hard (24–32)
     const pat = (L-1) % 10;
     const layouts = [
@@ -2464,12 +2760,14 @@ const MJ = (() => {
         if(dx > 0 &&  dx <= TU + 0.05) blockR = true;
       }
     }
+    if(t.wrap){ if(blockL||blockR) return false;
+      if(t.wrap>=2){ for(const o of list){ if(o.gone||o.id===t.id||o.z!==t.z) continue; if(Math.abs(o.x-t.x)<TU && Math.abs(o.y-t.y)<=TU+0.05) return false; } } }
     return !(blockL && blockR);
   }
 
-  const canPick = (t,list=tiles) => isFree(t,list) && !(t.lock>0);
+  const canPick = (t,list=tiles) => !t.stone && !t.klock && isFree(t,list) && !(t.lock>0);
   function findPair(list=tiles, ignoreLocks=false){
-    const free = list.filter(t=>ignoreLocks?isFree(t,list):canPick(t,list));
+    const free = list.filter(t=>ignoreLocks?(!t.stone&&isFree(t,list)):canPick(t,list));
     for(let i=0;i<free.length;i++){
       for(let j=i+1;j<free.length;j++){
         if(free[i].kind === free[j].kind) return [free[i].id, free[j].id];
@@ -2482,19 +2780,21 @@ const MJ = (() => {
   // Repeatedly pick 2 currently free outer tiles, assign them a matching symbol, remove virtually.
   // Guarantees 100% solvable layout with zero deadlocked deals!
   function dealSolvable(tileList, numTypes){
-    const n = tileList.length;
-    const pairCount = n / 2;
+    tileList = tileList.filter(t=>!t.stone);
+    const pairCount = tileList.length / 2;
     const kindsPool = [];
     for(let i=0;i<pairCount;i++) kindsPool.push(i % numTypes);
     // Shuffle pair symbols
     for(let i=kindsPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kindsPool[i],kindsPool[j]]=[kindsPool[j],kindsPool[i]];}
 
     for(let attempt=0; attempt<60; attempt++){
-      const sim = tileList.map(t=>({id:t.id, x:t.x, y:t.y, z:t.z, gone:false}));
-      const assign = new Map();
+      const sim = tileList.map(t=>({id:t.id, x:t.x, y:t.y, z:t.z, gone:false, stone:t.stone, wrap:t.wrap}));
+      const extra = (typeof tiles!=='undefined'?tiles:[]).filter(o=>o.stone && !tileList.includes(o)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z,gone:false,stone:true}));
+      sim.push(...extra);
+      const assign = new Map(), stepOf = new Map();
       let ok = true;
       for(let step=0; step<pairCount; step++){
-        const free = sim.filter(t=>isFree(t, sim));
+        const free = sim.filter(t=>!t.stone && isFree(t, sim));
         if(free.length < 2){ ok = false; break; }
         // Random pair among currently free outer tiles
         const i1 = Math.floor(Math.random()*free.length);
@@ -2504,10 +2804,11 @@ const MJ = (() => {
         const k = kindsPool[step];
         assign.set(a.id, k);
         assign.set(b.id, k);
+        stepOf.set(a.id, step); stepOf.set(b.id, step);
         a.gone = true; b.gone = true;
       }
       if(ok){
-        for(const t of tileList) t.kind = assign.get(t.id);
+        for(const t of tileList){ t.kind = assign.get(t.id); t.step = stepOf.get(t.id); }
         return true;
       }
     }
@@ -2559,6 +2860,7 @@ const MJ = (() => {
         if(t.id===rec.b.id){ t.gone=false; t.kind=rec.b.kind; }
       }
       if(rec.locks){ for(const [id,v] of rec.locks){ const t=tiles.find(x=>x.id===id); if(t) t.lock=v; } }
+      if(rec.klocks){ for(const [id,v] of rec.klocks){ const t=tiles.find(x=>x.id===id); if(t) t.klock=v; } }
       selId=null; hintIds=[]; sfx.tap(); updateHud();
     };
     el.querySelector('#mjShuffle').onclick=()=>{ if(!ended&&!busy) doShuffle(); };
@@ -2576,10 +2878,10 @@ const MJ = (() => {
 
   function showMap(){
     const P2=prog();
-    const map=renderWindingMap(MJ_LEVELS, P2.max, P2.stars, L=>L%10===0, L=>startLevel(L));
+    const map=renderWindingMap(MJ_LEVELS, P2.max, P2.stars, L=>L%10===0, L=>startLevel(L), {key:'mj', reopen:showMap, chapterName:mjChapterName});
     const h=`<h2>${ico('star')} 별빛 마작</h2>
       <div class="walletPill"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>최고 ${P2.max}/${MJ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
-      <p style="margin:4px 0 6px;font-size:13px">밝게 빛나는 같은 그림 타일을 2개 골라요!<br>위나 양옆이 막힌 어두운 타일은 아직 못 골라요.<br><small>51단계부터 구름 타일, 76단계부터 리본 자물쇠가 나와요.</small></p>
+      <p style="margin:4px 0 6px;font-size:13px">밝게 빛나는 같은 그림 타일을 2개 골라요!<br>위나 양옆이 막힌 어두운 타일은 아직 못 골라요.<br><small>51단계부터 50단계마다 새 방해 요소가 나와요.</small></p>
       ${map.html}`;
     showPanel(h,[{label:'게임 선택',fn:()=>{close();openGameMenu();}},{label:'닫기',fn:close}]);
     map.bind(el.querySelector('#mjCard'));
@@ -2588,10 +2890,9 @@ const MJ = (() => {
   function startLevel(L){
     level=L; hidePanel(); ended=false; busy=false; selId=null; hintIds=[]; history=[]; flyFX=[]; sparks=[]; shakeMap.clear();
     const coords = shapeCoords(L);
-    const numTypes = mjTypes(L);
+    const numTypes = mjTypes(Math.min(L,100));
     tiles = coords.map((p,i)=>({id:i+1, x:p[0], y:p[1], z:p[2], kind:0, gone:false, cloud:false, lock:0}));
-    dealSolvable(tiles, numTypes);
-    setupMjObstacles(L);
+    if(L>100) setupHighMj(L, numTypes); else { dealSolvable(tiles, numTypes); setupMjObstacles(L); }
     startTs = performance.now(); hintsUsed = 0;
     el.querySelector('#mjTitle').textContent = `별빛 마작 · ${L}단계`;
     layout(); updateHud(); mjIntro(L);
@@ -2615,7 +2916,44 @@ const MJ = (() => {
       }
     }
   }
+  function setupHighMj(L, numTypes){
+    const cfg=mjCfg(L);
+    const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+    for(let salt=0; salt<12; salt++){
+      if(salt>0){ const coords=genLayout(L,cfg,salt); tiles=coords.map((p,i)=>({id:i+1,x:p[0],y:p[1],z:p[2],kind:0,gone:false,cloud:false,lock:0})); }
+      tiles.forEach(t=>{t.stone=false;t.wrap=0;t.klock=0;});
+      const maxZ=Math.max(...tiles.map(t=>t.z));
+      // 돌: 맨 위층이 아닌 곳에 짝수 개
+      let ns=(cfg.stones||0); if((tiles.length-ns)%2) ns++;
+      sh(tiles.filter(t=>t.z<maxZ||maxZ===0)).slice(0,ns).forEach(t=>t.stone=true);
+      if((tiles.filter(t=>!t.stone).length)%2){ const s=tiles.find(t=>t.stone); if(s) s.stone=false; }
+      const normal=()=>tiles.filter(t=>!t.stone&&!t.wrap);
+      sh(normal()).slice(0,cfg.wrap2||0).forEach(t=>t.wrap=2);
+      sh(normal()).slice(0,cfg.wrap||0).forEach(t=>t.wrap=1);
+      if(!dealSolvable(tiles, numTypes)){ if(salt===11){ tiles.forEach(t=>{t.wrap=0;}); dealSolvable(tiles,numTypes);} else continue; }
+      // 열쇠·자물쇠: 먼저 풀리는 짝을 열쇠로, 그 뒤에 풀리는 타일에 자물쇠
+      const pairs=tiles.filter(t=>!t.stone).length/2;
+      const used=new Set();
+      for(let kidx=1; kidx<=(cfg.keys||0); kidx++){
+        const ks=Math.max(0, Math.floor(pairs*(0.12+0.15*(kidx-1))) + Math.floor(Math.random()*2));
+        const kp=tiles.filter(t=>t.step===ks&&!t.stone);
+        if(kp.length!==2) continue;
+        kp.forEach(t=>{t.kind=-kidx; t.cloud=false; t.wrap=0;});
+        sh(tiles.filter(t=>!t.stone&&t.step>ks&&!used.has(t.id)&&t.kind>=0)).slice(0,cfg.lockN||4).forEach(t=>{t.klock=kidx; used.add(t.id);});
+      }
+      // 구름, 리본
+      if(cfg.clouds) sh(tiles.filter(t=>!t.stone&&!isFree(t)&&t.kind>=0)).slice(0,cfg.clouds).forEach(t=>t.cloud=true);
+      if(cfg.ribbons){ let n=cfg.ribbons; for(let tries=0;tries<30&&n>0;tries++){ tiles.forEach(t=>t.lock=0);
+          sh(tiles.filter(t=>!t.stone&&!t.cloud&&!t.klock&&t.kind>=0)).slice(0,n).forEach((t,i)=>t.lock=3+((i+L)%3));
+          if(findPair()) break; if(tries%10===9) n--; } if(n<=0) tiles.forEach(t=>t.lock=0); }
+      if(findPair()) return;
+    }
+  }
   function mjIntro(L){
+    const ci=mjChapterOf(L);
+    if(ci>=0 && (L-101)%50===0){ const P2=prog(); P2.seen=P2.seen||[]; const C=MJ_CHAPTERS[ci], key='ch'+ci;
+      if(!P2.seen.includes(key)){ P2.seen.push(key); saveProg(); showPanel(`<h2>${C.isNew?'새 방해 요소':'더 어려워졌어요'}: ${C.name}</h2><p>${C.d}</p>`,[{label:'시작해요',cls:'main'}]); }
+      return; }
     const P2=prog(); P2.seen=P2.seen||[];
     const info = L===MJ_OBS_CLOUD ? {k:'cloud',t:'새 방해 요소: 구름 타일',d:'구름에 가려진 타일은 그림이 안 보여요. 위와 옆이 열려서 고를 수 있게 되면 구름이 걷혀요.'}
                : L===MJ_OBS_LOCK ? {k:'lock',t:'새 방해 요소: 리본 자물쇠',d:'리본으로 묶인 타일은 아직 못 골라요. 숫자만큼 다른 짝을 맞추면 리본이 풀려요.'} : null;
@@ -2625,10 +2963,18 @@ const MJ = (() => {
   }
 
   function doShuffle(){
-    const alive = tiles.filter(t=>!t.gone);
+    tiles.forEach(t=>{t.klock=0;});
+    const alive = tiles.filter(t=>!t.gone && !t.stone);
     if(alive.length < 2) return;
-    const numTypes = mjTypes(level);
-    dealSolvable(alive, numTypes);
+    const numTypes = mjTypes(Math.min(level,100));
+    if(!dealSolvable(alive, numTypes)){
+      // 남은 타일이 겹쳐서 더 풀 수 없으면, 맨 위에 한 줄씩 펼쳐 놓아요
+      const topZ=Math.max(0,...tiles.filter(t=>t.stone).map(t=>t.z+1)), perRow=Math.min(5,Math.max(2,Math.ceil(Math.sqrt(alive.length))));
+      const minX=Math.min(...tiles.map(t=>t.x)), minY=Math.min(...tiles.map(t=>t.y));
+      alive.forEach((t,i)=>{t.x=minX+(i%perRow)*TU; t.y=minY+Math.floor(i/perRow)*TU; t.z=topZ; t.wrap=0; t.lock=0; t.cloud=false;});
+      dealSolvable(alive, numTypes); layout();
+      selId=null; hintIds=[]; sfx.open(); updateHud(); toast('남은 타일을 펼쳐서 다시 섞었어요!'); return;
+    }
     selId=null; hintIds=[]; sfx.open(); updateHud();
     toast('풀 수 있게 타일을 다시 섞었어요!');
   }
@@ -2636,7 +2982,7 @@ const MJ = (() => {
   function updateShuffleAlert(){
     const btn=el.querySelector('#mjShuffle');
     const alive=tiles.filter(t=>!t.gone);
-    btn.classList.toggle('alert', !ended && alive.length>0 && !findPair());
+    btn.classList.toggle('alert', !ended && alive.some(t=>!t.stone) && !findPair());
   }
 
   function updateHud(){
@@ -2644,7 +2990,11 @@ const MJ = (() => {
     if(!ended && tiles.some(t=>!t.gone&&t.lock>0) && !findPair() && findPair(tiles,true)){
       tiles.forEach(t=>t.lock=0); toast('리본이 모두 풀렸어요!');
     }
-    const rem = tiles.filter(t=>!t.gone).length / 2;
+    if(!ended && tiles.some(t=>!t.gone&&t.klock) && !findPair()){
+      const keysLeft=tiles.some(t=>!t.gone&&t.kind<0&&isFree(t));
+      if(!keysLeft){ tiles.forEach(t=>t.klock=0); toast('자물쇠가 모두 열렸어요!'); }
+    }
+    const rem = tiles.filter(t=>!t.gone&&!t.stone).length / 2;
     el.querySelector('#mjPairs').textContent = rem;
     el.querySelector('#mjUndo').disabled = !history.length || ended;
     updateShuffleAlert();
@@ -2696,6 +3046,8 @@ const MJ = (() => {
       sfx.no();
       return;
     }
+    if(hit.stone){ shakeMap.set(hit.id,1.0); sfx.no(); toast('돌 타일은 고를 수 없어요'); return; }
+    if(hit.klock){ shakeMap.set(hit.id,1.0); sfx.no(); toast('같은 색 열쇠 두 개를 먼저 짝지어요'); return; }
     if(hit.lock>0){
       shakeMap.set(hit.id, 1.0); sfx.no();
       toast(`리본이 묶여 있어요. 짝을 ${hit.lock}번 더 맞추면 풀려요`);
@@ -2706,7 +3058,8 @@ const MJ = (() => {
     const prev = tiles.find(t=>t.id===selId);
     if(prev && !prev.gone && prev.kind === hit.kind){
       const r1=tileRect(prev), r2=tileRect(hit);
-      history.push({a:{id:prev.id,kind:prev.kind}, b:{id:hit.id,kind:hit.kind}, locks:tiles.filter(t=>t.lock>0).map(t=>[t.id,t.lock])});
+      history.push({a:{id:prev.id,kind:prev.kind}, b:{id:hit.id,kind:hit.kind}, locks:tiles.filter(t=>t.lock>0).map(t=>[t.id,t.lock]), klocks:tiles.filter(t=>t.klock).map(t=>[t.id,t.klock])});
+      if(prev.kind<0){ const kid=-prev.kind; let n=0; tiles.forEach(t=>{if(t.klock===kid){t.klock=0;n++;}}); if(n) toast('자물쇠가 열렸어요!'); }
       prev.gone = true; hit.gone = true;
       let opened=0; for(const t of tiles){ if(t.lock>0 && !t.gone){ t.lock--; if(!t.lock) opened++; } }
       if(opened){ toast('리본이 풀렸어요!'); }
@@ -2716,7 +3069,7 @@ const MJ = (() => {
       flyFX.push({x:r2.x+r2.w/2,y:r2.y+r2.h/2,tx:W/2,ty:H/2,kind:hit.kind,t:0});
       spawnSparks(W/2,H/2,16);
       updateHud();
-      if(tiles.every(t=>t.gone)) win();
+      if(tiles.every(t=>t.gone||t.stone)) win();
     } else {
       // Snappy direct switch to the newly tapped free tile
       selId = hit.id; sfx.tap();
@@ -2737,7 +3090,7 @@ const MJ = (() => {
     const W=cv.width/dpr, H=cv.height/dpr;
     for(let k=0;k<4;k++) spawnSparks(W*(0.2+k*0.2), H*(0.28+Math.random()*0.25), 18);
     const sec = Math.floor((performance.now()-startTs)/1000);
-    const stars = hintsUsed===0 && sec<=Math.round(60+tiles.length*2.5) ? 3 : (hintsUsed<=2 ? 2 : 1);
+    const stars = hintsUsed===0 && sec<=Math.round(60+tiles.length*2.8) ? 3 : (hintsUsed<=2 ? 2 : 1);
     const P2=prog();
     P2.stars[level]=Math.max(P2.stars[level]|0, stars);
     if(level>=P2.max && level<MJ_LEVELS) P2.max=level+1;
@@ -2755,7 +3108,7 @@ const MJ = (() => {
   }
 
   function drawTile(t, now){
-    const rc=tileRect(t), free=isFree(t), sel=selId===t.id, hinted=hintIds.includes(t.id);
+    const rc=tileRect(t), free=isFree(t)&&!t.stone&&!t.klock, sel=selId===t.id, hinted=hintIds.includes(t.id);
     let sx=0;
     if(shakeMap.has(t.id)){
       const s=shakeMap.get(t.id)-0.12;
@@ -2787,7 +3140,20 @@ const MJ = (() => {
     ctx.beginPath(); ctx.roundRect(x+2,y+2,w-4,h-4,Math.max(4,rad-2)); ctx.stroke();
 
     ctx.save(); ctx.translate(x+w/2, y+h/2);
-    if(t.cloud){
+    if(t.stone){
+      const sg=ctx.createLinearGradient(0,-h/2,0,h/2); sg.addColorStop(0,'#d9d6df'); sg.addColorStop(1,'#a9a4b5');
+      ctx.fillStyle=sg; ctx.beginPath(); ctx.roundRect(-w/2+2,-h/2+2,w-4,h-4,Math.max(4,rad-2)); ctx.fill();
+      ctx.fillStyle='rgba(110,100,130,.35)';
+      for(const [px,py,pr] of [[-.18,-.2,.12],[.16,-.05,.09],[-.05,.22,.1],[.2,.25,.06]]){ctx.beginPath();ctx.arc(px*w,py*h,pr*w,0,Math.PI*2);ctx.fill();}
+    } else if(t.kind<0 && !t.cloud){
+      const kc=t.kind===-1?['#ffd34d','#c78a00']:['#8fd8ff','#2f86d6'];
+      ctx.strokeStyle=kc[1]; ctx.fillStyle=kc[0]; ctx.lineWidth=Math.max(2,w*0.05);
+      const s=Math.min(w,h)*0.3;
+      ctx.beginPath(); ctx.arc(-s*0.45,-s*0.35,s*0.45,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-s*0.45,-s*0.35,s*0.18,0,Math.PI*2); ctx.fillStyle='#fffdf5'; ctx.fill();
+      ctx.fillStyle=kc[0]; ctx.beginPath(); ctx.roundRect(-s*0.1,-s*0.45,s*1.2,s*0.22,3); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.rect(s*0.65,-s*0.25,s*0.16,s*0.3); ctx.rect(s*0.35,-s*0.25,s*0.16,s*0.22); ctx.fill(); ctx.stroke();
+    } else if(t.cloud){
       const cg=ctx.createLinearGradient(0,-h/2,0,h/2); cg.addColorStop(0,'#eef3ff'); cg.addColorStop(1,'#d5ddf5');
       ctx.fillStyle=cg; ctx.beginPath(); ctx.roundRect(-w/2+3,-h/2+3,w-6,h-6,Math.max(4,rad-3)); ctx.fill();
       const cr=Math.min(w,h)*0.17; ctx.fillStyle='#ffffff';
@@ -2798,6 +3164,22 @@ const MJ = (() => {
       TILE_ART.drawSymbol(ctx, t.kind, Math.min(w,h)*0.94, w-4, h-4);
     }
     ctx.restore();
+    if(t.wrap && !t.stone){
+      ctx.save(); ctx.translate(x+w/2, y+h/2);
+      ctx.fillStyle='rgba(255,236,246,.55)'; ctx.beginPath(); ctx.roundRect(-w/2+2,-h/2+2,w-4,h-4,Math.max(4,rad-2)); ctx.fill();
+      ctx.fillStyle=t.wrap>=2?'rgba(130,110,230,.85)':'rgba(255,140,190,.85)';
+      ctx.fillRect(-w/2+2,-h/2+2,w*0.14,h-4); ctx.fillRect(w/2-2-w*0.14,-h/2+2,w*0.14,h-4);
+      if(t.wrap>=2){ ctx.fillRect(-w/2+2,-h/2+2,w-4,h*0.1); ctx.fillRect(-w/2+2,h/2-2-h*0.1,w-4,h*0.1); }
+      ctx.restore();
+    }
+    if(t.klock){
+      ctx.save(); ctx.translate(x+w*0.78, y+h*0.2);
+      const kc=t.klock===1?['#ffd34d','#c78a00']:['#8fd8ff','#2f86d6'], s=Math.max(9,w*0.17);
+      ctx.strokeStyle=kc[1]; ctx.lineWidth=Math.max(2,s*0.28); ctx.beginPath(); ctx.arc(0,-s*0.35,s*0.55,Math.PI,0); ctx.stroke();
+      ctx.fillStyle=kc[0]; ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.roundRect(-s*0.8,-s*0.35,s*1.6,s*1.25,3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=kc[1]; ctx.beginPath(); ctx.arc(0,s*0.2,s*0.2,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
     if(t.lock>0){
       ctx.save(); ctx.translate(x+w/2, y+h/2);
       ctx.strokeStyle='rgba(255,120,175,.9)'; ctx.lineWidth=Math.max(4,w*0.13); ctx.lineCap='butt';
@@ -2839,7 +3221,7 @@ const MJ = (() => {
       const e=1-Math.pow(1-f.t,3);
       const x=f.x+(f.tx-f.x)*e, y=f.y+(f.ty-f.y)*e, sc=1-f.t*0.5;
       ctx.save(); ctx.globalAlpha=1-f.t*0.8; ctx.translate(x,y); ctx.scale(sc,sc);
-      TILE_ART.drawSymbol(ctx,f.kind,tileW*0.9);
+      if(f.kind>=0) TILE_ART.drawSymbol(ctx,f.kind,tileW*0.9);
       ctx.restore();
     }
     for(let i=sparks.length-1;i>=0;i--){
@@ -2865,7 +3247,7 @@ const MJ = (() => {
     running=false; if(el) el.hidden=true;
     cancelAnimationFrame(raf); raf=0; renderWallet();
   }
-  return {open, close, startLevel, showMap, prog, _test:{rect:tileRect, get ended(){return ended;}, doShuffle, get tiles(){return tiles;}, get level(){return level;}, shapeCoords, dealSolvable, findPair, isFree, TU}};
+  return {open, close, startLevel, showMap, prog, _test:{canPick, cfg:mjCfg, rect:tileRect, get ended(){return ended;}, doShuffle, get tiles(){return tiles;}, get level(){return level;}, shapeCoords, dealSolvable, findPair, isFree, TU}};
 })();
 
 /* ==================================================================
@@ -2910,7 +3292,7 @@ function openGameMenu(){
         <div class="hubArt"><canvas id="hubMjCv"></canvas></div>
         <div class="hubMeta">
           <div class="hubName">별빛 마작</div>
-          <div class="hubDesc">예쁜 그림 타일을 짝지어요 · 100단계</div>
+          <div class="hubDesc">예쁜 그림 타일을 짝지어요 · 1000단계</div>
           <div class="hubProg">${ico('star')} ${mStars}/${MJ_LEVELS*3} · 최고 ${mp.max||1}단계</div>
         </div>
         <span class="hubPlay">하기</span>
@@ -2919,7 +3301,7 @@ function openGameMenu(){
         <div class="hubArt"><canvas id="hubPzCv"></canvas></div>
         <div class="hubMeta">
           <div class="hubName">별사탕 팡팡</div>
-          <div class="hubDesc">달콤한 3매치 퍼즐 · 100단계</div>
+          <div class="hubDesc">달콤한 3매치 퍼즐 · 1000단계</div>
           <div class="hubProg">${ico('star')} ${pStars}/${PZ_LEVELS*3} · 최고 ${pp.max||1}단계</div>
         </div>
         <span class="hubPlay">하기</span>
