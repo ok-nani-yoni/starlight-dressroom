@@ -68,15 +68,15 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
 .dockBtn:active,.sheetBtn:active{transform:scale(.95)}
 
 /* ---------- 하단 플로팅 글래스 독 ---------- */
-#dock{position:absolute;z-index:30;left:10px;right:10px;bottom:calc(8px + var(--safe-b));
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px 6px;border-radius:26px;
+#dock{position:absolute;z-index:30;left:8px;right:8px;bottom:calc(8px + var(--safe-b));
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:5px 5px;border-radius:26px;
   background:rgba(255,255,255,.9);border:1.5px solid rgba(255,255,255,.96);
   box-shadow:0 8px 26px rgba(120,76,158,.18),0 2px 6px rgba(255,155,196,.12);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.dockBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:48px;padding:4px 2px;border-radius:19px;color:var(--ink2);font-weight:800;font-size:10.5px;line-height:1.1;
+.dockBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:48px;padding:4px 0;border-radius:18px;color:var(--ink2);font-weight:800;font-size:10px;line-height:1.1;
   white-space:nowrap;transition:transform .12s,background .2s,color .2s}
-.dockBtn .di{font-size:19px;line-height:1}
+.dockBtn .di{font-size:18px;line-height:1}
 .dockBtn.on{background:linear-gradient(135deg,#ffa8ca,#c5abff);color:#fff;box-shadow:0 3px 10px rgba(200,110,178,.32)}
 .dockBtn .dockDot{position:absolute;top:5px;right:calc(50% - 16px);min-width:16px;height:16px;border-radius:8px;
   background:#ff5c8a;color:#fff;font-size:9.5px;font-weight:900;display:grid;place-items:center;padding:0 4px;border:2px solid #fff;line-height:1}
@@ -113,8 +113,8 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
   .charSwitch button{width:24px;height:24px;font-size:15px}
   .charLabel{font-size:11.5px}
   #dock{left:6px;right:6px;padding:4px;gap:2px;border-radius:22px}
-  .dockBtn{font-size:9.5px;min-height:46px}
-  .dockBtn .di{font-size:17px}
+  .dockBtn{font-size:9px;min-height:46px;padding:3px 0}
+  .dockBtn .di{font-size:16px}
   .sheetGrid{gap:4px}
   .sheetBtn{font-size:10px;min-height:62px;padding:8px 2px}
 }
@@ -952,9 +952,109 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 }
 
 </style>
+<style id="v4CSS">
+/* ======================= v4: 메인 홈 · 전체화면 친구/게임 ======================= */
+/* ---------- 메인(홈) 화면: 꾸민 친구들이 정원을 거닐어요 ---------- */
+#home{position:absolute;inset:0;z-index:20;overflow:hidden;background:#c9ecff}
+#home[hidden]{display:none}
+#homeBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;pointer-events:none;-webkit-user-drag:none;user-select:none}
+#home::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.05) 17%,rgba(255,255,255,0) 30%,rgba(255,246,252,0) 72%,rgba(255,238,249,.38) 90%,rgba(255,238,249,.6) 100%)}
+.homeTop{position:absolute;z-index:14;top:calc(var(--safe-t) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.homeTop>*{pointer-events:auto}
+.homeLogo{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:rgba(255,255,255,.86);
+  border:1.5px solid rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(70,90,140,.18);font-weight:900;font-size:16px;color:#5b3c86;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);letter-spacing:-.2px;white-space:nowrap}
+.homeLogo .sp{font-size:15px;line-height:1}
+.homeCoin{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:18px;background:rgba(255,255,255,.88);
+  border:1.5px solid rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(70,90,140,.16);font-weight:900;font-size:14px;color:#5b3c86;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.homeCoin .ico{width:18px;height:18px}
+#homeChars{position:absolute;left:0;right:0;top:0;bottom:calc(76px + var(--safe-b));z-index:6;pointer-events:none}
+#homeChars .hChar{pointer-events:auto;cursor:pointer;touch-action:manipulation;will-change:left}
+#homeChars .hChar .wCharIn{filter:drop-shadow(0 3px 3px rgba(70,50,100,.26))}
+#homeChars .hChar .wDress{transform:scale(1.08);transition:transform .16s ease}
+#homeChars .hChar.flip .wDress{transform:scale(-1.08,1.08)}
+#homeChars .hChar.walking .wCharIn{animation:homeWalk .5s ease-in-out infinite}
+@keyframes homeWalk{0%,100%{transform:translateY(0) rotate(-2.4deg)}50%{transform:translateY(-5%) rotate(2.6deg)}}
+#homeChars .hChar.hop .wCharIn{animation:homeHop .46s ease-out}
+@keyframes homeHop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-8%) scale(.97,1.05)}62%{transform:translateY(1%) scale(1.04,.96)}100%{transform:translateY(0) scale(1,1)}}
+.homeTip{position:absolute;z-index:14;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);
+  padding:5px 13px;border-radius:99px;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 2px 8px rgba(80,60,120,.14);font-size:11.5px;font-weight:900;color:#6a4f8e;white-space:nowrap;pointer-events:none}
+
+/* ---------- 친구 전체화면 ---------- */
+#charsView{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 0%,#ffe9f4 0%,#f1e7ff 52%,#e2d8ff 100%);
+  padding:calc(var(--safe-t) + 12px) 14px calc(84px + var(--safe-b));animation:fade .18s}
+#charsView[hidden]{display:none}
+#charsView::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,#fff 1.2px,transparent 1.6px),radial-gradient(circle,#fff 1px,transparent 1.4px);
+  background-size:46px 46px,29px 29px;background-position:0 0,14px 21px}
+.fsTop{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.fsTitle{display:flex;align-items:center;gap:7px;font-size:22px;font-weight:900;color:#5a3c7c;margin:0;letter-spacing:-.2px}
+.fsTitle .ico{width:24px;height:24px}
+.fsSub{position:relative;flex:0 0 auto;font-size:12.5px;color:#7e649c;font-weight:800;margin:2px 2px 8px;line-height:1.35}
+.fsScroll{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 12px}
+.fsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fsChar{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 10px;border-radius:24px;
+  background:rgba(255,255,255,.92);border:2.5px solid #fff;box-shadow:0 8px 22px rgba(110,70,150,.14);transition:transform .14s}
+.fsChar:active{transform:scale(.96)}
+.fsChar.cur{border-color:#ff9cc0;background:linear-gradient(#fff6fa,#ffe9f3);box-shadow:0 8px 22px rgba(255,140,180,.28)}
+.fsChar.lock .fsImg img{filter:grayscale(.28) brightness(.97)}
+.fsImg{width:100%;aspect-ratio:1/1;border-radius:20px;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 36%,#fff 0%,#f5eeff 68%,#eadfff 100%)}
+.fsImg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.fsNm{font-weight:900;font-size:16px;color:#4d3572;line-height:1.15}
+.fsSubTxt{font-size:12px;font-weight:800;color:#8d7ba6;display:inline-flex;align-items:center;gap:4px;min-height:18px}
+.fsChar.cur .fsSubTxt{color:#d6457c}
+.fsSubTxt .ico{width:15px;height:15px}
+.fsBadge{position:absolute;top:8px;left:8px;z-index:2;font-size:10.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff8fb6,#c39dff);
+  border-radius:10px;padding:3px 8px;line-height:1.2;box-shadow:0 2px 6px rgba(160,90,170,.26)}
+.fsBadge.now{background:linear-gradient(135deg,#ff6fa5,#ff9cc0)}
+.fsBadge.lock{background:#b9a6d6}
+
+/* ---------- 게임 전체화면 ---------- */
+#gameHub{position:absolute;inset:0;z-index:25;align-items:stretch;justify-content:flex-start;
+  padding:calc(var(--safe-t) + 14px) 14px calc(88px + var(--safe-b));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hubCard{width:100%;max-width:none;flex:1 1 auto;display:flex;flex-direction:column;background:transparent;border:0;border-radius:0;
+  padding:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hubTop{margin-bottom:2px}
+.hubTitle{font-size:22px}
+.hubTitle .ico{width:24px;height:24px}
+.hubSub{text-align:left;margin:2px 2px 14px;font-size:12.5px}
+.hubList{flex:1 1 auto;display:flex;flex-direction:column;gap:16px;justify-content:center;align-content:center}
+.hubGame{flex:0 1 auto;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 16px 18px;border-radius:30px;min-height:0;max-height:300px}
+.hubArt{width:96px;height:96px;border-radius:26px}
+.hubArt canvas{width:86px;height:86px}
+.hubMeta{flex:0 0 auto;display:flex;flex-direction:column;align-items:center}
+.hubName{font-size:22px;justify-content:center}
+.hubDesc{font-size:13px;margin:5px 0 8px}
+.hubProg{font-size:12.5px;padding:4px 11px}
+.hubPlay{padding:10px 20px;border-radius:18px;font-size:15.5px;margin-top:2px}
+@media (max-width:350px){
+  .homeLogo{font-size:14px;height:34px;padding:0 11px 0 9px}
+  .homeCoin{height:33px;font-size:12.5px}
+  .fsGrid{gap:9px}
+  .fsNm{font-size:15px}
+  .hubGame{padding:14px 12px;gap:8px}
+  .hubArt{width:78px;height:78px}
+  .hubArt canvas{width:70px;height:70px}
+  .hubName{font-size:19px}
+}
+</style>
 </head>
 <body>
 <div id="app">
+  <section id="home" aria-label="메인 화면">
+    <img id="homeBg" src="assets/bg/bg_garden.jpg" alt="" draggable="false">
+    <div class="homeTop">
+      <div class="homeLogo"><span class="sp">✨</span> 별빛 드레스룸</div>
+      <div class="homeCoin"><span data-ico="coin"></span><b id="homeCoinN">0</b></div>
+    </div>
+    <div id="homeChars"></div>
+    <div class="homeTip">✨ 친구를 콕 눌러 보세요!</div>
+  </section>
   <section id="stageWrap">
     <img id="stageBlur" alt="" hidden>
     <div id="scene">
@@ -989,9 +1089,18 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
     <nav id="tabs"></nav>
     <div id="grid"></div>
   </section>
+  <section id="charsView" aria-label="친구" hidden>
+    <div class="fsTop">
+      <h2 class="fsTitle"><span data-ico="smile"></span> 친구</h2>
+      <div class="pill" id="charsWallet"><span><span data-ico="coin"></span> <b id="charsCoinN">0</b></span></div>
+    </div>
+    <p class="fsSub">마음에 드는 친구를 골라 꾸며 줘! 새 친구는 게임에서 모은 코인으로 데려올 수 있어.</p>
+    <div class="fsScroll"><div class="fsGrid" id="charsGrid"></div></div>
+  </section>
   <nav id="dock" aria-label="주요 메뉴">
-    <button class="dockBtn on" data-dock="free" aria-label="꾸미기"><span class="di" data-ico="dress"></span><span>꾸미기</span></button>
-    <button class="dockBtn" data-dock="chars" aria-label="친구 고르기"><span class="di" data-ico="smile"></span><span>친구</span></button>
+    <button class="dockBtn on" data-dock="home" aria-label="홈"><span class="di" data-ico="home"></span><span>홈</span></button>
+    <button class="dockBtn" data-dock="free" aria-label="꾸미기"><span class="di" data-ico="dress"></span><span>꾸미기</span></button>
+    <button class="dockBtn" data-dock="chars" aria-label="친구"><span class="di" data-ico="smile"></span><span>친구</span></button>
     <button class="dockBtn" data-dock="games" aria-label="게임"><span class="di" data-ico="game"></span><span>게임</span></button>
     <button class="dockBtn" data-dock="world" aria-label="별빛 월드"><span class="di" data-ico="world"></span><span>월드</span></button>
     <button class="dockBtn" data-dock="more" aria-label="더보기"><span class="di" data-ico="more"></span><span>더보기</span><b class="dockDot" id="moreKeyDot" hidden>0</b></button>
@@ -1417,6 +1526,7 @@ const SVG_ICONS = {
   game: '<rect x="3" y="7" width="18" height="11" rx="5.5" fill="#c9b4ff" stroke="#6b4f9e" stroke-width="1.7"/><path d="M8 10.5v4M6 12.5h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.3" cy="11.5" r="1.2" fill="#ff8fb6"/><circle cx="17.6" cy="13.5" r="1.2" fill="#ffe066"/>',
   camera: '<rect x="3" y="7" width="18" height="12.5" rx="3.5" fill="#bfe4ff" stroke="#4f7ea8" stroke-width="1.7"/><path d="M8.2 7l1.3-2.5h5L15.8 7" fill="#d9efff" stroke="#4f7ea8" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.8" fill="#fff" stroke="#4f7ea8" stroke-width="1.7"/><circle cx="12" cy="13.2" r="1.7" fill="#7cb8f0"/><circle cx="17.2" cy="10.1" r="1" fill="#ff8fb6"/>',
   world: '<circle cx="11.6" cy="12.6" r="8.4" fill="#bfe4ff" stroke="#4f7ea8" stroke-width="1.7"/><path d="M5.2 10.6c1.3-.7 2.6.1 3.9-.4.9-.4 1.1-1.4 2.2-1.3 1.4.1 2 1.2 1.5 2.4-.4 1.1-1.6 1-2.1 2-.4.8.2 1.7-.5 2.4-.8.7-1.9.2-2.4-.5-.5-.7-.3-1.5-1-2-.8-.5-1.8-.3-2.3-.9-.4-.7.1-1.3.7-1.7z" fill="#9be0b0" stroke="#4f9a72" stroke-width="1.1" stroke-linejoin="round"/><path d="M14.3 15.4c1.1-.5 2.5-.2 3.1.5.5.6-.2 1.5-1.1 1.9-.9.3-2 .1-2.5-.6-.4-.6 0-1.4.5-1.8z" fill="#9be0b0" stroke="#4f9a72" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.2 8.2c1.1-1 2.4-1.6 3.9-1.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><path d="M19.6 2.6l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#ffe066" stroke="#d48e1a" stroke-width="1" stroke-linejoin="round"/><circle cx="20.4" cy="17.4" r="1.2" fill="#ff9ec6"/>',
+  home: '<path d="M3.4 11.6L12 4.2l8.6 7.4" fill="none" stroke="#9e4d7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.9 10.3V18.6a1.6 1.6 0 0 0 1.6 1.6h9a1.6 1.6 0 0 0 1.6-1.6v-8.3" fill="#ffd0e4" stroke="#9e4d7a" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20.2v-5.1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5.1" fill="#fff" stroke="#9e4d7a" stroke-width="1.6" stroke-linejoin="round"/>',
   more: '<circle cx="6" cy="12" r="2.2" fill="#b9a3ff" stroke="#6b4f9e" stroke-width="1.4"/><circle cx="12" cy="12" r="2.2" fill="#ff9bc4" stroke="#9e4d7a" stroke-width="1.4"/><circle cx="18" cy="12" r="2.2" fill="#ffd966" stroke="#c9881a" stroke-width="1.4"/>',
   sparkle: '<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z" fill="#ffe066" stroke="#d48e1a" stroke-width="1.3" stroke-linejoin="round"/><path d="M18.8 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#ff9ec6"/>',
   gift: '<rect x="4" y="10" width="16" height="10.5" rx="2.2" fill="#ffd1e3" stroke="#a64f78" stroke-width="1.6"/><rect x="3" y="6.8" width="18" height="3.8" rx="1.3" fill="#ff9ec4" stroke="#a64f78" stroke-width="1.6"/><path d="M12 6.8v13.7" stroke="#ffd859" stroke-width="2.6"/><path d="M12 6.8c-1.8-3.4-5.2-2.6-4.2-.4.5 1.1 2.4.9 4.2.4zm0 0c1.8-3.4 5.2-2.6 4.2-.4-.5 1.1-2.4.9-4.2.4z" fill="#ffe066" stroke="#c9881a" stroke-width="1.3" stroke-linejoin="round"/>',
@@ -1958,6 +2068,8 @@ function renderStage(changedCat){
 }
 function renderWallet(){
   $('coinN').textContent=S.coins;$('keyN').textContent=S.keys;
+  const hc=$('homeCoinN'); if(hc) hc.textContent=S.coins;
+  const cc=$('charsCoinN'); if(cc) cc.textContent=S.coins;
   const kb=$('keyBadge'); if(kb){kb.textContent=S.keys;kb.hidden=!S.keys;}
   const md=$('moreKeyDot'); if(md){md.textContent=S.keys;md.hidden=!S.keys;}
 }
@@ -1995,10 +2107,6 @@ function renderGrid(){
   g.querySelectorAll('img[data-fb]').forEach(im=>im.addEventListener('error',()=>{if(im.getAttribute('src')!==im.dataset.fb)im.src=im.dataset.fb;},{once:true}));
 }
 function renderMode(){
-  document.querySelectorAll('#dock .dockBtn').forEach(b=>{
-    const dk=b.dataset.dock;
-    b.classList.toggle('on', dk==='free');
-  });
   $('mission').hidden=S.mode!=='mission';renderMission();
 }
 function currentTags(){const L=look(),set=new Set();for(const c of CATS){const id=L[c];if(id&&P[id])P[id].tags.forEach(t=>set.add(t));}return set;}
@@ -2118,23 +2226,43 @@ function resetLook(){
 function switchChar(d){let i=S.cur;for(let k=0;k<CHARS.length;k++){i=(i+d+CHARS.length)%CHARS.length;if(ownsChar(CHARS[i]))break;}S.cur=i;save();sfx.switchChar();
   const dl=$('doll');dl.classList.remove('pop');void dl.offsetWidth;dl.classList.add('pop');renderStage();renderGrid();burst(10);}
 
-/* 친구 고르기: 가진 친구는 바로 바꾸고, 없는 친구는 코인으로 사요 */
-function openCharPicker(){
-  const cards=CHARS.map((c,i)=>{const own=ownsChar(c), cur=i===S.cur;
-    return `<button class="charCard${cur?' cur':''}${own?'':' lock'}" data-i="${i}" aria-label="${c.name}">
-      <div class="charImg"><img alt="" src="${c.preview||srcOf(P[c.body])}"></div>
-      <div class="charNm">${c.name}${cur?' ✓':''}</div>
-      <div class="charSub">${own?(cur?'지금 친구':'고르기'):`${ico('coin')} ${c.price}`}</div></button>`;}).join('');
-  modal(`<h2>${ico('smile')} 친구 고르기</h2><div class="walletPill"><span>${ico('coin')} ${S.coins}</span></div><div class="charGrid">${cards}</div>
-    <p class="hint">새 친구는 퍼즐 게임에서 모은 코인으로 데려올 수 있어요.</p>`,[{label:'닫기'}]);
-  document.querySelectorAll('.charCard').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=CHARS[i];sfx.tap();
-    if(ownsChar(c)){closeModal();if(i!==S.cur){S.cur=i;save();const dl=$('doll');dl.classList.remove('pop');void dl.offsetWidth;dl.classList.add('pop');renderStage();renderGrid();burst(10);}return;}
-    const ok=S.coins>=c.price;
-    modal(`<h2>${c.name} 데려오기</h2><div class="charImg big"><img alt="" src="${c.preview||srcOf(P[c.body])}"></div><p>${c.desc||''}</p>
-      <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>퍼즐 한 판을 깨면 1개씩 모여요.`}</p>`,
-      [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;lookFix(S);save();renderWallet();renderStage();renderGrid();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
-       ...(ok?[]:[{label:`${ico('game')} 퍼즐하러 가기`,cls:'gold',fn:openGameMenu}]),{label:'다른 친구 보기',fn:openCharPicker}]);});
+/* 친구 화면: 모달 대신 하단 홈바 위 전체화면 뷰(#charsView)로 보여 줘요 */
+function openCharPicker(){ closeModal(); setView('chars'); }
+function renderCharsView(){
+  const grid=$('charsGrid'); if(!grid) return;
+  grid.innerHTML=CHARS.map((c,i)=>{const own=ownsChar(c), cur=i===S.cur;
+    const badge = cur ? '<span class="fsBadge now">지금 친구</span>' : own ? '<span class="fsBadge">내 친구</span>' : '<span class="fsBadge lock">잠김</span>';
+    return `<button class="fsChar${cur?' cur':''}${own?'':' lock'}" data-i="${i}" aria-label="${c.name}">
+      ${badge}
+      <div class="fsImg"><img alt="" src="${c.preview||srcOf(P[c.body])}" draggable="false"></div>
+      <div class="fsNm">${c.name}${cur?' ✓':''}</div>
+      <div class="fsSubTxt">${own?(cur?'지금 꾸미는 중':'눌러서 고르기'):`<span data-ico="coin"></span> ${c.price} 코인`}</div></button>`;}).join('');
+  hydrateStaticIcons();
+  const cc=$('charsCoinN'); if(cc) cc.textContent=S.coins;
 }
+function onCharsGridClick(e){
+  const b=e.target.closest('.fsChar'); if(!b) return;
+  const i=+b.dataset.i, c=CHARS[i]; if(!c) return;
+  sfx.tap();
+  if(ownsChar(c)){
+    if(i!==S.cur){
+      S.cur=i; save();
+      const dl=$('doll'); if(dl){dl.classList.remove('pop'); void dl.offsetWidth; dl.classList.add('pop');}
+      renderStage(); renderGrid(); burst(10);
+      toast(`${c.name}(으)로 바꿨어요!`);
+      setView('dress');
+    } else {
+      setView(charsReturnView||'home');
+    }
+    return;
+  }
+  const ok=S.coins>=c.price;
+  modal(`<h2>${c.name} 데려오기</h2><div class="charImg big"><img alt="" src="${c.preview||srcOf(P[c.body])}"></div><p>${c.desc||''}</p>
+    <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>퍼즐 한 판을 깨면 1개씩 모여요.`}</p>`,
+    [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;lookFix(S);save();renderWallet();renderStage();renderGrid();renderCharsView();HOME.refresh();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
+     ...(ok?[]:[{label:`${ico('game')} 퍼즐하러 가기`,cls:'gold',fn:openGameMenu}]),{label:'닫기'}]);
+}
+$('charsGrid').addEventListener('click', onCharsGridClick);
 
 /* 사진 저장: 배경 + 인형 레이어를 한 장으로 합치기 */
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});}
@@ -2271,10 +2399,11 @@ $('dock').addEventListener('click',e=>{
   sfx.tap();
   if(dk==='more'){toggleMoreSheet();return;}
   toggleMoreSheet(false);
-  if(dk==='free'){S.mode='free';save();renderMode();}
+  if(dk==='home'){setView('home');}
+  else if(dk==='free'){S.mode='free';save();setView('dress');}
   else if(dk==='chars'){openCharPicker();}
   else if(dk==='games'){openGameMenu();}
-  else if(dk==='world'){WORLD.open('map', CHARS[S.cur] && CHARS[S.cur].id);}
+  else if(dk==='world'){openWorldFromApp();}
 });
 $('btnDone').addEventListener('click',completeMission);
 function awardGame(coins, keys=0){
@@ -4803,20 +4932,19 @@ function drawHubThumb(canvas, mode){
     c.drawImage(cv0,22,22,42,42);
   }
 }
-function openGameMenu(){
-  stopMiniGame(); closeModal();
+function renderGameHub(){
+  stopMiniGame();
   if(!_hubEl){
     _hubEl=document.createElement('div'); _hubEl.id='gameHub'; _hubEl.hidden=true;
-    document.body.appendChild(_hubEl);
+    (document.getElementById('app')||document.body).appendChild(_hubEl);
   }
   const mp = MJ.prog(), pp = (S.pz&&typeof S.pz==='object')?S.pz:{max:1,stars:{}};
   const mStars = Object.values(mp.stars||{}).reduce((a,b)=>a+(b|0),0);
   const pStars = Object.values(pp.stars||{}).reduce((a,b)=>a+(b|0),0);
   _hubEl.innerHTML=`<div class="hubCard">
     <div class="hubTop">
-      <div class="walletPill" style="margin:0"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>${ico('key')} ${S.keys}</span></div>
       <h2 class="hubTitle">${ico('game')} 게임</h2>
-      <button class="pzIconBtn" id="hubClose" aria-label="닫기">✕</button>
+      <div class="walletPill" style="margin:0"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>${ico('key')} ${S.keys}</span></div>
     </div>
     <p class="hubSub">재미있는 미니게임으로 코인을 모아요!${S.admin?' <i class="adminTag">관리자 전체</i>':''}</p>
     <div class="hubList">
@@ -4838,29 +4966,15 @@ function openGameMenu(){
         </div>
         <span class="hubPlay">하기</span>
       </button>
-      <button class="hubGame wd" id="goWorld">
-        <div class="hubArt">🌍</div>
-        <div class="hubMeta">
-          <div class="hubName">별빛 월드</div>
-          <div class="hubDesc">토카보카식 인형의 집에서 친구들과 놀고 방 꾸미기</div>
-          <div class="hubProg">👗 옷가게 · 🛏️ 내 방 · ☕ 카페 · 🎁 선물 우체국</div>
-        </div>
-        <span class="hubPlay">놀기</span>
-      </button>
-    </div>
-    <div class="hubFoot">
-      <button class="btn" id="hubBack">꾸미기로 돌아가기</button>
     </div>
   </div>`;
   _hubEl.hidden=false;
   drawHubThumb(_hubEl.querySelector('#hubMjCv'),'mj');
   drawHubThumb(_hubEl.querySelector('#hubPzCv'),'pz');
-  _hubEl.querySelector('#hubClose').onclick=()=>{sfx.tap();_hubEl.hidden=true;};
-  _hubEl.querySelector('#hubBack').onclick=()=>{sfx.tap();_hubEl.hidden=true;};
-  _hubEl.querySelector('#goMj').onclick=()=>{sfx.tap();_hubEl.hidden=true;MJ.open();};
-  _hubEl.querySelector('#goPz').onclick=()=>{sfx.tap();_hubEl.hidden=true;PZ.open();};
-  _hubEl.querySelector('#goWorld').onclick=()=>{sfx.tap();_hubEl.hidden=true;WORLD.open('map', CHARS[S.cur] && CHARS[S.cur].id);};
+  _hubEl.querySelector('#goMj').onclick=()=>{sfx.tap();MJ.open();};
+  _hubEl.querySelector('#goPz').onclick=()=>{sfx.tap();PZ.open();};
 }
+function openGameMenu(){ closeModal(); setView('games'); }
 
 
 $('btnChest').addEventListener('click',()=>{toggleMoreSheet(false);sfx.tap();openChestMenu();});
@@ -4937,7 +5051,7 @@ const WORLD = (()=>{
     shop:'옷걸이·전신 거울·진열대·계산대를 콕콕 눌러 옷가게 구경을 해 봐! 👗'
   };
 
-  let root=null, ready=false, view='map', scene='room', wtab='chars', decoSub='furn', hintHidden=false;
+  let root=null, ready=false, view='map', scene='room', wtab='chars', decoSub='furn', hintHidden=false, backCb=null;
   let drag=null, k=1, stageW=390, giftBusy=false, pending=null;
   const exprTimers={};
 
@@ -4979,7 +5093,7 @@ const WORLD = (()=>{
         <div class="wMapBg"><img src="assets/world/bg/map.jpg" alt="" draggable="false"></div>
         <div class="wMapShade"></div>
         <header class="wTop">
-          <button class="wBack" id="wMapBack" aria-label="꾸미기로 돌아가기"><i>‹</i><span>꾸미기</span></button>
+          <button class="wBack" id="wMapBack" aria-label="뒤로 가기"><i>‹</i><span>뒤로</span></button>
           <div class="wWallet">${ico('coin')}<b id="wMapCoins">0</b></div>
         </header>
         <div class="wMapSub">아일라·스텔라·레오와 새 친구들이 사는 별빛 마을</div>
@@ -5053,8 +5167,9 @@ const WORLD = (()=>{
   }
 
   /* ---------------- 켜기/끄기·맵 ---------------- */
-  function open(target, fromChar){
+  function open(target, fromChar, onBack){
     ensure(); if(!ready) build();
+    backCb = (typeof onBack==='function') ? onBack : null;
     pending = fromChar ? (WSUMMON[fromChar]||null) : null;
     root.hidden=false; document.body.classList.add('worldOpen');
     if(target && WSCENE[target]) enterScene(target); else showMap();
@@ -5063,6 +5178,8 @@ const WORLD = (()=>{
     if(root) root.hidden=true;
     document.body.classList.remove('worldOpen');
     renderWallet();
+    const cb=backCb; backCb=null;
+    if(cb) cb(); else if(typeof setView==='function') setView('home');
   }
   function showMap(){
     ensure(); if(!ready) build();
@@ -5162,12 +5279,11 @@ const WORLD = (()=>{
   }
   /* 월드 소품을 손에 들고 있으면 드레스룸 손 소품은 잠시 숨기고, 안는 소품(hug)이면 기본 팔 바디로 돌아가요 */
   function isHoldingProp(ce){ return W().scenes[scene].props.some(p=>p.heldBy===ce.uid); }
-  function dressHTML(ce){
-    const lk=lookForWorld(ce.id)||{};
-    const findC=CHARS.find(x=>x.id===ce.id)||CHARS[0];
+  function dressHTMLFor(cid, face, held){
+    const lk=lookForWorld(cid)||{};
+    const findC=CHARS.find(x=>x.id===cid)||CHARS[0];
     const body=P[lk.body]||P[findC.body];
     const handP=lk.hand?P[lk.hand]:null;
-    const held=isHoldingProp(ce);
     const hug=!!(handP && handP.pose==='hug') && !held;
     const pick=k=>lk[k]?P[lk[k]]:null;
     const hair=pick('hair'), shoes=pick('shoes'), outfit=pick('outfit'), head=pick('head'), hp=held?null:handP;
@@ -5176,7 +5292,7 @@ const WORLD = (()=>{
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
     add('wHairB', hair, hair&&srcOf(hair,true));
     if(body) h+=`<img class="wLayer wBody" src="${(hug&&body.srcHug)?body.srcHug:(useHold?body.srcHold:srcOf(body))}" data-fb="${body._ph||''}" alt="" draggable="false">`;
-    const fp=dressFacePart(ce.id, ce.face);
+    const fp=dressFacePart(cid, face);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
     add('wShoes', shoes, shoes&&srcOf(shoes));
     add('wOutfit', outfit, outfit&&srcOf(outfit));
@@ -5185,6 +5301,7 @@ const WORLD = (()=>{
     add('wHand', hp, hp&&srcOf(hp));
     return `<div class="wDress">${h}</div>`;
   }
+  function dressHTML(ce){ return dressHTMLFor(ce.id, ce.face, isHoldingProp(ce)); }
   function renderCharOne(ce){
     const wc=wchOf(ce.id);
     const n=document.createElement('div');
@@ -5863,11 +5980,157 @@ const WORLD = (()=>{
     f.x=clamp(f.x,6,94); f.y=clamp(f.y,40,97); d.el.style.left=f.x+'%'; d.el.style.top=f.y+'%'; sfx.tap();
   }
 
-  return {open, close, showMap, enterScene};
+  return {open, close, showMap, enterScene, dressFor:(cid,face)=>dressHTMLFor(cid, face, false), faceImgFor:(cid,face)=>{const fp=dressFacePart(cid,face); return fp?srcOf(fp):'';}};
 })();
 
-window.__STARLIGHT__={LAYERS,PARTS,PRICE,MISSIONS,CHARS,FACE_FIX,faceFixFor,faceThumbHTML,toggleMoreSheet,PZ,MJ,TILE_ART,CANDY_ART,openGameMenu,awardGame,WORLD,scoreMission:(mIdx=S.mission)=>{const m=MISSIONS[mIdx],tags=currentTags(),hit=m.tags.filter(t=>tags.has(t));return{hit:hit.length,stars:hit.length/m.tags.length>=.99?3:hit.length/m.tags.length>=.5?2:hit.length?1:0};},getState:()=>S};
-hydrateStaticIcons();initTwinkles();applyFx();renderAll();
+/* ==================================================================
+   🏠 메인(홈) 화면 — 꾸민 친구들이 정원을 걸어 다니며 노는 첫 화면
+   ================================================================== */
+const HOME = (()=>{
+  const LINES = ['같이 놀자~!','오늘 날씨 최고야! ☀️','히히, 간지러워!','반짝반짝 ✨','정원 산책 좋아! 🌷','너를 기다렸어!','냠냠? 🍓','신난다! 🎵'];
+  const XL = 10, XR = 90, YT = 64, YB = 97;   /* 발 위치(%) — #homeChars 영역 기준 */
+  let host=null, list=[], on=false, raf=0, lastTs=0, ready=false;
+  const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+  function build(){
+    host = document.getElementById('homeChars'); if(!host) return;
+    host.innerHTML=''; list=[];
+    CHARS.forEach((c,i)=>{
+      const n=document.createElement('div');
+      n.className='wChar hChar'; n.dataset.cid=c.id; n.setAttribute('role','button'); n.setAttribute('aria-label',c.name);
+      const inner=document.createElement('div'); inner.className='wCharIn';
+      inner.innerHTML=WORLD.dressFor(c.id,'smile');
+      n.appendChild(inner);
+      const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
+      const width = 24 + (i%2)*1.5;
+      const XS = [14, 35, 54, 74, 88];
+      const x = clampN(XS[i % XS.length] + (i%2?2:-2), XL, XR);
+      const y = YT + (((i*41)+20)%100)/100*(YB-YT);
+      const st={ id:c.id, name:c.name, node:n, x, y, dir:i%2?-1:1, speed:6.2 + (i%3)*1.1, waiting:0.5 + i*0.8, laughT:0 };
+      n.style.width = width+'%';
+      n.style.left = x.toFixed(2)+'%'; n.style.top = y.toFixed(2)+'%'; n.style.zIndex = String(10+Math.round(y));
+      n.classList.toggle('flip', st.dir<0);
+      n.addEventListener('click', ()=>poke(st));
+      host.appendChild(n);
+      list.push(st);
+    });
+    ready = true;
+  }
+
+  function face(st, expr){
+    const fi = st.node.querySelector('.wFace'); if(!fi) return;
+    const s = WORLD.faceImgFor(st.id, expr);
+    if(!s){ fi.style.display='none'; return; }
+    fi.style.display=''; if(fi.getAttribute('src')!==s) fi.src=s;
+  }
+  function say(st, text, ms=1800){
+    const b=st.node.querySelector('.wBubble'); if(!b) return;
+    b.textContent=text; b.className='wBubble show';
+    clearTimeout(b._t); b._t=setTimeout(()=>{ b.className='wBubble'; }, ms);
+  }
+  function lineFor(st){
+    const wc = WCH[st.id];
+    if(wc && wc.line && Math.random()<0.55) return wc.line;
+    return LINES[Math.floor(Math.random()*LINES.length)];
+  }
+  function pause(st, sec){
+    st.waiting = sec!==undefined ? sec : (1.5 + Math.random()*2.4);
+    st.node.classList.remove('walking');
+  }
+  function turn(st){
+    st.dir *= -1;
+    st.node.classList.toggle('flip', st.dir<0);
+    if(Math.random()<0.35) pause(st, 0.7 + Math.random()*0.9);
+  }
+  function poke(st){
+    if(!on) return;
+    try{ sfx.switchChar(); }catch(e){}
+    st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop');
+    face(st,'happy');
+    say(st, lineFor(st), 2000);
+    st.laughT = 2.2;
+    pause(st, 2.2);
+  }
+  function tick(ts){
+    if(!on) return;
+    if(!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0, (ts-lastTs)/1000)); lastTs = ts;
+    for(const st of list){
+      if(st.laughT>0){ st.laughT -= dt; if(st.laughT<=0) face(st,'smile'); }
+      if(st.waiting>0){
+        st.waiting -= dt;
+        if(st.waiting<=0){
+          st.node.classList.add('walking');
+          if(Math.random()<0.4){ say(st, lineFor(st), 1500); face(st,'happy'); st.laughT=Math.max(st.laughT,1.3); }
+        }
+        continue;
+      }
+      st.x += st.dir * st.speed * dt;
+      if(st.x>=XR){ st.x=XR; turn(st); }
+      else if(st.x<=XL){ st.x=XL; turn(st); }
+      st.node.style.left = st.x.toFixed(2)+'%';
+      if(Math.random() < dt*0.08) pause(st);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function start(){
+    if(!ready) build();
+    if(on || !host) return;
+    on = true; lastTs = 0;
+    for(const st of list){ st.waiting = Math.random()*1.2; st.node.classList.toggle('walking', st.waiting<=0); }
+    raf = requestAnimationFrame(tick);
+  }
+  function stop(){
+    on = false; if(raf) cancelAnimationFrame(raf); raf = 0;
+    for(const st of list) st.node.classList.remove('walking','hop');
+  }
+  function refresh(){
+    if(!ready) return;
+    for(const st of list){
+      const inner = st.node.querySelector('.wCharIn'); if(!inner) continue;
+      const old = inner.querySelector('.wDress');
+      const html = WORLD.dressFor(st.id, 'smile');
+      if(old) old.outerHTML = html; else inner.innerHTML = html;
+    }
+  }
+  return { start, stop, refresh, build, poke, _list:()=>list, _isOn:()=>on };
+})();
+
+/* ==================================================================
+   화면 전환: 홈 · 꾸미기 · 친구(전체화면) · 게임(전체화면) + 별빛 월드
+   ================================================================== */
+let curView='home';       /* 'home' | 'dress' | 'chars' | 'games' */
+let charsReturnView='home';
+let worldReturnView='home';
+function syncDock(name){
+  document.querySelectorAll('#dock .dockBtn').forEach(b=>b.classList.toggle('on', b.dataset.dock===name));
+}
+function setView(v, opts){
+  if(!['home','dress','chars','games'].includes(v)) v='home';
+  const prev = curView;
+  if(v==='chars' && prev!=='chars') charsReturnView = prev;
+  curView = v;
+  const home=$('home'), ch=$('charsView'), gh=$('gameHub');
+  if(home) home.hidden = v!=='home';
+  if(ch) ch.hidden = v!=='chars';
+  if(gh) gh.hidden = v!=='games';
+  toggleMoreSheet(false);
+  if(v==='home'){ HOME.refresh(); HOME.start(); }
+  else HOME.stop();
+  if(v==='dress'){ renderAll(); }
+  else if(v==='chars'){ renderCharsView(); }
+  else if(v==='games'){ renderGameHub(); }
+  syncDock(v==='dress' ? 'free' : v);
+  return curView;
+}
+function openWorldFromApp(){
+  worldReturnView = curView;
+  HOME.stop();
+  WORLD.open('map', CHARS[S.cur] && CHARS[S.cur].id, ()=>{ setView(worldReturnView || 'home', {force:true}); });
+}
+
+window.__STARLIGHT__={LAYERS,PARTS,PRICE,MISSIONS,CHARS,FACE_FIX,faceFixFor,faceThumbHTML,toggleMoreSheet,PZ,MJ,TILE_ART,CANDY_ART,openGameMenu,awardGame,WORLD,HOME,setView,openCharPicker,renderCharsView,getView:()=>curView,scoreMission:(mIdx=S.mission)=>{const m=MISSIONS[mIdx],tags=currentTags(),hit=m.tags.filter(t=>tags.has(t));return{hit:hit.length,stars:hit.length/m.tags.length>=.99?3:hit.length/m.tags.length>=.5?2:hit.length?1:0};},getState:()=>S};
+hydrateStaticIcons();initTwinkles();applyFx();renderAll();setView('home',{force:true});
 </script>
 </body>
 </html>
