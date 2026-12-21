@@ -1438,6 +1438,8 @@ const BG_DEFS = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offs
    src 가 '' 이면 임시 그림을 써요.
    ===================================================================== */
 const SHOE_PRICE = 30; // 신발 한 켤레 값 (마작 6판)
+const HAIR_PRICE = 40;   // 새 헤어 한 개 값
+const OUTFIT_PRICE = 80; // 새 의상 한 벌 값
 const FACE_PRICE = 20; // 새 표정 한 개 값 (마작 한 판 5코인 기준 4판)
 const PARTS = [
   // 바디 (v3 기본 체형 4명 — 아일라·스텔라·밴·레오, 흰 나시+속바지 베이스)
@@ -1451,6 +1453,27 @@ const PARTS = [
   {id:'hair_stella', category:'hair', name:'금발 트윈테일',   rarity:'일반', src:'assets/hair_front/hair_stella.png', srcBack:'assets/hair_back/hair_stella.png', thumb:'assets/thumbs/hair_stella.png', unlocked:true, tags:['귀여움','반짝']},
   {id:'hair_ben',    category:'hair', name:'다크브라운 숏컷', rarity:'일반', src:'assets/hair_front/hair_ben.png',    thumb:'assets/thumbs/hair_ben.png',    unlocked:true, tags:['단정','야외']},
   {id:'hair_leo',    category:'hair', name:'네이비 숏컷',     rarity:'일반', src:'assets/hair_front/hair_leo.png',    thumb:'assets/thumbs/hair_leo.png',    unlocked:true, tags:['단정','야외']},
+  /* 새 헤어 20종 (남아 10·여아 10) — 코인 HAIR_PRICE개로 사요 */
+  {id:'hair_soft_chestnut', category:'hair', name:'밤색 내추럴', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_soft_chestnut.png', thumb:'assets/thumbs/hair_soft_chestnut.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_comma_black', category:'hair', name:'블랙 쉼표', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_comma_black.png', thumb:'assets/thumbs/hair_comma_black.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_ash_crop', category:'hair', name:'애쉬 크롭', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_ash_crop.png', thumb:'assets/thumbs/hair_ash_crop.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_navy_shag', category:'hair', name:'네이비 레이어', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_navy_shag.png', thumb:'assets/thumbs/hair_navy_shag.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_gold_waves', category:'hair', name:'골드 웨이브', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_gold_waves.png', thumb:'assets/thumbs/hair_gold_waves.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_cocoa_curls', category:'hair', name:'코코아 컬리', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_cocoa_curls.png', thumb:'assets/thumbs/hair_cocoa_curls.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_silver_sweep', category:'hair', name:'실버 사이드', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_silver_sweep.png', thumb:'assets/thumbs/hair_silver_sweep.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_ink_spikes', category:'hair', name:'잉크 스파이크', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_ink_spikes.png', thumb:'assets/thumbs/hair_ink_spikes.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_caramel_bowl', category:'hair', name:'카라멜 댄디', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_caramel_bowl.png', thumb:'assets/thumbs/hair_caramel_bowl.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_wine_wolf', category:'hair', name:'와인 울프', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_wine_wolf.png', srcBack:'assets/hair_back/hair_wine_wolf.png', thumb:'assets/thumbs/hair_wine_wolf.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_chestnut_bob', category:'hair', name:'밤색 단발', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_chestnut_bob.png', srcBack:'assets/hair_back/hair_chestnut_bob.png', thumb:'assets/thumbs/hair_chestnut_bob.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_honey_twintails', category:'hair', name:'허니 트윈테일', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_honey_twintails.png', srcBack:'assets/hair_back/hair_honey_twintails.png', thumb:'assets/thumbs/hair_honey_twintails.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_silky_black', category:'hair', name:'블랙 롱헤어', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_silky_black.png', srcBack:'assets/hair_back/hair_silky_black.png', thumb:'assets/thumbs/hair_silky_black.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_rose_halfup', category:'hair', name:'로즈 반묶음', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_rose_halfup.png', srcBack:'assets/hair_back/hair_rose_halfup.png', thumb:'assets/thumbs/hair_rose_halfup.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_lavender_braids', category:'hair', name:'라벤더 땋은머리', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_lavender_braids.png', srcBack:'assets/hair_back/hair_lavender_braids.png', thumb:'assets/thumbs/hair_lavender_braids.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_cocoa_french_bob', category:'hair', name:'코코아 프렌치 단발', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_cocoa_french_bob.png', srcBack:'assets/hair_back/hair_cocoa_french_bob.png', thumb:'assets/thumbs/hair_cocoa_french_bob.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_platinum_waves', category:'hair', name:'플래티넘 웨이브', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_platinum_waves.png', srcBack:'assets/hair_back/hair_platinum_waves.png', thumb:'assets/thumbs/hair_platinum_waves.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_auburn_braid', category:'hair', name:'오번 사이드 브레이드', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_auburn_braid.png', srcBack:'assets/hair_back/hair_auburn_braid.png', thumb:'assets/thumbs/hair_auburn_braid.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_midnight_buns', category:'hair', name:'미드나잇 번', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_midnight_buns.png', srcBack:'assets/hair_back/hair_midnight_buns.png', thumb:'assets/thumbs/hair_midnight_buns.png', unlocked:false, tags:['귀여움']},
+  {id:'hair_peach_crown', category:'hair', name:'피치 크라운 브레이드', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_peach_crown.png', srcBack:'assets/hair_back/hair_peach_crown.png', thumb:'assets/thumbs/hair_peach_crown.png', unlocked:false, tags:['귀여움']},
   // 표정 (v3 기본 표정 1종, 무료 해금) → assets/face/<id>.png
   {id:'face_default', category:'face', name:'기본 미소', rarity:'일반', src:'assets/face/face_default.png', thumb:'assets/thumbs/face_default.png', unlocked:true, tags:['귀여움']},
   // 표정 20종 (여자아이 10 · 남자아이 10, 사용자 표정 미리보기에서 옮김). 기본 표정만 무료, 나머지는 코인 20개씩
@@ -1500,6 +1523,27 @@ const PARTS = [
   {id:'outfit_stella', category:'outfit', name:'라벤더 프릴 원피스',      rarity:'일반', src:'assets/outfit/outfit_stella.png', thumb:'assets/thumbs/outfit_stella.png', unlocked:true, tags:['공주','무도회','드레스','반짝']},
   {id:'outfit_ben',    category:'outfit', name:'옐로 티 + 데님 반바지',   rarity:'일반', src:'assets/outfit/outfit_ben.png',    thumb:'assets/thumbs/outfit_ben.png',    unlocked:true, tags:['야외','귀여움','캐주얼']},
   {id:'outfit_leo',    category:'outfit', name:'민트 후드티 + 베이지 반바지', rarity:'일반', src:'assets/outfit/outfit_leo.png',  thumb:'assets/thumbs/outfit_leo.png',    unlocked:true, tags:['야외','캐주얼','단정']},
+  /* 새 의상 20벌 (남아 10·여아 10) — 코인 OUTFIT_PRICE개로 사요 */
+  {id:'outfit_b_nautical', category:'outfit', name:'네이비 세일러', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_nautical.png', thumb:'assets/thumbs/outfit_b_nautical.png', unlocked:false, tags:['단정','야외']},
+  {id:'outfit_b_utility', category:'outfit', name:'세이지 유틸리티', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_utility.png', thumb:'assets/thumbs/outfit_b_utility.png', unlocked:false, tags:['야외']},
+  {id:'outfit_b_cable', category:'outfit', name:'크림 케이블 니트', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_cable.png', thumb:'assets/thumbs/outfit_b_cable.png', unlocked:false, tags:['귀여움','단정']},
+  {id:'outfit_b_varsity', category:'outfit', name:'레드 바시티', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_varsity.png', thumb:'assets/thumbs/outfit_b_varsity.png', unlocked:false, tags:['학교','야외']},
+  {id:'outfit_b_suspenders', category:'outfit', name:'블루 멜빵', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_suspenders.png', thumb:'assets/thumbs/outfit_b_suspenders.png', unlocked:false, tags:['귀여움','단정']},
+  {id:'outfit_b_explorer', category:'outfit', name:'숲속 탐험가', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_explorer.png', thumb:'assets/thumbs/outfit_b_explorer.png', unlocked:false, tags:['야외','꽃']},
+  {id:'outfit_b_cosmic', category:'outfit', name:'별밤 후디', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_cosmic.png', thumb:'assets/thumbs/outfit_b_cosmic.png', unlocked:false, tags:['밤','반짝']},
+  {id:'outfit_b_formal', category:'outfit', name:'클래식 보타이', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_formal.png', thumb:'assets/thumbs/outfit_b_formal.png', unlocked:false, tags:['무도회','단정','밤']},
+  {id:'outfit_b_tennis', category:'outfit', name:'에메랄드 테니스', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_tennis.png', thumb:'assets/thumbs/outfit_b_tennis.png', unlocked:false, tags:['야외','단정']},
+  {id:'outfit_b_gingham', category:'outfit', name:'살구 체크', rarity:'일반', price:OUTFIT_PRICE, gender:'boy', src:'assets/outfit/outfit_b_gingham.png', thumb:'assets/thumbs/outfit_b_gingham.png', unlocked:false, tags:['딸기','귀여움','야외']},
+  {id:'outfit_g_sailor', category:'outfit', name:'하늘 세일러', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_sailor.png', thumb:'assets/thumbs/outfit_g_sailor.png', unlocked:false, tags:['학교','단정','귀여움']},
+  {id:'outfit_g_strawberry', category:'outfit', name:'딸기 자수', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_strawberry.png', thumb:'assets/thumbs/outfit_g_strawberry.png', unlocked:false, tags:['딸기','귀여움','야외']},
+  {id:'outfit_g_garden', category:'outfit', name:'민트 데이지', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_garden.png', thumb:'assets/thumbs/outfit_g_garden.png', unlocked:false, tags:['꽃','야외','귀여움']},
+  {id:'outfit_g_princess', category:'outfit', name:'샴페인 프린세스', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_princess.png', thumb:'assets/thumbs/outfit_g_princess.png', unlocked:false, tags:['무도회','반짝','드레스']},
+  {id:'outfit_g_picnic', category:'outfit', name:'복숭아 피크닉', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_picnic.png', thumb:'assets/thumbs/outfit_g_picnic.png', unlocked:false, tags:['야외','딸기','귀여움']},
+  {id:'outfit_g_denim', category:'outfit', name:'데님 피나포어', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_denim.png', thumb:'assets/thumbs/outfit_g_denim.png', unlocked:false, tags:['야외','귀여움']},
+  {id:'outfit_g_magic', category:'outfit', name:'별빛 마법 드레스', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_magic.png', thumb:'assets/thumbs/outfit_g_magic.png', unlocked:false, tags:['반짝','밤','학교','드레스']},
+  {id:'outfit_g_sport', category:'outfit', name:'코랄 테니스', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_sport.png', thumb:'assets/thumbs/outfit_g_sport.png', unlocked:false, tags:['야외']},
+  {id:'outfit_g_woodland', category:'outfit', name:'숲속 에이프런', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_woodland.png', thumb:'assets/thumbs/outfit_g_woodland.png', unlocked:false, tags:['요정','꽃','야외']},
+  {id:'outfit_g_ballerina', category:'outfit', name:'라일락 발레리나', rarity:'일반', price:OUTFIT_PRICE, gender:'girl', src:'assets/outfit/outfit_g_ballerina.png', thumb:'assets/thumbs/outfit_g_ballerina.png', unlocked:false, tags:['무도회','반짝','드레스']},
 ];
 /* 임시 그림 만들기 (src 가 비어 있을 때 쓰는 그림) */
 const THUMB_BOX = {bg:'0 0 1024 1536', hair:'232 80 560 960', face:'350 290 324 324', outfit:'150 590 724 880', shoes:'400 1250 224 200',
