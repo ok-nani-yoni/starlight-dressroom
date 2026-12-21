@@ -1029,7 +1029,10 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .homeCoin .ico{width:18px;height:18px}
 #homeChars{position:absolute;left:0;right:0;top:0;bottom:calc(76px + var(--safe-b));z-index:6;pointer-events:none}
-#homeChars .hChar{pointer-events:auto;cursor:pointer;touch-action:manipulation;will-change:left}
+#homeChars .hChar{pointer-events:auto;cursor:grab;touch-action:none;will-change:left}
+#homeChars .hChar.held{cursor:grabbing;z-index:2000!important}
+#homeChars .hChar.held .wCharIn{animation:none;transform:translateY(-6%) scale(1.06) rotate(-3deg);filter:drop-shadow(0 16px 10px rgba(70,50,100,.28));transition:transform .12s ease}
+#homeChars .hChar.drop{transition:top .22s cubic-bezier(.3,1.4,.5,1),left .22s ease}
 #homeChars .hChar .wCharIn{filter:drop-shadow(0 3px 3px rgba(70,50,100,.26))}
 #homeChars .hChar .wDress{transform:scale(1.08);transition:transform .16s ease}
 #homeChars .hChar.flip .wDress{transform:scale(-1.08,1.08)}
@@ -1112,7 +1115,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
       <div class="homeCoin"><span data-ico="coin"></span><b id="homeCoinN">0</b></div>
     </div>
     <div id="homeChars"></div>
-    <div class="homeTip">✨ 친구를 콕 눌러 보세요!</div>
+    <div class="homeTip">✨ 친구를 콕 누르거나 끌어서 옮겨 보세요!</div>
   </section>
   <section id="stageWrap">
     <img id="stageBlur" alt="" hidden>
@@ -1437,12 +1440,6 @@ const PARTS = [
   {id:'body_ben',    category:'body', name:'밴 바디',     rarity:'일반', src:'assets/body/body_ben.png',    thumb:'assets/thumbs/body_ben.png',    unlocked:true, tags:[]},
   {id:'body_leo',    category:'body', name:'레오 바디',   rarity:'일반', src:'assets/body/body_leo.png',    thumb:'assets/thumbs/body_leo.png',    unlocked:true, tags:[]},
   // 배경 → assets/bg/<id>.jpg (기존 예쁜 배경 6종 유지)
-  {id:'bg_garden', category:'bg', name:'꽃 정원',     rarity:'일반', src:'assets/bg/bg_garden.jpg', thumb:'assets/thumbs/bg_garden.jpg', unlocked:true,  tags:['야외','꽃','요정']},
-  {id:'bg_room',   category:'bg', name:'공주 방',     rarity:'일반', src:'assets/bg/bg_room.jpg',   thumb:'assets/thumbs/bg_room.jpg',   unlocked:true,  tags:['공주','귀여움']},
-  {id:'bg_stage',  category:'bg', name:'별빛 무대',   rarity:'일반', src:'assets/bg/bg_stage.jpg',  thumb:'assets/thumbs/bg_stage.jpg',  unlocked:true,  tags:['밤','반짝','무도회']},
-  {id:'bg_field',  category:'bg', name:'딸기 들판',   rarity:'일반', src:'assets/bg/bg_field.jpg',  thumb:'assets/thumbs/bg_field.jpg',  unlocked:true,  tags:['딸기','야외','피크닉']},
-  {id:'bg_school', category:'bg', name:'마법 교실',   rarity:'일반', src:'assets/bg/bg_school.jpg', thumb:'assets/thumbs/bg_school.jpg', unlocked:true,  tags:['마법','학교']},
-  {id:'bg_castle', category:'bg', name:'마법의 성',   rarity:'희귀', src:'assets/bg/bg_castle.jpg', thumb:'assets/thumbs/bg_castle.jpg', unlocked:false, tags:['공주','마법','밤','무도회']},
   // 헤어 (v3 기본 헤어 4종, 모두 무료 해금) → assets/hair_front/<id>.png + assets/hair_back/<id>.png
   {id:'hair_ayla',   category:'hair', name:'브라운 생머리',   rarity:'일반', src:'assets/hair_front/hair_ayla.png',   srcBack:'assets/hair_back/hair_ayla.png',   thumb:'assets/thumbs/hair_ayla.png',   unlocked:true, tags:['단정','귀여움']},
   {id:'hair_stella', category:'hair', name:'금발 트윈테일',   rarity:'일반', src:'assets/hair_front/hair_stella.png', srcBack:'assets/hair_back/hair_stella.png', thumb:'assets/thumbs/hair_stella.png', unlocked:true, tags:['귀여움','반짝']},
@@ -1639,27 +1636,27 @@ function hydrateStaticIcons(){
 
 /* ---------------- 게임 데이터 ---------------- */
 const TABS = [
-  {cat:'bg',label:'배경',icon:'castle',opt:true},{cat:'hair',label:'헤어',icon:'hair',opt:true},{cat:'face',label:'표정',icon:'smile',opt:true},
+  {cat:'hair',label:'헤어',icon:'hair',opt:true},{cat:'face',label:'표정',icon:'smile',opt:true},
   {cat:'outfit',label:'의상',icon:'dress',opt:true},{cat:'shoes',label:'신발',icon:'shoe',opt:true}];
 const CATS = TABS.map(t=>t.cat);
 const CHARS = [
   {id:'ayla',  name:'아일라', body:'body_ayla',  base:'ayla',  price:0, unlocked:true, preview:'assets/chars/ayla.png',
-   def:{bg:'bg_garden',hair:'hair_ayla',face:'face_default',outfit:'outfit_ayla'}},
+   def:{hair:'hair_ayla',face:'face_default',outfit:'outfit_ayla'}},
   {id:'stella',name:'스텔라', body:'body_stella',base:'stella',price:0, unlocked:true, preview:'assets/chars/stella.png', desc:'금발 트윈테일에 라벤더 원피스를 입은 반짝이 친구',
-   def:{bg:'bg_room',hair:'hair_stella',face:'face_default',outfit:'outfit_stella'}},
+   def:{hair:'hair_stella',face:'face_default',outfit:'outfit_stella'}},
   {id:'ben',   name:'밴',     body:'body_ben',   base:'ben',   price:0, unlocked:true, preview:'assets/chars/ben.png',    desc:'노란 티에 데님 반바지를 입은 씩씩한 친구',
-   def:{bg:'bg_field',hair:'hair_ben',face:'face_default',outfit:'outfit_ben'}},
+   def:{hair:'hair_ben',face:'face_default',outfit:'outfit_ben'}},
   {id:'leo',   name:'레오',   body:'body_leo',   base:'leo',   price:0, unlocked:true, preview:'assets/chars/leo.png',    desc:'민트 후드티가 귀여운 남자아이 친구',
-   def:{bg:'bg_school',hair:'hair_leo',face:'face_default',outfit:'outfit_leo'}}];
+   def:{hair:'hair_leo',face:'face_default',outfit:'outfit_leo'}}];
 /* v3 기본 파츠(헤어·표정·의상 4+1+4종)는 모두 처음부터 무료 해금, 배경만 기존처럼 코인으로 열어요 */
-const FREE_ITEMS={bg:'bg_garden',hair:'hair_ayla',face:'face_default',outfit:'outfit_ayla'};
+const FREE_ITEMS={hair:'hair_ayla',face:'face_default',outfit:'outfit_ayla'};
 const OLD_FREE_ITEMS = PARTS.filter(p=>p.unlocked&&p.category!=='body').map(p=>p.id);
 const CHAR_BASE_OWNED=['ayla','stella','ben','leo'];
 /* 입고 있는 것이 잠겨 있으면 기본 아이템으로 바꿔요 */
 function lookFix(s){
   if(!s.chars || typeof s.chars!=='object') s.chars={};
   for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
-    delete st.wing; delete st.fx; delete st.head; delete st.hand;
+    delete st.wing; delete st.fx; delete st.head; delete st.hand; delete st.bg; /* 꾸미기 배경은 없어졌어요 */
     if(st.shoes===undefined) st.shoes=null; /* 신발은 기본 '없음' */
     for(const t of TABS){const cat=t.cat,id=st[cat],d=c.def[cat];
       /* '없음'(null)을 고른 상태는 그대로 둬요 (빈 얼굴·민머리·베이스 차림) */
@@ -1673,8 +1670,8 @@ function lookFix(s){
 const ownsChar = c => !!S.admin || !c.price || (S.ownedChars||[]).includes(c.id);
 const MISSIONS = [
   {id:'ball',   name:'별빛 무도회',  icon:'moon',emoji:'별빛', tags:['무도회','반짝','밤','드레스']},
-  {id:'picnic', name:'딸기 피크닉',  icon:'berry',emoji:'딸기', tags:['딸기','피크닉','야외','귀여움']},
-  {id:'school', name:'마법 학교 첫날', icon:'wand',emoji:'마법', tags:['마법','학교','단정','귀여움']},
+  {id:'picnic', name:'딸기 피크닉',  icon:'berry',emoji:'딸기', tags:['딸기','야외','귀여움']},
+  {id:'school', name:'마법 학교 첫날', icon:'wand',emoji:'마법', tags:['학교','단정','귀여움']},
   {id:'forest', name:'요정의 숲 산책', icon:'wing',emoji:'요정', tags:['요정','꽃','야외','반짝']}];
 const PRICE = {'일반':40,'희귀':80,'전설':160}, CHEST_COST = 40, REWARD = [0,10,20,35];
 
@@ -1790,8 +1787,17 @@ function loadSave(){
   return s;
 }
 /* 관리자 모드(S.admin)에서는 두 캐릭터 모두 모든 아이템을 쓸 수 있어요. 아이들 진행 기록(unlocked)은 그대로 둬요. */
+/* 꾸미기 배경이 없어지면서, 코인으로 샀던 배경(마법의 성 80코인)은 한 번 코인으로 돌려줘요 */
+function refundBackgrounds(s){
+  if(!s || s.bgRefund) return;
+  if(Array.isArray(s.unlocked)){
+    if(s.unlocked.includes('bg_castle')) s.coins=(s.coins|0)+80;
+    s.unlocked=s.unlocked.filter(id=>!/^bg_/.test(id));
+  }
+  s.bgRefund=1;
+}
 function isUnlockedIn(s,p){return p.unlocked||!!s.admin||s.unlocked.includes(p.id);}
-let S = loadSave();
+let S = loadSave(); { const before=S.bgRefund; refundBackgrounds(S); if(!before){ try{ store.setItem(KEY, JSON.stringify(S)); }catch(e){} } }
 /* 현재 친구의 시그니처(def) 아이템은 그 친구에게 늘 열려 있어요 (다른 친구에게 쓰려면 코인으로 사요) */
 const isUnlocked = p => isUnlockedIn(S,p) || Object.values(CHARS[S.cur].def).some(id=>id===p.id);
 function save(){try{store.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -6450,22 +6456,45 @@ const HOME = (()=>{
       const XS = [14, 35, 54, 74, 88];
       const x = clampX(XS[i % XS.length] + (i%2?2:-2));
       const y = clampY(YT + (((i*41)+20)%100)/100*(YB-YT));
-      const st={ id:c.id, name:c.name, node:n, x, y, ty:y, dir:i%2?-1:1, speed:6.2 + (i%3)*1.1, waiting:0.5 + i*0.8, laughT:0 };
+      const st={ id:c.id, name:c.name, node:n, x, y, ty:y, dir:i%2?-1:1, speed:6.2 + (i%3)*1.1, waiting:0.5 + i*0.8, laughT:0, faceT:1 + Math.random()*3, drag:null };
       n.style.width = width+'%';
       place(st);
       n.classList.toggle('flip', st.dir<0);
-      n.addEventListener('click', ()=>poke(st));
+      n.addEventListener('pointerdown', e=>grab(st,e));
+      n.addEventListener('pointermove', e=>drag(st,e));
+      n.addEventListener('pointerup', e=>release(st,e));
+      n.addEventListener('pointercancel', e=>release(st,e,true));
+      n.addEventListener('click', e=>{ if(e.detail===0) poke(st); });
       host.appendChild(n);
       list.push(st);
     });
     ready = true;
   }
 
-  function face(st, expr){
-    const fi = st.node.querySelector('.wFace'); if(!fi) return;
-    const s = WORLD.faceImgFor(st.id, expr);
+  function setFaceSrc(st, s){
+    let fi = st.node.querySelector('.wFace');
+    if(!fi){
+      if(!s) return;
+      const body = st.node.querySelector('.wBody'); if(!body) return;
+      fi = document.createElement('img'); fi.className='wLayer wFace'; fi.alt=''; fi.draggable=false;
+      body.after(fi);
+    }
     if(!s){ fi.style.display='none'; return; }
     fi.style.display=''; if(fi.getAttribute('src')!==s) fi.src=s;
+  }
+  function face(st, expr){ setFaceSrc(st, WORLD.faceImgFor(st.id, expr)); }
+  /* 홈 화면에서는 그 친구에게 맞는 표정 중 하나를 무작위로 보여 줘요 (꾸미기에서 입힌 표정은 그대로) */
+  function facePool(st){
+    const g = CHAR_GENDER[st.id] || 'girl';
+    return PARTS.filter(p=>p.category==='face' && p.src && (!p.gender || p.gender===g));
+  }
+  function randomFace(st){
+    const pool = facePool(st); if(!pool.length) return;
+    const cur = (st.node.querySelector('.wFace')||{}).getAttribute ? st.node.querySelector('.wFace').getAttribute('src') : '';
+    let p = pool[Math.floor(Math.random()*pool.length)];
+    if(pool.length>1 && p.src===cur) p = pool[(pool.indexOf(p)+1)%pool.length];
+    setFaceSrc(st, p.src);
+    st.faceT = 2.6 + Math.random()*3.4;
   }
   function say(st, text, ms=1800){
     const b=st.node.querySelector('.wBubble'); if(!b) return;
@@ -6491,22 +6520,61 @@ const HOME = (()=>{
     place(st);
     try{ sfx.switchChar(); }catch(e){}
     st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop');
-    face(st,'happy');
+    randomFace(st);
     say(st, lineFor(st), 2000);
     st.laughT = 2.2;
     pause(st, 2.2);
+  }
+  /* 손가락으로 집어서 떼었다 붙였다 — 살짝 누르기만 하면 콕(poke), 움직이면 들어서 옮기고 놓으면 땅으로 내려와요 */
+  function grab(st, e){
+    if(!on || st.drag) return;
+    if(e.button!==undefined && e.button>0) return;
+    const r = host.getBoundingClientRect(); if(!r.width || !r.height) return;
+    st.drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:st.x - (e.clientX-r.left)/r.width*100, oy:st.y - (e.clientY-r.top)/r.height*100, moved:false };
+    try{ st.node.setPointerCapture(e.pointerId); }catch(_){}
+    e.preventDefault();
+  }
+  function drag(st, e){
+    const d = st.drag; if(!d || d.id!==e.pointerId) return;
+    if(!d.moved){
+      if(Math.hypot(e.clientX-d.sx, e.clientY-d.sy) < 8) return;
+      d.moved = true;
+      st.node.classList.remove('walking','hop','drop'); st.node.classList.add('held');
+      try{ sfx.switchChar(); }catch(_){}
+      randomFace(st);
+    }
+    const r = host.getBoundingClientRect();
+    st.x = clampN((e.clientX-r.left)/r.width*100 + d.ox, 4, 96);
+    st.y = clampN((e.clientY-r.top)/r.height*100 + d.oy, 22, 99);
+    st.node.style.left = st.x.toFixed(2)+'%'; st.node.style.top = st.y.toFixed(2)+'%';
+    e.preventDefault();
+  }
+  function release(st, e, cancel){
+    const d = st.drag; if(!d || d.id!==e.pointerId) return;
+    st.drag = null;
+    try{ st.node.releasePointerCapture(e.pointerId); }catch(_){}
+    if(!d.moved){ if(!cancel) poke(st); return; }
+    st.node.classList.remove('held'); st.node.classList.add('drop');
+    st.ty = clampY(st.y);
+    place(st);
+    clearTimeout(st._dropT); st._dropT = setTimeout(()=>st.node.classList.remove('drop'), 260);
+    st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop');
+    say(st, Math.random()<0.5 ? '여기 좋아! 🌼' : '와, 날았다! ✨', 1600);
+    pause(st, 1.4 + Math.random());
   }
   function tick(ts){
     if(!on) return;
     if(!lastTs) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0, (ts-lastTs)/1000)); lastTs = ts;
     for(const st of list){
-      if(st.laughT>0){ st.laughT -= dt; if(st.laughT<=0) face(st,'smile'); }
+      if(st.drag && st.drag.moved) continue;
+      st.faceT -= dt; if(st.faceT<=0) randomFace(st);
+      if(st.laughT>0) st.laughT -= dt;
       if(st.waiting>0){
         st.waiting -= dt;
         if(st.waiting<=0){
           st.node.classList.add('walking');
-          if(Math.random()<0.4){ say(st, lineFor(st), 1500); face(st,'happy'); st.laughT=Math.max(st.laughT,1.3); }
+          if(Math.random()<0.4){ say(st, lineFor(st), 1500); randomFace(st); }
         }
         continue;
       }
@@ -6531,7 +6599,7 @@ const HOME = (()=>{
   }
   function stop(){
     on = false; if(raf) cancelAnimationFrame(raf); raf = 0;
-    for(const st of list) st.node.classList.remove('walking','hop');
+    for(const st of list){ st.node.classList.remove('walking','hop','held','drop'); st.drag=null; }
   }
   function refresh(){
     if(!ready) return;
