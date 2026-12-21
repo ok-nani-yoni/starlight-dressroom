@@ -5780,8 +5780,11 @@ const WORLD = (()=>{
     const c=CHARS.find(x=>x.id===ce.id)||CHARS[0];
     const body=P[c.body]||P[lk.body];
     const outfitId=lk.outfit||null;
-    if(!body || !SIT_BODY[body.id] || (outfitId && (!P[outfitId] || !SIT_OUTFIT[outfitId]))) return null;
-    return {body:SIT_BODY[body.id],outfit:outfitId?SIT_OUTFIT[outfitId]:null,outfitId};
+    if(!body || !SIT_BODY[body.id]) return null;
+    /* 앉은 모습 의상 그림이 없는 옷(새 의상 등)은 앉은 바디 위에 서 있는 의상을 그대로 입혀요.
+       예전에는 아래 30%를 잘라 다리가 안 보였어요 */
+    const sitOutfit = (outfitId && P[outfitId] && SIT_OUTFIT[outfitId]) ? SIT_OUTFIT[outfitId] : null;
+    return {body:SIT_BODY[body.id],outfit:sitOutfit,outfitId};
   }
   function sitMatches(ce,node,dress,sceneAt,token,selection){
     if(scene!==sceneAt || !root || root.hidden || view!=='stage' ||
