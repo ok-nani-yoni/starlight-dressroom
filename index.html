@@ -6657,6 +6657,39 @@ const HOME = (()=>{
     st.laughT = 2.2;
     pause(st, 2.2);
   }
+  /* 서로 겹치지 않기: 가로로 GAPX, 세로(깊이)로 GAPY 안에 다른 친구가 있으면 겹친 것으로 봐요 */
+  const GAPX = 16, GAPY = 7;
+  const near = (a,b)=> Math.abs(a.x-b.x) < GAPX && Math.abs(a.y-b.y) < GAPY;
+  function crowded(st, x, y){ return list.some(o=>o!==st && !(o.drag&&o.drag.moved) && Math.abs(x-o.x)<GAPX && Math.abs(y-o.y)<GAPY); }
+  /* 놓은 자리가 다른 친구와 겹치면 가까운 빈자리로 살짝 비켜 줘요 */
+  function freeSpot(st){
+    const y0=clampY(st.y), x0=clampX(st.x);
+    if(!crowded(st,x0,y0)) return {x:x0,y:y0};
+    for(const r of [1,2,3,4,5]) for(const [dx,dy] of [[GAPX,0],[-GAPX,0],[0,GAPY],[0,-GAPY],[GAPX,GAPY],[-GAPX,GAPY],[GAPX,-GAPY],[-GAPX,-GAPY]]){
+      const x=clampX(x0+dx*r*0.6), y=clampY(y0+dy*r*0.6); if(!crowded(st,x,y)) return {x,y};
+    }
+    return {x:x0,y:y0};
+  }
+  /* 걷다가 앞에 친구가 있으면 위·아래로 비켜 가고, 비킬 자리가 없으면 돌아서요 */
+  function avoid(st, dt){
+    for(const o of list){
+      if(o===st || (o.drag&&o.drag.moved)) continue;
+      const dx=o.x-st.x, dy=o.y-st.y;
+      const ahead = Math.sign(dx)===st.dir || Math.abs(dx)<4;
+      if(ahead && Math.abs(dx) < GAPX+4 && Math.abs(dy) < GAPY+1.5){
+        const up=clampY(o.y-GAPY-1.5), down=clampY(o.y+GAPY+1.5);
+        const canUp = Math.abs(up-o.y)>=GAPY && !crowded(st, st.x, up);
+        const canDown = Math.abs(down-o.y)>=GAPY && !crowded(st, st.x, down);
+        if(canUp || canDown){ st.ty = (canUp && (!canDown || dy>0)) ? up : down; }
+        else if(Math.abs(dx) < GAPX){ turn(st); }
+      }
+      if(near(st,o)){ /* 이미 겹쳤으면 서로 조금씩 밀어내요 */
+        const push = (dx===0 ? (st.id<o.id?-1:1) : -Math.sign(dx)) * 7 * dt;
+        st.x = clampX(st.x + push);
+        if(Math.abs(dy) < GAPY) st.ty = clampY(st.y + (dy>0?-1:1)*(GAPY-Math.abs(dy)+0.5));
+      }
+    }
+  }
   /* 손가락으로 집어서 떼었다 붙였다 — 살짝 누르기만 하면 콕(poke), 움직이면 들어서 옮기고 놓으면 땅으로 내려와요 */
   function grab(st, e){
     if(!on || st.drag) return;
@@ -6694,7 +6727,8 @@ const HOME = (()=>{
     /* 놓은 자리를 left/top에 한 번만 적고 transform은 원래대로 */
     st.node.style.left = st.x.toFixed(2)+'%'; st.node.style.top = st.y.toFixed(2)+'%'; st.node.style.transform='';
     st.node.classList.remove('held'); void st.node.offsetWidth; st.node.classList.add('drop');
-    st.ty = clampY(st.y);
+    const fs = freeSpot(st); st.x = fs.x; st.y = fs.y;
+    st.ty = st.y;
     place(st);
     clearTimeout(st._dropT); st._dropT = setTimeout(()=>st.node.classList.remove('drop'), 260);
     st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop');
@@ -6710,6 +6744,7 @@ const HOME = (()=>{
       st.faceT -= dt; if(st.faceT<=0) randomFace(st);
       if(st.laughT>0) st.laughT -= dt;
       if(st.waiting>0){
+        if(list.some(o=>o!==st && !(o.drag&&o.drag.moved) && near(st,o))){ avoid(st, dt); const dy2=clampY(st.ty)-st.y; if(Math.abs(dy2)>0.03) st.y += clampN(dy2,-2.2*dt,2.2*dt); place(st); }
         st.waiting -= dt;
         if(st.waiting<=0){
           st.node.classList.add('walking');
@@ -6717,11 +6752,12 @@ const HOME = (()=>{
         }
         continue;
       }
+      avoid(st, dt);
       st.x += st.dir * st.speed * dt;
       if(st.x>=XR){ st.x=XR; turn(st); }
       else if(st.x<=XL){ st.x=XL; turn(st); }
       /* 땅 안에서만 살짝 깊이를 바꿔 가며 걷는다 — 목표 y(ty)도 [YT,YB] 안에서만 고르고, 매 프레임 다시 클램핑 */
-      if(Math.random() < dt*0.10) st.ty = YT + Math.random()*(YB-YT);
+      if(Math.random() < dt*0.10){ const ny = YT + Math.random()*(YB-YT); if(!crowded(st, st.x, ny)) st.ty = ny; }
       const dy = clampY(st.ty) - st.y;
       if(Math.abs(dy) > 0.03) st.y += clampN(dy, -2.2*dt, 2.2*dt);
       place(st);
