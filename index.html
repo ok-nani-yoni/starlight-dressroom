@@ -885,6 +885,9 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wProp{position:absolute;width:17%;transform:translate(-50%,-100%);touch-action:none;cursor:grab;-webkit-user-drag:none;user-select:none;z-index:14;pointer-events:auto}
 .wProp img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 calc(var(--k,1)*2px) calc(var(--k,1)*3px) rgba(70,40,110,.32))}
 .wProp.dragging img{transform:scale(1.1) rotate(-3deg)}
+.wChar.posed .wProp.held{opacity:0;pointer-events:auto}
+.wChar.posed .wProp.held.pz-hug{left:33%;right:auto;bottom:30%;width:34%;height:28%}
+.wChar.posed .wProp.held.pz-hold{left:72%;right:auto;bottom:42%;width:22%;height:28%}
 .wProp.held{position:absolute;left:auto;top:auto;right:-12%;bottom:36%;width:44%;transform:none;z-index:5}
 .wProp.held.k-drink{right:-13%;bottom:40%;width:38%}
 .wProp.held.k-toy{right:-16%;bottom:28%;width:46%}
@@ -1755,7 +1758,13 @@ const charByWorldId = wid => CHARS.find(c => c.id===wid || WSUMMON[c.id]===wid);
 /* 별빛 마을 소품은 모두 뺐어요 (2026-12-21). 예전 저장에 남은 소품은 OLD_WPROP_IDS로 정리하고, 코인으로 사는 소품이었던 별 쿠키·아이스크림은 갖고 있었으면 코인을 돌려줘요 */
 const OLD_WPROP_IDS = ['cake','milk','coffee','cookie','icecream','teddy','dodo','book','gift','bag'];
 const OLD_WPROP_PRICE = {cookie:8, icecream:8};
-const WPROPS = [];
+/* 2026-12-21 다시 넣은 소품: 친구에게 주면 새 의상(안기·들기 그림이 있는 옷)을 입은 친구는 곰인형을 꼭 안거나 별 지팡이를 들어요.
+   기본 의상처럼 안기·들기 그림이 없는 옷이면 예전처럼 손 옆에 들고 있어요. */
+const WPROPS = [
+  {id:'hugbear',  name:'포근 곰인형', kind:'toy', pose:'hug',  emoji:'🧸', price:20, src:'assets/world/props/teddy.png',     poseSrc:'assets/world/pose/hug_bear.png',  say:'곰인형이랑 꼭 안았어!'},
+  {id:'starwand', name:'별 지팡이',   kind:'toy', pose:'hold', emoji:'⭐', price:20, src:'assets/world/props/starwand.png',  poseSrc:'assets/world/pose/hold_wand.png', say:'반짝반짝 별 지팡이!'}
+];
+const GIFT_PROPS = false; /* 선물 상자에서는 소품이 나오지 않아요(코인·열쇠만) */
 const WPROP = Object.fromEntries(WPROPS.map(p=>[p.id,p]));
 const WFURN = [
   {id:'chair', name:'하트 의자',   price:0,  w:24, rw:0.79, seatFrac:0.40, sit:true, src:'assets/world/furn/chair.png'},
@@ -5478,6 +5487,7 @@ const WORLD = (()=>{
         <div class="wDock">
           <div class="wDockTabs" id="wDockTabs">
             <button data-wtab="chars" class="on">👧 친구</button>
+            <button data-wtab="props">🧸 소품</button>
             <button data-wtab="deco" id="wDecoTab">🎀 방 꾸미기</button>
           </div>
           <div class="wTray" id="wTray"></div>
@@ -5785,6 +5795,28 @@ const WORLD = (()=>{
     const pick=k=>lk[k]?P[lk[k]]:null;
     const hair=pick('hair'), outfit=pick('outfit'), shoes=pick('shoes');
     const useHold=false;
+    /* 안기·들기: 소품에 pose가 있고 입은 옷에 그 자세 그림과 이 친구의 앞팔 그림이 있으면 자세를 바꿔 그려요 */
+    const pp = (held && held.pose) ? held : null;
+    const pose = pp ? pp.pose : '';
+    const poseOutfit = pose && outfit ? (pose==='hug' ? outfit.srcHug : outfit.srcHold) : '';
+    const poseArm = pose && outfit ? ((pose==='hug' ? outfit.armHug : outfit.armHold)||{})[cid] : '';
+    const poseBody = pose && body ? `assets/body/body_${findC.base}_${pose}3.png` : '';
+    if(pp && poseOutfit && poseArm && poseBody){
+      const girl = (CHAR_GENDER[cid]||'girl')==='girl';
+      const pshift = (pose==='hold' && girl) ? ' style="transform:translate(-0.293%,-1.042%)"' : '';
+      let ph='';
+      const addP=(cls,p,src)=>{ if(p&&src) ph+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
+      addP('wHairB', hair, hair&&srcOf(hair,true));
+      ph+=`<img class="wLayer wBody" src="${poseBody}" alt="" draggable="false">`;
+      const fp0=dressFacePart(cid, face);
+      if(fp0) ph+=`<img class="wLayer wFace" src="${srcOf(fp0)}" data-fb="${fp0._ph||''}" alt="" draggable="false">`;
+      addP('wShoes', shoes, shoes&&srcOf(shoes));
+      ph+=`<img class="wLayer wOutfit" src="${poseOutfit}" alt="" draggable="false">`;
+      ph+=`<img class="wLayer wPoseProp" src="${pp.poseSrc}"${pshift} alt="" draggable="false">`;
+      ph+=`<img class="wLayer wArmF" src="${poseArm}" alt="" draggable="false">`;
+      addP('wHairF', hair, hair&&srcOf(hair));
+      return `<div class="wDress" data-pose="${pose}">${ph}</div>`;
+    }
     let h='';
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
     add('wHairB', hair, hair&&srcOf(hair,true));
@@ -5796,7 +5828,18 @@ const WORLD = (()=>{
     add('wHairF', hair, hair&&srcOf(hair));
     return `<div class="wDress">${h}</div>`;
   }
-  function dressHTML(ce){ return dressHTMLFor(ce.id, ce.face, isHoldingProp(ce)); }
+  function heldPoseProp(ce){
+    if(!ce || (ce.pose && ce.pose!=='stand')) return null;
+    const pe=W().scenes[scene].props.find(p=>p.heldBy===ce.uid); const pr=pe&&WPROP[pe.id];
+    return (pr && pr.pose) ? pr : null;
+  }
+  function dressHTML(ce){ return dressHTMLFor(ce.id, ce.face, heldPoseProp(ce)||isHoldingProp(ce)); }
+  /* 안기·들기 자세로 그렸으면 손 옆 소품 그림은 숨겨요 */
+  function syncPosed(node){
+    if(!node) return; const pd=node.querySelector('.wDress[data-pose]'); const pose=pd?pd.dataset.pose:'';
+    node.classList.toggle('posed', !!pose);
+    const hp=node.querySelector('.wProp.held'); if(hp){ hp.classList.toggle('pz-hug', pose==='hug'); hp.classList.toggle('pz-hold', pose==='hold'); }
+  }
   function renderCharOne(ce){
     const wc=wchOf(ce.id);
     const n=document.createElement('div');
@@ -5805,7 +5848,7 @@ const WORLD = (()=>{
     n.style.left=ce.x+'%'; n.style.top=ce.y+'%'; n.style.zIndex=ce.z||10; n.style.width=(wc.w||26)+'%';
     const inner=document.createElement('div'); inner.className='wCharIn';
     inner.innerHTML=dressHTML(ce);
-    n.appendChild(inner);
+    n.appendChild(inner); syncPosed(n);
     const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
     if(ce.pose==='lie') n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
     $w('wChars').appendChild(n);
@@ -5823,6 +5866,7 @@ const WORLD = (()=>{
     const node=charNode(ce.uid); if(!node) return;
     const d=node.querySelector('.wDress');
     if(d) d.outerHTML=dressHTML(ce); else updateCharLook(ce,node);
+    syncPosed(node);
     queueSit(ce,node);
   }
   function renderChars(){
@@ -5864,7 +5908,7 @@ const WORLD = (()=>{
     const cn=charNode(ce.uid), pn=propNode(pe.uid); if(!cn||!pn) return;
     const pr=WPROP[pe.id];
     pn.className='wProp held k-'+(pr?pr.kind:'toy'); pn.style.cssText=''; (cn.querySelector('.wCharIn')||cn).appendChild(pn);
-    refreshDress(ce);
+    refreshDress(ce); syncPosed(cn);
   }
   function renderProps(){
     $w('wProps').innerHTML='';
@@ -6049,7 +6093,7 @@ const WORLD = (()=>{
   /* ---------------- 선물 우체국 ---------------- */
   function rollGift(){
     const w=W(); const r=Math.random();
-    if(WPROPS.length && r<0.58){
+    if(GIFT_PROPS && WPROPS.length && r<0.58){
       const missing=WPROPS.filter(p=>!w.owned.includes(p.id));
       const pool=(missing.length && Math.random()<0.7) ? missing : WPROPS;
       const p=pool[Math.floor(Math.random()*pool.length)];
@@ -6476,7 +6520,8 @@ const WORLD = (()=>{
     node.className='wProp held k-'+pr.kind; node.style.cssText='';
     (cn.querySelector('.wCharIn')||cn).appendChild(node);
     refreshDress(ce);
-    bubble(cn, pr.kind==='toy' ? `${pr.name}! 좋아!` : `${pr.name} 맛있겠다!`, 1700);
+    syncPosed(cn);
+    bubble(cn, pr.kind==='toy' ? (pr.say || `${pr.name}! 좋아!`) : `${pr.name} 맛있겠다!`, 1700);
     cn.classList.remove('hop'); void cn.offsetWidth; cn.classList.add('hop');
     sPop(); save();
   }
