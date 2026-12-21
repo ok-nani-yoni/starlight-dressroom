@@ -7,7 +7,7 @@
 
 ## 메인(홈) 화면 🏠
 
-앱을 열면 첫 화면으로 **메인 홈(`#home`)** 이 나와요. 별빛 정원 배경(`assets/bg/bg_garden.jpg`) 위에서 내가 꾸민 친구들(아일라·스텔라·모모·루미·레오)이 각자 `S.chars[id]` 코디 그대로 좌우로 걸어 다니고, 가끔 멈춰서 인사말을 띄우고, 콕 누르면 방긋 웃으며(`face_laugh`) 말풍선으로 반응해요. 바로가기 버튼 그리드는 없고, 화면 위에는 가벼운 로고 `✨ 별빛 드레스룸` 과 코인 배지만 있어요.
+앱을 열면 첫 화면으로 **메인 홈(`#home`)** 이 나와요. 별빛 마을 광장 배경(`assets/bg/bg_home.jpg`, 2:3) 위에서 내가 꾸민 친구들(아일라·스텔라·모모·루미·레오)이 각자 `S.chars[id]` 코디 그대로 땅(잔디·돌길) 안에서만 걸어 다니고, 가끔 멈춰서 인사말을 띄우고, 콕 누르면 방긋 웃으며(`face_laugh`) 말풍선으로 반응해요. 발 위치는 `#homeChars` 기준 `YT=70%`(땅 경계선 68.5% 아래)~`YB=94.5%`, 좌우 `XL=13%`~`XR=87%`로 클램핑되고, 아래에 있는 친구가 위 친구를 가리도록 `y`로 `z-index`를 정렬해요. 바로가기 버튼 그리드는 없고, 화면 위에는 가벼운 로고 `✨ 별빛 드레스룸` 과 코인 배지만 있어요.
 
 하단 탭바는 **홈 | 꾸미기 | 친구 | 게임 | 월드 | 더보기** 여섯 칸이에요. `꾸미기` 로 꾸미기 화면을 열고, 사진 저장은 **더보기 → 사진 저장**에 있어요.
 
@@ -48,8 +48,8 @@
 
 | 레이어 | 폴더 | 들어 있는 그림 |
 |---|---|---|
-| 바디 | `assets/body/` | `body_ayla`, `body_stella`, `body_momo`, `body_lumi` (+ 각 `_hug`, 안는 소품용 팔 뺀 바디) |
-| 배경 | `assets/bg/` | `bg_garden`, `bg_room`, `bg_stage`, `bg_field`, `bg_school`, `bg_castle` (JPG) |
+| 바디 | `assets/body/` | `body_ayla`, `body_stella`, `body_momo`, `body_lumi`, `body_leo` (+ 각 `_hug` 안는 소품용 양팔 뺀 바디, `_hold` 쥐기 소품용 오른팔 뺀 바디). `body_trim`·`body_trim_hold`·`body_trim_hug`는 흰 속치마 자락을 지운 바디로 멜빵바지·후드티 셋업에만 써요 |
+| 배경 | `assets/bg/` | `bg_garden`, `bg_home`(메인 홈), `bg_room`, `bg_stage`, `bg_field`, `bg_school`, `bg_castle` (JPG) |
 | 헤어 | `assets/hair_front/`, `assets/hair_back/` | `hair_long`, `hair_twin`, `hair_bob`, `hair_wave`, `hair_galaxy` |
 | 표정 | `assets/face/` | `face_smile`(투명), `face_wink`, `face_wow`, `face_sleepy`, `face_laugh`(활짝), `face_tongue`(메롱), `face_star`(반짝반짝), `face_blush`(부끄부끄), `face_pout`(뾰로통), `face_shock`(깜짝) — 10종 |
 | 의상 | `assets/outfit/` | `outfit_pastel`, `outfit_strawberry`, `outfit_uniform`, `outfit_fairy`, `outfit_star`, `outfit_robe`, `outfit_ballgown` |

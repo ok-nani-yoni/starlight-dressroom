@@ -957,19 +957,19 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 <style id="v4CSS">
 /* ======================= v4: 메인 홈 · 전체화면 친구/게임 ======================= */
 /* ---------- 메인(홈) 화면: 꾸민 친구들이 정원을 거닐어요 ---------- */
-#home{position:absolute;inset:0;z-index:20;overflow:hidden;background:#c9ecff}
+#home{position:absolute;inset:0;z-index:20;overflow:hidden;background:#d8f0ff}
 #home[hidden]{display:none}
-#homeBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;pointer-events:none;-webkit-user-drag:none;user-select:none}
+#homeBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 66%;pointer-events:none;-webkit-user-drag:none;user-select:none}
 #home::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.05) 17%,rgba(255,255,255,0) 30%,rgba(255,246,252,0) 72%,rgba(255,238,249,.38) 90%,rgba(255,238,249,.6) 100%)}
+  background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.04) 15%,rgba(255,255,255,0) 26%,rgba(255,246,252,0) 73%,rgba(255,240,250,.26) 90%,rgba(255,238,249,.46) 100%)}
 .homeTop{position:absolute;z-index:14;top:calc(var(--safe-t) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .homeTop>*{pointer-events:auto}
-.homeLogo{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:rgba(255,255,255,.86);
-  border:1.5px solid rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(70,90,140,.18);font-weight:900;font-size:16px;color:#5b3c86;
+.homeLogo{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:rgba(255,252,246,.93);
+  border:1.5px solid rgba(255,255,255,.98);box-shadow:0 4px 14px rgba(110,95,140,.22);font-weight:900;font-size:16px;color:#5b3c86;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);letter-spacing:-.2px;white-space:nowrap}
 .homeLogo .sp{font-size:15px;line-height:1}
-.homeCoin{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:18px;background:rgba(255,255,255,.88);
-  border:1.5px solid rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(70,90,140,.16);font-weight:900;font-size:14px;color:#5b3c86;
+.homeCoin{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:18px;background:rgba(255,252,246,.93);
+  border:1.5px solid rgba(255,255,255,.98);box-shadow:0 4px 14px rgba(110,95,140,.20);font-weight:900;font-size:14px;color:#5b3c86;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .homeCoin .ico{width:18px;height:18px}
 #homeChars{position:absolute;left:0;right:0;top:0;bottom:calc(76px + var(--safe-b));z-index:6;pointer-events:none}
@@ -982,8 +982,9 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 #homeChars .hChar.hop .wCharIn{animation:homeHop .46s ease-out}
 @keyframes homeHop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-8%) scale(.97,1.05)}62%{transform:translateY(1%) scale(1.04,.96)}100%{transform:translateY(0) scale(1,1)}}
 .homeTip{position:absolute;z-index:14;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);
-  padding:5px 13px;border-radius:99px;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.95);
-  box-shadow:0 2px 8px rgba(80,60,120,.14);font-size:11.5px;font-weight:900;color:#6a4f8e;white-space:nowrap;pointer-events:none}
+  padding:6px 15px;border-radius:99px;background:rgba(255,253,248,.95);border:1.5px solid rgba(255,255,255,.98);
+  box-shadow:0 3px 10px rgba(120,90,125,.22);font-size:12px;font-weight:900;color:#6a4f8e;white-space:nowrap;pointer-events:none;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 /* ---------- 친구 전체화면 ---------- */
 #charsView{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;overflow:hidden;
@@ -1049,7 +1050,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 <body>
 <div id="app">
   <section id="home" aria-label="메인 화면">
-    <img id="homeBg" src="assets/bg/bg_garden.jpg" alt="" draggable="false">
+    <img id="homeBg" src="assets/bg/bg_home.jpg" alt="" draggable="false">
     <div class="homeTop">
       <div class="homeLogo"><span class="sp">✨</span> 별빛 드레스룸</div>
       <div class="homeCoin"><span data-ico="coin"></span><b id="homeCoinN">0</b></div>
@@ -1480,6 +1481,14 @@ const srcFor = p => { if(!p) return ''; const c=char(); if(p.srcBy&&p.srcBy[c.id
    새 안는 소품을 넣을 때는 pose:'hug' 만 붙이면 같은 규칙이 적용돼요. srcHug 가 없는 아이템은 원래 그림을 써요. */
 const isHugging = () => { const id=look().hand; return !!(id && P[id] && P[id].pose==='hug'); };
 const layerSrc = (p,hug) => (hug && p.srcHug) ? p.srcHug : srcFor(p);
+/* 바디 PNG에는 흰 속치마가 그려져 있어 바지 차림(멜빵바지·후드티 셋업)에서는 속치마 자락이 바지 옆으로 삐져나와요.
+   그래서 그 두 의상에는 속치마 자락을 지운 body_trim*(정면/쥐기/안기)를 쓴다. (1024×1536 같은 캔버스·같은 좌표) */
+const BODY_TRIM = {src:'assets/body/body_trim.png', hold:'assets/body/body_trim_hold.png', hug:'assets/body/body_trim_hug.png'};
+const PANTS_OUTFITS = new Set(['outfit_overalls','outfit_hoodie']);
+const bodySrcFor = (body, outfitId, hug, useHold) => {
+  if(outfitId && PANTS_OUTFITS.has(outfitId)) return hug ? BODY_TRIM.hug : (useHold ? BODY_TRIM.hold : BODY_TRIM.src);
+  return hug ? (body.srcHug||srcFor(body)) : (useHold ? body.srcHold : srcFor(body));
+};
 const thumbOf = p => { const ts = (p.thumbStella && char().base==='stella') ? p.thumbStella : ''; return ts || p.thumb || p.src || p._thumb; };
 
 /* 표정 미세 정렬 보정표 (Stage 1024×1536 기준 %, 1초 수정용 단일 상수) */
@@ -2051,7 +2060,7 @@ function renderStage(changedCat){
   const hug=isHugging(), body=P[char().body];
   const handP=L.hand?P[L.hand]:null;
   const useHold=!!(!hug && handP && handP.hold && body.srcHold);
-  setLayer('body', hug ? (body.srcHug||srcFor(body)) : (useHold ? body.srcHold : srcFor(body)), fbOf(body));
+  setLayer('body', bodySrcFor(body, L.outfit, hug, useHold), fbOf(body));
   const hair=pick('hair'); setLayer('hair_back',hair&&srcOf(hair,true),hair&&fbOf(hair,true),a('hair')); setLayer('hair_front',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
   for(const c of ['face','shoes','outfit','head','hand']){
     const p=pick(c);
@@ -5308,7 +5317,7 @@ const WORLD = (()=>{
     let h='';
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
     add('wHairB', hair, hair&&srcOf(hair,true));
-    if(body) h+=`<img class="wLayer wBody" src="${(hug&&body.srcHug)?body.srcHug:(useHold?body.srcHold:srcOf(body))}" data-fb="${body._ph||''}" alt="" draggable="false">`;
+    if(body) h+=`<img class="wLayer wBody" src="${bodySrcFor(body, lk.outfit, hug, useHold)}" data-fb="${body._ph||''}" alt="" draggable="false">`;
     const fp=dressFacePart(cid, face);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
     add('wShoes', shoes, shoes&&srcOf(shoes));
@@ -6005,9 +6014,21 @@ const WORLD = (()=>{
    ================================================================== */
 const HOME = (()=>{
   const LINES = ['같이 놀자~!','오늘 날씨 최고야! ☀️','히히, 간지러워!','반짝반짝 ✨','정원 산책 좋아! 🌷','너를 기다렸어!','냠냠? 🍓','신난다! 🎵'];
-  const XL = 10, XR = 90, YT = 64, YB = 97;   /* 발 위치(%) — #homeChars 영역 기준 */
+  /* 발 위치(%) — #homeChars 영역 기준 (390×844).
+     bg_home.jpg(832×1248, 2:3)는 390×844에서 높이에 맞춰(844px) 들어오고 좌우가 잘림(보임: 이미지 x 128~704).
+     이미지 y → 뷰포트 y = y × 844/1248. 돌담/경계석 아래 잔디·돌길이 시작되는 땅 경계선은 이미지 y≈778px = 뷰포트 526px = #homeChars(768px)의 68.5%.
+     → 발이 경계석·점포 앞 바닥으로 절대 올라가지 않게 YT = 70% (뷰포트 537.6px, 이미지 y≈795px).
+     → YB = 94.5% (뷰포트 725.8px) — 아래 안내 말풍선(top 731px)·하단 독(776px) 위에서 멈춘다. */
+  const XL = 13, XR = 87, YT = 70, YB = 94.5;
   let host=null, list=[], on=false, raf=0, lastTs=0, ready=false;
   const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const clampX=v=>clampN(v,XL,XR), clampY=v=>clampN(v,YT,YB);
+  /* 위치·깊이 정렬을 한곳에서: x/ y를 땅 범위로 클램핑하고, 아래(발끝 y가 큰) 캐릭터가 위 캐릭터를 가리도록 z-index를 y의 단조함수로 준다 */
+  function place(st){
+    st.x=clampX(st.x); st.y=clampY(st.y);
+    st.node.style.left=st.x.toFixed(2)+'%'; st.node.style.top=st.y.toFixed(2)+'%';
+    st.node.style.zIndex=String(10+Math.round(st.y*10));
+  }
 
   function build(){
     host = document.getElementById('homeChars'); if(!host) return;
@@ -6021,11 +6042,11 @@ const HOME = (()=>{
       const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
       const width = 24 + (i%2)*1.5;
       const XS = [14, 35, 54, 74, 88];
-      const x = clampN(XS[i % XS.length] + (i%2?2:-2), XL, XR);
-      const y = YT + (((i*41)+20)%100)/100*(YB-YT);
-      const st={ id:c.id, name:c.name, node:n, x, y, dir:i%2?-1:1, speed:6.2 + (i%3)*1.1, waiting:0.5 + i*0.8, laughT:0 };
+      const x = clampX(XS[i % XS.length] + (i%2?2:-2));
+      const y = clampY(YT + (((i*41)+20)%100)/100*(YB-YT));
+      const st={ id:c.id, name:c.name, node:n, x, y, ty:y, dir:i%2?-1:1, speed:6.2 + (i%3)*1.1, waiting:0.5 + i*0.8, laughT:0 };
       n.style.width = width+'%';
-      n.style.left = x.toFixed(2)+'%'; n.style.top = y.toFixed(2)+'%'; n.style.zIndex = String(10+Math.round(y));
+      place(st);
       n.classList.toggle('flip', st.dir<0);
       n.addEventListener('click', ()=>poke(st));
       host.appendChild(n);
@@ -6061,6 +6082,7 @@ const HOME = (()=>{
   }
   function poke(st){
     if(!on) return;
+    place(st);
     try{ sfx.switchChar(); }catch(e){}
     st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop');
     face(st,'happy');
@@ -6085,7 +6107,11 @@ const HOME = (()=>{
       st.x += st.dir * st.speed * dt;
       if(st.x>=XR){ st.x=XR; turn(st); }
       else if(st.x<=XL){ st.x=XL; turn(st); }
-      st.node.style.left = st.x.toFixed(2)+'%';
+      /* 땅 안에서만 살짝 깊이를 바꿔 가며 걷는다 — 목표 y(ty)도 [YT,YB] 안에서만 고르고, 매 프레임 다시 클램핑 */
+      if(Math.random() < dt*0.10) st.ty = YT + Math.random()*(YB-YT);
+      const dy = clampY(st.ty) - st.y;
+      if(Math.abs(dy) > 0.03) st.y += clampN(dy, -2.2*dt, 2.2*dt);
+      place(st);
       if(Math.random() < dt*0.08) pause(st);
     }
     raf = requestAnimationFrame(tick);
