@@ -36,6 +36,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #stageWrap{position:relative;flex:0 0 58%;overflow:hidden;touch-action:pan-y}
 #stageBlur{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(22px) saturate(1.1);opacity:.75;transform:scale(1.05)}
 #stageBlur[hidden]{display:none}
+/* 배경 '없음': 그림 대신 은은한 파스텔 단색 바탕만 깔아요 */
+#scene.nobg{background:linear-gradient(180deg,#fdf8ff 0%,#f4eaff 55%,#eaf4ff 100%)}
 #scene{position:absolute;top:var(--safe-t);left:50%;height:calc(100% - 14px - var(--safe-t));aspect-ratio:2/3;max-width:100%;transform:translateX(-50%);overflow:hidden;
   border-radius:0 0 26px 26px;border:3px solid rgba(255,255,255,.88);border-top:0;box-shadow:0 8px 26px rgba(120,80,160,.16)}
 #faceL{transform-origin:50% 27.3%}
@@ -1611,7 +1613,7 @@ function hydrateStaticIcons(){
 
 /* ---------------- 게임 데이터 ---------------- */
 const TABS = [
-  {cat:'bg',label:'배경',icon:'castle',opt:false},{cat:'hair',label:'헤어',icon:'hair',opt:true},{cat:'face',label:'표정',icon:'smile',opt:true},
+  {cat:'bg',label:'배경',icon:'castle',opt:true},{cat:'hair',label:'헤어',icon:'hair',opt:true},{cat:'face',label:'표정',icon:'smile',opt:true},
   {cat:'outfit',label:'의상',icon:'dress',opt:true}];
 const CATS = TABS.map(t=>t.cat);
 const CHARS = [
@@ -2087,6 +2089,7 @@ function renderStage(changedCat){
   const L=look(), a=c=>changedCat===c;
   const pick=c=>L[c]?P[L[c]]:null;
   const bg=pick('bg'); setLayer('bg',bg&&srcOf(bg),bg&&fbOf(bg),a('bg'));
+  $('scene').classList.toggle('nobg',!bg);
   const blur=$('stageBlur'); if(bg){if(blur.getAttribute('src')!==srcOf(bg))blur.src=srcOf(bg);blur.hidden=false;} else blur.hidden=true;
   const hug=isHugging(), body=P[char().body];
   const useHold=false;
@@ -2252,7 +2255,7 @@ function completeMission(){
 function randomLook(){
   const L=look();
   for(const t of TABS){const opts=PARTS.filter(p=>p.category===t.cat&&isUnlocked(p)&&fitsChar(p));
-    if(t.opt&&Math.random()<.3){L[t.cat]=null;continue;}
+    if(t.opt&&t.cat!=='bg'&&Math.random()<.3){L[t.cat]=null;continue;}
     L[t.cat]=opts[Math.floor(Math.random()*opts.length)].id;}
   save();sfx.equip();burst(14);
   for(const id of Object.values(LEL))id.classList.remove('pop');
@@ -2308,7 +2311,8 @@ function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onl
 async function composePhoto(){
   try{if(document.fonts&&document.fonts.load)await document.fonts.load('40px Jua');}catch(e){}
   const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const ctx=cv.getContext('2d');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,CW,CH);
+  if(look().bg){ctx.fillStyle='#fff';}else{const g=ctx.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#fdf8ff');g.addColorStop(.55,'#f4eaff');g.addColorStop(1,'#eaf4ff');ctx.fillStyle=g;}
+  ctx.fillRect(0,0,CW,CH);
   const facePart = look().face ? P[look().face] : null;
   for(const l of LAYERS){const el=LEL[l];if(el.hidden||!el.getAttribute('src'))continue;
     let im=null;
