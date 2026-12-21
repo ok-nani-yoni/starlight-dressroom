@@ -6282,18 +6282,18 @@ const WORLD = (()=>{
     const w=W();
     if(kind==='furn'){
       const f=WFURNM[id]; if(!f) return;
-      if(!w.owned.includes(id) && f.price){ askBuy('furn', f, ()=>placeFurn(id)); return; }
-      if(!w.owned.includes(id)) w.owned.push(id);
+      if(!wOwns(id) && f.price){ askBuy('furn', f, ()=>placeFurn(id)); return; }
+      if(!w.owned.includes(id) && !(S.admin && f.price)) w.owned.push(id);
       placeFurn(id);
     } else if(kind==='wall' || kind==='floor'){
       const list=kind==='wall'?WWALLS:WFLOORS; const it=list.find(x=>x.id===id); if(!it) return;
-      const have=!it.price || w.owned.includes(it.id);
+      const have=!it.price || wOwns(it.id);
       const apply=()=>{ w[kind]=id; save(); applyRoomLook(false); renderDecoSheet(); sfx.equip(); toast(`${kind==='wall'?'벽지':'바닥'}을 '${it.name}'(으)로 바꿨어요!`); };
       if(!have){ askBuy(kind, it, apply); return; }
       apply();
     } else if(kind==='prop'){
       const p=WPROP[id]; if(!p) return;
-      if(!w.owned.includes(id)){ askBuy('prop', p, ()=>{ const yy=80+Math.random()*8; spawnProp(id, freeSpotX(yy), yy); sPop(); renderTray(); }); return; }
+      if(!wOwns(id)){ askBuy('prop', p, ()=>{ const yy=80+Math.random()*8; spawnProp(id, freeSpotX(yy), yy); sPop(); renderTray(); }); return; }
       const yy=80+Math.random()*8; spawnProp(id, freeSpotX(yy), yy); sPop();
     }
   }
@@ -6310,22 +6310,22 @@ const WORLD = (()=>{
     let items='';
     if(decoSub==='furn'){
       items=WFURN.map(f=>{
-        const own=w.owned.includes(f.id); const cnt=w.furn.filter(x=>x.id===f.id).length;
+        const own=wOwns(f.id); const cnt=w.furn.filter(x=>x.id===f.id).length;
         return `<button class="wDitem${own?'':' lock'}" data-dkind="furn" data-ditem="${f.id}"><span class="wDimg"><img src="${f.src}" alt="" draggable="false"></span><span class="wDnm">${f.name}</span><span class="wDbtn">${own?(cnt?'더 놓기':'놓기'):`${ico('coin')} ${f.price}`}</span></button>`;
       }).join('');
     } else if(decoSub==='wall'){
       items=WWALLS.map(x=>{
-        const own=!x.price || w.owned.includes(x.id); const cur=w.wall===x.id;
+        const own=!x.price || wOwns(x.id); const cur=w.wall===x.id;
         return `<button class="wDitem${cur?' on':''}${own?'':' lock'}" data-dkind="wall" data-ditem="${x.id}"><span class="wDsw sw-wall-${x.id}"></span><span class="wDnm">${x.name}</span><span class="wDbtn">${own?(cur?'사용 중':'바르기'):`${ico('coin')} ${x.price}`}</span></button>`;
       }).join('');
     } else if(decoSub==='floor'){
       items=WFLOORS.map(x=>{
-        const own=!x.price || w.owned.includes(x.id); const cur=w.floor===x.id;
+        const own=!x.price || wOwns(x.id); const cur=w.floor===x.id;
         return `<button class="wDitem${cur?' on':''}${own?'':' lock'}" data-dkind="floor" data-ditem="${x.id}"><span class="wDsw sw-floor-${x.id}"></span><span class="wDnm">${x.name}</span><span class="wDbtn">${own?(cur?'사용 중':'깔기'):`${ico('coin')} ${x.price}`}</span></button>`;
       }).join('');
     } else {
       items=WPROPS.map(p=>{
-        const own=w.owned.includes(p.id);
+        const own=wOwns(p.id);
         return `<button class="wDitem${own?'':' lock'}" data-dkind="prop" data-ditem="${p.id}"><span class="wDimg"><img src="${p.src}" alt="" draggable="false"></span><span class="wDnm">${p.name}</span><span class="wDbtn">${own?'꺼내기':`${ico('coin')} ${p.price}`}</span></button>`;
       }).join('');
     }
@@ -6353,7 +6353,7 @@ const WORLD = (()=>{
       }).join('');
     } else {
       tray.innerHTML=WPROPS.map(p=>{
-        const own=W().owned.includes(p.id);
+        const own=wOwns(p.id);
         return `<button class="wPchip${own?'':' lock'}" data-prop="${p.id}" aria-label="${p.name}">
           <span class="wPimg"><img src="${p.src}" alt="" draggable="false"></span>
           <span class="wPnm">${p.name}</span>${own?`<i class="wPtag" style="background:#e7f6ee;color:#2f8a68">꺼내기</i>`:`<i class="wPtag">${ico('coin')} ${p.price}</i>`}</button>`;
@@ -6394,6 +6394,8 @@ const WORLD = (()=>{
     setTimeout(()=>bubble(n, wc.line||'같이 놀자~!', 1900), 120);
     renderTray();
   }
+  /* 관리자 모드면 월드의 소품·가구·벽지·바닥도 모두 산 것처럼 바로 쓸 수 있어요(코인은 그대로) */
+  function wOwns(id){ return !!S.admin || W().owned.includes(id); }
   function freeSpotX(yPct){
     const sc=W().scenes[scene]; const chars=sc.chars, props=sc.props;
     let best=50, bd=-1;
@@ -6407,7 +6409,7 @@ const WORLD = (()=>{
   }
   function onTrayProp(id){
     const p=WPROP[id]; if(!p) return; const w=W();
-    if(!w.owned.includes(id)){ askBuy('prop', p, ()=>{ const yy=80+Math.random()*8; spawnProp(id, freeSpotX(yy), yy); sPop(); renderTray(); }); return; }
+    if(!wOwns(id)){ askBuy('prop', p, ()=>{ const yy=80+Math.random()*8; spawnProp(id, freeSpotX(yy), yy); sPop(); renderTray(); }); return; }
     const yy=78+Math.random()*10;
     const pe=spawnProp(id, freeSpotX(yy), yy);
     sPop();
