@@ -1820,6 +1820,37 @@ const OLD_WPROP_PRICE = {cookie:8, icecream:8};
 const WPROPS = [
   {id:'hugbear',  name:'포근 곰인형', kind:'toy', pose:'hug',  emoji:'🧸', price:20, src:'assets/world/props/teddy.png',     poseSrc:'assets/world/pose/hug_bear.png',  say:'곰인형이랑 꼭 안았어!'},
   {id:'starwand', name:'별 지팡이',   kind:'toy', pose:'hold', emoji:'⭐', price:20, src:'assets/world/props/starwand.png',  poseSrc:'assets/world/pose/hold_wand.png', say:'반짝반짝 별 지팡이!'}
+  /* 소품 30종 (안기 15·들기 15) — 그림은 자세용 캔버스(1024×1536)에 맞춰져 있어요 */
+  {id:'p_dodo', name:'토끼 도도', kind:'toy', pose:'hug', emoji:'🐰', price:20, src:'assets/world/props/p_dodo.png', poseSrc:'assets/hand/hand_dodo_hd.png', say:'토끼 도도 꼭 안았어!'},
+  {id:'p_baby_dino', name:'아기 공룡 인형', kind:'toy', pose:'hug', emoji:'🦕', price:20, src:'assets/world/props/p_baby_dino.png', poseSrc:'assets/hand/hand_baby_dino_hd.png', say:'아기 공룡 인형 꼭 안았어!'},
+  {id:'p_puppy', name:'강아지 인형', kind:'toy', pose:'hug', emoji:'🐶', price:20, src:'assets/world/props/p_puppy.png', poseSrc:'assets/hand/hand_puppy_hd.png', say:'강아지 인형 꼭 안았어!'},
+  {id:'p_tabby', name:'고양이 인형', kind:'toy', pose:'hug', emoji:'🐱', price:20, src:'assets/world/props/p_tabby.png', poseSrc:'assets/hand/hand_tabby_hd.png', say:'고양이 인형 꼭 안았어!'},
+  {id:'p_panda', name:'판다 인형', kind:'toy', pose:'hug', emoji:'🐼', price:20, src:'assets/world/props/p_panda.png', poseSrc:'assets/hand/hand_panda_hd.png', say:'판다 인형 꼭 안았어!'},
+  {id:'p_penguin', name:'펭귄 인형', kind:'toy', pose:'hug', emoji:'🐧', price:20, src:'assets/world/props/p_penguin.png', poseSrc:'assets/hand/hand_penguin_hd.png', say:'펭귄 인형 꼭 안았어!'},
+  {id:'p_fox', name:'여우 인형', kind:'toy', pose:'hug', emoji:'🦊', price:20, src:'assets/world/props/p_fox.png', poseSrc:'assets/hand/hand_fox_hd.png', say:'여우 인형 꼭 안았어!'},
+  {id:'p_unicorn', name:'유니콘 인형', kind:'toy', pose:'hug', emoji:'🦄', price:20, src:'assets/world/props/p_unicorn.png', poseSrc:'assets/hand/hand_unicorn_hd.png', say:'유니콘 인형 꼭 안았어!'},
+  {id:'p_owl', name:'아기 부엉이 인형', kind:'toy', pose:'hug', emoji:'🦉', price:20, src:'assets/world/props/p_owl.png', poseSrc:'assets/hand/hand_owl_hd.png', say:'아기 부엉이 인형 꼭 안았어!'},
+  {id:'p_cloud', name:'별구름 쿠션', kind:'toy', pose:'hug', emoji:'☁️', price:20, src:'assets/world/props/p_cloud.png', poseSrc:'assets/hand/hand_cloud_hd.png', say:'별구름 쿠션 꼭 안았어!'},
+  {id:'p_tulip_bouquet', name:'튤립 꽃다발', kind:'toy', pose:'hug', emoji:'🌷', price:20, src:'assets/world/props/p_tulip_bouquet.png', poseSrc:'assets/hand/hand_tulip_bouquet_hd.png', say:'튤립 꽃다발 꼭 안았어!'},
+  {id:'p_star_gift', name:'별빛 선물상자', kind:'toy', pose:'hug', emoji:'🎁', price:20, src:'assets/world/props/p_star_gift.png', poseSrc:'assets/hand/hand_star_gift_hd.png', say:'별빛 선물상자 꼭 안았어!'},
+  {id:'p_heart_cushion', name:'하트 레이스 쿠션', kind:'toy', pose:'hug', emoji:'💗', price:20, src:'assets/world/props/p_heart_cushion.png', poseSrc:'assets/hand/hand_heart_cushion_hd.png', say:'하트 레이스 쿠션 꼭 안았어!'},
+  {id:'p_star_plush', name:'별 인형', kind:'toy', pose:'hug', emoji:'⭐', price:20, src:'assets/world/props/p_star_plush.png', poseSrc:'assets/hand/hand_star_plush_hd.png', say:'별 인형 꼭 안았어!'},
+  {id:'p_lamb', name:'양 인형', kind:'toy', pose:'hug', emoji:'🐑', price:20, src:'assets/world/props/p_lamb.png', poseSrc:'assets/hand/hand_lamb_hd.png', say:'양 인형 꼭 안았어!'},
+  {id:'p_moon_staff', name:'달빛 요술봉', kind:'toy', pose:'hold', emoji:'🌙', price:20, src:'assets/world/props/p_moon_staff.png', poseSrc:'assets/hand/hand_moon_staff_hd.png', say:'달빛 요술봉 들었어!'},
+  {id:'p_pinwheel', name:'파스텔 바람개비', kind:'toy', pose:'hold', emoji:'🌀', price:20, src:'assets/world/props/p_pinwheel.png', poseSrc:'assets/hand/hand_pinwheel_hd.png', say:'파스텔 바람개비 들었어!'},
+  {id:'p_sunflower', name:'해바라기', kind:'toy', pose:'hold', emoji:'🌻', price:20, src:'assets/world/props/p_sunflower.png', poseSrc:'assets/hand/hand_sunflower_hd.png', say:'해바라기 들었어!'},
+  {id:'p_lollipop', name:'딸기 롤리팝', kind:'toy', pose:'hold', emoji:'🍭', price:20, src:'assets/world/props/p_lollipop.png', poseSrc:'assets/hand/hand_lollipop_hd.png', say:'딸기 롤리팝 들었어!'},
+  {id:'p_microphone', name:'핑크 마이크', kind:'toy', pose:'hold', emoji:'🎤', price:20, src:'assets/world/props/p_microphone.png', poseSrc:'assets/hand/hand_microphone_hd.png', say:'핑크 마이크 들었어!'},
+  {id:'p_umbrella', name:'접은 핑크 우산', kind:'toy', pose:'hold', emoji:'☂️', price:20, src:'assets/world/props/p_umbrella.png', poseSrc:'assets/hand/hand_umbrella_hd.png', say:'접은 핑크 우산 들었어!'},
+  {id:'p_star_balloon', name:'별 풍선', kind:'toy', pose:'hold', emoji:'🎈', price:20, src:'assets/world/props/p_star_balloon.png', poseSrc:'assets/hand/hand_star_balloon_hd.png', say:'별 풍선 들었어!'},
+  {id:'p_butterfly_net', name:'나비채', kind:'toy', pose:'hold', emoji:'🦋', price:20, src:'assets/world/props/p_butterfly_net.png', poseSrc:'assets/hand/hand_butterfly_net_hd.png', say:'나비채 들었어!'},
+  {id:'p_pennant', name:'별빛 깃발', kind:'toy', pose:'hold', emoji:'🚩', price:20, src:'assets/world/props/p_pennant.png', poseSrc:'assets/hand/hand_pennant_hd.png', say:'별빛 깃발 들었어!'},
+  {id:'p_magnifier', name:'마법 돋보기', kind:'toy', pose:'hold', emoji:'🔍', price:20, src:'assets/world/props/p_magnifier.png', poseSrc:'assets/hand/hand_magnifier_hd.png', say:'마법 돋보기 들었어!'},
+  {id:'p_lantern', name:'황금 랜턴', kind:'toy', pose:'hold', emoji:'🏮', price:20, src:'assets/world/props/p_lantern.png', poseSrc:'assets/hand/hand_lantern_hd.png', say:'황금 랜턴 들었어!'},
+  {id:'p_picnic_basket', name:'피크닉 바구니', kind:'toy', pose:'hold', emoji:'🧺', price:20, src:'assets/world/props/p_picnic_basket.png', poseSrc:'assets/hand/hand_picnic_basket_hd.png', say:'피크닉 바구니 들었어!'},
+  {id:'p_heart_bag', name:'하트 핸드백', kind:'toy', pose:'hold', emoji:'👜', price:20, src:'assets/world/props/p_heart_bag.png', poseSrc:'assets/hand/hand_heart_bag_hd.png', say:'하트 핸드백 들었어!'},
+  {id:'p_watering_can', name:'민트 물뿌리개', kind:'toy', pose:'hold', emoji:'🪴', price:20, src:'assets/world/props/p_watering_can.png', poseSrc:'assets/hand/hand_watering_can_hd.png', say:'민트 물뿌리개 들었어!'},
+  {id:'p_lunchbox', name:'별빛 도시락', kind:'toy', pose:'hold', emoji:'🍱', price:20, src:'assets/world/props/p_lunchbox.png', poseSrc:'assets/hand/hand_lunchbox_hd.png', say:'별빛 도시락 들었어!'},
 ];
 const GIFT_PROPS = false; /* 선물 상자에서는 소품이 나오지 않아요(코인·열쇠만) */
 const WPROP = Object.fromEntries(WPROPS.map(p=>[p.id,p]));
