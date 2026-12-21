@@ -872,6 +872,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wChar.sit .wBubble{bottom:calc(100% - 26%)}
 .wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
 .wChar.lie .wBubble{bottom:calc(100% + 2%)}
+.wQuilt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;animation:quiltIn .35s ease-out}
+@keyframes quiltIn{from{opacity:0;transform:translateY(-1.2%)}to{opacity:1;transform:none}}
 .wChar.hop .wCharIn{animation:charHop .42s ease-out}
 @keyframes charHop{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-9%) scale(.96,1.06)}70%{transform:translateY(0) scale(1.04,.95)}100%{transform:translateY(0) scale(1,1)}}
 .wChar.sit.hop .wCharIn{animation:charHopSit .42s ease-out}
@@ -5701,7 +5703,7 @@ const WORLD = (()=>{
     const w=W();
     if(scene==='room'){
       const night = w.outside==='night';
-      setBg(night ? WSCENE.room.bgNight : WSCENE.room.bgDay, fade);
+      setBg(night ? WSCENE.room.bgNight : WSCENE.room.bgDay, fade); updateQuilt();
       $w('wWallTint').className='wTint wWallTint'+(w.wall && w.wall!=='pink' ? ' wall-'+w.wall : '');
       $w('wFloorTint').className='wTint wFloorTint'+(w.floor && w.floor!=='wood' ? ' floor-'+w.floor : '');
       $w('wMood').className='wMood'+(w.light?' on':'')+(night?' night':'');
@@ -5932,6 +5934,21 @@ const WORLD = (()=>{
     const sc=W().scenes[scene];
     for(const ce of sc.chars) renderCharOne(ce);
     for(const pe of sc.props) if(pe.heldBy) attachHeld(pe);
+    updateQuilt();
+  }
+  /* 내 방 침대에 누우면 이불이 몸 위를 덮어요: 배경에서 이불 부분만 오린 그림을 누운 친구 바로 위에 한 장 더 그려요 */
+  function updateQuilt(){
+    const host=$w('wChars'); if(!host) return;
+    let q=host.querySelector('.wQuilt');
+    const sc=W().scenes[scene];
+    const liers = scene==='room' ? sc.chars.filter(c=>c.pose==='lie') : [];
+    if(!liers.length){ if(q) q.remove(); return; }
+    if(!q){ q=document.createElement('img'); q.className='wQuilt'; q.alt=''; q.draggable=false; }
+    const night = W().outside==='night';
+    const src = night ? 'assets/world/bg/room_night_quilt.png' : 'assets/world/bg/room_day_quilt.png';
+    if(q.getAttribute('src')!==src) q.src=src;
+    q.style.zIndex = String(Math.max(...liers.map(c=>c.z||10)));
+    host.appendChild(q);
   }
   function bubble(node, text, ms=1800, cls=''){
     if(!node) return; const b=node.querySelector('.wBubble'); if(!b) return;
@@ -6398,7 +6415,7 @@ const WORLD = (()=>{
     if(!drag.moved && Math.hypot(ddx,ddy)>6){
       drag.moved=true; drag.el.classList.add('dragging');
       if(drag.type==='char' && drag.item.pose!=='stand'){
-        drag.item.pose='stand'; drag.el.classList.remove('sit','lie');
+        drag.item.pose='stand'; drag.el.classList.remove('sit','lie'); updateQuilt();
         const z=drag.el.querySelector('.wZzz'); if(z) z.remove();
         drag.item.face='smile'; refreshDress(drag.item);
       }
@@ -6450,7 +6467,7 @@ const WORLD = (()=>{
     if(held){ const pr=WPROP[held.id]; if(pr && (pr.kind==='food'||pr.kind==='drink')){ eatProp(held, ce, propNode(held.uid)); return; } }
     if(ce.pose==='lie'){
       ce.pose='stand'; node.classList.remove('lie'); const z=node.querySelector('.wZzz'); if(z) z.remove();
-      ce.face='smile'; updateCharLook(ce,node); bubble(node,'일어났어! ☀️',1500);
+      ce.face='smile'; updateCharLook(ce,node); bubble(node,'일어났어! ☀️',1500); updateQuilt();
       node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop'); sfx.switchChar(); save(); return;
     }
     if(ce.pose==='sit'){
@@ -6524,6 +6541,7 @@ const WORLD = (()=>{
     refreshDress(ce);
     node.style.left=ce.x+'%'; node.style.top=ce.y+'%';
     node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop');
+    updateQuilt();
     save();
   }
   function removeChar(uid_){
@@ -6535,6 +6553,7 @@ const WORLD = (()=>{
     sc.chars.splice(i,1);
     const n=charNode(uid_); if(n) n.remove();
     if(exprTimers[uid_]){ clearTimeout(exprTimers[uid_].t); delete exprTimers[uid_]; }
+    updateQuilt();
     save(); renderTray(); sfx.tap();
   }
   function dropProp(d, e){
