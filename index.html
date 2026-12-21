@@ -1699,18 +1699,10 @@ const wchOf = id => WCH[id] || WCH[WCHALIAS[id]] || WCH.ayla;
 /* 드레스룸에서 고른 캐릭터 → 월드 카툰 친구 */
 const WSUMMON = {ayla:'ayla', stella:'stella', ben:'ben', leo:'leo'};
 const charByWorldId = wid => CHARS.find(c => c.id===wid || WSUMMON[c.id]===wid);
-const WPROPS = [
-  {id:'cake',    name:'딸기 케이크', kind:'food',  emoji:'🍰', price:0, src:'assets/world/props/cake.png',     say:'냠냠! 딸기 케이크 최고~'},
-  {id:'milk',    name:'딸기우유',   kind:'drink', emoji:'🥛', price:0, src:'assets/world/props/milk.png',     say:'꿀꺽꿀꺽! 달콤해'},
-  {id:'coffee',  name:'하트 라떼',  kind:'drink', emoji:'☕', price:0, src:'assets/world/props/coffee.png',   say:'따끈따끈~ 최고야'},
-  {id:'cookie',  name:'별 쿠키',    kind:'food',  emoji:'🍪', price:8, src:'assets/world/props/cookie.png',   say:'바삭바삭! 별 모양 쿠키'},
-  {id:'icecream',name:'아이스크림', kind:'food',  emoji:'🍦', price:8, src:'assets/world/props/icecream.png', say:'차가워~ 달콤해'},
-  {id:'teddy',   name:'곰인형',     kind:'toy',   emoji:'🧸', price:0, src:'assets/world/props/teddy.png',    say:'곰인형이랑 꼭 안았어'},
-  {id:'dodo',    name:'토끼 도도',   kind:'toy',   emoji:'🐰', price:0, src:'assets/world/props/dodo.png',     say:'도도랑 꼭 안았어!'},
-  {id:'book',    name:'동화책',     kind:'toy',   emoji:'📖', price:0, src:'assets/world/props/book.png',     say:'책 읽는 시간!'},
-  {id:'gift',    name:'선물상자',   kind:'toy',   emoji:'🎁', price:0, src:'assets/world/props/gift.png',     say:'선물이에요! 열어 볼까?'},
-  {id:'bag',     name:'가방',       kind:'toy',   emoji:'👜', price:0, src:'assets/world/props/bag.png',      say:'외출 준비 완료!'}
-];
+/* 별빛 마을 소품은 모두 뺐어요 (2026-12-21). 예전 저장에 남은 소품은 OLD_WPROP_IDS로 정리하고, 코인으로 사는 소품이었던 별 쿠키·아이스크림은 갖고 있었으면 코인을 돌려줘요 */
+const OLD_WPROP_IDS = ['cake','milk','coffee','cookie','icecream','teddy','dodo','book','gift','bag'];
+const OLD_WPROP_PRICE = {cookie:8, icecream:8};
+const WPROPS = [];
 const WPROP = Object.fromEntries(WPROPS.map(p=>[p.id,p]));
 const WFURN = [
   {id:'chair', name:'하트 의자',   price:0,  w:24, rw:0.79, seatFrac:0.40, sit:true, src:'assets/world/furn/chair.png'},
@@ -5327,7 +5319,7 @@ const WORLD = (()=>{
   const WCHAR_X = [15, 85], WCHAR_Y_MIN = 38;
   const WHINTS = {
     room:'침대에 눕히고 의자에 앉혀 봐! 창문·옷장·스위치를 콕콕',
-    cafe:'음식을 얼굴에 가져다 대면 냠냠! 머신·케이크·창문을 콕콕',
+    cafe:'친구를 의자에 앉혀 봐! 머신·케이크·창문을 콕콕',
     post:'큰 선물 상자를 눌러 깜짝 선물을 열어 봐! 🎁',
     shop:'옷걸이·전신 거울·진열대·계산대를 콕콕 눌러 옷가게 구경을 해 봐! 👗'
   };
@@ -5372,6 +5364,15 @@ const WORLD = (()=>{
     }
     if(!Array.isArray(w.owned)) w.owned=d.owned;
     WPROPS.forEach(p=>{ if(!p.price && !w.owned.includes(p.id)) w.owned.push(p.id); });
+    if(!w.propsGone){
+      for(const sn of Object.keys(w.scenes)) w.scenes[sn].props=[];
+      let back=0; w.owned.forEach(id=>{ if(OLD_WPROP_PRICE[id]) back+=OLD_WPROP_PRICE[id]; });
+      if(back) S.coins=(S.coins|0)+back;
+      w.owned=w.owned.filter(id=>!OLD_WPROP_IDS.includes(id));
+      w.giftLog=(w.giftLog||[]).filter(g=>!(g && typeof g.k==='string' && g.k.startsWith('prop:')));
+      w.propsGone=1; w.shopSeeded=true;
+      save();
+    }
     if(!Array.isArray(w.furn) ) w.furn=d.furn;
     w.furn.forEach(f=>{ if(!f.uid) f.uid=uid(); if(f.z===undefined) f.z=nextZ(); });
     if(!Array.isArray(w.giftLog)) w.giftLog=[];
@@ -5420,7 +5421,6 @@ const WORLD = (()=>{
         <div class="wDock">
           <div class="wDockTabs" id="wDockTabs">
             <button data-wtab="chars" class="on">👧 친구</button>
-            <button data-wtab="props">🧸 소품</button>
             <button data-wtab="deco" id="wDecoTab">🎀 방 꾸미기</button>
           </div>
           <div class="wTray" id="wTray"></div>
@@ -5535,11 +5535,7 @@ const WORLD = (()=>{
         const ce={uid:uid(), id:wid, x:clamp(spot[0],WCHAR_X[0],WCHAR_X[1]), y:spot[1], z:nextZ(), face:'smile', pose:'stand'};
         scn.chars.push(ce); save();
       }
-      if(!w.shopSeeded){
-        w.shopSeeded=true; save();
-        if(!scn.props.some(p=>p.id==='bag' && !p.heldBy)) spawnProp('bag', 73, 87);
-        if(!scn.props.some(p=>p.id==='teddy' && !p.heldBy)) spawnProp('teddy', 24, 86);
-      }
+      if(!w.shopSeeded){ w.shopSeeded=true; save(); }
     }
     renderChars();
     wtab='chars';
@@ -5894,9 +5890,8 @@ const WORLD = (()=>{
       } else if(kkey==='drawer'){
         shake();
         if(found()){ bub('서랍은 비었어요~'); return; }
-        if(!w.owned.includes('cookie')) w.owned.push('cookie');
-        mark(); save(); renderTray(); sfx.fan(); spawnProp('cookie', 34, 68);
-        bubbleFxAt(34, 64, '서랍에서 별 쿠키 발견! 🍪', 2200); fxConfetti(31,62,10);
+        mark(); const c2=3; S.coins+=c2; save(); updateCoins(); renderWallet(); sfx.fan();
+        bubbleFxAt(34, 64, `서랍에서 반짝 스티커 발견! 코인 +${c2}`, 2200); fxConfetti(31,62,10);
       }
     } else if(scene==='cafe'){
       if(kkey==='machine'){
@@ -5905,13 +5900,13 @@ const WORLD = (()=>{
         setTimeout(()=>cup.remove(),1500);
         bub('음료를 내리는 중… ☕',1500);
         setTimeout(()=>{
-          const id=Math.random()<0.5?'coffee':'milk'; spawnProp(id, 72+Math.random()*8, 64); sfx.coin(); renderTray();
+          const id=Math.random()<0.5?'coffee':'milk'; sfx.coin();
           fxBubble(id==='coffee'?'따끈한 하트 라떼 완성! ☕':'딸기우유 완성! 🥛', 80, 52, 2000);
           btn._busy=false;
         }, 1150);
       } else if(kkey==='cake'){
         if(btn._busy) return; btn._busy=true; sfx.open(); fxConfetti(18,64,10);
-        spawnProp('cake', 16+Math.random()*8, 74); bub('케이크가 접시에 톡! 🍰',1700);
+        bub('케이크가 반짝반짝 맛있어 보여! 🍰',1700);
         setTimeout(()=>{ btn._busy=false; }, 700);
       } else if(kkey==='cafewin'){
         if(found()){ bub('별님은 자러 갔어요 ✨'); return; }
@@ -5947,8 +5942,8 @@ const WORLD = (()=>{
         shake();
         if(found()){ bub('오늘은 이미 구경했어요~'); return; }
         mark(); S.coins+=2; save(); updateCoins(); renderWallet(); sfx.coin();
-        spawnProp('bag', 67+Math.random()*8, 86); fxConfetti(82,46,14);
-        bub('모자랑 가방이 한가득! 반짝 가방 발견 ✨ 코인 +2',2200);
+        fxConfetti(82,46,14);
+        bub('모자랑 가방이 한가득! ✨ 코인 +2',2200);
       } else if(kkey==='shopshelf'){
         shake();
         if(found()){ bub('위쪽 선반은 이미 다 봤어요~'); return; }
@@ -5997,7 +5992,7 @@ const WORLD = (()=>{
   /* ---------------- 선물 우체국 ---------------- */
   function rollGift(){
     const w=W(); const r=Math.random();
-    if(r<0.58){
+    if(WPROPS.length && r<0.58){
       const missing=WPROPS.filter(p=>!w.owned.includes(p.id));
       const pool=(missing.length && Math.random()<0.7) ? missing : WPROPS;
       const p=pool[Math.floor(Math.random()*pool.length)];
@@ -6005,8 +6000,8 @@ const WORLD = (()=>{
       if(isNew) w.owned.push(p.id);
       return {type:'prop', id:p.id, name:p.name, emoji:p.emoji, src:p.src, isNew};
     }
-    if(r<0.84){ const n=3+Math.floor(Math.random()*7); S.coins+=n; return {type:'coin', n, name:`코인 ${n}개`, emoji:'🪙'}; }
-    if(r<0.95){ S.keys+=1; return {type:'key', n:1, name:'황금 열쇠 1개', emoji:'🔑'}; }
+    if(r<0.8){ const n=3+Math.floor(Math.random()*7); S.coins+=n; return {type:'coin', n, name:`코인 ${n}개`, emoji:'🪙'}; }
+    if(r<0.94){ S.keys+=1; return {type:'key', n:1, name:'황금 열쇠 1개', emoji:'🔑'}; }
     S.coins+=15; return {type:'coin', n:15, name:'코인 15개 잭팟!', emoji:'🪙', jackpot:true};
   }
   function openGift(btn){
@@ -6041,7 +6036,7 @@ const WORLD = (()=>{
       ? `<div class="wShelfGrid">${list.map(x=>`<div class="wShelfIt">${x.src?`<span class="sI"><img src="${x.src}" alt=""></span>`:`<span class="sI">${x.emoji}</span>`}<span class="sN">${x.name}</span><span class="sC">×${x.n}</span></div>`).join('')}</div>`
       : `<p>아직 받은 선물이 없어요.<br>큰 선물 상자를 눌러 깜짝 선물을 열어 봐!</p>`;
     modal(`<h2>🧺 선물 보관 선반</h2><p>지금까지 <b>${w.gifts||0}</b>개의 선물 상자를 열었어요!</p>${grid}
-      <p style="margin-top:8px">갖고 있는 소품: ${(w.owned||[]).filter(id=>WPROP[id]).map(id=>WPROP[id].emoji).join(' ')||'—'}</p>`, [{label:'닫기'}]);
+`, [{label:'닫기'}]);
   }
 
   /* ---------------- 꾸미기·구매 ---------------- */
@@ -6104,7 +6099,7 @@ const WORLD = (()=>{
   }
   function renderDecoSheet(){
     const w=W(); const ds=$w('wDecoSheet'); if(!ds) return;
-    const subs=[['furn','🪑 가구'],['wall','🎨 벽지'],['floor','🟫 바닥'],['prop','🧸 소품']];
+    const subs=[['furn','🪑 가구'],['wall','🎨 벽지'],['floor','🟫 바닥']];
     let items='';
     if(decoSub==='furn'){
       items=WFURN.map(f=>{
@@ -6362,7 +6357,7 @@ const WORLD = (()=>{
       bubble(node,'쿨쿨… 💤', 2300); sfx.switchChar();
     } else if(pose==='sit'){
       node.classList.add('sit'); ce.face='smile'; updateCharLook(ce,node);
-      bubble(node, scene==='cafe'?'냠냠 시간이다! 🍰':scene==='shop'?'스툴에 앉았다! 🪑':'앉았다! 🪑', 1600); sfx.tap();
+      bubble(node, scene==='cafe'?'카페 의자에 앉았다! ☕':scene==='shop'?'스툴에 앉았다! 🪑':'앉았다! 🪑', 1600); sfx.tap();
     } else {
       ce.face='smile'; updateCharLook(ce,node);
       if(seatTaken){ const who=sc.chars.find(c=>c.uid!==ce.uid && c.pose==='sit' && Math.abs(c.x-seatTaken.x)<1.5 && Math.abs(c.y-seatTaken.y)<1.5); bubble(node, `${(who&&wchOf(who.id)||{}).name||'친구'} 자리야! 다른 데 앉을래`, 1700); sfx.no&&sfx.no(); }
