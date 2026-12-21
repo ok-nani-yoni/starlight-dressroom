@@ -5287,6 +5287,27 @@ const WORLD = (()=>{
       {k:'shopwin', label:'큰 창문',        x:38,   y:21.5, w:33, h:21, ico:'🪟', daily:true}
     ]
   };
+  /* 서 있을 수 있는 곳: 장소마다 바닥이 시작되는 높이(발 위치 %)와, 올라가도 되는 책상 윗면.
+     벽·선반·진열대·창문처럼 실제로 설 수 없는 곳에 놓으면 가장 가까운 바닥(또는 책상 위)으로 내려와요 */
+  const WFLOOR = {
+    room: [[0,100,75]],
+    cafe: [[0,48,81],[48,100,77]],
+    post: [[0,16,74],[16,75,81],[75,100,78]],
+    shop: [[0,31,81],[31,61,74],[61,100,79]]
+  };
+  const WDESK = { room:[{x1:18, x2:47, y:62.5, top:54, bottom:71}] };
+  function floorYAt(sc, x){
+    const segs=WFLOOR[sc]||[[0,100,60]];
+    for(const [a,b,y] of segs) if(x>=a && x<=b) return y;
+    return segs[segs.length-1][2];
+  }
+  function standFix(sc, x, y){
+    for(const d of (WDESK[sc]||[])){
+      if(x>=d.x1 && x<=d.x2 && y>=d.top && y<=d.bottom) return {x, y:d.y, desk:true};
+    }
+    const fy=floorYAt(sc, x);
+    return {x, y: Math.max(y, fy), desk:false};
+  }
   const WSIT = { cafe:[{x:60.5,y:77.5},{x:88,y:76.5},{x:13,y:88.5},{x:40,y:89.5},{x:86.5,y:87}], shop:[{x:87.5,y:76}] }; /* 옷가게 그림에는 오른쪽 계산대 앞 스툴 하나만 있어요 */
   /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
   const WBED = { cx:76.5, cy:70 };
@@ -5327,6 +5348,8 @@ const WORLD = (()=>{
         else { c.pose='stand'; }
       });
       w.scenes[sn].props.forEach(p=>{ if(!p.uid) p.uid=uid(); if(p.z===undefined) p.z=nextZ(); });
+      /* 예전에 벽·선반 같은 곳에 서 있던 친구는 바닥(또는 책상 위)으로 내려와요 */
+      w.scenes[sn].chars.forEach(c=>{ if(c.pose==='stand' || !c.pose){ const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); } });
     }
     if(!Array.isArray(w.owned)) w.owned=d.owned;
     WPROPS.forEach(p=>{ if(!p.price && !w.owned.includes(p.id)) w.owned.push(p.id); });
@@ -6291,6 +6314,7 @@ const WORLD = (()=>{
         if(Math.abs(ce.x-s.x)<8 && Math.abs(ce.y-s.y)<12){ pose='sit'; snapped=true; ce.x=s.x; ce.y=s.y; break; }
       }
     }
+    if(pose==='stand'){ const st=standFix(scene, ce.x, ce.y); if(st.y!==ce.y || st.desk){ ce.y=+st.y.toFixed(1); snapped=true; } }
     ce.pose=pose;
     node.classList.remove('lie','sit');
     const z=node.querySelector('.wZzz'); if(z) z.remove();
