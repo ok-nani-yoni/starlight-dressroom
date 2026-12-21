@@ -580,38 +580,88 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 }
 #mjCanvas{display:block;touch-action:none;user-select:none}
 .mjFoot{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:7px;flex-wrap:nowrap}
-.mjBtn{
-  width:64px;height:64px;padding:0;border-radius:50%;flex:0 0 auto;position:relative;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  background:radial-gradient(120% 120% at 35% 25%,#cd8f50 0%,#a0642d 55%,#70401a 100%);
-  color:#fff3dc;font-size:10.5px;font-weight:900;letter-spacing:-.3px;line-height:1.05;white-space:nowrap;
-  border:2.5px solid #f3d39a;
-  box-shadow:0 4px 0 #4a260d,0 8px 14px rgba(40,20,5,.3),inset 0 2px 2px rgba(255,225,170,.4);
-}
-.mjBtn .ico{width:25px;height:25px;display:block}
-.mjBtn span{display:block;margin-top:-1px;text-shadow:0 1px 1px rgba(60,25,5,.55)}
-.mjBtn:active{transform:scale(.94) translateY(2px);box-shadow:0 2px 0 #4a260d,inset 0 2px 2px rgba(255,225,170,.4)}
-.mjBtn:disabled{opacity:.45}
-.mjBtn.alert{
-  background:radial-gradient(120% 120% at 35% 25%,#ffd27a 0%,#ff9d55 55%,#d66a2a 100%);
-  border-color:#fff1c4;
-  box-shadow:0 0 0 4px rgba(255,210,80,.4),0 4px 0 #8a3e12,0 8px 16px rgba(220,110,60,.35);
-  animation:shufPulse 1s ease-in-out infinite;
-}
-@keyframes shufPulse{
-  0%,100%{transform:scale(1)}
-  50%{transform:scale(1.06)}
-}
-/* 상단 원형 우드 버튼 */
-.mjRoundBtn{
-  width:40px;height:40px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
-  background:radial-gradient(120% 120% at 35% 25%,#cd8f50 0%,#a0642d 55%,#70401a 100%);
-  color:#fff3dc;font-size:16px;font-weight:900;line-height:1;
-  border:2.5px solid #f3d39a;
-  box-shadow:0 3px 0 #4a260d,0 6px 10px rgba(40,20,5,.25),inset 0 2px 2px rgba(255,225,170,.4);
-}
-.mjRoundBtn .ico{width:18px;height:18px;display:block}
-.mjRoundBtn:active{transform:scale(.92) translateY(1px)}
+/* 별빛 마작 버튼: 파스텔 펄 (사용자 디자인 적용) */
+  .mjRoundBtn{
+    width:42px;height:42px;min-width:42px;min-height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;
+    background:radial-gradient(115% 110% at 32% 20%,#ffffff 0%,#faf4ff 55%,#ede1f7 100%);
+    color:#563876;font-size:16px;font-weight:900;line-height:1;
+    border:2.5px solid #fff;
+    box-shadow:0 3px 0 #b8a2cc,0 6px 12px rgba(96,64,132,.22),inset 0 2px 3px rgba(255,255,255,.95),inset 0 -2px 4px rgba(138,104,190,.14);
+    transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+  }
+  .mjRoundBtn .ico{width:22px;height:22px;display:block;flex:0 0 auto}
+  .mjRoundBtn .ico-off{display:none}
+  .mjRoundBtn.is-muted .ico-on{display:none}
+  .mjRoundBtn.is-muted .ico-off{display:block}
+  @media (hover:hover){
+    .mjRoundBtn:not(:disabled):hover{
+      transform:translateY(-1px);filter:brightness(1.03);
+      box-shadow:0 4px 0 #b8a2cc,0 8px 14px rgba(96,64,132,.26),inset 0 2px 3px #fff;
+    }
+  }
+  .mjRoundBtn:not(:disabled):active{
+    transform:scale(.93) translateY(2px);
+    box-shadow:0 1px 0 #b8a2cc,0 2px 5px rgba(96,64,132,.18),inset 0 2px 3px rgba(120,88,160,.15);
+  }
+  .mjRoundBtn:disabled{opacity:.5;cursor:not-allowed;filter:saturate(.35)}
+  @media (min-width:390px){
+    .mjRoundBtn{width:44px;height:44px;min-width:44px;min-height:44px}
+  }
+
+  .mjBtn{
+    --mj-lip:#a990ce;--mj-glow:rgba(130,96,178,.28);--mj-ring:rgba(176,142,235,.55);
+    width:66px;height:66px;padding:0;border-radius:50%;flex:0 0 auto;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;
+    background:radial-gradient(115% 110% at 32% 20%,#ffffff 0%,#f5eeff 52%,#e4d5f8 100%);
+    color:#4e3273;font-size:11px;font-weight:900;letter-spacing:-.25px;line-height:1.05;white-space:nowrap;
+    border:2.5px solid #fff;
+    box-shadow:0 4px 0 var(--mj-lip),0 8px 16px var(--mj-glow),inset 0 2px 3px rgba(255,255,255,.95),inset 0 -3px 5px rgba(138,104,190,.16);
+    transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+  }
+  .mjBtn.hint{
+    --mj-lip:#d4a259;--mj-glow:rgba(196,138,48,.28);--mj-ring:rgba(245,196,92,.65);
+    background:radial-gradient(115% 110% at 32% 20%,#fffef8 0%,#fff4d8 52%,#fde2aa 100%);
+    color:#6e4714;
+    box-shadow:0 4px 0 var(--mj-lip),0 8px 16px var(--mj-glow),inset 0 2px 3px rgba(255,255,255,.95),inset 0 -3px 5px rgba(212,158,64,.2);
+  }
+  .mjBtn.undo{
+    --mj-lip:#ce8fa9;--mj-glow:rgba(196,104,145,.26);--mj-ring:rgba(244,158,195,.6);
+    background:radial-gradient(115% 110% at 32% 20%,#fffafd 0%,#fdeaf2 52%,#f6d2e3 100%);
+    color:#682c4b;
+    box-shadow:0 4px 0 var(--mj-lip),0 8px 16px var(--mj-glow),inset 0 2px 3px rgba(255,255,255,.95),inset 0 -3px 5px rgba(206,120,160,.2);
+  }
+  .mjBtn .ico{width:29px;height:29px;display:block;flex:0 0 auto;filter:drop-shadow(0 1px 0 rgba(255,255,255,.85))}
+  .mjBtn span{display:block;margin-top:-1px;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+  @media (hover:hover){
+    .mjBtn:not(:disabled):hover{
+      transform:translateY(-1px);filter:brightness(1.03);
+      box-shadow:0 5px 0 var(--mj-lip),0 11px 18px var(--mj-glow),inset 0 2px 4px #fff;
+    }
+  }
+  .mjBtn:not(:disabled):active{
+    transform:scale(.95) translateY(3px);
+    box-shadow:0 1px 0 var(--mj-lip),0 3px 6px var(--mj-glow),inset 0 2px 4px rgba(120,88,160,.16);
+  }
+  .mjBtn:disabled{
+    opacity:.52;cursor:not-allowed;filter:saturate(.35);
+    box-shadow:0 2px 0 rgba(160,145,180,.55),0 3px 6px rgba(80,60,110,.12),inset 0 1px 2px rgba(255,255,255,.7);
+  }
+  .mjBtn.alert{
+    --mj-lip:#c96244;--mj-glow:rgba(235,118,74,.38);
+    background:radial-gradient(115% 110% at 32% 20%,#fff5c8 0%,#ffc382 54%,#f58d68 100%);
+    color:#5c2013;border-color:#fff9e6;
+    box-shadow:0 0 0 4px rgba(255,216,112,.48),0 4px 0 var(--mj-lip),0 8px 18px var(--mj-glow),inset 0 2px 3px rgba(255,255,255,.85);
+    animation:shufPulse 1s ease-in-out infinite;
+  }
+  .mjBtn.alert span{text-shadow:0 1px 0 rgba(255,245,220,.75)}
+.mjBtn .mjLeft{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:2px;
+  background:#fff;color:#6a459e;font-size:12px;font-weight:900;font-style:normal;border:2px solid #e4d5f8;box-shadow:0 2px 5px rgba(96,64,132,.28);text-shadow:none;margin:0;filter:none}
+.mjBtn .mjLeft.paid{background:#fff4d8;color:#8a5a00;border-color:#fde2aa}
+.mjBtn .mjLeft .ico{width:13px;height:13px;display:inline-block;filter:none}
+.mjBtn:disabled .mjLeft{opacity:1}
+@keyframes shufPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 /* 4칸 나무 트레이 (보관함) */
 .mjTray{
   position:relative;display:flex;gap:3px;padding:5px 6px;margin:0 auto 6px;border-radius:15px;width:max-content;max-width:100%;
@@ -2126,7 +2176,7 @@ function askUnlock(p){
   modal(`<h2>${ico('lock')} ${p.name}</h2>${itemPrev(p)}
     <div class="buyMeta"><span class="rarPill r${r}">${p.rarity}</span>${p.tags.slice(0,3).map(t=>`<span class="chip ok" style="height:24px;font-size:11px">#${t}</span>`).join('')}</div>
     <div class="priceBox"><span>가격 ${ico('coin')} ${price}</span><span>·</span><span>보유 ${ico('coin')} ${S.coins}</span></div>
-    <p>${ok?`구매하면 코인 <b>${S.coins-price}</b>개가 남아요.`:`코인이 <b>${price-S.coins}</b>개 더 필요해요!<br>퍼즐 한 판을 깨면 1개씩 모여요.`}</p>`,
+    <p>${ok?`구매하면 코인 <b>${S.coins-price}</b>개가 남아요.`:`코인이 <b>${price-S.coins}</b>개 더 필요해요!<br>별빛 마작 한 판에 5개, 별사탕 팡팡 한 판에 1개씩 모여요.`}</p>`,
     [{label:`${ico('bag')} ${price}코인으로 구매 & 입기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=price;unlock(p,true);}},
      {label:`구매만 하기`,disabled:!ok,fn:()=>{S.coins-=price;unlock(p,false);}},
      {label:`${ico('game')} 퍼즐로 코인 모으기`,cls:'gold',fn:openGameMenu},
@@ -2221,7 +2271,7 @@ function onCharsGridClick(e){
   }
   const ok=S.coins>=c.price;
   modal(`<h2>${c.name} 데려오기</h2><div class="charImg big"><img alt="" src="${c.preview||srcOf(P[c.body])}"></div><p>${c.desc||''}</p>
-    <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>퍼즐 한 판을 깨면 1개씩 모여요.`}</p>`,
+    <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>별빛 마작 한 판에 5개, 별사탕 팡팡 한 판에 1개씩 모여요.`}</p>`,
     [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;lookFix(S);save();renderWallet();renderStage();renderGrid();renderCharsView();HOME.refresh();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
      ...(ok?[]:[{label:`${ico('game')} 퍼즐하러 가기`,cls:'gold',fn:openGameMenu}]),{label:'닫기'}]);
 }
@@ -3869,7 +3919,22 @@ function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick, opts){
    - 11단계(고레벨)부터 빨간 커튼 + 황금 사슬 자물쇠: 황금 열쇠 타일 2개를 짝지으면 커튼이 걷혀요.
    ================================================================== */
 const MJ_LEVELS = 1000;
-const MJ_CLEAR_COINS = 1;
+/* 별빛 마작 버튼 아이콘 (사용자 디자인: 파스텔 글로시 SVG) */
+const MJ_ICONS = {
+    back: `<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mjgi-back" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dcc4ff"/><stop offset="100%" stop-color="#9874ec"/></linearGradient></defs><path d="M17.2 6.8L10 14l7.2 7.2" fill="none" stroke="#5a3c85" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.2 6.8L10 14l7.2 7.2" fill="none" stroke="url(#mjgi-back)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 7.6l-4.6 4.6" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="1.2" stroke-linecap="round"/><path d="M21 5.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="#ffbe55"/></svg>`,
+    theme: `<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mjgi-pal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8ee"/><stop offset="100%" stop-color="#f6dcc8"/></linearGradient></defs><path d="M14 4.2c-5.6 0-9.8 4-9.8 9.2 0 5.3 4.3 9.7 9.8 9.7 1.7 0 2.9-.9 2.9-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.8-.6-1.3 0-1.1.9-1.9 2.1-1.9h1.6c2.6 0 4.4-1.8 4.4-4.2 0-4.4-4.4-7.8-9.8-7.8z" fill="url(#mjgi-pal)" stroke="#7a508e" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 9.2a7 5.2 0 0 1 6.5-3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><circle cx="9.6" cy="13.8" r="2" fill="#ff7fb2"/><circle cx="11.8" cy="8.8" r="1.9" fill="#ffcf5c"/><circle cx="16.9" cy="8.7" r="1.9" fill="#6ad8b7"/><circle cx="19.6" cy="12.7" r="1.8" fill="#a88cff"/><circle cx="11.8" cy="18.6" r="1.7" fill="#fff" stroke="#a681b8" stroke-width="1.1"/></svg>`,
+    soundOn: `<svg class="ico ico-on" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mjgi-spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e7d9ff"/><stop offset="100%" stop-color="#9e7fec"/></linearGradient></defs><path d="M4.8 10.6h3.8l5-4a1.3 1.3 0 0 1 2.1 1v12.8a1.3 1.3 0 0 1-2.1 1l-5-4H4.8a1.6 1.6 0 0 1-1.6-1.6v-3.6a1.6 1.6 0 0 1 1.6-1.6z" fill="url(#mjgi-spk)" stroke="#5c3e8f" stroke-width="1.9" stroke-linejoin="round"/><path d="M6.4 11.7h2.4l3.5-2.7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/><path d="M18.6 10.4a5.2 5.2 0 0 1 0 7.2" fill="none" stroke="#ff79ad" stroke-width="2.3" stroke-linecap="round"/><path d="M21.8 7.8a9 9 0 0 1 0 12.4" fill="none" stroke="#ffb35c" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    soundOff: `<svg class="ico ico-off" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.8 10.6h3.8l5-4a1.3 1.3 0 0 1 2.1 1v12.8a1.3 1.3 0 0 1-2.1 1l-5-4H4.8a1.6 1.6 0 0 1-1.6-1.6v-3.6a1.6 1.6 0 0 1 1.6-1.6z" fill="#e6dfef" stroke="#7d6b94" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.8 11.2l5.2 5.6M24 11.2l-5.2 5.6" fill="none" stroke="#e86f99" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+    close: `<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mjgi-cls" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffa9cb"/><stop offset="100%" stop-color="#dc6196"/></linearGradient></defs><path d="M8.5 8.5l11 11M19.5 8.5l-11 11" fill="none" stroke="#773259" stroke-width="6.2" stroke-linecap="round"/><path d="M8.5 8.5l11 11M19.5 8.5l-11 11" fill="none" stroke="url(#mjgi-cls)" stroke-width="3.6" stroke-linecap="round"/><path d="M9.1 8.8l3.6 3.6M18.9 8.8l-3.6 3.6" fill="none" stroke="rgba(255,255,255,.72)" stroke-width="1.15" stroke-linecap="round"/></svg>`,
+    shuffle: `<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mjgi-die" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e9dcff"/></linearGradient></defs><g transform="rotate(-10 14 14.8)"><rect x="5" y="5.8" width="17.2" height="17.2" rx="4.8" fill="url(#mjgi-die)" stroke="#6a459e" stroke-width="2"/><path d="M8.6 8.3h7.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.8" cy="10.6" r="1.75" fill="#ff70a6"/><circle cx="17.4" cy="10.6" r="1.75" fill="#8b6eff"/><circle cx="13.6" cy="14.4" r="1.75" fill="#ffb845"/><circle cx="9.8" cy="18.2" r="1.75" fill="#52c7a8"/><circle cx="17.4" cy="18.2" r="1.75" fill="#ff70a6"/></g><path d="M23 3.4l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#ffb845" stroke="#fff" stroke-width=".6" stroke-linejoin="round"/></svg>`,
+    hint: `<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="mjgi-bulb" cx="38%" cy="32%" r="72%"><stop offset="0%" stop-color="#fffef0"/><stop offset="55%" stop-color="#ffe066"/><stop offset="100%" stop-color="#f5aa33"/></radialGradient></defs><path d="M14 2.4v2M6.2 5.7l1.4 1.4M21.8 5.7l-1.4 1.4" stroke="#e09b28" stroke-width="1.9" stroke-linecap="round"/><path d="M10.4 19.6c-.2-1-.9-1.9-1.6-2.8a6.8 6.8 0 1 1 10.4 0c-.7.9-1.4 1.8-1.6 2.8z" fill="url(#mjgi-bulb)" stroke="#9e6412" stroke-width="1.9" stroke-linejoin="round"/><path d="M10.5 10.4a4.2 4.2 0 0 1 2.5-2.1" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M14 9.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#fffdf2"/><rect x="10.4" y="19.6" width="7.2" height="3.2" rx="1.4" fill="#ece4f6" stroke="#765f96" stroke-width="1.6"/><path d="M11.6 24.4h4.8" stroke="#765f96" stroke-width="2" stroke-linecap="round"/></svg>`,
+    undo: `<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mjgi-undo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb8d4"/><stop offset="100%" stop-color="#e86ca0"/></linearGradient></defs><path d="M9.6 8.2L4.8 13l4.8 4.8" fill="none" stroke="#7a2f56" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.4 13h10a6.2 6.2 0 1 1-2.5 11.9" fill="none" stroke="#7a2f56" stroke-width="5.2" stroke-linecap="round"/><path d="M9.6 8.2L4.8 13l4.8 4.8" fill="none" stroke="url(#mjgi-undo)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.4 13h10a6.2 6.2 0 1 1-2.5 11.9" fill="none" stroke="url(#mjgi-undo)" stroke-width="2.9" stroke-linecap="round"/><path d="M8.5 13h7.8a4.8 4.8 0 0 1 3.5 1.5" fill="none" stroke="rgba(255,255,255,.72)" stroke-width="1.15" stroke-linecap="round"/><path d="M19.8 5.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="#ffbe55"/></svg>`
+  };
+const MJ_CLEAR_COINS = 5;      // 레벨을 깨면 코인 5개
+const MJ_PERFECT_BONUS = 2;    // 별 3개(힌트 없이 빨리)면 2개 더
+/* 레벨마다 무료로 쓸 수 있는 횟수, 다 쓰면 코인으로 한 번씩 더 써요 */
+const MJ_FREE  = {undo:2, hint:1, shuffle:1};
+const MJ_PRICE = {undo:3, hint:5, shuffle:8};
 /* 101~1000단계 마작: 50단계마다 새 방해 요소나 변형 (모두 4칸 트레이 규칙 위에서 동작) */
 const MJ_CHAPTERS = [
   {name:'돌 타일', isNew:true, d:'회색 돌 타일은 고를 수도 없앨 수도 없어요. 돌이 아닌 타일만 모두 짝지으면 성공이에요.', c:r=>({size:70+Math.round(6*r), layers:5, stones:2+Math.round(2*r), curtain:.22})},
@@ -3943,7 +4008,7 @@ const MJ = (() => {
   const TRAY_MAX = 4;
   const KEY = -1;
   let el=null, cv=null, ctx=null, dpr=1, raf=0, running=false;
-  let tiles=[], tray=[], history=[], hintIds=[], level=1, startTs=0, hintsUsed=0, ended=false;
+  let tiles=[], tray=[], history=[], hintIds=[], level=1, startTs=0, hintsUsed=0, ended=false, helpLeft={...MJ_FREE}, autoShufT=0;
   let curtain=null, curtainShake=0;
   let sparks=[], floaters=[], shakeMap=new Map();
   let tileW=36, tileH=46, offX=0, offY=0, depthX=5, depthY=7, busy=false;
@@ -4351,8 +4416,8 @@ const MJ = (() => {
       updateHud();
       if(tray.length>=TRAY_MAX){
         if(!findHint()){
-          sfx.mjNo(); toast('트레이가 꽉 찼어요! 되돌리기나 섞기를 써 보세요');
-          setTimeout(()=>{ if(!ended && tray.length>=TRAY_MAX && !findHint() && el.querySelector('#mjPanel').hidden) showStuckPanel(); }, 230);
+          sfx.mjNo(); toast('트레이가 꽉 찼어요! 맞출 짝이 없어서 섞어 줄게요');
+          scheduleAutoShuffle();
         } else {
           toast('트레이가 꽉 찼어요! 같은 그림 타일을 눌러 짝을 맞춰요');
         }
@@ -4367,15 +4432,55 @@ const MJ = (() => {
     hintIds=[]; pendingSlot=-1; sfx.tap();
     updateHud();
   }
+  /* ---------- 되돌리기·힌트·섞기 횟수 ----------
+     레벨마다 무료 횟수(MJ_FREE)를 먼저 쓰고, 다 쓰면 코인(MJ_PRICE)으로 한 번씩 더 써요.
+     관리자 모드는 횟수 제한이 없어요. */
+  const HELP_NAME={undo:'되돌리기', hint:'힌트', shuffle:'섞기'};
+  function useHelp(kind, run){
+    if(S.admin){ run(); return; }
+    if(helpLeft[kind]>0){ helpLeft[kind]--; run(); updateHelpLabels(); return; }
+    const price=MJ_PRICE[kind], name=HELP_NAME[kind];
+    if(S.coins<price){ sfx.no(); toast(`무료 ${name}를 다 썼어요. 코인 ${price}개가 있으면 더 쓸 수 있어요`); return; }
+    showPanel(`<h2>${ico('coin')} ${name}를 더 쓸까요?</h2>
+      <p>이 레벨의 무료 ${name}를 다 썼어요.<br>코인 <b>${price}</b>개로 한 번 더 쓸 수 있어요.</p>
+      <div class="walletPill"><span>보유 ${ico('coin')} ${S.coins}</span></div>`,
+      [{label:`${ico('coin')} ${price}개로 ${name}`, cls:'main', fn:()=>{ if(S.coins<price) return; S.coins-=price; save(); if(typeof renderWallet==='function') renderWallet(); run(); updateHelpLabels(); }},
+       {label:'그만두기'}]);
+  }
+  function updateHelpLabels(){
+    if(!el) return;
+    for(const [kind,id] of [['undo','mjLeftUndo'],['hint','mjLeftHint'],['shuffle','mjLeftShuffle']]){
+      const b=el.querySelector('#'+id); if(!b) continue;
+      if(S.admin){ b.textContent='∞'; b.classList.remove('paid'); }
+      else if(helpLeft[kind]>0){ b.textContent=helpLeft[kind]; b.classList.remove('paid'); }
+      else { b.innerHTML=`${ico('coin')}${MJ_PRICE[kind]}`; b.classList.add('paid'); }
+    }
+  }
+  /* 더 맞출 짝이 없고 트레이가 꽉 찼거나 고를 타일이 없으면, 아이가 갇히지 않게 무료로 섞어 줘요 */
+  function trulyStuck(){
+    if(ended) return false;
+    const remBoard=tiles.filter(t=>!t.gone&&!t.stone).length;
+    if(!remBoard || findHint()) return false;
+    return tray.length>=TRAY_MAX || !tiles.some(t=>canPick(t));
+  }
+  function scheduleAutoShuffle(){
+    if(autoShufT) return;
+    autoShufT=setTimeout(()=>{
+      autoShufT=0;
+      if(!trulyStuck() || !el.querySelector('#mjPanel').hidden) return;
+      const ok=doShuffle(true);
+      if(ok===false || trulyStuck()) showStuckPanel();
+    }, 700);
+  }
   function showStuckPanel(){
     if(!el.querySelector('#mjPanel').hidden) return;
     showPanel(`<h2>🧺 트레이가 꽉 찼어요!</h2>
-      <p>4칸이 모두 다른 그림으로 찼어요.<br>되돌리기로 마지막 타일을 보드에 돌려놓거나,<br>섞기로 다시 풀 수 있게 바꿔 보세요.</p>`,
-      [{label:'되돌리기', cls:'main', fn:undo}, {label:'섞기', fn:doShuffle}, {label:'다시 도전', fn:()=>startLevel(level)}, {label:'레벨 목록', fn:showMap}]);
+      <p>더 맞출 짝이 없어요.<br>무료로 섞어서 다시 풀 수 있게 해 줄게요.</p>`,
+      [{label:'무료로 섞기', cls:'main', fn:()=>doShuffle(true)}, {label:'다시 도전', fn:()=>startLevel(level)}, {label:'레벨 목록', fn:showMap}]);
   }
 
   /* ---------- 버튼 동작 ---------- */
-  function doShuffle(){
+  function doShuffle(free){
     if(ended||busy) return;
     resetCombo(); hidePanel(); history=[];
     const alive=tiles.filter(t=>!t.gone && !t.stone);
@@ -4391,7 +4496,8 @@ const MJ = (() => {
       if(!ok) locks.forEach(([t,v])=>{ t.lock=v; });
     }
     hintIds=[]; pendingSlot=-1; sfx.open(); updateHud();
-    toast(ok ? '풀 수 있게 타일을 다시 섞었어요!' : '지금은 섞을 수 없어요');
+    toast(ok ? (free===true ? '더 맞출 짝이 없어서 무료로 섞어 줬어요!' : '풀 수 있게 타일을 다시 섞었어요!') : '지금은 섞을 수 없어요');
+    return ok;
   }
 
   function updateHud(){
@@ -4417,8 +4523,10 @@ const MJ = (() => {
     el.querySelector('#mjShuffle').classList.toggle('alert', none);
     const mp=el.querySelector('#mjMatchPill'); if(mp) mp.classList.toggle('warn', none);
     const panelOpen=!el.querySelector('#mjPanel').hidden;
-    if(!ended && prevHint===true && !h && remBoard>0 && !panelOpen) toast(tray.length>=TRAY_MAX ? '트레이가 꽉 찼어요! 되돌리기나 섞기를 써 보세요' : '맞출 수 있는 짝이 없어요! 섞기를 눌러 주세요');
+    if(!ended && prevHint===true && !h && remBoard>0 && !panelOpen && !trulyStuck()) toast('맞출 짝이 바로 보이지 않아요! 타일을 하나 골라 보거나 섞기를 써 보세요');
     prevHint=!!h && remBoard>0;
+    updateHelpLabels();
+    if(!panelOpen && trulyStuck()) scheduleAutoShuffle();
     renderTray();
   }
 
@@ -4427,12 +4535,12 @@ const MJ = (() => {
     el=document.createElement('div'); el.id='mj'; el.hidden=true;
     el.innerHTML=`
       <div class="mjTop">
-        <button class="mjRoundBtn" id="mjMap" aria-label="레벨 목록">${ico('left')}</button>
+        <button class="mjRoundBtn" id="mjMap" aria-label="레벨 목록">${MJ_ICONS.back}</button>
         <div class="pzTitle" id="mjTitle">별빛 마작</div>
         <div class="mjTopR">
-          <button class="mjRoundBtn" id="mjTheme" aria-label="테마">🎨</button>
-          <button class="mjRoundBtn" id="mjMute" aria-label="소리">${ico('sound')}</button>
-          <button class="mjRoundBtn" id="mjClose" aria-label="닫기">✕</button>
+          <button class="mjRoundBtn" id="mjTheme" aria-label="테마">${MJ_ICONS.theme}</button>
+          <button class="mjRoundBtn" id="mjMute" aria-label="소리">${MJ_ICONS.soundOn}${MJ_ICONS.soundOff}</button>
+          <button class="mjRoundBtn" id="mjClose" aria-label="닫기">${MJ_ICONS.close}</button>
         </div>
       </div>
       <div class="mjHud">
@@ -4453,9 +4561,9 @@ const MJ = (() => {
       </div>
       <div class="mjBoardWrap" id="mjWrap"><canvas id="mjCanvas"></canvas><div class="mjComboBadge" id="mjComboBadge" aria-live="polite"></div></div>
       <div class="mjFoot">
-        <button class="mjBtn" id="mjShuffle">${ico('dice')}<span>섞기</span></button>
-        <button class="mjBtn" id="mjHint">${ico('bulb')}<span>힌트</span></button>
-        <button class="mjBtn" id="mjUndo">${ico('reset')}<span>되돌리기</span></button>
+        <button class="mjBtn" id="mjShuffle">${MJ_ICONS.shuffle}<span>섞기</span><em class="mjLeft" id="mjLeftShuffle"></em></button>
+        <button class="mjBtn hint" id="mjHint">${MJ_ICONS.hint}<span>힌트</span><em class="mjLeft" id="mjLeftHint"></em></button>
+        <button class="mjBtn undo" id="mjUndo">${MJ_ICONS.undo}<span>되돌리기</span><em class="mjLeft" id="mjLeftUndo"></em></button>
       </div>
       <div class="pzPanel" id="mjPanel" hidden><div class="pzCard" id="mjCard"></div></div>
       <div class="pzPanel" id="mjThemePanel" hidden><div class="pzCard mjThemeCard" id="mjThemeCard"></div></div>`;
@@ -4467,20 +4575,26 @@ const MJ = (() => {
     el.querySelector('#mjTheme').onclick=()=>{sfx.tap();openThemePicker();};
     const thp=el.querySelector('#mjThemePanel');
     thp.addEventListener('click',e=>{ if(e.target===thp) thp.hidden=true; });
-    el.querySelector('#mjMute').onclick=()=>{S.sound=!S.sound;save();AUDIO.setEnabled();el.querySelector('#mjMute').style.opacity=S.sound?'1':'.45';if(S.sound)sfx.tap();};
+    el.querySelector('#mjMute').onclick=()=>{S.sound=!S.sound;save();AUDIO.setEnabled();el.querySelector('#mjMute').classList.toggle('is-muted',!S.sound);if(S.sound)sfx.tap();};
     el.querySelector('#mjHint').onclick=()=>{
       if(ended||busy) return;
       const h=findHint();
       if(h){
-        hintIds=h.ids; hintsUsed++; sfx.tap();
-        toast(h.ids.length===1 ? '트레이에 있는 타일과 같은 그림이에요!' : '같은 그림 2개를 찾았어요!');
-        updateHud();
+        useHelp('hint', showHint);
       } else {
         sfx.no(); toast(tray.length>=TRAY_MAX ? '트레이가 꽉 찼어요! 되돌리기나 섞기를 써 보세요' : '맞출 수 있는 짝이 없어요! 섞기를 눌러 주세요');
       }
     };
-    el.querySelector('#mjUndo').onclick=()=>{ if(ended||busy||!history.length) return; undo(); };
-    el.querySelector('#mjShuffle').onclick=()=>{ if(!ended&&!busy) doShuffle(); };
+    function showHint(){
+      const h=findHint(); if(!h) return;
+      {
+        hintIds=h.ids; hintsUsed++; sfx.tap();
+        toast(h.ids.length===1 ? '트레이에 있는 타일과 같은 그림이에요!' : '같은 그림 2개를 찾았어요!');
+        updateHud();
+      }
+    }
+    el.querySelector('#mjUndo').onclick=()=>{ if(ended||busy||!history.length) return; useHelp('undo', undo); };
+    el.querySelector('#mjShuffle').onclick=()=>{ if(!ended&&!busy) useHelp('shuffle', doShuffle); };
     cv.addEventListener('pointerdown', onDown);
     cv.addEventListener('pointerup', onUp);
     window.addEventListener('pointerup', onUp);
@@ -4513,7 +4627,7 @@ const MJ = (() => {
     score=0; iq=0; combo=0; maxCombo=0; prevHint=null; curtainShake=0;
     buildLevel(level);
     for(const t of tiles){ t.wasOpen=isOpen(t) && !isCurtainLocked(t); t.reveal=0; }
-    startTs=performance.now(); hintsUsed=0;
+    startTs=performance.now(); hintsUsed=0; helpLeft={...MJ_FREE}; if(autoShufT){ clearTimeout(autoShufT); autoShufT=0; }
     el.querySelector('#mjTitle').textContent=`별빛 마작 · ${level}단계`;
     applyTheme(); layout(); updateHud(); mjIntro(level);
   }
@@ -4864,11 +4978,12 @@ const MJ = (() => {
     const W=cv.width/dpr, H=cv.height/dpr;
     for(let k=0;k<4;k++) spawnSparks(W*(0.2+k*0.2), H*(0.28+Math.random()*0.25), 18);
     const sec=Math.floor((performance.now()-startTs)/1000);
-    const stars=hintsUsed===0 && sec<=Math.round(90+tiles.length*2.6) ? 3 : (hintsUsed<=2 ? 2 : 1);
+    const stars=hintsUsed===0 && sec<=Math.round(90+tiles.length*2.6) ? 3 : (hintsUsed<=1 ? 2 : 1);
+    const gotCoins=MJ_CLEAR_COINS+(stars===3?MJ_PERFECT_BONUS:0);
     const P2=prog();
     P2.stars[level]=Math.max(P2.stars[level]|0, stars);
     if(level>=P2.max && level<MJ_LEVELS) P2.max=level+1;
-    awardGame(MJ_CLEAR_COINS,0); saveProg();
+    awardGame(gotCoins,0); saveProg();
     const wonLevel=level;
     setTimeout(()=>{
       if(!ended || level!==wonLevel) return;
@@ -4877,7 +4992,7 @@ const MJ = (() => {
         <div class="pzStars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}">⭐</span>`).join('')}</div>
         <p>걸린 시간 <b>${mm}:${ss}</b> · 힌트 ${hintsUsed}번</p>
         <p>IQ <b>${iq}</b> · 점수 <b>${score.toLocaleString('ko-KR')}</b> · 최고 콤보 <b>${maxCombo}</b></p>
-        <div class="reward">${ico('coin')} +${MJ_CLEAR_COINS}</div>`,
+        <div class="reward">${ico('coin')} +${gotCoins}${stars===3?' <small>(별 3개 보너스 포함)</small>':''}</div>`,
         [...(level<MJ_LEVELS?[{label:`다음 레벨 ${level+1}`,cls:'main',fn:()=>startLevel(level+1)}]:[]),
          {label:`${ico('reset')} 다시 하기`,fn:()=>startLevel(level)},
          {label:'레벨 목록',fn:showMap}]);
@@ -4889,7 +5004,7 @@ const MJ = (() => {
     stopMiniGame(); closeModal();
     el.hidden=false; running=true;
     applyTheme();
-    el.querySelector('#mjMute').style.opacity=S.sound?'1':'.45';
+    el.querySelector('#mjMute').classList.toggle('is-muted',!S.sound);
     AUDIO.setBgm('game');
     layout();
     if(!raf) raf=requestAnimationFrame(loop);
@@ -4902,7 +5017,7 @@ const MJ = (() => {
     renderWallet();
   }
   return {open, close, startLevel, showMap, prog, openThemePicker, setTileTheme, setBoardTheme,
-    _test:{ canPick, isOpen, isTopBlocked, isSideBlocked, isCurtainLocked, blockReason, cfg:mjSpec, spec:mjSpec, rect:tileRect, hitBox, hitTest, get pressId(){return pressId;}, get ended(){return ended;}, doShuffle, undo, tapTile, get tiles(){return tiles;}, get tray(){return tray;}, get level(){return level;}, get score(){return score;}, get iq(){return iq;}, get combo(){return combo;}, get maxCombo(){return maxCombo;}, get sfxLog(){return AUDIO._mjLog;}, get curtain(){return curtain;}, get hintIds(){return hintIds;}, tileTheme, boardTheme, updateHud, findHint, countMatches, genLayout, dealBoard, curtainRectPx, TRAY_MAX, KEY }};
+    _test:{ canPick, isOpen, isTopBlocked, isSideBlocked, isCurtainLocked, blockReason, cfg:mjSpec, spec:mjSpec, rect:tileRect, hitBox, hitTest, get pressId(){return pressId;}, get ended(){return ended;}, doShuffle, undo, tapTile, useHelp, get helpLeft(){return helpLeft;}, trulyStuck, get tiles(){return tiles;}, get tray(){return tray;}, get level(){return level;}, get score(){return score;}, get iq(){return iq;}, get combo(){return combo;}, get maxCombo(){return maxCombo;}, get sfxLog(){return AUDIO._mjLog;}, get curtain(){return curtain;}, get hintIds(){return hintIds;}, tileTheme, boardTheme, updateHud, findHint, countMatches, genLayout, dealBoard, curtainRectPx, TRAY_MAX, KEY }};
 })();
 
 /* ==================================================================
