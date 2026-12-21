@@ -867,6 +867,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wChar.sit .wCharIn{clip-path:inset(0 0 30% 0);transform:translateY(28%) scale(.94)}
 /* 실제 앉은 에셋이 준비된 경우에만 기존 하단 잘라내기를 해제 */
 .wChar.sit.sit-ready .wCharIn{clip-path:none}
+/* 앉으면 다리 자리가 바뀌어서 서 있는 자세용 신발은 잠시 숨겨요 */
+.wChar.sit .wShoes{display:none}
 .wChar.sit .wBubble{bottom:calc(100% - 26%)}
 .wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
 .wChar.lie .wBubble{bottom:calc(100% + 2%)}
@@ -1120,6 +1122,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
         <img class="layer" id="hair_backL" alt="">
         <img class="layer" id="bodyL" alt="">
         <img class="layer" id="faceL" alt="">
+        <img class="layer" id="shoesL" alt="">
         <img class="layer" id="outfitL" alt="">
         <img class="layer" id="hair_frontL" alt="">
       </div>
@@ -1190,7 +1193,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
    ===================================================================== */
 const ASSET_AUTO = false;
 const CW = 1024, CH = 1536;
-const LAYERS = ['bg','hair_back','body','face','outfit','hair_front'];
+const LAYERS = ['bg','hair_back','body','face','shoes','outfit','hair_front'];
 // 안는 소품(pose:'hug')을 들면 body·outfit 은 srcHug(원래 오른손을 지운 그림)로 바뀌어요.
 
 /* ---------------- 임시 그림(SVG) 도우미 ---------------- */
@@ -1425,6 +1428,7 @@ const BG_DEFS = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offs
    { id, category, name, rarity('일반'|'희귀'|'전설'), src, thumb, unlocked, tags }
    src 가 '' 이면 임시 그림을 써요.
    ===================================================================== */
+const SHOE_PRICE = 30; // 신발 한 켤레 값 (마작 6판)
 const FACE_PRICE = 20; // 새 표정 한 개 값 (마작 한 판 5코인 기준 4판)
 const PARTS = [
   // 바디 (v3 기본 체형 4명 — 아일라·스텔라·밴·레오, 흰 나시+속바지 베이스)
@@ -1467,6 +1471,27 @@ const PARTS = [
   {id:'face_b_cry', category:'face', name:'글썽이는 울먹', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_cry.png', unlocked:false, tags:['귀여움']},
   {id:'face_b_shy', category:'face', name:'수줍은 볼터치', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_shy.png', unlocked:false, tags:['귀여움']},
   {id:'face_b_laugh', category:'face', name:'크게 웃음', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_laugh.png', unlocked:false, tags:['귀여움']},
+  // 신발 20종 (남자아이 10 · 여자아이 10, 사용자가 보낸 신발 파츠 V2). 기본은 '없음', 모두 코인으로 사요 → assets/shoes/<id>.png
+  {id:'shoe_mint_star', category:'shoes', name:'민트 별 운동화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_mint_star.png', unlocked:false, tags:['야외', '반짝']},
+  {id:'shoe_navy_racer', category:'shoes', name:'네이비 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_navy_racer.png', unlocked:false, tags:['야외']},
+  {id:'shoe_red_canvas', category:'shoes', name:'레드 하이탑', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_red_canvas.png', unlocked:false, tags:['야외']},
+  {id:'shoe_trail_hiker', category:'shoes', name:'샌드 등산화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_trail_hiker.png', unlocked:false, tags:['야외']},
+  {id:'shoe_school_loafer', category:'shoes', name:'클래식 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_school_loafer.png', unlocked:false, tags:['학교', '단정']},
+  {id:'shoe_gentle_oxford', category:'shoes', name:'브라운 옥스퍼드', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_gentle_oxford.png', unlocked:false, tags:['단정']},
+  {id:'shoe_sunny_rain', category:'shoes', name:'노란 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_sunny_rain.png', unlocked:false, tags:['야외']},
+  {id:'shoe_lunar_boot', category:'shoes', name:'우주 탐험 부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_lunar_boot.png', unlocked:false, tags:['밤', '반짝']},
+  {id:'shoe_ocean_slipon', category:'shoes', name:'오션 슬립온', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_ocean_slipon.png', unlocked:false, tags:['야외']},
+  {id:'shoe_winter_fox', category:'shoes', name:'폭신 여우 부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_winter_fox.png', unlocked:false, tags:['귀여움']},
+  {id:'shoe_rose_mary', category:'shoes', name:'로즈 메리제인', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_rose_mary.png', unlocked:false, tags:['공주', '귀여움']},
+  {id:'shoe_lavender_bow', category:'shoes', name:'라벤더 리본 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_lavender_bow.png', unlocked:false, tags:['귀여움']},
+  {id:'shoe_berry_sneaker', category:'shoes', name:'딸기 스니커즈', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_berry_sneaker.png', unlocked:false, tags:['딸기', '야외']},
+  {id:'shoe_fairy_leaf', category:'shoes', name:'요정 잎사귀 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_fairy_leaf.png', unlocked:false, tags:['요정', '꽃']},
+  {id:'shoe_star_glitter', category:'shoes', name:'별빛 반짝 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_star_glitter.png', unlocked:false, tags:['반짝', '밤']},
+  {id:'shoe_pearl_princess', category:'shoes', name:'진주 공주 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pearl_princess.png', unlocked:false, tags:['공주', '무도회']},
+  {id:'shoe_pink_rain', category:'shoes', name:'핑크 하트 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pink_rain.png', unlocked:false, tags:['야외', '귀여움']},
+  {id:'shoe_snow_bunny', category:'shoes', name:'눈토끼 털부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_snow_bunny.png', unlocked:false, tags:['귀여움']},
+  {id:'shoe_cherry_heart', category:'shoes', name:'체리 하트 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_cherry_heart.png', unlocked:false, tags:['귀여움']},
+  {id:'shoe_school_ribbon', category:'shoes', name:'스쿨 리본 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_school_ribbon.png', unlocked:false, tags:['학교']},
   // 의상 (v3 기본 의상 4종, 모두 무료 해금) → assets/outfit/<id>.png
   {id:'outfit_ayla',   category:'outfit', name:'파스텔 핑크 원피스',      rarity:'일반', src:'assets/outfit/outfit_ayla.png',   thumb:'assets/thumbs/outfit_ayla.png',   unlocked:true, tags:['귀여움','피크닉','드레스']},
   {id:'outfit_stella', category:'outfit', name:'라벤더 프릴 원피스',      rarity:'일반', src:'assets/outfit/outfit_stella.png', thumb:'assets/thumbs/outfit_stella.png', unlocked:true, tags:['공주','무도회','드레스','반짝']},
@@ -1540,12 +1565,13 @@ function faceFixStyle(p){
 /* 머리·날개 칸 그림: 지금 고른 친구에게 입힌 모습으로 보여 줘요 (머리 구멍·잘린 선 없이) */
 const DOLL_THUMB = {
   hair: {w:150, l:-25, t:-14},
+  shoes: {w:280, l:-90, t:-340},
 };
 function dollThumbHTML(p){
   const body=P[char().body], f=DOLL_THUMB[p.category];
   const im=(src,fb)=>`<img alt="" loading="lazy" src="${src}" data-fb="${fb||''}">`;
-  const under = p.category==='hair' ? im(srcOf(p,true),fbOf(p,true)) : im(srcOf(p),fbOf(p));
-  const over  = p.category==='hair' ? im(srcOf(p),fbOf(p)) : '';
+  const under = p.category==='hair' ? im(srcOf(p,true),fbOf(p,true)) : p.category==='shoes' ? '' : im(srcOf(p),fbOf(p));
+  const over  = p.category==='hair' || p.category==='shoes' ? im(srcOf(p),fbOf(p)) : '';
   return `<div class="faceThumb"><div class="faceFrame" style="width:${f.w}%;left:${f.l}%;top:${f.t}%">${under}${im(srcOf(body),body._ph)}${over}</div></div>`;
 }
 const thumbHTML = (p,lazy=true) => p.category==='face' ? faceThumbHTML(p) : DOLL_THUMB[p.category] ? dollThumbHTML(p) : `<img alt=""${lazy?' loading="lazy"':''} src="${thumbOf(p)}" data-fb="${p._thumb||''}">`;
@@ -1614,7 +1640,7 @@ function hydrateStaticIcons(){
 /* ---------------- 게임 데이터 ---------------- */
 const TABS = [
   {cat:'bg',label:'배경',icon:'castle',opt:true},{cat:'hair',label:'헤어',icon:'hair',opt:true},{cat:'face',label:'표정',icon:'smile',opt:true},
-  {cat:'outfit',label:'의상',icon:'dress',opt:true}];
+  {cat:'outfit',label:'의상',icon:'dress',opt:true},{cat:'shoes',label:'신발',icon:'shoe',opt:true}];
 const CATS = TABS.map(t=>t.cat);
 const CHARS = [
   {id:'ayla',  name:'아일라', body:'body_ayla',  base:'ayla',  price:0, unlocked:true, preview:'assets/chars/ayla.png',
@@ -1633,7 +1659,8 @@ const CHAR_BASE_OWNED=['ayla','stella','ben','leo'];
 function lookFix(s){
   if(!s.chars || typeof s.chars!=='object') s.chars={};
   for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
-    delete st.wing; delete st.fx; delete st.shoes; delete st.head; delete st.hand;
+    delete st.wing; delete st.fx; delete st.head; delete st.hand;
+    if(st.shoes===undefined) st.shoes=null; /* 신발은 기본 '없음' */
     for(const t of TABS){const cat=t.cat,id=st[cat],d=c.def[cat];
       /* '없음'(null)을 고른 상태는 그대로 둬요 (빈 얼굴·민머리·베이스 차림) */
       if(t.opt && (id===null || id==='')){ st[cat]=null; continue; }
@@ -2095,6 +2122,7 @@ function renderStage(changedCat){
   const useHold=false;
   setLayer('body', bodySrcFor(body, L.outfit, hug, useHold), fbOf(body));
   const hair=pick('hair'); setLayer('hair_back',hair&&srcOf(hair,true),hair&&fbOf(hair,true),a('hair')); setLayer('hair_front',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
+  { const sh=pick('shoes'); setLayer('shoes', sh&&srcOf(sh), sh&&fbOf(sh), a('shoes')); }
   for(const c of ['face','outfit']){
     const p=pick(c);
     setLayer(c,p&&layerSrc(p,hug),p&&fbOf(p),a(c));
@@ -2255,6 +2283,7 @@ function completeMission(){
 function randomLook(){
   const L=look();
   for(const t of TABS){const opts=PARTS.filter(p=>p.category===t.cat&&isUnlocked(p)&&fitsChar(p));
+    if(!opts.length){ if(t.opt) L[t.cat]=null; continue; }
     if(t.opt&&t.cat!=='bg'&&Math.random()<.3){L[t.cat]=null;continue;}
     L[t.cat]=opts[Math.floor(Math.random()*opts.length)].id;}
   save();sfx.equip();burst(14);
@@ -5659,7 +5688,7 @@ const WORLD = (()=>{
     const body=P[findC.body]||P[lk.body];
     const hug=false;
     const pick=k=>lk[k]?P[lk[k]]:null;
-    const hair=pick('hair'), outfit=pick('outfit');
+    const hair=pick('hair'), outfit=pick('outfit'), shoes=pick('shoes');
     const useHold=false;
     let h='';
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
@@ -5667,6 +5696,7 @@ const WORLD = (()=>{
     if(body) h+=`<img class="wLayer wBody" src="${bodySrcFor(body, lk.outfit, hug, useHold)}" data-fb="${body._ph||''}" alt="" draggable="false">`;
     const fp=dressFacePart(cid, face);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
+    add('wShoes', shoes, shoes&&srcOf(shoes));
     add('wOutfit', outfit, outfit&&srcOf(outfit));
     add('wHairF', hair, hair&&srcOf(hair));
     return `<div class="wDress">${h}</div>`;
