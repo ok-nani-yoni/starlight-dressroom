@@ -1073,6 +1073,11 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .fsImg{width:100%;aspect-ratio:1/1;border-radius:20px;overflow:hidden;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 36%,#fff 0%,#f5eeff 68%,#eadfff 100%)}
 .fsImg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+/* 친구 카드: 꾸미기에서 입힌 모습(헤어·표정·의상·신발) 그대로 보여 줘요 */
+.fsDoll,.charDoll{position:relative;height:100%;aspect-ratio:2/3;margin:0 auto;pointer-events:none}
+.fsDoll .wDress,.charDoll .wDress{position:absolute;inset:0}
+.fsDoll .wLayer,.charDoll .wLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.fsChar.lock .fsDoll{filter:grayscale(.28) brightness(.97)}
 .fsNm{font-weight:900;font-size:16px;color:#4d3572;line-height:1.15}
 .fsSubTxt{font-size:12px;font-weight:800;color:#8d7ba6;display:inline-flex;align-items:center;gap:4px;min-height:18px}
 .fsChar.cur .fsSubTxt{color:#d6457c}
@@ -2347,13 +2352,17 @@ function switchChar(d){let i=S.cur;for(let k=0;k<CHARS.length;k++){i=(i+d+CHARS.
 
 /* 친구 화면: 모달 대신 하단 홈바 위 전체화면 뷰(#charsView)로 보여 줘요 */
 function openCharPicker(){ closeModal(); setView('chars'); }
+function friendDollHTML(c){
+  try{ const h=WORLD.dressFor(c.id,'smile'); if(h) return `<div class="charDoll fsDoll">${h}</div>`; }catch(e){}
+  return `<img alt="" src="${c.preview||srcOf(P[c.body])}" draggable="false">`;
+}
 function renderCharsView(){
   const grid=$('charsGrid'); if(!grid) return;
   grid.innerHTML=CHARS.map((c,i)=>{const own=ownsChar(c), cur=i===S.cur;
     const badge = cur ? '<span class="fsBadge now">지금 친구</span>' : own ? '<span class="fsBadge">내 친구</span>' : '<span class="fsBadge lock">잠김</span>';
     return `<button class="fsChar${cur?' cur':''}${own?'':' lock'}" data-i="${i}" aria-label="${c.name}">
       ${badge}
-      <div class="fsImg"><img alt="" src="${c.preview||srcOf(P[c.body])}" draggable="false"></div>
+      <div class="fsImg">${friendDollHTML(c)}</div>
       <div class="fsNm">${c.name}${cur?' ✓':''}</div>
       <div class="fsSubTxt">${own?(cur?'지금 꾸미는 중':'눌러서 고르기'):`<span data-ico="coin"></span> ${c.price} 코인`}</div></button>`;}).join('');
   hydrateStaticIcons();
@@ -2376,7 +2385,7 @@ function onCharsGridClick(e){
     return;
   }
   const ok=S.coins>=c.price;
-  modal(`<h2>${c.name} 데려오기</h2><div class="charImg big"><img alt="" src="${c.preview||srcOf(P[c.body])}"></div><p>${c.desc||''}</p>
+  modal(`<h2>${c.name} 데려오기</h2><div class="charImg big">${friendDollHTML(c)}</div><p>${c.desc||''}</p>
     <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>별빛 마작 한 판에 5개, 별사탕 팡팡 한 판에 1개씩 모여요.`}</p>`,
     [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;lookFix(S);save();renderWallet();renderStage();renderGrid();renderCharsView();HOME.refresh();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
      ...(ok?[]:[{label:`${ico('game')} 퍼즐하러 가기`,cls:'gold',fn:openGameMenu}]),{label:'닫기'}]);
