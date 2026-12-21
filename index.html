@@ -2303,10 +2303,15 @@ function renderStage(changedCat){
   $('charDots').innerHTML=CHARS.filter(ownsChar).map(c=>`<i class="${c===CHARS[S.cur]?'on':''}"></i>`).join('');
   renderMission();
 }
+/* 관리자 모드에서는 코인이 무한대(∞): 원래 코인은 coinsReal에 따로 두었다가 끄면 그대로 돌아와요 */
+const ADMIN_COINS=999999;
+function adminCoins(){ if(!S.admin) return; if(S.coinsReal==null) S.coinsReal=S.coins; if(S.coins<ADMIN_COINS) S.coins=ADMIN_COINS; }
+const coinText=()=>S.admin?'∞':S.coins;
 function renderWallet(){
-  $('coinN').textContent=S.coins;$('keyN').textContent=S.keys;
-  const hc=$('homeCoinN'); if(hc) hc.textContent=S.coins;
-  const cc=$('charsCoinN'); if(cc) cc.textContent=S.coins;
+  adminCoins();
+  $('coinN').textContent=coinText();$('keyN').textContent=S.keys;
+  const hc=$('homeCoinN'); if(hc) hc.textContent=coinText();
+  const cc=$('charsCoinN'); if(cc) cc.textContent=coinText();
   const kb=$('keyBadge'); if(kb){kb.textContent=S.keys;kb.hidden=!S.keys;}
   const md=$('moreKeyDot'); if(md){md.textContent=S.keys;md.hidden=!S.keys;}
 }
@@ -2399,8 +2404,8 @@ function askUnlock(p){
   const price=priceOf(p), ok=S.coins>=price, r=p.rarity==='전설'?2:p.rarity==='희귀'?1:0;
   modal(`<h2>${ico('lock')} ${p.name}</h2>${itemPrev(p)}
     <div class="buyMeta"><span class="rarPill r${r}">${p.rarity}</span>${p.tags.slice(0,3).map(t=>`<span class="chip ok" style="height:24px;font-size:11px">#${t}</span>`).join('')}</div>
-    <div class="priceBox"><span>가격 ${ico('coin')} ${price}</span><span>·</span><span>보유 ${ico('coin')} ${S.coins}</span></div>
-    <p>${ok?`구매하면 코인 <b>${S.coins-price}</b>개가 남아요.`:`코인이 <b>${price-S.coins}</b>개 더 필요해요!<br>별빛 마작 한 판에 5개, 별사탕 팡팡 한 판에 1개씩 모여요.`}</p>`,
+    <div class="priceBox"><span>가격 ${ico('coin')} ${price}</span><span>·</span><span>보유 ${ico('coin')} ${coinText()}</span></div>
+    <p>${ok?`구매하면 코인 <b>${S.admin?'∞':S.coins-price}</b>개가 남아요.`:`코인이 <b>${price-S.coins}</b>개 더 필요해요!<br>별빛 마작 한 판에 5개, 별사탕 팡팡 한 판에 1개씩 모여요.`}</p>`,
     [{label:`${ico('bag')} ${price}코인으로 구매 & 입기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=price;unlock(p,true);}},
      {label:`구매만 하기`,disabled:!ok,fn:()=>{S.coins-=price;unlock(p,false);}},
      {label:`${ico('game')} 퍼즐로 코인 모으기`,cls:'gold',fn:openGameMenu},
@@ -2480,7 +2485,7 @@ function renderCharsView(){
       <div class="fsNm">${c.name}${cur?' ✓':''}</div>
       <div class="fsSubTxt">${own?(cur?'지금 꾸미는 중':'눌러서 고르기'):`<span data-ico="coin"></span> ${c.price} 코인`}</div></button>`;}).join('');
   hydrateStaticIcons();
-  const cc=$('charsCoinN'); if(cc) cc.textContent=S.coins;
+  const cc=$('charsCoinN'); if(cc) cc.textContent=coinText();
 }
 function onCharsGridClick(e){
   const b=e.target.closest('.fsChar'); if(!b) return;
@@ -2500,7 +2505,7 @@ function onCharsGridClick(e){
   }
   const ok=S.coins>=c.price;
   modal(`<h2>${c.name} 데려오기</h2><div class="charImg big">${friendDollHTML(c)}</div><p>${c.desc||''}</p>
-    <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>별빛 마작 한 판에 5개, 별사탕 팡팡 한 판에 1개씩 모여요.`}</p>`,
+    <p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.admin?'∞':S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.<br>별빛 마작 한 판에 5개, 별사탕 팡팡 한 판에 1개씩 모여요.`}</p>`,
     [{label:`${ico('coin')} ${c.price}개로 데려오기`,cls:'main',disabled:!ok,fn:()=>{S.coins-=c.price;S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])];S.cur=i;lookFix(S);save();renderWallet();renderStage();renderGrid();renderCharsView();HOME.refresh();sfx.fan();burst(18);toast(`${c.name}이(가) 친구가 됐어요!`);}},
      ...(ok?[]:[{label:`${ico('game')} 퍼즐하러 가기`,cls:'gold',fn:openGameMenu}]),{label:'닫기'}]);
 }
@@ -2613,10 +2618,12 @@ function askAdminPin(back){
 }
 function setAdmin(on,back){
   S.admin=!!on;
+  if(S.admin) adminCoins();
+  else if(S.coinsReal!=null){ S.coins=S.coinsReal; delete S.coinsReal; }
   if(!S.admin){ // 끄면 잠긴 아이템은 기본 아이템으로 돌려 놓고, 안 산 친구에서는 나와요
     lookFix(S); if(!ownsChar(CHARS[S.cur])) S.cur=0;
   }
-  save();renderAll();toast(S.admin?'관리자 모드: 모든 아이템이 열렸어요':'관리자 모드를 껐어요');
+  save();renderAll();toast(S.admin?'관리자 모드: 모든 아이템이 열리고 코인이 무한대예요':'관리자 모드를 껐어요. 코인은 원래대로 돌아왔어요');
   if(back)back();
 }
 function askWipe(){
@@ -3002,7 +3009,7 @@ const PZ = (()=>{
   function showMap(){
     const P2=prog();
     const map=renderWindingMap(PZ_LEVELS, P2.max, P2.stars, pzHard, L=>{hidePanel();startLevel(L);}, {key:'pz', reopen:showMap, chapterName:pzChapterName});
-    let h=`<h2>${ico('star')} 별사탕 팡팡</h2><div class="walletPill"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>최고 ${P2.max}/${PZ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
+    let h=`<h2>${ico('star')} 별사탕 팡팡</h2><div class="walletPill"><span>${ico('coin')} ${coinText()}</span><span>·</span><span>최고 ${P2.max}/${PZ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
       <p style="margin:4px 0 6px;font-size:13px">같은 사탕을 3개 이상 맞춰요! (클리어 코인 +1)<br><small>10단계마다 어려운 판이 있어요. 51단계부터 50단계마다 새 방해 요소가 나와요.</small></p>${map.html}<div class="pzHow">
       <img alt="" src="${iconCanvas(1,'h',30)}" width="30" height="30"><span>4개를 맞추면 <b>줄무늬 사탕</b>: 한 줄을 싹!</span>
       <img alt="" src="${iconCanvas(0,'w',30)}" width="30" height="30"><span>ㄱ·ㅗ 모양이면 <b>포장 사탕</b>: 주변 3×3 펑!</span>
@@ -4755,7 +4762,7 @@ const MJ = (() => {
     if(S.coins<price){ sfx.no(); toast(`무료 ${name}를 다 썼어요. 코인 ${price}개가 있으면 더 쓸 수 있어요`); return; }
     showPanel(`<h2>${ico('coin')} ${name}를 더 쓸까요?</h2>
       <p>이 레벨의 무료 ${name}를 다 썼어요.<br>코인 <b>${price}</b>개로 한 번 더 쓸 수 있어요.</p>
-      <div class="walletPill"><span>보유 ${ico('coin')} ${S.coins}</span></div>`,
+      <div class="walletPill"><span>보유 ${ico('coin')} ${coinText()}</span></div>`,
       [{label:`${ico('coin')} ${price}개로 ${name}`, cls:'main', fn:()=>{ if(S.coins<price) return; S.coins-=price; save(); if(typeof renderWallet==='function') renderWallet(); run(); updateHelpLabels(); }},
        {label:'그만두기'}]);
   }
@@ -4926,7 +4933,7 @@ const MJ = (() => {
     const P2=prog();
     const map=renderWindingMap(MJ_LEVELS, P2.max, P2.stars, L=>L%10===0, L=>startLevel(L), {key:'mj', reopen:showMap, chapterName:mjChapterName});
     const h=`<h2>${ico('star')} 별빛 마작</h2>
-      <div class="walletPill"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>최고 ${P2.max}/${MJ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
+      <div class="walletPill"><span>${ico('coin')} ${coinText()}</span><span>·</span><span>최고 ${P2.max}/${MJ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
       <p style="margin:4px 0 6px;font-size:13px">위에 얹힌 타일이 없는 타일을 눌러 <b>4칸 트레이</b>에 담아요!<br>같은 그림 2개가 모이면 사라지고, 파란 뒷면 타일은 덮개를 치우면 열려요.<br><small>11단계부터 빨간 커튼, 101단계부터 50단계마다 새 방해 요소가 나와요.</small></p>
       ${map.html}`;
     showPanel(h,[{label:'게임 선택',fn:()=>{close();openGameMenu();}},{label:'닫기',fn:close}]);
@@ -5361,7 +5368,7 @@ function renderGameHub(){
   _hubEl.innerHTML=`<div class="hubCard">
     <div class="hubTop">
       <h2 class="hubTitle">${ico('game')} 게임</h2>
-      <div class="walletPill" style="margin:0"><span>${ico('coin')} ${S.coins}</span><span>·</span><span>${ico('key')} ${S.keys}</span></div>
+      <div class="walletPill" style="margin:0"><span>${ico('coin')} ${coinText()}</span><span>·</span><span>${ico('key')} ${S.keys}</span></div>
     </div>
     <p class="hubSub">재미있는 미니게임으로 코인을 모아요!${S.admin?' <i class="adminTag">관리자 전체</i>':''}</p>
     <div class="hubList">
@@ -5588,7 +5595,7 @@ const WORLD = (()=>{
     if(!w.z) w.z=20;
     if(w.day!==worldToday()){ w.day=worldToday(); w.secrets={}; save(); }
   }
-  function updateCoins(){ const a=$w('wCoins'), b=$w('wMapCoins'); if(a)a.textContent=S.coins; if(b)b.textContent=S.coins; }
+  function updateCoins(){ adminCoins(); const a=$w('wCoins'), b=$w('wMapCoins'); if(a)a.textContent=coinText(); if(b)b.textContent=coinText(); }
 
   /* ---------------- 화면 뼈대 ---------------- */
   function build(){
@@ -6338,7 +6345,7 @@ const WORLD = (()=>{
     const prev = kind==='wall' ? `<div class="wSwPrev sw-wall-${item.id}"></div>`
       : kind==='floor' ? `<div class="wSwPrev sw-floor-${item.id}"></div>`
       : `<div class="prev"><img src="${item.src}" alt=""></div>`;
-    modal(`<h2>🛒 ${item.name}</h2>${prev}<p>코인 <b>${item.price}</b>개가 필요해요.<br>지금 코인 <b>${S.coins}</b>개${ok?` · 사고 나면 <b>${S.coins-item.price}</b>개`:''}</p>${ok?'':'<p>미니게임을 하거나 선물 상자를 열어 코인을 모아요!</p>'}`,
+    modal(`<h2>🛒 ${item.name}</h2>${prev}<p>코인 <b>${item.price}</b>개가 필요해요.<br>지금 코인 <b>${coinText()}</b>개${ok?` · 사고 나면 <b>${S.admin?'∞':S.coins-item.price}</b>개`:''}</p>${ok?'':'<p>미니게임을 하거나 선물 상자를 열어 코인을 모아요!</p>'}`,
       [{label:`${ico('coin')} ${item.price}개로 사기`, cls:'gold', disabled:!ok, fn:()=>{
         S.coins-=item.price; W().owned.push(item.id); save(); updateCoins(); renderWallet(); sfx.unlock(); toast(`${item.name} 구매 완료!`);
         if(done) done(); renderTray();
@@ -6347,7 +6354,7 @@ const WORLD = (()=>{
   function askBringChar(c){
     const ok=S.coins>=c.price; const wc=WCH[c.id]||WCH[WSUMMON[c.id]];
     const prevSrc = wc ? `assets/world/chars/${wc.files.smile}.png` : srcOf(P[c.body]);
-    modal(`<h2>${c.name} 데려오기</h2><div class="prev"><img src="${prevSrc}" alt=""></div><p>${(wc&&wc.desc)||c.desc||'월드에서 함께 놀 친구예요.'}</p><p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.`}</p>`,
+    modal(`<h2>${c.name} 데려오기</h2><div class="prev"><img src="${prevSrc}" alt=""></div><p>${(wc&&wc.desc)||c.desc||'월드에서 함께 놀 친구예요.'}</p><p>${ok?`코인 <b>${c.price}</b>개로 데려올 수 있어요. 남는 코인 <b>${S.admin?'∞':S.coins-c.price}</b>개`:`코인이 <b>${c.price-S.coins}</b>개 더 필요해요.`}</p>`,
       [{label:`${ico('coin')} ${c.price}개로 데려오기`, cls:'gold', disabled:!ok, fn:()=>{
         S.coins-=c.price; S.ownedChars=[...new Set([...(S.ownedChars||[]),c.id])]; save(); updateCoins(); renderWallet(); sfx.unlock();
         toast(`${c.name}이(가) 친구가 됐어요!`); renderTray();
