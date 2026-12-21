@@ -706,6 +706,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wPinLbl{font-size:11px;font-weight:900;color:#5b3c86;background:rgba(255,255,255,.94);padding:3px 8px;border-radius:10px;white-space:nowrap;
   box-shadow:0 3px 8px rgba(40,20,90,.3)}
 .wPin:active .wPinIco{transform:scale(.92)}
+.wHouse{position:absolute;pointer-events:auto;border-radius:22px;background:transparent;transition:background .15s,box-shadow .15s}
+.wHouse:active{background:rgba(255,255,255,.22);box-shadow:0 0 0 3px rgba(255,255,255,.45),0 0 26px rgba(255,240,200,.6)}
   background:rgba(255,252,255,.94);border:1.5px solid rgba(255,255,255,.98);box-shadow:0 6px 18px rgba(30,15,75,.3);transition:transform .12s}
 .wMapCard:active{transform:scale(.96)}
 .wMcImg{flex:0 0 auto;width:46px;height:46px;border-radius:13px;overflow:hidden;background:#e8dcfa}
@@ -5006,11 +5008,13 @@ const WORLD = (()=>{
   const WLINES = ['같이 놀자~!','히히, 간지러워!','오늘 기분 최고!','반짝반짝 ✨','너랑 놀면 재밌어!','비밀 알려줄까? 🤫','냠냠?!','신난다! 🎵'];
   const WMAIL = ['오늘도 반짝이는 하루 보내! 💌','너는 이미 충분히 멋져! 🌟','별빛만큼 소중한 너에게 💝','웃으면 복이 와요! 🍀','오늘의 행운: 딸기우유 한 잔 🥛','용기 내! 별님이 지켜봐 🌙'];
 
+  /* 맵 그림(832×1248) 속 집 위치. 떠 있는 아이콘 없이 집 그림을 누르면 들어가요 */
+  const MAP_IMG = {w:832, h:1248, posY:0.34};
   const MAP_PINS = [
-    {id:'shop', x:28, y:29, name:'옷가게', icon:'👗'},
-    {id:'room', x:22, y:58, name:'아늑한 내 방', icon:'🛏️'},
-    {id:'cafe', x:78, y:43, name:'별빛 카페', icon:'☕'},
-    {id:'post', x:80, y:77, name:'선물 우체국', icon:'🎁'}
+    {id:'shop', x1:8,  y1:23, x2:46, y2:44, name:'옷가게'},
+    {id:'cafe', x1:54, y1:36, x2:95, y2:61, name:'별빛 카페'},
+    {id:'room', x1:6,  y1:50, x2:41, y2:70, name:'아늑한 내 방'},
+    {id:'post', x1:59, y1:65, x2:95, y2:90, name:'선물 우체국'}
   ];
   const WHOTS = {
     room:[
@@ -5136,7 +5140,7 @@ const WORLD = (()=>{
     $w('wBackMap').addEventListener('click', ()=>{ sfx.tap(); showMap(); });
     $w('wMapBack').addEventListener('click', ()=>{ sfx.tap(); close(); });
     $w('wHideTip').addEventListener('click', (e)=>{ e.stopPropagation(); hintHidden=true; $w('wHintBar').hidden=true; requestAnimationFrame(fitStage); });
-    window.addEventListener('resize', ()=>{ if(root && !root.hidden && view==='stage') fitStage(); });
+    window.addEventListener('resize', ()=>{ if(root && !root.hidden){ if(view==='stage') fitStage(); else placeHouses(); } });
     ready=true;
   }
 
@@ -5185,7 +5189,20 @@ const WORLD = (()=>{
     ensure(); if(!ready) build();
     view='map'; $w('wStageView').hidden=true; $w('wMapView').hidden=false;
     updateCoins();
-    $w('wPins').innerHTML = MAP_PINS.map(p=>`<button class="wPin" data-go="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${p.name}"><span class="wPinIco">${p.icon}</span><span class="wPinLbl">${p.name}</span></button>`).join('');
+    $w('wPins').innerHTML = MAP_PINS.map(p=>`<button class="wHouse" data-go="${p.id}" aria-label="${p.name}"></button>`).join('');
+    placeHouses(); requestAnimationFrame(placeHouses);
+  }
+  /* 그림이 화면을 꽉 채우며(cover) 잘려도 집 위에 정확히 누르는 자리가 오도록 계산해요 */
+  function placeHouses(){
+    const host=$w('wPins'); if(!host) return;
+    const Wv=host.clientWidth, Hv=host.clientHeight; if(!Wv||!Hv) return;
+    const sc=Math.max(Wv/MAP_IMG.w, Hv/MAP_IMG.h), dw=MAP_IMG.w*sc, dh=MAP_IMG.h*sc;
+    const ox=(Wv-dw)*0.5, oy=(Hv-dh)*MAP_IMG.posY;
+    host.querySelectorAll('.wHouse').forEach(b=>{
+      const p=MAP_PINS.find(q=>q.id===b.dataset.go); if(!p) return;
+      b.style.left=(ox+dw*p.x1/100)+'px'; b.style.top=(oy+dh*p.y1/100)+'px';
+      b.style.width=(dw*(p.x2-p.x1)/100)+'px'; b.style.height=(dh*(p.y2-p.y1)/100)+'px';
+    });
   }
 
   function enterScene(id){
