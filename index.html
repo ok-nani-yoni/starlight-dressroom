@@ -1423,6 +1423,7 @@ const BG_DEFS = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offs
    { id, category, name, rarity('일반'|'희귀'|'전설'), src, thumb, unlocked, tags }
    src 가 '' 이면 임시 그림을 써요.
    ===================================================================== */
+const FACE_PRICE = 20; // 새 표정 한 개 값 (마작 한 판 5코인 기준 4판)
 const PARTS = [
   // 바디 (v3 기본 체형 4명 — 아일라·스텔라·밴·레오, 흰 나시+속바지 베이스)
   {id:'body_ayla',   category:'body', name:'아일라 바디', rarity:'일반', src:'assets/body/body_ayla.png',   thumb:'assets/thumbs/body_ayla.png',   unlocked:true, tags:[]},
@@ -1443,6 +1444,27 @@ const PARTS = [
   {id:'hair_leo',    category:'hair', name:'네이비 숏컷',     rarity:'일반', src:'assets/hair_front/hair_leo.png',    thumb:'assets/thumbs/hair_leo.png',    unlocked:true, tags:['단정','야외']},
   // 표정 (v3 기본 표정 1종, 무료 해금) → assets/face/<id>.png
   {id:'face_default', category:'face', name:'기본 미소', rarity:'일반', src:'assets/face/face_default.png', thumb:'assets/thumbs/face_default.png', unlocked:true, tags:['귀여움']},
+  // 표정 20종 (여자아이 10 · 남자아이 10, 사용자 표정 미리보기에서 옮김). 기본 표정만 무료, 나머지는 코인 20개씩
+  {id:'face_g_smile', category:'face', name:'환한 미소', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_smile.png', unlocked:false, tags:['귀여움']},
+  {id:'face_g_wink', category:'face', name:'장난스러운 윙크', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_wink.png', unlocked:false, tags:['귀여움', '반짝']},
+  {id:'face_g_shy', category:'face', name:'수줍은 볼터치', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_shy.png', unlocked:false, tags:['귀여움']},
+  {id:'face_g_star', category:'face', name:'별 눈 반짝', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_star.png', unlocked:false, tags:['반짝']},
+  {id:'face_g_sleepy', category:'face', name:'졸린 하품', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_sleepy.png', unlocked:false, tags:['밤']},
+  {id:'face_g_shock', category:'face', name:'깜짝 놀람', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_shock.png', unlocked:false, tags:['귀여움']},
+  {id:'face_g_pout', category:'face', name:'새침 뾰로통', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_pout.png', unlocked:false, tags:['귀여움']},
+  {id:'face_g_cry', category:'face', name:'글썽이는 울먹', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_cry.png', unlocked:false, tags:['귀여움']},
+  {id:'face_g_heart', category:'face', name:'하트 눈 뿅', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_heart.png', unlocked:false, tags:['귀여움', '반짝']},
+  {id:'face_g_laugh', category:'face', name:'신나게 웃음', rarity:'일반', price:FACE_PRICE, gender:'girl', src:'assets/face/face_g_laugh.png', unlocked:false, tags:['귀여움']},
+  {id:'face_b_smile', category:'face', name:'활짝 웃음', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_smile.png', unlocked:false, tags:['귀여움']},
+  {id:'face_b_smirk', category:'face', name:'장난스러운 미소', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_smirk.png', unlocked:false, tags:['귀여움']},
+  {id:'face_b_wink', category:'face', name:'개구쟁이 윙크', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_wink.png', unlocked:false, tags:['귀여움', '반짝']},
+  {id:'face_b_star', category:'face', name:'별 눈 반짝', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_star.png', unlocked:false, tags:['반짝']},
+  {id:'face_b_sleepy', category:'face', name:'졸린 하품', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_sleepy.png', unlocked:false, tags:['밤']},
+  {id:'face_b_shock', category:'face', name:'깜짝 놀람', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_shock.png', unlocked:false, tags:['귀여움']},
+  {id:'face_b_pout', category:'face', name:'새침 뾰로통', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_pout.png', unlocked:false, tags:['귀여움']},
+  {id:'face_b_cry', category:'face', name:'글썽이는 울먹', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_cry.png', unlocked:false, tags:['귀여움']},
+  {id:'face_b_shy', category:'face', name:'수줍은 볼터치', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_shy.png', unlocked:false, tags:['귀여움']},
+  {id:'face_b_laugh', category:'face', name:'크게 웃음', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_laugh.png', unlocked:false, tags:['귀여움']},
   // 의상 (v3 기본 의상 4종, 모두 무료 해금) → assets/outfit/<id>.png
   {id:'outfit_ayla',   category:'outfit', name:'파스텔 핑크 원피스',      rarity:'일반', src:'assets/outfit/outfit_ayla.png',   thumb:'assets/thumbs/outfit_ayla.png',   unlocked:true, tags:['귀여움','피크닉','드레스']},
   {id:'outfit_stella', category:'outfit', name:'라벤더 프릴 원피스',      rarity:'일반', src:'assets/outfit/outfit_stella.png', thumb:'assets/thumbs/outfit_stella.png', unlocked:true, tags:['공주','무도회','드레스','반짝']},
@@ -2048,6 +2070,10 @@ const LEL = Object.fromEntries(LAYERS.map(l=>[l,$(l+'L')]));
 for(const el of Object.values(LEL)) el.addEventListener('error',()=>{const fb=el.dataset.fb;if(fb&&el.getAttribute('src')!==fb)el.src=fb;});
 let curTab='outfit';
 const char = ()=>CHARS[S.cur];
+/* 표정은 여자아이용·남자아이용이 따로 있어요. 지금 친구에게 맞는 것만 보여요 */
+const CHAR_GENDER = {ayla:'girl', stella:'girl', ben:'boy', leo:'boy'};
+const fitsChar = (p, c=char()) => !p.gender || p.gender===(CHAR_GENDER[c.id]||'girl');
+const priceOf = p => p.price || PRICE[p.rarity] || 80;
 const look = ()=>S.chars[char().id];
 
 function setLayer(layer,src,fb,anim){
@@ -2105,7 +2131,7 @@ function tabsEdge(){const tb=$('tabs');tb.classList.toggle('atEnd',tb.scrollLeft
 })();
 function renderGrid(){
   const t=TABS.find(x=>x.cat===curTab), L=look();
-  const items=PARTS.filter(p=>p.category===curTab);
+  const items=PARTS.filter(p=>p.category===curTab&&fitsChar(p));
   let h='';
   const canNone = t.opt;
   if(canNone) h+=`<button class="item${!L[curTab]?' eq':''}" data-id=""><div class="thumb"><span class="none">${ico('ban')}</span></div><div class="nm">없음</div>${!L[curTab]?`<i class="eqmark">${ico('check')}</i>`:''}</button>`;
@@ -2114,7 +2140,7 @@ function renderGrid(){
     h+=`<button class="item${eq?' eq':''}${un?'':' lock'}" data-id="${p.id}" aria-label="${p.name}">
       <div class="thumb${p.category==='bg'?' full':''}">${thumbHTML(p)}</div>
       <div class="nm">${p.name}</div>${r?`<i class="rar r${r}">${p.rarity}</i>`:''}${eq?`<i class="eqmark">${ico('check')}</i>`:''}
-      ${un?'':`<div class="lockov">${ico('lock')}<span>${ico('coin')} ${PRICE[p.rarity]||80}</span></div>`}</button>`;
+      ${un?'':`<div class="lockov">${ico('lock')}<span>${ico('coin')} ${priceOf(p)}</span></div>`}</button>`;
   }
   const g=$('grid');g.innerHTML=h;
   g.querySelectorAll('img[data-fb]').forEach(im=>im.addEventListener('error',()=>{if(im.getAttribute('src')!==im.dataset.fb)im.src=im.dataset.fb;},{once:true}));
@@ -2172,7 +2198,7 @@ function onItem(id){
 }
 function itemPrev(p){return `<div class="prev ${p.rarity==='전설'?'leg':p.rarity==='희귀'?'rare':''}">${thumbHTML(p,false)}</div>`;}
 function askUnlock(p){
-  const price=PRICE[p.rarity]||80, ok=S.coins>=price, r=p.rarity==='전설'?2:p.rarity==='희귀'?1:0;
+  const price=priceOf(p), ok=S.coins>=price, r=p.rarity==='전설'?2:p.rarity==='희귀'?1:0;
   modal(`<h2>${ico('lock')} ${p.name}</h2>${itemPrev(p)}
     <div class="buyMeta"><span class="rarPill r${r}">${p.rarity}</span>${p.tags.slice(0,3).map(t=>`<span class="chip ok" style="height:24px;font-size:11px">#${t}</span>`).join('')}</div>
     <div class="priceBox"><span>가격 ${ico('coin')} ${price}</span><span>·</span><span>보유 ${ico('coin')} ${S.coins}</span></div>
@@ -2184,7 +2210,7 @@ function askUnlock(p){
 }
 function unlock(p,equipNow){
   if(!S.unlocked.includes(p.id))S.unlocked.push(p.id);save();renderWallet();sfx.unlock();
-  if(equipNow){curTab=p.category;renderTabs();look()[p.category]=p.id;save();renderStage(p.category);burst(16);}
+  if(equipNow&&fitsChar(p)){curTab=p.category;renderTabs();look()[p.category]=p.id;save();renderStage(p.category);burst(16);}
   renderGrid();toast(`${p.name}을(를) 얻었어요!`);
 }
 function lockedList(){return PARTS.filter(p=>p.category!=='body'&&!isUnlockedIn(S,p));}
@@ -2225,7 +2251,7 @@ function completeMission(){
 }
 function randomLook(){
   const L=look();
-  for(const t of TABS){const opts=PARTS.filter(p=>p.category===t.cat&&isUnlocked(p));
+  for(const t of TABS){const opts=PARTS.filter(p=>p.category===t.cat&&isUnlocked(p)&&fitsChar(p));
     if(t.opt&&Math.random()<.3){L[t.cat]=null;continue;}
     L[t.cat]=opts[Math.floor(Math.random()*opts.length)].id;}
   save();sfx.equip();burst(14);
