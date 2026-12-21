@@ -747,6 +747,13 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wWallet{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:18px;background:rgba(255,255,255,.92);
   font-weight:900;font-size:14.5px;color:#5b3c86;box-shadow:0 4px 14px rgba(30,15,70,.25)}
 .wWallet .ico{width:18px;height:18px}
+.wMapNext{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;font-size:15px;color:#7a3f9c;background:linear-gradient(#fff,#ffe9f6);box-shadow:0 4px 14px rgba(70,30,120,.35);cursor:pointer}
+.wMapNext:active{transform:scale(.95)}
+.wChar.rideSwing{transform-origin:0 -150%;animation:wRideSwing 2.2s ease-in-out infinite}
+@keyframes wRideSwing{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+.wChar.rideSeeL{animation:wRideSee 1.8s ease-in-out infinite}
+.wChar.rideSeeR{animation:wRideSee 1.8s ease-in-out infinite;animation-delay:-.9s}
+@keyframes wRideSee{0%,100%{translate:0 0}50%{translate:0 -7%}}
 .wMapSub{position:relative;z-index:5;margin:0 14px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.22);color:#fff;
   font-size:12.5px;font-weight:800;text-align:center;text-shadow:0 1px 4px rgba(30,10,70,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .wPins{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -872,7 +879,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wChar.sit .wBubble{bottom:calc(100% - 26%)}
 .wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
 .wChar.lie .wBubble{bottom:calc(100% + 2%)}
-.wQuilt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;animation:quiltIn .35s ease-out}
+.wQuilt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.wQuilt.fresh{animation:quiltIn .35s ease-out}
 @keyframes quiltIn{from{opacity:0;transform:translateY(-1.2%)}to{opacity:1;transform:none}}
 .wChar.hop .wCharIn{animation:charHop .42s ease-out}
 @keyframes charHop{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-9%) scale(.96,1.06)}70%{transform:translateY(0) scale(1.04,.95)}100%{transform:translateY(0) scale(1,1)}}
@@ -1878,13 +1886,18 @@ const WSCENE = {
   room:{name:'아늑한 내 방', icon:'🛏️', bgDay:'assets/world/bg/room_day.jpg', bgNight:'assets/world/bg/room_night.jpg'},
   cafe:{name:'별빛 카페',   icon:'☕',  bg:'assets/world/bg/cafe.jpg'},
   post:{name:'선물 우체국', icon:'🎁', bg:'assets/world/bg/post.jpg'},
-  shop:{name:'옷가게',     icon:'👗',  bg:'assets/world/bg/shop.jpg'}
+  shop:{name:'옷가게',     icon:'👗',  bg:'assets/world/bg/shop.jpg'},
+  /* 옆 마을(임시 그림, 2026-12-21): 진짜 그림이 오면 같은 파일 이름으로 바꾸면 돼요 */
+  hospital:  {name:'별빛 병원', icon:'🏥', bg:'assets/world/bg/hospital.jpg',   town:2},
+  school:    {name:'별빛 학교', icon:'🏫', bg:'assets/world/bg/school.jpg',     town:2},
+  park:      {name:'꽃잎 공원', icon:'🌳', bg:'assets/world/bg/park.jpg',       town:2},
+  playground:{name:'무지개 놀이터', icon:'🛝', bg:'assets/world/bg/playground.jpg', town:2}
 };
 function freshWorld(){ return {
   day: worldToday(), owned:['chair','lamp','plant','cake','milk','coffee','teddy','dodo','book','gift','bag'],
   wall:'pink', floor:'wood', outside:'day', light:false, z:20,
   furn:[{id:'chair', x:24, y:91, z:3}],
-  scenes:{ room:{chars:[], props:[]}, cafe:{chars:[], props:[]}, post:{chars:[], props:[]}, shop:{chars:[], props:[]} },
+  scenes:{ room:{chars:[], props:[]}, cafe:{chars:[], props:[]}, post:{chars:[], props:[]}, shop:{chars:[], props:[]}, hospital:{chars:[], props:[]}, school:{chars:[], props:[]}, park:{chars:[], props:[]}, playground:{chars:[], props:[]} },
   secrets:{}, gifts:0, giftLog:[], letters:0, shopSeeded:false
 }; }
 
@@ -5418,6 +5431,15 @@ const WORLD = (()=>{
     {id:'room', x1:6,  y1:50, x2:41, y2:70, name:'아늑한 내 방'},
     {id:'post', x1:59, y1:65, x2:95, y2:90, name:'선물 우체국'}
   ];
+  /* 옆 마을 지도(map2.jpg) 속 장소 자리 */
+  const MAP_PINS2 = [
+    {id:'hospital',   x1:3,  y1:22, x2:45, y2:47, name:'별빛 병원'},
+    {id:'school',     x1:55, y1:20, x2:97, y2:47, name:'별빛 학교'},
+    {id:'park',       x1:4,  y1:60, x2:48, y2:97, name:'꽃잎 공원'},
+    {id:'playground', x1:56, y1:60, x2:97, y2:97, name:'무지개 놀이터'}
+  ];
+  let mapPage=1;
+  const mapPins=()=> mapPage===2 ? MAP_PINS2 : MAP_PINS;
   const WHOTS = {
     room:[
       {k:'window',   label:'창문 (낮↔밤)', x:16,   y:29,   w:30, h:31, ico:'🪟'},
@@ -5437,6 +5459,24 @@ const WORLD = (()=>{
       {k:'clock',   label:'벽시계',      x:70, y:17,   w:19, h:16, ico:'🕰️'},
       {k:'shelf',   label:'선물 보관 선반', x:12, y:15.5, w:41, h:21, ico:'🧺'}
     ],
+    hospital:[
+      {k:'height', label:'키 재는 자',  x:6,  y:20, w:10, h:41, ico:'📏'},
+      {k:'meds',   label:'약 선반',     x:68, y:16, w:26, h:24, ico:'🩹', daily:true},
+      {k:'hwin',   label:'창문',        x:30, y:16, w:30, h:20, ico:'🪟'}
+    ],
+    school:[
+      {k:'board',  label:'칠판',        x:18, y:12, w:64, h:28, ico:'📝'},
+      {k:'sclock', label:'시계',        x:84, y:8,  w:11, h:12, ico:'🕰️'},
+      {k:'books',  label:'책장',        x:1,  y:36, w:14, h:36, ico:'📚', daily:true}
+    ],
+    park:[
+      {k:'fountain', label:'분수',      x:36, y:50, w:28, h:26, ico:'⛲'},
+      {k:'flowers',  label:'꽃밭',      x:66, y:54, w:32, h:12, ico:'🌷', daily:true},
+      {k:'tree',     label:'큰 나무',   x:0,  y:12, w:18, h:30, ico:'🌳'}
+    ],
+    playground:[
+      {k:'sand',   label:'모래밭',      x:31, y:61, w:38, h:17, ico:'🏖️', daily:true}
+    ],
     shop:[
       {k:'mirror',  label:'전신 거울',      x:37.5, y:44, w:17.5, h:26, ico:'🪞'},
       {k:'rack',    label:'옷걸이',         x:3.5,  y:38, w:29,   h:37, ico:'👗'},
@@ -5451,7 +5491,11 @@ const WORLD = (()=>{
     room: [[0,100,75]],
     cafe: [[0,48,81],[48,100,77]],
     post: [[0,16,74],[16,75,81],[75,100,78]],
-    shop: [[0,31,81],[31,61,74],[61,100,79]]
+    shop: [[0,31,81],[31,61,74],[61,100,79]],
+    hospital: [[0,100,76]],
+    school: [[0,100,76]],
+    park: [[0,100,62]],
+    playground: [[0,100,62]]
   };
   const WDESK = { room:[{x1:18, x2:47, y:62.5, top:54, bottom:71}] };
   function floorYAt(sc, x){
@@ -5466,7 +5510,11 @@ const WORLD = (()=>{
     const fy=floorYAt(sc, x);
     return {x, y: Math.max(y, fy), desk:false};
   }
-  const WSIT = { cafe:[{x:62,y:79.5},{x:89.5,y:78.5},{x:12,y:90.5},{x:40,y:91.5},{x:86.5,y:89}], shop:[{x:87.5,y:76}] }; /* 옷가게 그림에는 오른쪽 계산대 앞 스툴 하나만 있어요 */
+  const WSIT = { cafe:[{x:62,y:79.5},{x:89.5,y:78.5},{x:12,y:90.5},{x:40,y:91.5},{x:86.5,y:89}], shop:[{x:87.5,y:76}],
+    hospital:[{x:12,y:85},{x:30,y:85}],
+    school:[{x:30,y:87},{x:70,y:87}],
+    park:[{x:17,y:81},{x:31,y:81},{x:67,y:91},{x:81,y:91}],
+    playground:[{x:15,y:81.5,ride:'swing'},{x:30,y:81.5,ride:'swing'},{x:34,y:92,ride:'seesawL'},{x:66,y:88.8,ride:'seesawR'}] }; /* 옷가게 그림에는 오른쪽 계산대 앞 스툴 하나만 있어요 */
   /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
   const WBED = { cx:76.5, cy:70 };
   /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
@@ -5475,7 +5523,11 @@ const WORLD = (()=>{
     room:'침대에 눕히고 의자에 앉혀 봐! 창문·옷장·스위치를 콕콕',
     cafe:'친구를 의자에 앉혀 봐! 머신·케이크·창문을 콕콕',
     post:'큰 선물 상자를 눌러 깜짝 선물을 열어 봐! 🎁',
-    shop:'옷걸이·전신 거울·진열대·계산대를 콕콕 눌러 옷가게 구경을 해 봐! 👗'
+    shop:'옷걸이·전신 거울·진열대·계산대를 콕콕 눌러 옷가게 구경을 해 봐! 👗',
+    hospital:'진료 침대에 눕히고 의자에 앉혀 봐! 키 재는 자 앞에 세우면 키를 알려 줘요',
+    school:'책상 의자에 앉혀 봐! 칠판·시계·책장을 콕콕',
+    park:'벤치에 앉혀 봐! 분수·꽃밭·나무를 콕콕',
+    playground:'그네에 앉히면 흔들흔들, 미끄럼틀 위에 놓으면 슝! 시소 양쪽에 둘을 앉혀 봐'
   };
 
   let root=null, ready=false, view='map', scene='room', wtab='chars', decoSub='furn', hintHidden=false, backCb=null;
@@ -5490,7 +5542,7 @@ const WORLD = (()=>{
     const w=S.world, d=freshWorld();
     for(const key in d) if(w[key]===undefined) w[key]=d[key];
     if(!w.scenes || typeof w.scenes!=='object') w.scenes=d.scenes;
-    for(const sn of ['room','cafe','post','shop']){
+    for(const sn of Object.keys(WSCENE)){
       if(!w.scenes[sn]) w.scenes[sn]={chars:[],props:[]};
       if(!Array.isArray(w.scenes[sn].chars)) w.scenes[sn].chars=[];
       if(!Array.isArray(w.scenes[sn].props)) w.scenes[sn].props=[];
@@ -5514,6 +5566,8 @@ const WORLD = (()=>{
           if(b && bd<6){ c.x=b.x; c.y=b.y; }
         }
       });
+      /* 침대(내 방·병원)에는 한 명만 누워요: 예전 저장에 둘 이상 누워 있으면 나머지는 침대 옆에 서요 */
+      { let lay=false; w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='lie') return; if(!lay){ lay=true; return; } c.pose='stand'; c.face='smile'; c.x=48; const st=standFix(sn, c.x, 88); c.y=+st.y.toFixed(1); }); }
       if(WSIT[sn]){ const used=new Set(); w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='sit') return; const key=c.x.toFixed(1)+','+c.y.toFixed(1); if(used.has(key)){ c.pose='stand'; c.x=clamp(c.x+11, WCHAR_X[0], WCHAR_X[1]); const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); } else used.add(key); }); }
     }
     if(!Array.isArray(w.owned)) w.owned=d.owned;
@@ -5551,6 +5605,7 @@ const WORLD = (()=>{
         </header>
         <div class="wMapSub">아일라·스텔라·밴·레오가 사는 별빛 마을</div>
         <div class="wPins" id="wPins"></div>
+        <button class="wMapNext" id="wMapNext" aria-label="다른 마을 지도">옆 마을 ›</button>
       </section>
       <section class="wView" id="wStageView" hidden>
         <header class="wTop wStageTop">
@@ -5588,6 +5643,7 @@ const WORLD = (()=>{
     root.addEventListener('click', onRootClick);
     $w('wBackMap').addEventListener('click', ()=>{ sfx.tap(); showMap(); });
     $w('wMapBack').addEventListener('click', ()=>{ sfx.tap(); close(); });
+    $w('wMapNext').addEventListener('click', ()=>{ sfx.tap(); mapPage = mapPage===2?1:2; showMap(); });
     $w('wHideTip').addEventListener('click', (e)=>{ e.stopPropagation(); hintHidden=true; $w('wHintBar').hidden=true; requestAnimationFrame(fitStage); });
     window.addEventListener('resize', ()=>{ if(root && !root.hidden){ if(view==='stage') fitStage(); else placeHouses(); } });
     ready=true;
@@ -5638,7 +5694,11 @@ const WORLD = (()=>{
     ensure(); if(!ready) build();
     view='map'; $w('wStageView').hidden=true; $w('wMapView').hidden=false;
     updateCoins();
-    $w('wPins').innerHTML = MAP_PINS.map(p=>`<button class="wHouse" data-go="${p.id}" aria-label="${p.name}"></button>`).join('');
+    const img=$w('wMapView').querySelector('.wMapBg img'); const src=mapPage===2?'assets/world/bg/map2.jpg':'assets/world/bg/map.jpg';
+    if(img && img.getAttribute('src')!==src) img.src=src;
+    const sub=$w('wMapView').querySelector('.wMapSub'); if(sub) sub.textContent = mapPage===2 ? '병원·학교·공원·놀이터가 있는 옆 마을' : '아일라·스텔라·밴·레오가 사는 별빛 마을';
+    const nx=$w('wMapNext'); if(nx) nx.innerHTML = mapPage===2 ? '‹ 별빛 마을' : '옆 마을 ›';
+    $w('wPins').innerHTML = mapPins().map(p=>`<button class="wHouse" data-go="${p.id}" aria-label="${p.name}"></button>`).join('');
     placeHouses(); requestAnimationFrame(placeHouses);
   }
   /* 그림이 화면을 꽉 채우며(cover) 잘려도 집 위에 정확히 누르는 자리가 오도록 계산해요 */
@@ -5648,7 +5708,7 @@ const WORLD = (()=>{
     const sc=Math.max(Wv/MAP_IMG.w, Hv/MAP_IMG.h), dw=MAP_IMG.w*sc, dh=MAP_IMG.h*sc;
     const ox=(Wv-dw)*0.5, oy=(Hv-dh)*MAP_IMG.posY;
     host.querySelectorAll('.wHouse').forEach(b=>{
-      const p=MAP_PINS.find(q=>q.id===b.dataset.go); if(!p) return;
+      const p=mapPins().find(q=>q.id===b.dataset.go); if(!p) return;
       b.style.left=(ox+dw*p.x1/100)+'px'; b.style.top=(oy+dh*p.y1/100)+'px';
       b.style.width=(dw*(p.x2-p.x1)/100)+'px'; b.style.height=(dh*(p.y2-p.y1)/100)+'px';
     });
@@ -5656,7 +5716,7 @@ const WORLD = (()=>{
 
   function enterScene(id){
     ensure(); if(!ready) build();
-    scene=id; view='stage';
+    scene=id; view='stage'; mapPage = WSCENE[id].town===2 ? 2 : 1;
     $w('wMapView').hidden=true; $w('wStageView').hidden=false;
     const sc=WSCENE[id];
     $w('wSceneTitle').textContent=`${sc.icon} ${sc.name}`;
@@ -5759,6 +5819,8 @@ const WORLD = (()=>{
   }
   function dressFacePart(cid, expr){
     const lk=lookForWorld(cid);
+    /* 졸리거나 침대에 누우면 눈을 꼭 감은 얼굴로 바뀌어요 */
+    if(expr==='sleepy') return {id:'face_sleep', category:'face', src:(CHAR_GENDER[cid]==='boy')?'assets/face/face_b_sleep.png':'assets/face/face_g_sleep.png'};
     if(expr && expr!=='smile' && W_EXPR_FACE[expr]) return P[W_EXPR_FACE[expr]]||null;
     return (lk && lk.face && P[lk.face]) ? P[lk.face] : null;
   }
@@ -5972,14 +6034,16 @@ const WORLD = (()=>{
     const host=$w('wChars'); if(!host) return;
     let q=host.querySelector('.wQuilt');
     const sc=W().scenes[scene];
-    const liers = scene==='room' ? sc.chars.filter(c=>c.pose==='lie') : [];
+    const liers = (scene==='room'||scene==='hospital') ? sc.chars.filter(c=>c.pose==='lie') : [];
+    applyRides();
     if(!liers.length){ if(q) q.remove(); return; }
-    if(!q){ q=document.createElement('img'); q.className='wQuilt'; q.alt=''; q.draggable=false; }
+    if(!q){ q=document.createElement('img'); q.className='wQuilt fresh'; q.alt=''; q.draggable=false; q.addEventListener('animationend', ()=>q.classList.remove('fresh'), {once:true}); }
     const night = W().outside==='night';
-    const src = night ? 'assets/world/bg/room_night_quilt.png' : 'assets/world/bg/room_day_quilt.png';
+    const src = scene==='hospital' ? 'assets/world/bg/hospital_quilt.png' : night ? 'assets/world/bg/room_night_quilt.png' : 'assets/world/bg/room_day_quilt.png';
     if(q.getAttribute('src')!==src) q.src=src;
-    q.style.zIndex = String(Math.max(...liers.map(c=>c.z||10)));
-    host.appendChild(q);
+    const zq=String(Math.max(...liers.map(c=>c.z||10)));
+    if(q.style.zIndex!==zq) q.style.zIndex=zq;
+    if(host.lastElementChild!==q) host.appendChild(q); /* 이미 맨 위면 다시 붙이지 않아 깜빡이지 않아요 */
   }
   function bubble(node, text, ms=1800, cls=''){
     if(!node) return; const b=node.querySelector('.wBubble'); if(!b) return;
@@ -6164,6 +6228,28 @@ const WORLD = (()=>{
         mark(); sfx.fan(); fxConfetti(54,32,16); S.coins+=2; save(); updateCoins(); renderWallet();
         bub('창밖 햇살이 반짝! 오늘의 소원 빌어 ☀️ 코인 +2',2100);
       }
+    } else if(scene==='hospital'||scene==='school'||scene==='park'||scene==='playground'){
+      const scn=w.scenes[scene]||{chars:[]};
+      const first=scn.chars.find(c=>c.pose==='stand')||scn.chars[0];
+      const daily=(c,msg,x,y)=>{ shake(); if(found()){ bub('오늘은 이미 찾았어요~ 내일 또 와요!'); return; } mark(); S.coins+=c; save(); updateCoins(); renderWallet(); sfx.coin(); fxConfetti(x,y,14); bub(`${msg} 코인 +${c}`,2200); };
+      const cheer=(lines)=>scn.chars.slice(0,3).forEach((ce,i)=>{ const n=charNode(ce.uid); if(!n) return; setTimeout(()=>{ n.classList.remove('hop'); void n.offsetWidth; n.classList.add('hop'); setExprTemp(ce,'happy',1600); bubble(n, lines[i%lines.length], 1600); sfx.tap(); }, 200+i*240); });
+      if(kkey==='height'){
+        if(first){
+          const n=charNode(first.uid);
+          if(first.pose!=='stand'){ first.pose='stand'; if(n){ n.classList.remove('sit','lie'); const z=n.querySelector('.wZzz'); if(z) z.remove(); refreshDress(first); } updateQuilt(); }
+          first.x=22; first.y=86; if(n){ n.style.left='22%'; n.style.top='86%'; n.classList.remove('hop'); void n.offsetWidth; n.classList.add('hop'); }
+          const cm=110+Math.floor(Math.random()*21);
+          setExprTemp(first,'happy',2200); bubble(n,`키가 ${cm}cm! 쑥쑥 컸다 📏`,2100); fxConfetti(11,30,10); sfx.equip(); save();
+        } else bub('키 재는 자예요! 아래에서 친구를 불러 봐 📏');
+      } else if(kkey==='meds') daily(2,'반창고랑 비타민 발견! 🩹',81,28);
+      else if(kkey==='hwin'){ sfx.fan(); fxConfetti(45,26,10); bub('창밖에 하얀 구름이 둥실~ ☁️',1700); }
+      else if(kkey==='board'){ sfx.tap(); tone(523,.08,'sine',.05,0); tone(659,.08,'sine',.05,.12); tone(784,.1,'sine',.05,.24); fxConfetti(50,26,10); bub(['오늘의 낱말: 별빛 ⭐','1 + 2 = 3 참 잘했어요! 💮','가나다라마바사 ✏️','오늘 숙제는 신나게 놀기!'][Math.floor(Math.random()*4)],2000); cheer(['네, 선생님!','저요 저요! ✋','알겠어요~']); }
+      else if(kkey==='sclock'){ shake(); tone(784,.12,'sine',.05,0); tone(659,.12,'sine',.05,.2); tone(523,.16,'sine',.05,.4); bub('딩동댕~ 쉬는 시간! 🔔',1500); cheer(['야호, 쉬는 시간!','같이 놀자~']); }
+      else if(kkey==='books') daily(2,'책장에서 그림책 발견! 📚',8,52);
+      else if(kkey==='fountain'){ sfx.fan(); fxConfetti(50,56,16); bub('퐁퐁~ 분수에 동전 던지고 소원 빌기 ⛲',1900); cheer(['시원하다~','물방울이 반짝반짝!']); }
+      else if(kkey==='flowers') daily(2,'꽃밭에서 네잎클로버 발견! 🍀',82,58);
+      else if(kkey==='tree'){ shake(); sfx.tap(); fxConfetti(9,28,8); bub('나무 위에서 새가 짹짹 🐦',1600); }
+      else if(kkey==='sand') daily(2,'모래 속에서 반짝 조개껍데기 발견! 🐚',50,70);
     }
   }
 
@@ -6504,7 +6590,7 @@ const WORLD = (()=>{
       node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop'); sfx.switchChar(); save(); return;
     }
     if(ce.pose==='sit'){
-      ce.pose='stand'; node.classList.remove('sit'); ce.face='smile'; refreshDress(ce); bubble(node,'일어섰어!',1400);
+      ce.pose='stand'; node.classList.remove('sit'); ce.face='smile'; refreshDress(ce); applyRides(); bubble(node,'일어섰어!',1400);
       node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop'); sfx.tap(); save(); return;
     }
     const order=['smile','wink','wow','sleepy'];
@@ -6523,6 +6609,11 @@ const WORLD = (()=>{
     let pose='stand', snapped=false, snappedBy=null, seatTaken=null;
     /* 의자·스툴에 다른 친구가 먼저 앉아 있으면 그 자리는 못 앉아요 */
     const takenAt=(x,y)=>sc.chars.some(c=>c.uid!==ce.uid && c.pose==='sit' && Math.abs(c.x-x)<1.5 && Math.abs(c.y-y)<1.5);
+    const takenLie=()=>sc.chars.some(c=>c.uid!==ce.uid && c.pose==='lie'); /* 침대(내 방·병원)는 한 명만 누워요 */
+    let bedTaken=false;
+    /* 놀이터 미끄럼틀 꼭대기에 놓으면 아래로 슝 내려와요 */
+    const slid = scene==='playground' && ce.x>=52 && ce.x<=74 && ce.y>=34 && ce.y<=60;
+    if(slid){ snapped=true; ce.x=86; ce.y=88; }
     if(scene==='room'){
       let bestF=null, bestS=99;
       for(const f of W().furn){
@@ -6537,7 +6628,10 @@ const WORLD = (()=>{
       }
       if(bestF){ pose='sit'; snapped=true; ce.x=bestF.f.x+(bestF.fd.sitDx||0); ce.y=bestF.seatY; snappedBy='furn:'+bestF.f.uid; seatTaken=null; }
     }
-    if(!snapped && scene==='room' && ce.x>=56 && ce.x<=98 && ce.y>=58 && ce.y<=93){
+    if(!snapped && (scene==='room'||scene==='hospital') && ce.x>=56 && ce.x<=98 && ce.y>=58 && ce.y<=93 && takenLie()){
+      bedTaken=true; snapped=true; ce.x=48; ce.y=88; /* 침대에 이미 누가 자고 있으면 옆에 서요 */
+    }
+    if(!snapped && (scene==='room'||scene==='hospital') && ce.x>=56 && ce.x<=98 && ce.y>=58 && ce.y<=93){
       const bw=wchOf(ce.id).w||26;
       pose='lie'; snapped=true; ce.x=clamp(ce.x, 68, 84); ce.y=+(WBED.cy + 0.4*bw).toFixed(1);
     }
@@ -6566,16 +6660,37 @@ const WORLD = (()=>{
       bubble(node,'쿨쿨… 💤', 2300); sfx.switchChar();
     } else if(pose==='sit'){
       node.classList.add('sit'); ce.face='smile'; updateCharLook(ce,node);
-      bubble(node, scene==='cafe'?'카페 의자에 앉았다! ☕':scene==='shop'?'스툴에 앉았다! 🪑':'앉았다! 🪑', 1600); sfx.tap();
+      const rd=rideOf(ce);
+      bubble(node, scene==='cafe'?'카페 의자에 앉았다! ☕':scene==='shop'?'스툴에 앉았다! 🪑':rd==='swing'?'그네 타자! 흔들흔들~':rd?'시소 타자! 콩콩~':scene==='park'?'벤치에 앉았다! 🌳':scene==='school'?'수업 시작! ✏️':scene==='hospital'?'진료 기다리는 중~ 🩺':'앉았다! 🪑', 1600); sfx.tap();
     } else {
       ce.face='smile'; updateCharLook(ce,node);
+      if(slid){ setExprTemp(ce,'happy',1800); bubble(node,'슈웅~! 🛝',1500); sfx.fan&&sfx.fan(); }
+      if(bedTaken){ const who=sc.chars.find(c=>c.uid!==ce.uid && c.pose==='lie'); bubble(node, `${(who&&wchOf(who.id)||{}).name||'친구'}가 자고 있어! 침대는 한 명만 🤫`, 1800); sfx.no&&sfx.no(); }
       if(seatTaken){ const who=sc.chars.find(c=>c.uid!==ce.uid && c.pose==='sit' && Math.abs(c.x-seatTaken.x)<1.5 && Math.abs(c.y-seatTaken.y)<1.5); bubble(node, `${(who&&wchOf(who.id)||{}).name||'친구'} 자리야! 다른 데 앉을래`, 1700); sfx.no&&sfx.no(); }
     }
     refreshDress(ce);
+    if(slid){ node.style.transition='left .75s cubic-bezier(.45,0,.75,.55), top .75s cubic-bezier(.45,0,.75,.55)'; setTimeout(()=>{ node.style.transition=''; }, 820); }
     node.style.left=ce.x+'%'; node.style.top=ce.y+'%';
     node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop');
     updateQuilt();
     save();
+  }
+  /* 놀이터: 그네에 앉으면 흔들흔들, 시소 양쪽에 둘 다 앉으면 번갈아 콩콩 */
+  function rideOf(ce){
+    if(ce.pose!=='sit') return null;
+    const s=(WSIT[scene]||[]).find(p=>p.ride && Math.abs(p.x-ce.x)<1.5 && Math.abs(p.y-ce.y)<1.5);
+    return s ? s.ride : null;
+  }
+  function applyRides(){
+    const sc=W().scenes[scene]; if(!sc) return;
+    const rides=sc.chars.map(c=>[c, rideOf(c)]);
+    const both = rides.some(r=>r[1]==='seesawL') && rides.some(r=>r[1]==='seesawR');
+    for(const [c,rd] of rides){
+      const n=charNode(c.uid); if(!n) continue;
+      n.classList.toggle('rideSwing', rd==='swing');
+      n.classList.toggle('rideSeeL', both && rd==='seesawL');
+      n.classList.toggle('rideSeeR', both && rd==='seesawR');
+    }
   }
   function removeChar(uid_){
     const sc=W().scenes[scene]; const i=sc.chars.findIndex(c=>c.uid===uid_); if(i<0) return;
