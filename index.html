@@ -813,6 +813,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 @keyframes zzz{0%,100%{transform:translate(0,0) scale(.8);opacity:.2}50%{transform:translate(4px,-6px) scale(1.12);opacity:1}}
 
 .wChar.sit .wCharIn{clip-path:inset(0 0 30% 0);transform:translateY(28%) scale(.94)}
+/* 실제 앉은 에셋이 준비된 경우에만 기존 하단 잘라내기를 해제 */
+.wChar.sit.sit-ready .wCharIn{clip-path:none}
 .wChar.sit .wBubble{bottom:calc(100% - 26%)}
 .wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
 .wChar.lie .wBubble{bottom:calc(100% + 2%)}
@@ -5286,6 +5288,117 @@ const WORLD = (()=>{
   }
   /* 월드 소품을 손에 들고 있으면 드레스룸 손 소품은 잠시 숨기고, 안는 소품(hug)이면 기본 팔 바디로 돌아가요 */
   function isHoldingProp(ce){ return W().scenes[scene].props.some(p=>p.heldBy===ce.uid); }
+  const SIT_BODY = Object.freeze({
+    body_ayla:'assets/body/body_ayla_sit.png',
+    body_stella:'assets/body/body_stella_sit.png',
+    body_ben:'assets/body/body_ben_sit.png',
+    body_leo:'assets/body/body_leo_sit.png'
+  });
+  const SIT_OUTFIT = Object.freeze({
+    outfit_ayla:'assets/outfit/outfit_ayla_sit.png',
+    outfit_stella:'assets/outfit/outfit_stella_sit.png',
+    outfit_ben:'assets/outfit/outfit_ben_sit.png',
+    outfit_leo:'assets/outfit/outfit_leo_sit.png'
+  });
+  const sitCache = new Map();
+  const SIT_RETRY_MS = 30000;
+  function sitLoad(url){
+    if(!url) return Promise.resolve(false);
+    const old=sitCache.get(url), now=Date.now();
+    if(old && (old.state!=='bad' || now-old.when<SIT_RETRY_MS)) return old.promise;
+    const entry={state:'loading',when:0,promise:null};
+    entry.promise=new Promise(resolve=>{
+      const im=new Image();
+      const finish=ok=>{
+        entry.state=ok?'ok':'bad';
+        entry.when=Date.now();
+        resolve(ok);
+      };
+      im.onload=()=>{
+        const sizeOk=im.naturalWidth===1024 && im.naturalHeight===1536;
+        if(!sizeOk){ finish(false); return; }
+        if(typeof im.decode==='function'){
+          im.decode().then(()=>finish(true),()=>finish(false));
+        } else {
+          finish(true);
+        }
+      };
+      im.onerror=()=>finish(false);
+      im.src=url;
+    });
+    sitCache.set(url,entry);
+    return entry.promise;
+  }
+  function sitMarkBad(url){
+    if(url) sitCache.set(url,{state:'bad',when:Date.now(),promise:Promise.resolve(false)});
+  }
+  function sitSelection(ce){
+    const lk=lookForWorld(ce.id)||{};
+    const c=CHARS.find(x=>x.id===ce.id)||CHARS[0];
+    const body=P[c.body]||P[lk.body];
+    const outfitId=lk.outfit||null;
+    if(!body || !SIT_BODY[body.id] || (outfitId && (!P[outfitId] || !SIT_OUTFIT[outfitId]))) return null;
+    return {body:SIT_BODY[body.id],outfit:outfitId?SIT_OUTFIT[outfitId]:null,outfitId};
+  }
+  function sitMatches(ce,node,dress,sceneAt,token,selection){
+    if(scene!==sceneAt || !root || root.hidden || view!=='stage' ||
+       !node.isConnected || !dress.isConnected || node._sitToken!==token ||
+       charNode(ce.uid)!==node || node.querySelector('.wDress')!==dress ||
+       ce.pose!=='sit' || !node.classList.contains('sit') ||
+       !W().scenes[scene] || !W().scenes[scene].chars.includes(ce)) return false;
+    const now=sitSelection(ce);
+    return !!now && now.body===selection.body && now.outfit===selection.outfit && now.outfitId===selection.outfitId;
+  }
+  function queueSit(ce,node){
+    if(!node) return;
+    const token=node._sitToken={};
+    node.classList.remove('sit-ready');
+    const dress=node.querySelector('.wDress');
+    const selection=ce.pose==='sit' && node.classList.contains('sit') ? sitSelection(ce) : null;
+    if(!dress || !selection) return;
+    const sceneAt=scene;
+    const urls=selection.outfit ? [selection.body,selection.outfit] : [selection.body];
+    Promise.all(urls.map(sitLoad)).then(results=>{
+      if(!results.every(Boolean) || !sitMatches(ce,node,dress,sceneAt,token,selection)) return;
+      const body=dress.querySelector('.wBody');
+      const outfit=dress.querySelector('.wOutfit');
+      if(!body || (selection.outfit && !outfit)) return;
+      const onFail=url=>{
+        if(!sitMatches(ce,node,dress,sceneAt,token,selection)) return;
+        sitMarkBad(url);
+        refreshDress(ce);
+      };
+      // Pre-stage cloned <img> elements and decode off-DOM so body & outfit swap atomically with zero flash
+      const nextBody=body.cloneNode(false);
+      nextBody.addEventListener('error',()=>onFail(selection.body),{once:true});
+      nextBody.src=selection.body;
+      const nextOutfit=(outfit && selection.outfit) ? outfit.cloneNode(false) : null;
+      if(nextOutfit){
+        nextOutfit.addEventListener('error',()=>onFail(selection.outfit),{once:true});
+        nextOutfit.src=selection.outfit;
+      }
+      const decodeTasks=[nextBody, nextOutfit].filter(Boolean).map(el=>{
+        if(typeof el.decode==='function'){
+          return el.decode().then(()=>true, ()=>false);
+        }
+        return Promise.resolve(true);
+      });
+      Promise.all(decodeTasks).then(decoded=>{
+        if(!decoded.every(Boolean)){
+          if(sitMatches(ce,node,dress,sceneAt,token,selection)){
+            if(!decoded[0]) sitMarkBad(selection.body);
+            else if(nextOutfit && !decoded[1]) sitMarkBad(selection.outfit);
+            refreshDress(ce);
+          }
+          return;
+        }
+        if(!sitMatches(ce,node,dress,sceneAt,token,selection)) return;
+        if(body.parentNode) body.parentNode.replaceChild(nextBody, body);
+        if(nextOutfit && outfit && outfit.parentNode) outfit.parentNode.replaceChild(nextOutfit, outfit);
+        node.classList.add('sit-ready');
+      });
+    });
+  }
   function dressHTMLFor(cid, face, held){
     const lk=lookForWorld(cid)||{};
     const findC=CHARS.find(x=>x.id===cid)||CHARS[0];
@@ -5317,6 +5430,7 @@ const WORLD = (()=>{
     const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
     if(ce.pose==='lie') n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
     $w('wChars').appendChild(n);
+    queueSit(ce,n);
     return n;
   }
   function updateCharLook(ce, node){
@@ -5330,6 +5444,7 @@ const WORLD = (()=>{
     const node=charNode(ce.uid); if(!node) return;
     const d=node.querySelector('.wDress');
     if(d) d.outerHTML=dressHTML(ce); else updateCharLook(ce,node);
+    queueSit(ce,node);
   }
   function renderChars(){
     $w('wChars').innerHTML='';
@@ -5493,7 +5608,7 @@ const WORLD = (()=>{
       if(kkey==='mirror'){
         if(first){
           const n=charNode(first.uid);
-          if(first.pose!=='stand'){ first.pose='stand'; if(n){ n.classList.remove('sit','lie'); const z=n.querySelector('.wZzz'); if(z) z.remove(); } }
+          if(first.pose!=='stand'){ first.pose='stand'; if(n){ n.classList.remove('sit','lie'); const z=n.querySelector('.wZzz'); if(z) z.remove(); refreshDress(first); } }
           first.x=46; first.y=88; if(n){ n.style.left='46%'; n.style.top='88%'; n.classList.remove('hop'); void n.offsetWidth; n.classList.add('hop'); }
           setExprTemp(first,'happy',2200); bubble(n,'거울아 거울아, 오늘 코디 어때? ✨',2100);
           fxConfetti(46,58,12); sfx.equip(); save();
@@ -5802,6 +5917,11 @@ const WORLD = (()=>{
     const ddx=e.clientX-drag.sx, ddy=e.clientY-drag.sy;
     if(!drag.moved && Math.hypot(ddx,ddy)>6){
       drag.moved=true; drag.el.classList.add('dragging');
+      if(drag.type==='char' && drag.item.pose!=='stand'){
+        drag.item.pose='stand'; drag.el.classList.remove('sit','lie');
+        const z=drag.el.querySelector('.wZzz'); if(z) z.remove();
+        drag.item.face='smile'; refreshDress(drag.item);
+      }
       const fd=drag.type==='furn'?WFURNM[drag.item.id]:null;
       if(!(fd&&fd.flat)){ drag.item.z=nextZ(); drag.el.style.zIndex=drag.item.z; }
     }
@@ -5851,7 +5971,7 @@ const WORLD = (()=>{
       node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop'); sfx.switchChar(); save(); return;
     }
     if(ce.pose==='sit'){
-      ce.pose='stand'; node.classList.remove('sit'); ce.face='smile'; updateCharLook(ce,node); bubble(node,'일어섰어!',1400);
+      ce.pose='stand'; node.classList.remove('sit'); ce.face='smile'; refreshDress(ce); bubble(node,'일어섰어!',1400);
       node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop'); sfx.tap(); save(); return;
     }
     const order=['smile','wink','wow','sleepy'];
@@ -5898,6 +6018,7 @@ const WORLD = (()=>{
       node.classList.add('sit'); ce.face='smile'; updateCharLook(ce,node);
       bubble(node, scene==='cafe'?'냠냠 시간이다! 🍰':scene==='shop'?'스툴에 앉았다! 🪑':'앉았다! 🪑', 1600); sfx.tap();
     } else { ce.face='smile'; updateCharLook(ce,node); }
+    refreshDress(ce);
     node.style.left=ce.x+'%'; node.style.top=ce.y+'%';
     node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop');
     save();
@@ -5962,8 +6083,8 @@ const WORLD = (()=>{
     const sc=W().scenes[scene]; const pr=WPROP[pe.id]; const cn=charNode(ce.uid);
     const i=sc.props.indexOf(pe); if(i>=0) sc.props.splice(i,1);
     if(node){ node.classList.add('eaten'); setTimeout(()=>node.remove(), 660); }
-    refreshDress(ce);
     if(ce.pose==='lie' && cn){ ce.pose='sit'; cn.classList.remove('lie'); const z=cn.querySelector('.wZzz'); if(z) z.remove(); cn.classList.add('sit'); }
+    refreshDress(ce);
     setExprTemp(ce,'happy',3000);
     if(cn){ cn.classList.remove('munch'); void cn.offsetWidth; cn.classList.add('munch'); setTimeout(()=>cn.classList.remove('munch'), 1100); }
     bubble(cn, pr.say||'냠냠!', 2500, 'eat');
