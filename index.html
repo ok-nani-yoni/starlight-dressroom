@@ -5368,6 +5368,7 @@ const WORLD = (()=>{
           if(b && bd<6){ c.x=b.x; c.y=b.y; }
         }
       });
+      if(WSIT[sn]){ const used=new Set(); w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='sit') return; const key=c.x.toFixed(1)+','+c.y.toFixed(1); if(used.has(key)){ c.pose='stand'; c.x=clamp(c.x+11, WCHAR_X[0], WCHAR_X[1]); const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); } else used.add(key); }); }
     }
     if(!Array.isArray(w.owned)) w.owned=d.owned;
     WPROPS.forEach(p=>{ if(!p.price && !w.owned.includes(p.id)) w.owned.push(p.id); });
@@ -6315,25 +6316,41 @@ const WORLD = (()=>{
   function dropChar(d, e){
     const sc=W().scenes[scene]; const ce=d.item; const node=d.el; const r=d.rect;
     if(e.clientY > r.bottom + 4){ removeChar(ce.uid); toast(`${(wchOf(ce.id)||{}).name||'친구'}가 잠시 쉬러 갔어요`); return; }
-    let pose='stand', snapped=false, snappedBy=null;
+    let pose='stand', snapped=false, snappedBy=null, seatTaken=null;
+    /* 의자·스툴에 다른 친구가 먼저 앉아 있으면 그 자리는 못 앉아요 */
+    const takenAt=(x,y)=>sc.chars.some(c=>c.uid!==ce.uid && c.pose==='sit' && Math.abs(c.x-x)<1.5 && Math.abs(c.y-y)<1.5);
     if(scene==='room'){
       let bestF=null, bestS=99;
       for(const f of W().furn){
         const fd=WFURNM[f.id]; if(!fd || !fd.sit) continue;
         const seatY=furnSeatY(f);
         const dx=Math.abs(ce.x-f.x), dy=Math.abs(ce.y-seatY);
-        if(dx < fd.w*0.6 && dy < 14){ const sc=dx/(fd.w*0.6)+dy/14; if(sc<bestS){ bestS=sc; bestF={f, fd, seatY}; } }
+        if(dx < fd.w*0.6 && dy < 14){
+          const sx=f.x+(fd.sitDx||0);
+          if(takenAt(sx, seatY)){ if(!seatTaken) seatTaken={x:sx, y:seatY}; continue; }
+          const sc2=dx/(fd.w*0.6)+dy/14; if(sc2<bestS){ bestS=sc2; bestF={f, fd, seatY}; }
+        }
       }
-      if(bestF){ pose='sit'; snapped=true; ce.x=bestF.f.x+(bestF.fd.sitDx||0); ce.y=bestF.seatY; snappedBy='furn:'+bestF.f.uid; }
+      if(bestF){ pose='sit'; snapped=true; ce.x=bestF.f.x+(bestF.fd.sitDx||0); ce.y=bestF.seatY; snappedBy='furn:'+bestF.f.uid; seatTaken=null; }
     }
     if(!snapped && scene==='room' && ce.x>=56 && ce.x<=98 && ce.y>=58 && ce.y<=93){
       const bw=wchOf(ce.id).w||26;
       pose='lie'; snapped=true; ce.x=clamp(ce.x, 68, 84); ce.y=+(WBED.cy + 0.4*bw).toFixed(1);
     }
     if(!snapped && WSIT[scene]){
+      let best=null, bd=1e9;
       for(const s of WSIT[scene]){
-        if(Math.abs(ce.x-s.x)<8 && Math.abs(ce.y-s.y)<12){ pose='sit'; snapped=true; ce.x=s.x; ce.y=s.y; break; }
+        if(Math.abs(ce.x-s.x)<8 && Math.abs(ce.y-s.y)<12){
+          if(takenAt(s.x, s.y)){ if(!seatTaken) seatTaken=s; continue; }
+          const d=Math.hypot(ce.x-s.x, ce.y-s.y); if(d<bd){ bd=d; best=s; }
+        }
       }
+      if(best){ pose='sit'; snapped=true; ce.x=best.x; ce.y=best.y; seatTaken=null; }
+    }
+    if(!snapped && seatTaken){ /* 앉을 자리가 이미 찼으면 옆으로 비켜 서요 */
+      const side = ce.x>=seatTaken.x ? 1 : -1;
+      ce.x = clamp(seatTaken.x + side*11, WCHAR_X[0], WCHAR_X[1]);
+      if(ce.x===seatTaken.x || Math.abs(ce.x-seatTaken.x)<6) ce.x = clamp(seatTaken.x - side*11, WCHAR_X[0], WCHAR_X[1]);
     }
     if(pose==='stand'){ const st=standFix(scene, ce.x, ce.y); if(st.y!==ce.y || st.desk){ ce.y=+st.y.toFixed(1); snapped=true; } }
     ce.pose=pose;
@@ -6346,7 +6363,10 @@ const WORLD = (()=>{
     } else if(pose==='sit'){
       node.classList.add('sit'); ce.face='smile'; updateCharLook(ce,node);
       bubble(node, scene==='cafe'?'냠냠 시간이다! 🍰':scene==='shop'?'스툴에 앉았다! 🪑':'앉았다! 🪑', 1600); sfx.tap();
-    } else { ce.face='smile'; updateCharLook(ce,node); }
+    } else {
+      ce.face='smile'; updateCharLook(ce,node);
+      if(seatTaken){ const who=sc.chars.find(c=>c.uid!==ce.uid && c.pose==='sit' && Math.abs(c.x-seatTaken.x)<1.5 && Math.abs(c.y-seatTaken.y)<1.5); bubble(node, `${(who&&wchOf(who.id)||{}).name||'친구'} 자리야! 다른 데 앉을래`, 1700); sfx.no&&sfx.no(); }
+    }
     refreshDress(ce);
     node.style.left=ce.x+'%'; node.style.top=ce.y+'%';
     node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop');
