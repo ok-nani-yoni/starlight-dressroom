@@ -1161,6 +1161,17 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
   #pz .pzHud{grid-area:hud;max-width:none}
   #pz .pzFoot{grid-area:foot;max-width:none;flex-wrap:wrap}
   #pz .pzBoardWrap{grid-area:board;height:100%;max-width:none;align-self:stretch}
+  /* 별빛 월드: 맵은 그림 전체가 보이게 세로 비율로 가운데, 장소 안은 무대(왼쪽)와 친구·소품 칸(오른쪽) 나란히 */
+  .wWrap{max-width:none}
+  #wMapView{left:50%;right:auto;width:min(100%, calc(100dvh * 2 / 3));transform:translateX(-50%)}
+  #wStageView:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,34%);grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"top dock" "hint dock" "stage dock";padding-left:var(--safe-l)}
+  #wStageView .wStageTop{grid-area:top}
+  #wStageView .wHintBar{grid-area:hint}
+  #wStageView .wStageOuter{grid-area:stage;min-height:0}
+  #wStageView .wDock{grid-area:dock;height:100%;overflow-y:auto;border-radius:24px 0 0 24px;
+    padding:calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) 10px;box-shadow:-8px 0 24px rgba(40,20,90,.28)}
+  #wStageView .wTray{flex-wrap:wrap;overflow-x:visible}
   #moreSheet{left:calc(var(--rail) + var(--safe-l) + 8px);right:auto;bottom:calc(8px + var(--safe-b));width:min(420px, 70vw);margin:0}
 }
 
