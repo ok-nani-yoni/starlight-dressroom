@@ -5150,7 +5150,7 @@ const WORLD = (()=>{
       {k:'shopwin', label:'큰 창문',        x:38,   y:21.5, w:33, h:21, ico:'🪟', daily:true}
     ]
   };
-  const WSIT = { cafe:[{x:60.5,y:77.5},{x:88,y:76.5},{x:13,y:88.5},{x:40,y:89.5},{x:86.5,y:87}], shop:[{x:84.5,y:82.5},{x:32,y:88.5},{x:58,y:88.5},{x:20,y:90}] };
+  const WSIT = { cafe:[{x:60.5,y:77.5},{x:88,y:76.5},{x:13,y:88.5},{x:40,y:89.5},{x:86.5,y:87}], shop:[{x:87.5,y:73}] }; /* 옷가게 그림에는 오른쪽 계산대 앞 스툴 하나만 있어요 */
   /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
   const WBED = { cx:76.5, cy:70 };
   /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
@@ -5181,6 +5181,14 @@ const WORLD = (()=>{
       /* 옛 월드 저장에 남은 친구(소품으로 옮긴 토끼 도도 'coco' 등)는 에러 없이 조용히 걸러요 */
       w.scenes[sn].chars = w.scenes[sn].chars.filter(c=>c && (WCH[c.id] || WCHALIAS[c.id]));
       w.scenes[sn].chars.forEach(c=>{ if(!c.uid) c.uid=uid(); if(c.z===undefined) c.z=nextZ(); if(!c.face) c.face='smile'; if(!c.pose) c.pose='stand'; });
+      /* 예전 옷가게 앉는 자리(바닥·러그)에 앉아 있던 친구는 일으켜 세워요. 스툴 자리면 스툴 위로 옮겨요 */
+      if(sn==='shop') w.scenes[sn].chars.forEach(c=>{
+        if(c.pose!=='sit') return;
+        const st=WSIT.shop[0];
+        if(Math.abs(c.x-st.x)<8 && Math.abs(c.y-st.y)<12){ c.x=st.x; c.y=st.y; }
+        else if(Math.abs(c.x-84.5)<1 && Math.abs(c.y-82.5)<1){ c.x=st.x; c.y=st.y; }
+        else { c.pose='stand'; }
+      });
       w.scenes[sn].props.forEach(p=>{ if(!p.uid) p.uid=uid(); if(p.z===undefined) p.z=nextZ(); });
     }
     if(!Array.isArray(w.owned)) w.owned=d.owned;
@@ -5362,12 +5370,35 @@ const WORLD = (()=>{
   }
 
   /* ---------------- 배경·벽지·바닥·무드등 ---------------- */
+  /* 배경 바꾸기: 방 창문(낮↔밤) 전환 중에 다른 곳으로 가도, 늦게 끝난 전환이 새 장소 배경을 덮어쓰지 않게 해요.
+     그림을 못 불러오면 한 번 더 받아 와요(폰에서 잠깐 끊겼을 때) */
+  let bgTok=0;
+  function bgUrl(img){ return img.dataset.bg || img.getAttribute('src') || ''; }
+  function putBg(img, src){
+    img.dataset.bg=src; img.dataset.retry='';
+    img.src=src;
+  }
+  function bgRetry(img){
+    const want=img.dataset.bg; if(!want || img.dataset.retry) return;
+    img.dataset.retry='1';
+    setTimeout(()=>{ if(img.dataset.bg===want) img.src=want+(want.includes('?')?'&':'?')+'r='+Date.now(); }, 300);
+  }
   function setBg(src, fade){
     const a=$w('wBgA'), b=$w('wBgB');
-    if(a.getAttribute('src')===src) return;
-    if(!fade){ a.src=src; b.removeAttribute('src'); b.classList.remove('show'); return; }
-    b.src=src; b.classList.add('show');
-    setTimeout(()=>{ a.src=src; b.classList.remove('show'); setTimeout(()=>{ if(!b.classList.contains('show')) b.removeAttribute('src'); }, 540); }, 500);
+    if(!a._bgErr){ a._bgErr=1; a.addEventListener('error',()=>bgRetry(a)); b.addEventListener('error',()=>bgRetry(b)); }
+    const tok=++bgTok;
+    if(!fade || !bgUrl(a)){
+      if(bgUrl(a)!==src || !a.complete || !a.naturalWidth) putBg(a, src);
+      b.removeAttribute('src'); delete b.dataset.bg; b.classList.remove('show');
+      return;
+    }
+    if(bgUrl(a)===src){ b.classList.remove('show'); return; }
+    putBg(b, src); b.classList.add('show');
+    setTimeout(()=>{
+      if(tok!==bgTok) return;
+      putBg(a, src); b.classList.remove('show');
+      setTimeout(()=>{ if(tok===bgTok && !b.classList.contains('show')){ b.removeAttribute('src'); delete b.dataset.bg; } }, 540);
+    }, 500);
   }
   function applyRoomLook(fade){
     const w=W();
