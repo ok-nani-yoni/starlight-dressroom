@@ -3860,9 +3860,10 @@ function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick, opts){
 
 /* ==================================================================
    별빛 마작 (MJ) — 4칸 트레이 2매치 타일 퍼즐
-   - 위에 얹힌 타일이 없으면 좌우가 막혀 있어도 고를 수 있어요.
+   - 위에 얹힌 타일이 없고, 같은 층에서 양옆이 모두 막히지 않은 타일만 고를 수 있어요(한쪽 옆이라도 비면 고를 수 있어요).
    - 고른 타일은 위쪽 4칸 나무 트레이에 순서대로 담기고, 같은 그림 2개가 모이면 반짝하며 사라져요.
    - 위 타일에 덮인 아래층 타일은 파란 구름무늬 뒷면으로 숨겨지고, 덮개가 사라지면 앞면이 열려요.
+   - 같은 층 양옆이 끼인 타일은 앞면이 보이되 어둡게 가려지고, 한쪽 옆 타일을 치우면 열려요.
    - 11단계(고레벨)부터 빨간 커튼 + 황금 사슬 자물쇠: 황금 열쇠 타일 2개를 짝지으면 커튼이 걷혀요.
    ================================================================== */
 const MJ_LEVELS = 1000;
@@ -3931,8 +3932,10 @@ function mjCfg(L){ return mjSpec(L); }
 const MJ = (() => {
   /* 좌표 규칙:
      - 타일 1개의 크기는 2×2 유닛. 같은 층(z)에서 겹침(|dx|<2 && |dy|<2)은 금지!
-     - 위층 막힘: o.z > t.z 인 어떤 타일이라도 |ox-tx| < 2 && |oy-ty| < 2 이면 아직 못 고름(파란 뒷면).
-     - 선택 규칙(트레이 2매치): 위에 덮인 타일만 없으면 좌우가 막혀 있어도 모두 고를 수 있어요.
+     - 위층 막힘(top): o.z > t.z 인 어떤 타일이라도 |ox-tx| < 2 && |oy-ty| < 2 이면 아직 못 고름(파란 뒷면).
+     - 좌우 끼임(side): 같은 층(o.z === t.z)에서 세로가 겹치는(|dy| < 2) 타일 중 왼쪽 인접(o.x < t.x, t.x-o.x <= 2)과
+       오른쪽 인접(o.x > t.x, o.x-t.x <= 2)이 둘 다 있으면 못 고름(앞면은 보이되 어둡게). 한쪽이라도 비면 고를 수 있음.
+     - 선택 규칙(트레이 2매치): 위층 막힘도 좌우 끼임도 없어야 고를 수 있어요.
      - 커튼: curtain.lockIds 에 든 타일은 커튼이 열릴 때까지 고를 수 없어요. 황금 열쇠(king=-1) 2개를 짝지으면 열려요. */
   const TU = 2;
   const TRAY_MAX = 4;
@@ -4029,14 +4032,33 @@ const MJ = (() => {
   }
 
   /* ---------- 선택·막힘 규칙 ---------- */
-  function isOpenIn(t, list){
+  function isTopBlockedIn(t, list){
     for(const o of list){
       if(o.gone || o.id===t.id) continue;
-      if(o.z > t.z && Math.abs(o.x - t.x) < TU && Math.abs(o.y - t.y) < TU) return false;
+      if(o.z > t.z && Math.abs(o.x - t.x) < TU && Math.abs(o.y - t.y) < TU) return true;
     }
+    return false;
+  }
+  function isSideBlockedIn(t, list){
+    let left=false, right=false;
+    for(const o of list){
+      if(o.gone || o.id===t.id) continue;
+      if(o.z !== t.z || Math.abs(o.y - t.y) >= TU) continue;
+      const dx=o.x - t.x;
+      if(dx < 0 && -dx <= TU + 0.1) left=true;
+      else if(dx > 0 && dx <= TU + 0.1) right=true;
+      if(left && right) return true;
+    }
+    return false;
+  }
+  function isOpenIn(t, list){
+    if(isTopBlockedIn(t, list)) return false;
+    if(isSideBlockedIn(t, list)) return false;
     return true;
   }
   function isOpen(t){ if(t.gone) return false; return isOpenIn(t, tiles); }
+  function isTopBlocked(t){ if(t.gone) return false; return isTopBlockedIn(t, tiles); }
+  function isSideBlocked(t){ if(t.gone || isTopBlockedIn(t, tiles)) return false; return isSideBlockedIn(t, tiles); }
   function isCurtainLocked(t){ return !!(curtain && !curtain.open && curtain.lockIds.has(t.id)); }
   function canPick(t){
     if(t.gone || t.stone) return false;
@@ -4049,7 +4071,8 @@ const MJ = (() => {
     if(t.stone) return 'stone';
     if(isCurtainLocked(t)) return 'curtain';
     if(t.lock>0) return 'ribbon';
-    if(!isOpen(t)) return 'top';
+    if(isTopBlocked(t)) return 'top';
+    if(isSideBlocked(t)) return 'side';
     return null;
   }
   function trayHasKind(k){ return tray.some(e=>e.kind===k); }
@@ -4085,28 +4108,30 @@ const MJ = (() => {
      trayKinds : 트레이에 남아 있는 타일들의 그림 (섞기 때 사용)
      needKey   : 커튼이 닫혀 있어 황금 열쇠 짝(-1)을 이번 배정에 포함해야 하는지 */
   function dealBoard(boardTiles, numTypes, trayKinds, needKey){
-    const sim = boardTiles.map(t=>({id:t.id, x:t.x, y:t.y, z:t.z, gone:false, lock:t.lock||0, cl: !!(curtain && curtain.lockIds.has(t.id)), kind:null, step:0}));
+    // 돌 타일은 옮길 수 없는 장애물: 위층 덮임·좌우 끼임 판정에 그대로 포함해요
+    const stones = tiles.filter(t=>t.stone).map(t=>({id:'s'+t.id, x:t.x, y:t.y, z:t.z, gone:false, lock:0, cl:false, kind:null, step:0, stone:true}));
+    const sim = boardTiles.map(t=>({id:t.id, x:t.x, y:t.y, z:t.z, gone:false, lock:t.lock||0, cl: !!(curtain && curtain.lockIds.has(t.id)), kind:null, step:0, stone:false})).concat(stones);
     let open = !needKey, matches = 0, stepIdx = 0;
     for(const k of trayKinds){
-      const free = sim.filter(t=>!t.gone && isOpenIn(t,sim) && t.lock<=matches && (open || !t.cl));
+      const free = sim.filter(t=>!t.gone && !t.stone && isOpenIn(t,sim) && t.lock<=matches && (open || !t.cl));
       if(!free.length) return false;
       const a = free[Math.floor(Math.random()*free.length)];
       a.kind=k; a.step=stepIdx++; a.gone=true; matches++;
       if(k<0) open=true;
     }
     if(!open){
-      const free = sim.filter(t=>!t.gone && isOpenIn(t,sim) && t.lock<=matches && !t.cl);
+      const free = sim.filter(t=>!t.gone && !t.stone && isOpenIn(t,sim) && t.lock<=matches && !t.cl);
       if(free.length<2) return false;
       const i1=Math.floor(Math.random()*free.length); let i2=Math.floor(Math.random()*(free.length-1)); if(i2>=i1) i2++;
       free[i1].kind=KEY; free[i2].kind=KEY; free[i1].step=free[i2].step=stepIdx++; free[i1].gone=true; free[i2].gone=true; matches++; open=true;
     }
-    const rest = sim.filter(t=>!t.gone);
+    const rest = sim.filter(t=>!t.gone && !t.stone);
     if(rest.length%2) return false;
     const pairs = rest.length/2;
     const pool=[]; for(let i=0;i<pairs;i++) pool.push(i % Math.max(2, numTypes|0));
     shuffleArr(pool);
     for(let s=0;s<pairs;s++){
-      const free = sim.filter(t=>!t.gone && isOpenIn(t,sim) && t.lock<=matches);
+      const free = sim.filter(t=>!t.gone && !t.stone && isOpenIn(t,sim) && t.lock<=matches);
       if(free.length<2) return false;
       const i1=Math.floor(Math.random()*free.length); let i2=Math.floor(Math.random()*(free.length-1)); if(i2>=i1) i2++;
       free[i1].kind=pool[s]; free[i2].kind=pool[s]; free[i1].step=free[i2].step=stepIdx++; free[i1].gone=true; free[i2].gone=true; matches++;
@@ -4276,7 +4301,7 @@ const MJ = (() => {
     if(why){
       shakeMap.set(hit.id,1.0);
       resetCombo(); sfx.mjNo();
-      toast(why==='top' ? '위에 얹힌 타일이 있어요' : why==='curtain' ? '빨간 커튼에 가려져 있어요! 황금 열쇠 2개를 먼저 짝지어요' : why==='ribbon' ? `리본이 묶여 있어요. 짝을 ${hit.lock}번 더 맞추면 풀려요` : why==='stone' ? '돌 타일은 고를 수 없어요' : '지금은 고를 수 없어요');
+      toast(why==='top' ? '위에 얹힌 타일이 있어요' : why==='side' ? '양옆이 막혀 있어요! 옆 타일을 하나 먼저 치워요' : why==='curtain' ? '빨간 커튼에 가려져 있어요! 황금 열쇠 2개를 먼저 짝지어요' : why==='ribbon' ? `리본이 묶여 있어요. 짝을 ${hit.lock}번 더 맞추면 풀려요` : why==='stone' ? '돌 타일은 고를 수 없어요' : '지금은 고를 수 없어요');
       return;
     }
     if(tray.length>=TRAY_MAX && !trayHasKind(hit.kind)){
@@ -4498,7 +4523,7 @@ const MJ = (() => {
       if(!P2.seen.includes(key)){ P2.seen.push(key); saveProg(); showPanel(`<h2>${C.isNew?'새 방해 요소':'더 어려워졌어요'}: ${C.name}</h2><p>${C.d}</p>`,[{label:'시작해요',cls:'main'}]); return; }
     }
     const tips=[];
-    if(L===1) tips.push({k:'tray', t:'4칸 트레이에 담아 2개 맞추기', d:'위에 얹힌 타일이 없는 타일을 누르면 위쪽 4칸 트레이로 쏙 담겨요.<br>트레이에 같은 그림 타일이 2개 모이면 반짝하며 사라져요!<br>파란 뒷면 타일은 위 타일을 치우면 앞면이 열려요.'});
+    if(L===1) tips.push({k:'tray', t:'4칸 트레이에 담아 2개 맞추기', d:'위에 얹힌 타일이 없는 타일을 누르면 위쪽 4칸 트레이로 쏙 담겨요.<br>트레이에 같은 그림 타일이 2개 모이면 반짝하며 사라져요!<br>파란 뒷면 타일은 위 타일을 치우면 앞면이 열려요.<br>양옆이 모두 막혀 어둡게 보이는 타일은 옆 타일을 하나 치우면 열려요.'});
     if(L===11) tips.push({k:'curtain', t:'빨간 커튼과 황금 열쇠', d:'빨간 커튼에 가려진 타일은 고를 수 없어요.<br>보드에 있는 황금 열쇠 타일 2개를 짝지으면 자물쇠가 열리고 커튼이 걷혀요!'});
     for(const tip of tips){
       if(!P2.seen.includes(tip.k)){ P2.seen.push(tip.k); saveProg(); showPanel(`<h2>${tip.t}</h2><p>${tip.d}</p>`,[{label:'시작해요',cls:'main'}]); return; }
@@ -4640,7 +4665,8 @@ const MJ = (() => {
     const psc=pressed?0.955:1, w=rc.w*psc, h=rc.h*psc;
     const x=rc.x+sx+(rc.w-w)/2, y=rc.y+(rc.h-h)/2+(pressed?Math.max(1.5,depthY*0.34):0), rad=Math.max(6, w*0.18);
     const th=tileTheme();
-    const covered=!isOpen(t) || isCurtainLocked(t);
+    const covered=isTopBlocked(t) || isCurtainLocked(t);
+    const sideCov=!covered && isSideBlocked(t);
     const rev=t.reveal||0;
     ctx.save();
     ctx.fillStyle=covered ? 'rgba(8,20,66,.5)' : 'rgba(55,38,86,.26)';
@@ -4670,6 +4696,11 @@ const MJ = (() => {
         drawMjTileSymbol(ctx, th, t.kind, Math.min(w,h)*0.94, w-4, h-4);
       }
       ctx.restore();
+      if(sideCov){
+        // 같은 층 양옆이 모두 막힌 타일: 앞면은 보이되 어둡게 가려 고를 수 없음을 알려요
+        ctx.fillStyle='rgba(26,18,60,.34)';
+        ctx.beginPath(); ctx.roundRect(x,y,w,h,rad); ctx.fill();
+      }
       if(rev>0){ ctx.strokeStyle=`rgba(255,255,255,${(rev*0.8).toFixed(2)})`; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect(x-1,y-1,w+2,h+2,rad+1); ctx.stroke(); }
       if(t.lock>0){ drawRibbon(x,y,w,h); drawLockBadge(x,y,w,h,t.lock); }
     }
@@ -4869,7 +4900,7 @@ const MJ = (() => {
     renderWallet();
   }
   return {open, close, startLevel, showMap, prog, openThemePicker, setTileTheme, setBoardTheme,
-    _test:{ canPick, isOpen, isCurtainLocked, blockReason, cfg:mjSpec, spec:mjSpec, rect:tileRect, hitBox, hitTest, get pressId(){return pressId;}, get ended(){return ended;}, doShuffle, undo, tapTile, get tiles(){return tiles;}, get tray(){return tray;}, get level(){return level;}, get score(){return score;}, get iq(){return iq;}, get combo(){return combo;}, get maxCombo(){return maxCombo;}, get sfxLog(){return AUDIO._mjLog;}, get curtain(){return curtain;}, get hintIds(){return hintIds;}, tileTheme, boardTheme, updateHud, findHint, countMatches, genLayout, dealBoard, curtainRectPx, TRAY_MAX, KEY }};
+    _test:{ canPick, isOpen, isTopBlocked, isSideBlocked, isCurtainLocked, blockReason, cfg:mjSpec, spec:mjSpec, rect:tileRect, hitBox, hitTest, get pressId(){return pressId;}, get ended(){return ended;}, doShuffle, undo, tapTile, get tiles(){return tiles;}, get tray(){return tray;}, get level(){return level;}, get score(){return score;}, get iq(){return iq;}, get combo(){return combo;}, get maxCombo(){return maxCombo;}, get sfxLog(){return AUDIO._mjLog;}, get curtain(){return curtain;}, get hintIds(){return hintIds;}, tileTheme, boardTheme, updateHud, findHint, countMatches, genLayout, dealBoard, curtainRectPx, TRAY_MAX, KEY }};
 })();
 
 /* ==================================================================
