@@ -1141,6 +1141,26 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
   #homeChars .hChar{width:19vh !important}
   .homeTip{bottom:calc(8px + var(--safe-b))}
   #charsView{padding-bottom:calc(10px + var(--safe-b))}
+  .fsGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fsImg{aspect-ratio:auto;height:46vh}
+  .hubList{flex-direction:row;align-items:stretch}
+  .hubList .hubGame{flex:1 1 0;min-width:0}
+  /* 미니게임: 왼쪽에 메뉴·점수·트레이, 가운데에 판, 오른쪽에 버튼 */
+  #mj{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr) 92px;grid-template-rows:auto auto auto minmax(0,1fr);
+    grid-template-areas:"top board foot" "hud board foot" "tray board foot" ". board foot";column-gap:10px;align-items:start;
+    padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 10px) calc(var(--safe-b) + 6px) calc(var(--safe-l) + 10px)}
+  #mj .mjTop{grid-area:top;max-width:none}
+  #mj .mjHud{grid-area:hud;max-width:none;margin:4px 0 6px}
+  #mj .mjTray{grid-area:tray;margin:0}
+  #mj .mjBoardWrap{grid-area:board;height:100%;max-width:none;align-self:stretch}
+  #mj .mjFoot{grid-area:foot;flex-direction:column;justify-content:center;gap:14px;height:100%;margin:0;max-width:none}
+  #pz{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);
+    grid-template-areas:"top board" "hud board" "foot board" ". board";column-gap:12px;align-items:start;
+    padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 10px) calc(var(--safe-b) + 6px) calc(var(--safe-l) + 10px)}
+  #pz .pzTop{grid-area:top;max-width:none}
+  #pz .pzHud{grid-area:hud;max-width:none}
+  #pz .pzFoot{grid-area:foot;max-width:none;flex-wrap:wrap}
+  #pz .pzBoardWrap{grid-area:board;height:100%;max-width:none;align-self:stretch}
   #moreSheet{left:calc(var(--rail) + var(--safe-l) + 8px);right:auto;bottom:calc(8px + var(--safe-b));width:min(420px, 70vw);margin:0}
 }
 
