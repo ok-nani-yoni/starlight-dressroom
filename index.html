@@ -1035,9 +1035,11 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .homeCoin .ico{width:18px;height:18px}
 #homeChars{position:absolute;left:0;right:0;top:0;bottom:calc(76px + var(--safe-b));z-index:6;pointer-events:none}
-#homeChars .hChar{pointer-events:auto;cursor:grab;touch-action:none;will-change:left}
+#homeChars .hChar{pointer-events:auto;cursor:grab;touch-action:none;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#homeChars .hChar .wCharIn{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#homeChars{isolation:isolate}
 #homeChars .hChar.held{cursor:grabbing;z-index:2000!important}
-#homeChars .hChar.held .wCharIn{animation:none;transform:translateY(-6%) scale(1.06) rotate(-3deg);filter:drop-shadow(0 16px 10px rgba(70,50,100,.28));transition:transform .12s ease}
+#homeChars .hChar.held .wCharIn{animation:none;transform:translateY(-6%) scale(1.06) rotate(-3deg);transition:transform .12s ease}
 #homeChars .hChar.drop{transition:top .22s cubic-bezier(.3,1.4,.5,1),left .22s ease}
 #homeChars .hChar .wCharIn{filter:drop-shadow(0 3px 3px rgba(70,50,100,.26))}
 #homeChars .hChar .wDress{transform:scale(1.08);transition:transform .16s ease}
@@ -6613,7 +6615,7 @@ const HOME = (()=>{
     if(!on || st.drag) return;
     if(e.button!==undefined && e.button>0) return;
     const r = host.getBoundingClientRect(); if(!r.width || !r.height) return;
-    st.drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:st.x - (e.clientX-r.left)/r.width*100, oy:st.y - (e.clientY-r.top)/r.height*100, moved:false };
+    st.drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:st.x - (e.clientX-r.left)/r.width*100, oy:st.y - (e.clientY-r.top)/r.height*100, moved:false, x0:st.x, y0:st.y, w:r.width, h:r.height, raf:0 };
     try{ st.node.setPointerCapture(e.pointerId); }catch(_){}
     e.preventDefault();
   }
@@ -6629,15 +6631,22 @@ const HOME = (()=>{
     const r = host.getBoundingClientRect();
     st.x = clampN((e.clientX-r.left)/r.width*100 + d.ox, 4, 96);
     st.y = clampN((e.clientY-r.top)/r.height*100 + d.oy, 22, 99);
-    st.node.style.left = st.x.toFixed(2)+'%'; st.node.style.top = st.y.toFixed(2)+'%';
+    /* 끄는 동안에는 자리(left/top)를 바꾸지 않고 transform으로만 옮겨서, 화면에 지난 자리 자국이 남지 않게 해요 */
+    if(!d.raf) d.raf = requestAnimationFrame(()=>{ d.raf=0;
+      const px=(st.x-d.x0)/100*d.w, py=(st.y-d.y0)/100*d.h;
+      st.node.style.transform=`translate3d(calc(-50% + ${px.toFixed(1)}px), calc(-100% + ${py.toFixed(1)}px), 0)`;
+    });
     e.preventDefault();
   }
   function release(st, e, cancel){
     const d = st.drag; if(!d || d.id!==e.pointerId) return;
     st.drag = null;
     try{ st.node.releasePointerCapture(e.pointerId); }catch(_){}
+    if(d.raf){ cancelAnimationFrame(d.raf); d.raf=0; }
     if(!d.moved){ if(!cancel) poke(st); return; }
-    st.node.classList.remove('held'); st.node.classList.add('drop');
+    /* 놓은 자리를 left/top에 한 번만 적고 transform은 원래대로 */
+    st.node.style.left = st.x.toFixed(2)+'%'; st.node.style.top = st.y.toFixed(2)+'%'; st.node.style.transform='';
+    st.node.classList.remove('held'); void st.node.offsetWidth; st.node.classList.add('drop');
     st.ty = clampY(st.y);
     place(st);
     clearTimeout(st._dropT); st._dropT = setTimeout(()=>st.node.classList.remove('drop'), 260);
@@ -6682,7 +6691,7 @@ const HOME = (()=>{
   }
   function stop(){
     on = false; if(raf) cancelAnimationFrame(raf); raf = 0;
-    for(const st of list){ st.node.classList.remove('walking','hop','held','drop'); st.drag=null; }
+    for(const st of list){ st.node.classList.remove('walking','hop','held','drop'); st.node.style.transform=''; if(st.drag&&st.drag.raf) cancelAnimationFrame(st.drag.raf); st.drag=null; }
   }
   function refresh(){
     if(!ready) return;
