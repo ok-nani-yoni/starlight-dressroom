@@ -901,6 +901,12 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .wFurn.flat{pointer-events:auto}
 .wFurn.dragging img{transform:scale(1.05)}
 .wFurn.wig .img,.wFurn.wig img{animation:hotShake .35s}
+/* 끌어서 옮길 때 그림자(drop-shadow) 자국이 잠깐 남지 않도록, 움직이는 것들은 각자 레이어에서 그려요 */
+.wChar,.wProp,.wFurn{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.wProp img,.wFurn img{-webkit-transform:translateZ(0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.wProp.dragging img{transform:translateZ(0) scale(1.1) rotate(-3deg)}
+.wFurn.dragging img{transform:translateZ(0) scale(1.05)}
+.wPropLayer,.wFurnLayer{isolation:isolate}
 
 /* FX */
 .wFx{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden}
@@ -5314,7 +5320,7 @@ const WORLD = (()=>{
     const fy=floorYAt(sc, x);
     return {x, y: Math.max(y, fy), desk:false};
   }
-  const WSIT = { cafe:[{x:60.5,y:77.5},{x:88,y:76.5},{x:13,y:88.5},{x:40,y:89.5},{x:86.5,y:87}], shop:[{x:87.5,y:76}] }; /* 옷가게 그림에는 오른쪽 계산대 앞 스툴 하나만 있어요 */
+  const WSIT = { cafe:[{x:62,y:79.5},{x:89.5,y:78.5},{x:12,y:90.5},{x:40,y:91.5},{x:86.5,y:89}], shop:[{x:87.5,y:76}] }; /* 옷가게 그림에는 오른쪽 계산대 앞 스툴 하나만 있어요 */
   /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
   const WBED = { cx:76.5, cy:70 };
   /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
@@ -5355,7 +5361,13 @@ const WORLD = (()=>{
       });
       w.scenes[sn].props.forEach(p=>{ if(!p.uid) p.uid=uid(); if(p.z===undefined) p.z=nextZ(); });
       /* 예전에 벽·선반 같은 곳에 서 있던 친구는 바닥(또는 책상 위)으로 내려와요 */
-      w.scenes[sn].chars.forEach(c=>{ if(c.pose==='stand' || !c.pose){ const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); } });
+      w.scenes[sn].chars.forEach(c=>{
+        if(c.pose==='stand' || !c.pose){ const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); }
+        else if(c.pose==='sit' && WSIT[sn]){ /* 예전 앉는 자리에 저장된 친구도 지금 의자 자리로 옮겨요 */
+          let b=null, bd=1e9; for(const p of WSIT[sn]){ const d=Math.hypot(c.x-p.x, c.y-p.y); if(d<bd){ bd=d; b=p; } }
+          if(b && bd<6){ c.x=b.x; c.y=b.y; }
+        }
+      });
     }
     if(!Array.isArray(w.owned)) w.owned=d.owned;
     WPROPS.forEach(p=>{ if(!p.price && !w.owned.includes(p.id)) w.owned.push(p.id); });
@@ -6245,7 +6257,8 @@ const WORLD = (()=>{
     let ny=((e.clientY-r.top)/r.height*100)-drag.dy;
     nx=clamp(nx, drag.type==='char'?WCHAR_X[0]:6, drag.type==='char'?WCHAR_X[1]:94); ny=clamp(ny, drag.type==='char'?WCHAR_Y_MIN:(drag.type==='furn'?36:24), 99);
     drag.item.x=+nx.toFixed(2); drag.item.y=+ny.toFixed(2);
-    drag.el.style.left=drag.item.x+'%'; drag.el.style.top=drag.item.y+'%';
+    /* 한 화면 그릴 때 한 번만 옮겨요 (손가락 이벤트가 많아도 화면에 자국이 안 남게) */
+    if(!drag.raf){ const d=drag; d.raf=requestAnimationFrame(()=>{ d.raf=0; d.el.style.left=d.item.x+'%'; d.el.style.top=d.item.y+'%'; }); }
   }
   function stageUp(e){
     if(!drag) return; if(drag.pid!==undefined && e.pointerId!==undefined && e.pointerId!==drag.pid) return;
@@ -6253,6 +6266,8 @@ const WORLD = (()=>{
     window.removeEventListener('pointerup', stageUp);
     window.removeEventListener('pointercancel', stageUp);
     const d=drag; drag=null;
+    if(d.raf){ cancelAnimationFrame(d.raf); d.raf=0; }
+    d.el.style.left=d.item.x+'%'; d.el.style.top=d.item.y+'%';
     d.el.classList.remove('dragging');
     if(!d.moved){ tapItem(d); return; }
     if(d.type==='char') dropChar(d, e);
