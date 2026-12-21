@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <title>별빛 드레스룸</title>
-<meta name="claude:search" content="두 친구 아일라와 스텔라에게 옷을 입히는 인형 꾸미기 게임이에요. 배경, 헤어, 표정, 의상, 신발, 머리장식, 소품, 날개, 반짝이를 골라 층층이 입히고 사진으로 저장해요. 테마 미션으로 별점과 코인을 모아 보물상자에서 희귀·전설 아이템을 열어요. 파스텔 동화풍 종이인형, 드레스업 게임.">
+<meta name="claude:search" content="아일라, 스텔라, 밴, 레오 네 친구에게 옷을 입히는 인형 꾸미기 게임이에요. 배경, 헤어, 표정, 의상을 골라 층층이 입히고 사진으로 저장해요. 테마 미션으로 별점과 코인을 모아 보물상자에서 희귀 아이템을 열어요. 2D 카툰풍 종이인형, 드레스업 게임.">
 <style>
 html{color-scheme:light}
 :root{
@@ -1066,12 +1066,8 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
         <img class="layer" id="hair_backL" alt="">
         <img class="layer" id="bodyL" alt="">
         <img class="layer" id="faceL" alt="">
-        <img class="layer" id="shoesL" alt="">
         <img class="layer" id="outfitL" alt="">
         <img class="layer" id="hair_frontL" alt="">
-        <img class="layer" id="headL" alt="">
-        <img class="layer" id="handL" alt="">
-        <img class="layer" id="gripL" alt="">
       </div>
       <div id="sparks"></div>
     </div>
@@ -1140,7 +1136,7 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
    ===================================================================== */
 const ASSET_AUTO = false;
 const CW = 1024, CH = 1536;
-const LAYERS = ['bg','hair_back','body','face','shoes','outfit','hair_front','head','hand','grip'];
+const LAYERS = ['bg','hair_back','body','face','outfit','hair_front'];
 // 안는 소품(pose:'hug')을 들면 body·outfit 은 srcHug(원래 오른손을 지운 그림)로 바뀌어요.
 
 /* ---------------- 임시 그림(SVG) 도우미 ---------------- */
@@ -1376,78 +1372,36 @@ const BG_DEFS = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offs
    src 가 '' 이면 임시 그림을 써요.
    ===================================================================== */
 const PARTS = [
-  // 바디 (별빛 월드 2D 토카 카툰 친구 5명 — 같은 2등신 정면 SD 규격·캔버스 좌표)
-  {id:'body_ayla',   category:'body', name:'아일라 바디', rarity:'일반', src:'assets/body/body_ayla.png',   srcHug:'assets/body/body_ayla_hug.png',   srcHold:'assets/body/body_ayla_hold.png',   thumb:'assets/thumbs/body_ayla.png',   unlocked:true, tags:[]},
-  {id:'body_stella', category:'body', name:'스텔라 바디', rarity:'일반', src:'assets/body/body_stella.png', srcHug:'assets/body/body_stella_hug.png', srcHold:'assets/body/body_stella_hold.png', thumb:'assets/thumbs/body_stella.png', unlocked:true, tags:[]},
-  {id:'body_momo',   category:'body', name:'모모 바디',   rarity:'일반', src:'assets/body/body_momo.png',   srcHug:'assets/body/body_momo_hug.png',   srcHold:'assets/body/body_momo_hold.png',   thumb:'assets/thumbs/body_momo.png',   unlocked:true, tags:[]},
-  {id:'body_lumi',   category:'body', name:'루미 바디',   rarity:'일반', src:'assets/body/body_lumi.png',   srcHug:'assets/body/body_lumi_hug.png',   srcHold:'assets/body/body_lumi_hold.png',   thumb:'assets/thumbs/body_lumi.png',   unlocked:true, tags:[]},
-  {id:'body_leo',    category:'body', name:'레오 바디',   rarity:'일반', src:'assets/body/body_leo.png',    srcHug:'assets/body/body_leo_hug.png',    srcHold:'assets/body/body_leo_hold.png',    thumb:'assets/thumbs/body_leo.png',    unlocked:true, tags:[]},
-  // 배경 → assets/bg/<id>.jpg
+  // 바디 (v3 기본 체형 4명 — 아일라·스텔라·밴·레오, 흰 나시+속바지 베이스)
+  {id:'body_ayla',   category:'body', name:'아일라 바디', rarity:'일반', src:'assets/body/body_ayla.png',   thumb:'assets/thumbs/body_ayla.png',   unlocked:true, tags:[]},
+  {id:'body_stella', category:'body', name:'스텔라 바디', rarity:'일반', src:'assets/body/body_stella.png', thumb:'assets/thumbs/body_stella.png', unlocked:true, tags:[]},
+  {id:'body_ben',    category:'body', name:'밴 바디',     rarity:'일반', src:'assets/body/body_ben.png',    thumb:'assets/thumbs/body_ben.png',    unlocked:true, tags:[]},
+  {id:'body_leo',    category:'body', name:'레오 바디',   rarity:'일반', src:'assets/body/body_leo.png',    thumb:'assets/thumbs/body_leo.png',    unlocked:true, tags:[]},
+  // 배경 → assets/bg/<id>.jpg (기존 예쁜 배경 6종 유지)
   {id:'bg_garden', category:'bg', name:'꽃 정원',     rarity:'일반', src:'assets/bg/bg_garden.jpg', thumb:'assets/thumbs/bg_garden.jpg', unlocked:true,  tags:['야외','꽃','요정']},
   {id:'bg_room',   category:'bg', name:'공주 방',     rarity:'일반', src:'assets/bg/bg_room.jpg',   thumb:'assets/thumbs/bg_room.jpg',   unlocked:true,  tags:['공주','귀여움']},
   {id:'bg_stage',  category:'bg', name:'별빛 무대',   rarity:'일반', src:'assets/bg/bg_stage.jpg',  thumb:'assets/thumbs/bg_stage.jpg',  unlocked:true,  tags:['밤','반짝','무도회']},
   {id:'bg_field',  category:'bg', name:'딸기 들판',   rarity:'일반', src:'assets/bg/bg_field.jpg',  thumb:'assets/thumbs/bg_field.jpg',  unlocked:true,  tags:['딸기','야외','피크닉']},
   {id:'bg_school', category:'bg', name:'마법 교실',   rarity:'일반', src:'assets/bg/bg_school.jpg', thumb:'assets/thumbs/bg_school.jpg', unlocked:true,  tags:['마법','학교']},
   {id:'bg_castle', category:'bg', name:'마법의 성',   rarity:'희귀', src:'assets/bg/bg_castle.jpg', thumb:'assets/thumbs/bg_castle.jpg', unlocked:false, tags:['공주','마법','밤','무도회']},
-  // 헤어 → assets/hair_front/<id>.png + assets/hair_back/<id>.png
-  {id:'hair_long',  category:'hair', name:'긴 생머리',     rarity:'일반', src:'assets/hair_front/hair_long.png',  srcBack:'assets/hair_back/hair_long.png',  thumb:'assets/thumbs/hair_long.png',  unlocked:true,  tags:['단정']},
-  {id:'hair_twin',  category:'hair', name:'양갈래',        rarity:'일반', src:'assets/hair_front/hair_twin.png',  srcBack:'assets/hair_back/hair_twin.png',  thumb:'assets/thumbs/hair_twin.png',  unlocked:true,  tags:['귀여움','피크닉']},
-  {id:'hair_bob',   category:'hair', name:'단발 보브',     rarity:'일반', src:'assets/hair_front/hair_bob.png',   srcBack:'assets/hair_back/hair_bob.png',   thumb:'assets/thumbs/hair_bob.png',   unlocked:true,  tags:['학교','단정']},
-  {id:'hair_wave',  category:'hair', name:'라벤더 웨이브', rarity:'희귀', src:'assets/hair_front/hair_wave.png',  srcBack:'assets/hair_back/hair_wave.png',  thumb:'assets/thumbs/hair_wave.png',  unlocked:false, tags:['요정','공주']},
-  {id:'hair_galaxy',category:'hair', name:'은하수 머리',   rarity:'전설', src:'assets/hair_front/hair_galaxy.png',srcBack:'assets/hair_back/hair_galaxy.png',thumb:'assets/thumbs/hair_galaxy.png',unlocked:false, tags:['밤','반짝','마법']},
-  {id:'hair_short', category:'hair', name:'보이 숏컷',     rarity:'일반', src:'assets/hair_front/hair_short.png', srcBack:'assets/hair_back/hair_short.png', thumb:'assets/thumbs/hair_short.png', unlocked:false, tags:['귀여움','단정']},
-  {id:'hair_sporty',category:'hair', name:'스포티 컷',     rarity:'일반', src:'assets/hair_front/hair_sporty.png',srcBack:'assets/hair_back/hair_sporty.png',thumb:'assets/thumbs/hair_sporty.png',unlocked:false, tags:['귀여움','야외']},
-  // 표정 → assets/face/<id>.png
-  {id:'face_smile', category:'face', name:'방긋',   rarity:'일반', src:'assets/face/face_smile.png', thumb:'assets/thumbs/face_smile.png', unlocked:true, tags:['귀여움']},
-  {id:'face_wink',  category:'face', name:'윙크',   rarity:'일반', src:'assets/face/face_wink.png',  thumb:'assets/thumbs/face_wink.png',  unlocked:true, tags:['반짝']},
-  {id:'face_wow',   category:'face', name:'두근두근', rarity:'일반', src:'assets/face/face_wow.png',   thumb:'assets/thumbs/face_wow.png',   unlocked:true, tags:['마법']},
-  {id:'face_sleepy',category:'face', name:'졸려요', rarity:'일반', src:'assets/face/face_sleepy.png',thumb:'assets/thumbs/face_sleepy.png',unlocked:true, tags:['밤']},
-  {id:'face_laugh', category:'face', name:'활짝',   rarity:'일반', src:'assets/face/face_laugh.png', thumb:'assets/thumbs/face_laugh.png', unlocked:false, tags:['귀여움','반짝']},
-  {id:'face_tongue',category:'face', name:'메롱',   rarity:'일반', src:'assets/face/face_tongue.png',thumb:'assets/thumbs/face_tongue.png',unlocked:false, tags:['장난','귀여움']},
-  {id:'face_star',  category:'face', name:'반짝반짝', rarity:'일반', src:'assets/face/face_star.png', thumb:'assets/thumbs/face_star.png', unlocked:false, tags:['반짝','마법']},
-  {id:'face_blush', category:'face', name:'부끄부끄', rarity:'일반', src:'assets/face/face_blush.png',thumb:'assets/thumbs/face_blush.png',unlocked:false, tags:['귀여움','꽃']},
-  {id:'face_pout',  category:'face', name:'뾰로통', rarity:'일반', src:'assets/face/face_pout.png', thumb:'assets/thumbs/face_pout.png', unlocked:false, tags:['장난']},
-  {id:'face_shock', category:'face', name:'깜짝',   rarity:'일반', src:'assets/face/face_shock.png',thumb:'assets/thumbs/face_shock.png',unlocked:false, tags:['마법','반짝']},
-  // 의상 → assets/outfit/<id>.png
-  {id:'outfit_pastel',    category:'outfit', name:'파스텔 원피스', rarity:'일반', src:'assets/outfit/outfit_pastel.png',    thumb:'assets/thumbs/outfit_pastel.png',    unlocked:true,  tags:['귀여움','피크닉']},
-  {id:'outfit_strawberry',category:'outfit', name:'딸기 원피스',   rarity:'일반', src:'assets/outfit/outfit_strawberry.png',thumb:'assets/thumbs/outfit_strawberry.png',unlocked:true,  tags:['딸기','피크닉']},
-  {id:'outfit_uniform',   category:'outfit', name:'교복 세트',     rarity:'일반', src:'assets/outfit/outfit_uniform.png',   thumb:'assets/thumbs/outfit_uniform.png',   unlocked:true,  tags:['학교','단정']},
-  {id:'outfit_fairy',     category:'outfit', name:'꽃잎 요정 드레스', rarity:'일반', src:'assets/outfit/outfit_fairy.png', thumb:'assets/thumbs/outfit_fairy.png',     unlocked:true,  tags:['요정','꽃','드레스']},
-  {id:'outfit_star',      category:'outfit', name:'별빛 드레스',   rarity:'희귀', src:'assets/outfit/outfit_star.png',      thumb:'assets/thumbs/outfit_star.png',      unlocked:false, tags:['밤','반짝','드레스','무도회']},
-  {id:'outfit_robe',      category:'outfit', name:'마법사 로브',   rarity:'희귀', src:'assets/outfit/outfit_robe.png',      thumb:'assets/thumbs/outfit_robe.png',      unlocked:false, tags:['마법','학교']},
-  {id:'outfit_ballgown',  category:'outfit', name:'공주 볼가운',   rarity:'전설', src:'assets/outfit/outfit_ballgown.png',  thumb:'assets/thumbs/outfit_ballgown.png',  unlocked:false, tags:['드레스','무도회','공주','반짝']},
-  {id:'outfit_overalls',  category:'outfit', name:'멜빵바지',     rarity:'일반', src:'assets/outfit/outfit_overalls.png',  thumb:'assets/thumbs/outfit_overalls.png',  unlocked:false, tags:['야외','귀여움','캐주얼']},
-  {id:'outfit_hoodie',    category:'outfit', name:'후드티 셋업',   rarity:'일반', src:'assets/outfit/outfit_hoodie.png',    thumb:'assets/thumbs/outfit_hoodie.png',    unlocked:false, tags:['야외','귀여움','캐주얼']},
-  // 신발 → assets/shoes/<id>.png
-  {id:'shoes_mary',   category:'shoes', name:'메리제인', rarity:'일반', src:'assets/shoes/shoes_mary.png',   thumb:'assets/thumbs/shoes_mary.png',   unlocked:true,  tags:['단정','학교']},
-  {id:'shoes_sneaker',category:'shoes', name:'운동화',   rarity:'일반', src:'assets/shoes/shoes_sneaker.png',thumb:'assets/thumbs/shoes_sneaker.png',unlocked:true,  tags:['야외','피크닉']},
-  {id:'shoes_boots',  category:'shoes', name:'노란 장화', rarity:'일반', src:'assets/shoes/shoes_boots.png',  thumb:'assets/thumbs/shoes_boots.png',  unlocked:true,  tags:['야외','귀여움']},
-  {id:'shoes_glass',  category:'shoes', name:'유리 구두', rarity:'희귀', src:'assets/shoes/shoes_glass.png',  thumb:'assets/thumbs/shoes_glass.png',  unlocked:false, tags:['무도회','반짝','공주']},
-  {id:'shoes_runner', category:'shoes', name:'블루 러너', rarity:'일반', src:'assets/shoes/shoes_runner.png', thumb:'assets/thumbs/shoes_runner.png', unlocked:false, tags:['야외','귀여움']},
-  // 머리장식 → assets/head/<id>.png
-  {id:'head_ribbon', category:'head', name:'리본',      rarity:'일반', src:'assets/head/head_ribbon.png', thumb:'assets/thumbs/head_ribbon.png', unlocked:true,  tags:['귀여움']},
-  {id:'head_tiara',  category:'head', name:'티아라',    rarity:'일반', src:'assets/head/head_tiara.png',  thumb:'assets/thumbs/head_tiara.png',  unlocked:true,  tags:['무도회','반짝','공주']},
-  {id:'head_witch',  category:'head', name:'마법 모자', rarity:'일반', src:'assets/head/head_witch.png',  thumb:'assets/thumbs/head_witch.png',  unlocked:true,  tags:['마법','모자','학교']},
-  {id:'head_berry',  category:'head', name:'딸기 머리띠', rarity:'일반', src:'assets/head/head_berry.png',  thumb:'assets/thumbs/head_berry.png',  unlocked:true,  tags:['딸기','피크닉']},
-  {id:'head_flower', category:'head', name:'꽃 화관',   rarity:'일반', src:'assets/head/head_flower.png', thumb:'assets/thumbs/head_flower.png', unlocked:true,  tags:['꽃','요정']},
-  {id:'head_crown',  category:'head', name:'별 왕관',   rarity:'전설', src:'assets/head/head_crown.png',  thumb:'assets/thumbs/head_crown.png',  unlocked:false, tags:['밤','반짝','공주','무도회']},
-  {id:'head_cap',    category:'head', name:'스타 캡',   rarity:'일반', src:'assets/head/head_cap.png',    thumb:'assets/thumbs/head_cap.png',    unlocked:false, tags:['모자','야외','귀여움']},
-  // 손 소품 → assets/hand/<id>.png (잡은 손이 그림 안에 들어 있어요 · 안는 소품은 pose:'hug')
-  {id:'hand_wand',grip:true,hold:true,     category:'hand', name:'요술봉',     rarity:'일반', src:'assets/hand/hand_wand.png',     thumb:'assets/thumbs/hand_wand.png',     unlocked:true,  tags:['마법','반짝']},
-  {id:'hand_basket',grip:true,hold:true,category:'hand', name:'피크닉 바구니', rarity:'일반', src:'assets/hand/hand_basket.png',   thumb:'assets/thumbs/hand_basket.png',   unlocked:true,  tags:['피크닉','딸기','야외']},
-  {id:'hand_book',grip:true,hold:true,category:'hand', name:'마법책',     rarity:'일반', src:'assets/hand/hand_book.png',     thumb:'assets/thumbs/hand_book.png',     unlocked:true,  tags:['책','마법','학교']},
-  {id:'hand_bouquet',  category:'hand', name:'꽃다발',     rarity:'일반', src:'assets/hand/hand_bouquet.png',  pose:'hug', thumb:'assets/thumbs/hand_bouquet.png',  unlocked:true,  tags:['꽃']},
-  {id:'hand_bear',     category:'hand', name:'곰인형',     rarity:'희귀', src:'assets/hand/hand_bear.png',     tags:['귀여움'], pose:'hug', thumb:'assets/thumbs/hand_bear.png',     unlocked:false},
-  {id:'hand_dodo',     category:'hand', name:'토끼 도도',   rarity:'희귀', src:'assets/hand/hand_dodo.png',     tags:['귀여움','토끼'], pose:'hug', thumb:'assets/thumbs/hand_dodo.png',     unlocked:false},
-  {id:'hand_moonstaff',grip:true,hold:true,category:'hand', name:'달빛 지팡이', rarity:'전설', src:'assets/hand/hand_moonstaff.png',thumb:'assets/thumbs/hand_moonstaff.png',unlocked:false, tags:['마법','밤','반짝']},
-  {id:'hand_sword',grip:true,hold:true,    category:'hand', name:'장난감 검',   rarity:'일반', src:'assets/hand/hand_sword.png',     thumb:'assets/thumbs/hand_sword.png',     unlocked:false, tags:['용감','장난','야외']},
-  {id:'hand_dino',              category:'hand', name:'공룡 인형',   rarity:'희귀', src:'assets/hand/hand_dino.png',      pose:'hug', thumb:'assets/thumbs/hand_dino.png',      unlocked:false, tags:['귀여움','공룡']},
+  // 헤어 (v3 기본 헤어 4종, 모두 무료 해금) → assets/hair_front/<id>.png + assets/hair_back/<id>.png
+  {id:'hair_ayla',   category:'hair', name:'브라운 생머리',   rarity:'일반', src:'assets/hair_front/hair_ayla.png',   srcBack:'assets/hair_back/hair_ayla.png',   thumb:'assets/thumbs/hair_ayla.png',   unlocked:true, tags:['단정','귀여움']},
+  {id:'hair_stella', category:'hair', name:'금발 트윈테일',   rarity:'일반', src:'assets/hair_front/hair_stella.png', srcBack:'assets/hair_back/hair_stella.png', thumb:'assets/thumbs/hair_stella.png', unlocked:true, tags:['귀여움','반짝']},
+  {id:'hair_ben',    category:'hair', name:'다크브라운 숏컷', rarity:'일반', src:'assets/hair_front/hair_ben.png',    thumb:'assets/thumbs/hair_ben.png',    unlocked:true, tags:['단정','야외']},
+  {id:'hair_leo',    category:'hair', name:'네이비 숏컷',     rarity:'일반', src:'assets/hair_front/hair_leo.png',    thumb:'assets/thumbs/hair_leo.png',    unlocked:true, tags:['단정','야외']},
+  // 표정 (v3 기본 표정 1종, 무료 해금) → assets/face/<id>.png
+  {id:'face_default', category:'face', name:'기본 미소', rarity:'일반', src:'assets/face/face_default.png', thumb:'assets/thumbs/face_default.png', unlocked:true, tags:['귀여움']},
+  // 의상 (v3 기본 의상 4종, 모두 무료 해금) → assets/outfit/<id>.png
+  {id:'outfit_ayla',   category:'outfit', name:'파스텔 핑크 원피스',      rarity:'일반', src:'assets/outfit/outfit_ayla.png',   thumb:'assets/thumbs/outfit_ayla.png',   unlocked:true, tags:['귀여움','피크닉','드레스']},
+  {id:'outfit_stella', category:'outfit', name:'라벤더 프릴 원피스',      rarity:'일반', src:'assets/outfit/outfit_stella.png', thumb:'assets/thumbs/outfit_stella.png', unlocked:true, tags:['공주','무도회','드레스','반짝']},
+  {id:'outfit_ben',    category:'outfit', name:'옐로 티 + 데님 반바지',   rarity:'일반', src:'assets/outfit/outfit_ben.png',    thumb:'assets/thumbs/outfit_ben.png',    unlocked:true, tags:['야외','귀여움','캐주얼']},
+  {id:'outfit_leo',    category:'outfit', name:'민트 후드티 + 베이지 반바지', rarity:'일반', src:'assets/outfit/outfit_leo.png',  thumb:'assets/thumbs/outfit_leo.png',    unlocked:true, tags:['야외','캐주얼','단정']},
 ];
 /* 임시 그림 만들기 (src 가 비어 있을 때 쓰는 그림) */
 const THUMB_BOX = {bg:'0 0 1024 1536', hair:'232 80 560 960', face:'350 290 324 324', outfit:'150 590 724 880', shoes:'400 1250 224 200',
   head:'300 20 424 424', hand:'560 640 260 640', body:'200 180 624 1300'};
 const HAND_BOX = {hand_wand:'600 700 220 320', hand_basket:'600 900 200 240', hand_book:'610 860 180 200', hand_bear:'620 820 180 260', hand_bouquet:'610 780 180 230', hand_moonstaff:'560 580 300 680', hand_sword:'560 600 460 620', hand_dino:'600 760 240 340'};
-const BODY_LOOK = {body_ayla:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_stella:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_momo:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_lumi:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_leo:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4']};
+const BODY_LOOK = {body_ayla:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_stella:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_ben:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4'], body_leo:['#ffe3d3','#f0bfa8','#ffd6e6','#f2a8c4']};
 function buildPlaceholders(){
   for(const p of PARTS){
     let inner='', defs='', back='', thumbInner='', box=THUMB_BOX[p.category];
@@ -1479,12 +1433,12 @@ const fbOf  = (p,back=false)=> back ? (p._phBack||'') : p._ph;
 const srcFor = p => { if(!p) return ''; const c=char(); if(p.srcBy&&p.srcBy[c.id]) return p.srcBy[c.id]; if(p.srcStella&&c.base==='stella') return p.srcStella; return srcOf(p); };
 /* 안는 소품(pose:'hug', 예: 곰인형): 소품 그림에 손이 들어 있어서, 바디·의상의 원래 오른손을 지운 srcHug 그림으로 바꿔 끼워요.
    새 안는 소품을 넣을 때는 pose:'hug' 만 붙이면 같은 규칙이 적용돼요. srcHug 가 없는 아이템은 원래 그림을 써요. */
-const isHugging = () => { const id=look().hand; return !!(id && P[id] && P[id].pose==='hug'); };
+const isHugging = () => false;
 const layerSrc = (p,hug) => (hug && p.srcHug) ? p.srcHug : srcFor(p);
 /* 바디 PNG에는 흰 속치마가 그려져 있어 바지 차림(멜빵바지·후드티 셋업)에서는 속치마 자락이 바지 옆으로 삐져나와요.
    그래서 그 두 의상에는 속치마 자락을 지운 body_trim*(정면/쥐기/안기)를 쓴다. (1024×1536 같은 캔버스·같은 좌표) */
 const BODY_TRIM = {src:'assets/body/body_trim.png', hold:'assets/body/body_trim_hold.png', hug:'assets/body/body_trim_hug.png'};
-const PANTS_OUTFITS = new Set(['outfit_overalls','outfit_hoodie']);
+const PANTS_OUTFITS = new Set();
 const bodySrcFor = (body, outfitId, hug, useHold) => {
   if(outfitId && PANTS_OUTFITS.has(outfitId)) return hug ? BODY_TRIM.hug : (useHold ? BODY_TRIM.hold : BODY_TRIM.src);
   return hug ? (body.srcHug||srcFor(body)) : (useHold ? body.srcHold : srcFor(body));
@@ -1583,41 +1537,41 @@ function hydrateStaticIcons(){
 
 /* ---------------- 게임 데이터 ---------------- */
 const TABS = [
-  {cat:'bg',label:'배경',icon:'castle',opt:false},{cat:'hair',label:'헤어',icon:'hair',opt:false},{cat:'face',label:'표정',icon:'smile',opt:false},
-  {cat:'outfit',label:'의상',icon:'dress',opt:false},{cat:'shoes',label:'신발',icon:'shoe',opt:true},{cat:'head',label:'머리장식',icon:'crown',opt:true},
-  {cat:'hand',label:'소품',icon:'wand',opt:true}];
+  {cat:'bg',label:'배경',icon:'castle',opt:false},{cat:'hair',label:'헤어',icon:'hair',opt:true},{cat:'face',label:'표정',icon:'smile',opt:true},
+  {cat:'outfit',label:'의상',icon:'dress',opt:true}];
 const CATS = TABS.map(t=>t.cat);
 const CHARS = [
-  {id:'ayla',  name:'아일라', body:'body_ayla',  base:'ayla',  price:0,  preview:'assets/chars/ayla.png',
-   def:{bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:null}},
-  {id:'stella',name:'스텔라', body:'body_stella',base:'stella',price:10, preview:'assets/chars/stella.png', desc:'금발 양갈래에 화관을 쓴 반짝이 친구',
-   def:{bg:'bg_room',hair:'hair_twin',face:'face_smile',outfit:'outfit_star',shoes:'shoes_sneaker',head:'head_flower',hand:null}},
-  {id:'momo',  name:'모모',   body:'body_momo',  base:'momo',  price:10, preview:'assets/chars/momo.png',   desc:'상큼 발랄 코랄빛 친구',
-   def:{bg:'bg_field',hair:'hair_bob',face:'face_smile',outfit:'outfit_strawberry',shoes:'shoes_sneaker',head:'head_berry',hand:null}},
-  {id:'lumi',  name:'루미',   body:'body_lumi',  base:'lumi',  price:10, preview:'assets/chars/lumi.png',   desc:'별빛을 품은 보랏빛 친구',
-   def:{bg:'bg_stage',hair:'hair_wave',face:'face_smile',outfit:'outfit_star',shoes:'shoes_glass',head:null,hand:null}},
-  {id:'leo',   name:'레오',   body:'body_leo',   base:'leo',   price:10, preview:'assets/chars/leo.png',    desc:'파란 모자가 귀여운 남자아이 친구',
-   def:{bg:'bg_field',hair:'hair_short',face:'face_smile',outfit:'outfit_overalls',shoes:'shoes_runner',head:'head_cap',hand:null}}];
-/* 처음 시작하면 종류마다 기본 아이템 하나만 열려 있고, 나머지는 코인으로 하나씩 사요 */
-const FREE_ITEMS={bg:'bg_garden',hair:'hair_long',face:'face_smile',outfit:'outfit_pastel',shoes:'shoes_mary',head:'head_ribbon',hand:'hand_wand'};
-const OLD_FREE_ITEMS = PARTS.filter(p=>p.unlocked&&p.category!=='body').map(p=>p.id); // 예전 버전에서 처음부터 열려 있던 것
-PARTS.forEach(p=>{ if(p.category!=='body') p.unlocked = Object.values(FREE_ITEMS).includes(p.id); });
-const CHAR_BASE_OWNED=['ayla'];
+  {id:'ayla',  name:'아일라', body:'body_ayla',  base:'ayla',  price:0, unlocked:true, preview:'assets/chars/ayla.png',
+   def:{bg:'bg_garden',hair:'hair_ayla',face:'face_default',outfit:'outfit_ayla'}},
+  {id:'stella',name:'스텔라', body:'body_stella',base:'stella',price:0, unlocked:true, preview:'assets/chars/stella.png', desc:'금발 트윈테일에 라벤더 원피스를 입은 반짝이 친구',
+   def:{bg:'bg_room',hair:'hair_stella',face:'face_default',outfit:'outfit_stella'}},
+  {id:'ben',   name:'밴',     body:'body_ben',   base:'ben',   price:0, unlocked:true, preview:'assets/chars/ben.png',    desc:'노란 티에 데님 반바지를 입은 씩씩한 친구',
+   def:{bg:'bg_field',hair:'hair_ben',face:'face_default',outfit:'outfit_ben'}},
+  {id:'leo',   name:'레오',   body:'body_leo',   base:'leo',   price:0, unlocked:true, preview:'assets/chars/leo.png',    desc:'민트 후드티가 귀여운 남자아이 친구',
+   def:{bg:'bg_school',hair:'hair_leo',face:'face_default',outfit:'outfit_leo'}}];
+/* v3 기본 파츠(헤어·표정·의상 4+1+4종)는 모두 처음부터 무료 해금, 배경만 기존처럼 코인으로 열어요 */
+const FREE_ITEMS={bg:'bg_garden',hair:'hair_ayla',face:'face_default',outfit:'outfit_ayla'};
+const OLD_FREE_ITEMS = PARTS.filter(p=>p.unlocked&&p.category!=='body').map(p=>p.id);
+const CHAR_BASE_OWNED=['ayla','stella','ben','leo'];
 /* 입고 있는 것이 잠겨 있으면 기본 아이템으로 바꿔요 */
 function lookFix(s){
+  if(!s.chars || typeof s.chars!=='object') s.chars={};
   for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
-    delete st.wing; delete st.fx;
+    delete st.wing; delete st.fx; delete st.shoes; delete st.head; delete st.hand;
     for(const t of TABS){const cat=t.cat,id=st[cat],d=c.def[cat];
+      /* '없음'(null)을 고른 상태는 그대로 둬요 (빈 얼굴·민머리·베이스 차림) */
+      if(t.opt && (id===null || id==='')){ st[cat]=null; continue; }
       /* 그 친구의 기본(def) 아이템은 잠겨 있어도 그 친구의 시그니처로 늘 입을 수 있어요 */
       if(id && P[id] && P[id].category===cat && (isUnlockedIn(s,P[id]) || id===d)) continue;
       if(d===null || d===undefined){ st[cat]=null; continue; }
-      st[cat] = (d && P[d] && P[d].category===cat) ? d : ((t.opt && !['shoes','head'].includes(cat)) ? null : FREE_ITEMS[cat]);}}
+      st[cat] = (d && P[d] && P[d].category===cat) ? d : (t.opt ? null : FREE_ITEMS[cat]);}}
+  for(const k of Object.keys(s.chars)) if(!CHARS.some(c=>c.id===k)) delete s.chars[k];
 }
 const ownsChar = c => !!S.admin || !c.price || (S.ownedChars||[]).includes(c.id);
 const MISSIONS = [
   {id:'ball',   name:'별빛 무도회',  icon:'moon',emoji:'별빛', tags:['무도회','반짝','밤','드레스']},
   {id:'picnic', name:'딸기 피크닉',  icon:'berry',emoji:'딸기', tags:['딸기','피크닉','야외','귀여움']},
-  {id:'school', name:'마법 학교 첫날', icon:'wand',emoji:'마법', tags:['마법','학교','책','모자']},
+  {id:'school', name:'마법 학교 첫날', icon:'wand',emoji:'마법', tags:['마법','학교','단정','귀여움']},
   {id:'forest', name:'요정의 숲 산책', icon:'wing',emoji:'요정', tags:['요정','꽃','야외','반짝']}];
 const PRICE = {'일반':40,'희귀':80,'전설':160}, CHEST_COST = 40, REWARD = [0,10,20,35];
 
@@ -1627,18 +1581,17 @@ const PRICE = {'일반':40,'희귀':80,'전설':160}, CHEST_COST = 40, REWARD = 
 function worldToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 /* 별빛 월드 전용 2D 토카 카툰 친구들 (드레스룸 48종 인형 파츠와 분리) */
 const WCHARS = [
-  {id:'ayla',   name:'아일라', kind:'sprite', emoji:'🌸', color:'#ffd6e6', line:'같이 놀자~!', desc:'핑크 리본이 귀여운 별빛 마을 단짝', w:27, files:{smile:'ayla', wink:'ayla_wink', happy:'ayla_happy', wow:'ayla_happy', sleepy:'ayla_sleepy'}},
-  {id:'stella', name:'스텔라', kind:'sprite', emoji:'✨', color:'#c8f0e0', line:'반짝반짝!', desc:'금발 양갈래에 화관을 쓴 별빛 소녀', w:27, files:{smile:'stella', wink:'stella_wink', happy:'stella_happy', wow:'stella_happy', sleepy:'stella_sleepy'}},
-  {id:'momo',   name:'모모',   kind:'sprite', emoji:'🍑', color:'#ffd2c2', line:'얍! 신난다!', desc:'상큼 발랄 코랄빛 친구', w:26, files:{smile:'momo', wink:'momo_wink', happy:'momo_happy', wow:'momo_happy', sleepy:'momo_sleepy'}},
-  {id:'lumi',   name:'루미',   kind:'sprite', emoji:'🌌', color:'#d9ccff', line:'별빛을 모을래', desc:'별빛을 품은 보랏빛 친구', w:27, files:{smile:'lumi', wink:'lumi_wink', happy:'lumi_happy', wow:'lumi_happy', sleepy:'lumi_sleepy'}},
-  {id:'leo',    name:'레오',   kind:'sprite', emoji:'🧢', color:'#cfe8ff', line:'같이 놀자!', desc:'파란 모자가 귀여운 남자아이 친구', w:27, files:{smile:'leo', wink:'leo', happy:'leo', wow:'leo', sleepy:'leo'}}
+  {id:'ayla',   name:'아일라', kind:'sprite', emoji:'🌸', color:'#ffd6e6', line:'같이 놀자~!', desc:'브라운 생머리에 핑크 원피스를 입은 별빛 마을 단짝', w:27, files:{smile:'ayla', wink:'ayla', happy:'ayla', wow:'ayla', sleepy:'ayla'}},
+  {id:'stella', name:'스텔라', kind:'sprite', emoji:'✨', color:'#c8f0e0', line:'반짝반짝!', desc:'금발 트윈테일에 라벤더 원피스를 입은 별빛 소녀', w:27, files:{smile:'stella', wink:'stella', happy:'stella', wow:'stella', sleepy:'stella'}},
+  {id:'ben',    name:'밴',     kind:'sprite', emoji:'🌻', color:'#ffe7a8', line:'얍! 신난다!', desc:'노란 티에 데님 반바지를 입은 씩씩한 친구', w:27, files:{smile:'ben', wink:'ben', happy:'ben', wow:'ben', sleepy:'ben'}},
+  {id:'leo',    name:'레오',   kind:'sprite', emoji:'🧢', color:'#cfe8ff', line:'같이 놀자!', desc:'민트 후드티가 귀여운 남자아이 친구', w:27, files:{smile:'leo', wink:'leo', happy:'leo', wow:'leo', sleepy:'leo'}}
 ];
-/* 예전 월드 저장에 남아 있는 드레스룸 친구 id는 카툰 친구로 이어 준다 */
-const WCHALIAS = {hana:'momo', sora:'stella', luna:'lumi'};
+/* 예전 월드 저장에 남아 있는 구 친구 id는 지금 4명 친구로 이어 줘요 */
+const WCHALIAS = {momo:'ayla', lumi:'stella', hana:'ayla', sora:'stella', luna:'stella', coco:'stella'};
 const WCH = Object.fromEntries(WCHARS.map(c=>[c.id,c]));
 const wchOf = id => WCH[id] || WCH[WCHALIAS[id]] || WCH.ayla;
 /* 드레스룸에서 고른 캐릭터 → 월드 카툰 친구 */
-const WSUMMON = {ayla:'ayla', stella:'stella', momo:'momo', lumi:'lumi', leo:'leo'};
+const WSUMMON = {ayla:'ayla', stella:'stella', ben:'ben', leo:'leo'};
 const charByWorldId = wid => CHARS.find(c => c.id===wid || WSUMMON[c.id]===wid);
 const WPROPS = [
   {id:'cake',    name:'딸기 케이크', kind:'food',  emoji:'🍰', price:0, src:'assets/world/props/cake.png',     say:'냠냠! 딸기 케이크 최고~'},
@@ -1688,9 +1641,9 @@ function freshWorld(){ return {
 }; }
 
 /* ---------------- 저장 ---------------- */
-const KEY = 'starlight-dressroom-v1';
+const KEY = 'starlight-dressroom-v3';
 const store = (()=>{let mem={};try{const t='__t';localStorage.setItem(t,'1');localStorage.removeItem(t);return localStorage;}catch(e){return {getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v);},removeItem:k=>{delete mem[k];}};}})();
-function freshSave(){return {v:1,charsV:3,shop2:1,coins:30,ownedChars:['ayla'],keys:0,unlocked:[],cur:0,mode:'free',mission:0,sound:true,sparkle:true,mj:{max:1,stars:{}},
+function freshSave(){return {v:1,charsV:4,shop2:1,coins:30,ownedChars:['ayla','stella','ben','leo'],keys:0,unlocked:[],cur:0,mode:'free',mission:0,sound:true,sparkle:true,mj:{max:1,stars:{}},
   world:freshWorld(),
   chars:Object.fromEntries(CHARS.map(c=>[c.id,{...c.def}]))};}
 function loadSave(){
@@ -1698,9 +1651,9 @@ function loadSave(){
   let had=false, oldShop=false, oldFriends=false;
   try{const raw=store.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1){oldShop=!o.shop2;oldFriends=(o.charsV===undefined);s=Object.assign(s,o);had=true;}}}catch(e){}
   if(!Array.isArray(s.unlocked)) s.unlocked=[];
-  /* 예전 저장(하나·헤라·루나) → 2D 카툰 친구(모모·스텔라·루미)로 안전하게 옮겨요 */
+  /* 예전 저장(하나·헤라·루나 / 모모·루미) → 지금 4명 친구로 안전하게 옮겨요 */
   if(had && oldFriends){
-    const RENAME={hana:'momo', sora:'stella', luna:'lumi'}, OLDCUR=['ayla','stella','hana','sora','luna'];
+    const RENAME={hana:'ayla', sora:'stella', luna:'stella', momo:'ayla', lumi:'stella'}, OLDCUR=['ayla','stella','hana','sora','luna'];
     if(Array.isArray(s.ownedChars)) s.ownedChars=[...new Set(s.ownedChars.map(id=>RENAME[id]||id))];
     if(s.chars && typeof s.chars==='object'){
       for(const [o,n] of Object.entries(RENAME)){
@@ -1710,7 +1663,7 @@ function loadSave(){
     }
     const oldId=OLDCUR[s.cur|0]||'ayla', mapped=RENAME[oldId]||oldId, ni=CHARS.findIndex(c=>c.id===mapped);
     if(ni>=0) s.cur=ni;
-    s.charsV=2;
+    s.charsV=4;
   }
   /* 도도는 드레스룸 친구에서 빠지고 소품이 됐어요: 구저장의 cur(5명 중 4=도도)·ownedChars·chars.dodo를 안전하게 정리 */
   if(had && (s.charsV||2) < 3){
@@ -2058,11 +2011,10 @@ function renderStage(changedCat){
   const bg=pick('bg'); setLayer('bg',bg&&srcOf(bg),bg&&fbOf(bg),a('bg'));
   const blur=$('stageBlur'); if(bg){if(blur.getAttribute('src')!==srcOf(bg))blur.src=srcOf(bg);blur.hidden=false;} else blur.hidden=true;
   const hug=isHugging(), body=P[char().body];
-  const handP=L.hand?P[L.hand]:null;
-  const useHold=!!(!hug && handP && handP.hold && body.srcHold);
+  const useHold=false;
   setLayer('body', bodySrcFor(body, L.outfit, hug, useHold), fbOf(body));
   const hair=pick('hair'); setLayer('hair_back',hair&&srcOf(hair,true),hair&&fbOf(hair,true),a('hair')); setLayer('hair_front',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
-  for(const c of ['face','shoes','outfit','head','hand']){
+  for(const c of ['face','outfit']){
     const p=pick(c);
     setLayer(c,p&&layerSrc(p,hug),p&&fbOf(p),a(c));
     if(c==='face'){
@@ -2071,8 +2023,6 @@ function renderStage(changedCat){
       el.style.clipPath = (fx && fx.clip) ? fx.clip : '';
     }
   }
-  /* 손 소품은 그림 안에 잡은 손이 함께 들어 있어요 (별도 grip 겹침 없음) */
-  setLayer('grip', null);
   $('charName').textContent=char().name;
   $('charDots').innerHTML=CHARS.filter(ownsChar).map(c=>`<i class="${c===CHARS[S.cur]?'on':''}"></i>`).join('');
   renderMission();
@@ -5007,7 +4957,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
    1단계: 생활 무대 & 손 인터랙션 (드래그 이동, 앉기/눕기, 쥐기/먹기, 탭 표정)
    2단계: 다중 캐릭터(최대 4명) & 방 꾸미기(가구·벽지·바닥·소품 구매/배치)
    3단계: 월드 맵(드레스룸·내 방·카페·우체국) & 숨은 기믹·선물 우체국
-   저장: S.world (starlight-dressroom-v1 안에 함께 저장)
+   저장: S.world (starlight-dressroom-v3 안에 함께 저장)
    ================================================================== */
 const WORLD = (()=>{
   const $w = id => document.getElementById(id);
@@ -5109,7 +5059,7 @@ const WORLD = (()=>{
           <button class="wBack" id="wMapBack" aria-label="뒤로 가기"><i>‹</i><span>뒤로</span></button>
           <div class="wWallet">${ico('coin')}<b id="wMapCoins">0</b></div>
         </header>
-        <div class="wMapSub">아일라·스텔라·레오와 새 친구들이 사는 별빛 마을</div>
+        <div class="wMapSub">아일라·스텔라·밴·레오가 사는 별빛 마을</div>
         <div class="wPins" id="wPins"></div>
       </section>
       <section class="wView" id="wStageView" hidden>
@@ -5291,8 +5241,8 @@ const WORLD = (()=>{
   function charNode(uid_){ return $w('wStage').querySelector('.wChar[data-uid="'+uid_+'"]'); }
   function propNode(uid_){ return $w('wStage').querySelector('.wProp[data-uid="'+uid_+'"]'); }
 
-  /* 월드 반응(탭·먹기·졸림) 표정: smile은 드레스룸에서 고른 표정 그대로, 나머지는 잠시 바뀌는 표정 */
-  const W_EXPR_FACE = {wink:'face_wink', wow:'face_wow', sleepy:'face_sleepy', happy:'face_laugh'};
+  /* 월드 반응(탭·먹기·졸림) 표정: v3에는 기본 표정 1종만 있어서 반응 중에도 기본 얼굴을 유지해요 */
+  const W_EXPR_FACE = {wink:'face_default', wow:'face_default', sleepy:'face_default', happy:'face_default'};
   function lookForWorld(cid){
     if(S.chars && S.chars[cid]) return S.chars[cid];
     const c=CHARS.find(x=>x.id===cid)||CHARS[0];
@@ -5308,23 +5258,19 @@ const WORLD = (()=>{
   function dressHTMLFor(cid, face, held){
     const lk=lookForWorld(cid)||{};
     const findC=CHARS.find(x=>x.id===cid)||CHARS[0];
-    const body=P[lk.body]||P[findC.body];
-    const handP=lk.hand?P[lk.hand]:null;
-    const hug=!!(handP && handP.pose==='hug') && !held;
+    const body=P[findC.body]||P[lk.body];
+    const hug=false;
     const pick=k=>lk[k]?P[lk[k]]:null;
-    const hair=pick('hair'), shoes=pick('shoes'), outfit=pick('outfit'), head=pick('head'), hp=held?null:handP;
-    const useHold=!!(!held && handP && handP.hold && body.srcHold && !hug);
+    const hair=pick('hair'), outfit=pick('outfit');
+    const useHold=false;
     let h='';
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
     add('wHairB', hair, hair&&srcOf(hair,true));
     if(body) h+=`<img class="wLayer wBody" src="${bodySrcFor(body, lk.outfit, hug, useHold)}" data-fb="${body._ph||''}" alt="" draggable="false">`;
     const fp=dressFacePart(cid, face);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
-    add('wShoes', shoes, shoes&&srcOf(shoes));
     add('wOutfit', outfit, outfit&&srcOf(outfit));
     add('wHairF', hair, hair&&srcOf(hair));
-    add('wHead', head, head&&srcOf(head));
-    add('wHand', hp, hp&&srcOf(hp));
     return `<div class="wDress">${h}</div>`;
   }
   function dressHTML(ce){ return dressHTMLFor(ce.id, ce.face, isHoldingProp(ce)); }
