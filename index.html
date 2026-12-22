@@ -25,7 +25,7 @@
   if(window.top!==window){document.documentElement.setAttribute('data-star-embedded','1');return;}
   if(/[?&]frame=1/.test(location.search))return;
   window.__STAR_SHELL__=true;
-  var BUILD='native14';
+  var BUILD='native16';
   var url=new URL(location.href);url.searchParams.set('frame','1');url.searchParams.set('b',BUILD);
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;visibility:hidden;background:#28223c;transform-origin:0 0;will-change:transform}'
@@ -1853,7 +1853,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.14</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.16</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -2488,8 +2488,15 @@ const NATIVE_RECT=r=> [NATIVE_X(r[0]),Number(r[1]),NATIVE_X(r[2]),Number(r[3])];
 const NATIVE_PATH='assets/world/bg/native/';
 const NATIVE_VERSION='native-wide-v1';
 const NATIVE_OFF=new Set();
-const NATIVE_KEY=file=>String(file).replace(/^.*\//,'').replace(/_quilt\.png$|\.jpg$/,'');
-const nativeManifest=id=>STAR_NATIVE[id]||null;
+const NATIVE_KEY=file=>String(file).replace(/^.*\//,'').replace(/_quilt\.png$|\.jpg$|\.png$/,'').replace(/^cafe4$/,'cafe');
+/* Cafe geometry activates only after a four-seat image is actually decoded. */
+const CAFE4_VERSION='native-cafe-four-v2';
+const CAFE4_GEO={"scene":"cafe","hotspots":{"machine":[16.8,40.3,8.8,17.3],"cake":[1.8,32.7,14.0,42.0],"cafewin":[38.3,11.9,22.4,49.8]},"floor":[[0,100,76.5]],"seats":[{"x":36.65,"y":66.8},{"x":54.91,"y":66.8},{"x":71.41,"y":66.8},{"x":89.65,"y":66.8}],"beds":[],"desks":[],"props":{},"effects":{"machineCup":[22.15,52.8],"machineDone":[21.0,46.1],"cakeConfetti":[8.8,53.7],"windowStar":[44.0,32.7],"windowConfetti":[53.5,36.3]},"spawn":[[24,91],[47,93],[68,91],[88,92]]};
+let CAFE4_STATE='pending';
+const cafe4URL=url=>typeof url==='string'&&/\/cafe4\.png(?:\?|$)/.test(url);
+const cafeOldURL=url=>url.replace(/cafe4\.png(?=\?|$)/,'cafe.jpg');
+const nativeManifest=id=>id==='cafe'&&CAFE4_STATE==='active'?CAFE4_GEO:STAR_NATIVE[id]||null;
+const layoutVersion=(id,g)=>g?(id==='cafe'&&CAFE4_STATE==='active'?CAFE4_VERSION:NATIVE_VERSION):'legacy';
 const nativeEnabled=id=>STAR_WIDE.on()&&!!STAR_NATIVE[id]&&!NATIVE_OFF.has(id);
 const nativeURL=url=>typeof url==='string'&&url.includes('/bg/native/');
 const nativeFallback=url=>url.replace('/bg/native/','/bg/landscape/');
@@ -2500,7 +2507,7 @@ const STAR_WIDE = (() => {
   const ratio=16/9,fraction=3/8;
   const frame=(w,h)=>{const height=Math.min(h,w/ratio);return {width:height*ratio,height,core:height*2/3};};
   const isURL=url=>typeof url==='string'&&(url.includes('/bg/landscape/')||nativeURL(url));
-  const portrait=url=>isURL(url)?url.replace('/bg/native/','/bg/seasonal/').replace('/bg/landscape/','/bg/seasonal/'):url;
+  const portrait=url=>isURL(url)?cafeOldURL(url).replace('/bg/native/','/bg/seasonal/').replace('/bg/landscape/','/bg/seasonal/'):url;
   const key=url=>String(url||'').split('?')[0].split('/').pop();
   const cache=new Map(),requests=new WeakMap();
   const on=()=>mq.matches;
@@ -2510,6 +2517,7 @@ const STAR_WIDE = (() => {
     if(wide){
       // Native failure may fall back to the same scene's existing wide artwork only.
       // Do not ever request a portrait fallback for a landscape presentation layer.
+      if(nativeURL(src)&&cafe4URL(src))return [src,cafeOldURL(src),nativeFallback(cafeOldURL(src))];
       if(nativeURL(src))return [src,nativeFallback(src)];
       if(isURL(src))return [src];
       if(src.includes('/bg/seasonal/'))return [src.replace('/bg/seasonal/','/bg/landscape/')];
@@ -6765,7 +6773,42 @@ const WORLD = (()=>{
     const layer=$w('wChars');
     return layer?layer.getBoundingClientRect():$w('wStage').getBoundingClientRect();
   }
+  function cafeSeatsForVersion(v){
+    if(v===CAFE4_VERSION)return CAFE4_GEO.seats.map(s=>({...s,x:NATIVE_X(s.x)}));
+    if(v===NATIVE_VERSION)return STAR_NATIVE.cafe.seats.map(s=>({...s,x:NATIVE_X(s.x)}));
+    return LEGACY_GEO.sit.cafe||[];
+  }
+  function relocateCafe(w){
+    const g=geo('cafe'), version=layoutVersion('cafe',g);
+    if(!w.nativeLayout)w.nativeLayout={};
+    // Don't destructively migrate seats before the 4-seat asset has decoded.
+    if(STAR_WIDE.on()&&CAFE4_STATE==='pending')return;
+    const prev=w.nativeLayout.cafe;if(prev===version)return;
+    const sc=w.scenes.cafe;if(!sc)return;
+    const before=cafeSeatsForVersion(prev), after=cafeSeatsForVersion(version),used=new Set(),overflow=[];
+    const sitting=sc.chars.filter(c=>c.pose==='sit').map((c,order)=>{
+      let idx=-1,dist=Infinity;
+      before.forEach((s,i)=>{const d=Math.hypot((s.x-c.x)*.375,s.y-c.y);if(d<dist){dist=d;idx=i;}});
+      return {c,idx,dist,order};
+    }).sort((a,b)=>((a.idx<0?999:a.idx)-(b.idx<0?999:b.idx))||a.dist-b.dist||a.order-b.order);
+    for(const {c,idx} of sitting){
+      let i=idx>=0&&idx<after.length&&!used.has(idx)?idx:-1;
+      if(i<0){let best=Infinity;after.forEach((a,j)=>{if(used.has(j))return;const d=Math.hypot((a.x-c.x)*.375,a.y-c.y);if(d<best){best=d;i=j;}});}
+      if(i<0){c.pose='stand';c.face='smile';overflow.push(c);continue;}
+      used.add(i);Object.assign(c,{x:after[i].x,y:after[i].y});
+    }
+    for(const c of sc.chars){
+      if(c.pose==='lie'){c.pose='stand';c.face='smile';overflow.push(c);}
+      if(c.pose==='stand'&&!overflow.includes(c)){
+        c.x=clamp(c.x,WCHAR_X[0],WCHAR_X[1]);c.y=standFix('cafe',c.x,c.y).y;
+      }
+    }
+    // Unseated legacy stools never overlap an established sitter; no friend or prop is removed.
+    for(const c of overflow){const q=chooseSpawn('cafe',sc,c.id,false,c);c.x=q[0];c.y=q[1];}
+    w.nativeLayout.cafe=version;save();
+  }
   function relocateScene(sn,w){
+    if(sn==='cafe'){relocateCafe(w);return;}
     const g=geo(sn), version=g?NATIVE_VERSION:'legacy';
     const prev=w.nativeLayout&&w.nativeLayout[sn];
     if(!w.nativeLayout)w.nativeLayout={};
@@ -6841,6 +6884,7 @@ const WORLD = (()=>{
         }
       });
       relocateScene(sn,w);
+      if(sn==='cafe'&&STAR_WIDE.on()&&CAFE4_STATE==='pending')continue;
       /* 예전에 벽·선반 같은 곳에 서 있던 친구는 바닥(또는 책상 위)으로 내려와요 */
       w.scenes[sn].chars.forEach(c=>{
         if(c.pose==='stand' || !c.pose){ const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); }
@@ -6952,7 +6996,10 @@ const WORLD = (()=>{
           if((changed || isWide) && drag) cancelWideDrag();
           fitStage();
           repairSceneVisibility(true);
-          if(changed) applyRoomLook(false);
+          if(changed){
+            if(scene==='cafe'){relocateScene('cafe',W());renderHotspots();renderFurn();renderProps();renderChars();}
+            applyRoomLook(false);
+          }
         }else{
           syncMapArt();placeHouses();
         }
@@ -7134,6 +7181,10 @@ const WORLD = (()=>{
     STAR_WIDE.load(src,wide).then(res=>{
       if(tok!==bgTok||id!==scene||wide!==STAR_WIDE.on())return;
       if(!res){bgWanted='';return;}
+      if(id==='cafe'&&cafe4URL(src)){
+        const state=cafe4URL(res.url)?'active':'legacy';
+        if(CAFE4_STATE!==state){CAFE4_STATE=state;relocateScene('cafe',W());renderHotspots();renderFurn();renderProps();renderChars();}
+      }
       if(nativeURL(src)&&!nativeURL(res.url)&&!NATIVE_OFF.has(id)){
         NATIVE_OFF.add(id);relocateScene(id,W());renderHotspots();renderFurn();renderProps();renderChars();
       }
@@ -7162,7 +7213,11 @@ const WORLD = (()=>{
   function timeNow(){ return W().outside==='night' ? 'night' : 'day'; }
   function timeByClock(){ const h=new Date().getHours(); return (h>=6 && h<19) ? 'day' : 'night'; }
   function seasonRoot(){ return STAR_WIDE.on()?'assets/world/bg/landscape/':SEASON_DIR; }
-  function seasonalSrc(file){return (nativeEnabled(NATIVE_KEY(file))?NATIVE_PATH:seasonRoot())+seasonNow()+'/'+timeNow()+'/'+file;}
+  function seasonalSrc(file){
+    const native=nativeEnabled(NATIVE_KEY(file));
+    const name=native&&file==='cafe.jpg'&&CAFE4_STATE!=='legacy'?'cafe4.png':file;
+    return (native?NATIVE_PATH:seasonRoot())+seasonNow()+'/'+timeNow()+'/'+name;
+  }
   function bgOf(id){ return seasonalSrc(id+'.jpg'); }
   function mapSubText(){
     const place = mapPage===2 ? '병원·학교·공원·놀이터가 있는 옆 마을' : '아일라·스텔라·밴·레오가 사는 별빛 마을';
@@ -7204,24 +7259,10 @@ const WORLD = (()=>{
   }
   /* 월드 소품을 손에 들고 있으면 드레스룸 손 소품은 잠시 숨기고, 안는 소품(hug)이면 기본 팔 바디로 돌아가요 */
   function isHoldingProp(ce){ return W().scenes[scene].props.some(p=>p.heldBy===ce.uid); }
-  const SIT_BODY = Object.freeze({
-    body_ayla:'assets/body/body_ayla_sit.png',
-    body_stella:'assets/body/body_stella_sit.png',
-    body_ben:'assets/body/body_ben_sit.png',
-    body_leo:'assets/body/body_leo_sit.png'
-  });
-  const SIT_OUTFIT = Object.freeze({
-    outfit_ayla:'assets/outfit/outfit_ayla_sit.png',
-    outfit_stella:'assets/outfit/outfit_stella_sit.png',
-    outfit_ben:'assets/outfit/outfit_ben_sit.png',
-    outfit_leo:'assets/outfit/outfit_leo_sit.png',
-    outfit_b_winter_cord:'assets/outfit/outfit_b_winter_cord_sit.png?v='+ART_VER,
-    outfit_b_winter_duffle:'assets/outfit/outfit_b_winter_duffle_sit.png?v='+ART_VER,
-    outfit_b_winter_quilt:'assets/outfit/outfit_b_winter_quilt_sit.png?v='+ART_VER,
-    outfit_g_winter_rosecoat:'assets/outfit/outfit_g_winter_rosecoat_sit.png?v='+ART_VER,
-    outfit_g_winter_icepuffer:'assets/outfit/outfit_g_winter_icepuffer_sit.png?v='+ART_VER,
-    outfit_g_winter_nordic:'assets/outfit/outfit_g_winter_nordic_sit.png?v='+ART_VER
-  });
+  /* SEATED LEG V2 — upper pose unchanged; only thigh band is hidden, calf/ankle kept at natural length.
+     Existing stand/hug/hold files are never changed. All published clothes have an individual seated layer. */
+  const SIT_BODY = Object.freeze(Object.fromEntries(['body_ayla','body_stella','body_ben','body_leo'].map(id=>[id,'assets/body/sit_v2/'+id+'.png'])));
+  const SIT_OUTFIT = Object.freeze(Object.fromEntries(["outfit_ayla","outfit_b_cable","outfit_b_cosmic","outfit_b_explorer","outfit_b_formal","outfit_b_gingham","outfit_b_nautical","outfit_b_suspenders","outfit_b_tennis","outfit_b_utility","outfit_b_varsity","outfit_b_winter_cord","outfit_b_winter_duffle","outfit_b_winter_quilt","outfit_ben","outfit_g_ballerina","outfit_g_denim","outfit_g_garden","outfit_g_magic","outfit_g_picnic","outfit_g_princess","outfit_g_sailor","outfit_g_sport","outfit_g_strawberry","outfit_g_winter_icepuffer","outfit_g_winter_nordic","outfit_g_winter_rosecoat","outfit_g_woodland","outfit_leo","outfit_star","outfit_stella"].map(id=>[id,'assets/outfit/sit_v2/'+id+'.png'])));
   const sitCache = new Map();
   const SIT_RETRY_MS = 30000;
   function sitLoad(url){
@@ -7257,12 +7298,11 @@ const WORLD = (()=>{
     const body=P[c.body]||P[lk.body];
     const outfitId=lk.outfit||null;
     if(!body || !SIT_BODY[body.id]) return null;
-    /* 앉은 모습 의상 그림이 없는 옷(새 의상 등)은 앉은 바디 위에 서 있는 의상을 그대로 입혀요.
-       예전에는 아래 30%를 잘라 다리가 안 보였어요 */
+    /* 현재 배포한 의상은 모두 별도 앉은 자세 레이어가 있어요. 미래의 신규 의상은 기존 안전한 폴백을 사용해요. */
     const sitOutfit = (outfitId && P[outfitId] && SIT_OUTFIT[outfitId]) ? SIT_OUTFIT[outfitId] : null;
     const winter=WINTER_OUTFIT_IDS.has(outfitId);
-    const shoeId=winter && lk.shoes && P[lk.shoes]?.category==='shoes' ? lk.shoes : null;
-    const shoe=shoeId ? 'assets/shoes/sit/'+shoeId+'.png?v=cartoon6' : null;
+    const shoeId=lk.shoes && P[lk.shoes]?.category==='shoes' ? lk.shoes : null;
+    const shoe=shoeId ? 'assets/shoes/sit_v2/'+shoeId+'.png' : null;
     return {body:SIT_BODY[body.id],outfit:sitOutfit,outfitId,winter,shoe,shoeId};
   }
   /* STAR POSE ATOMIC V1: desired logical pose and displayed, fully decoded pose are independent.
@@ -7308,14 +7348,13 @@ const WORLD = (()=>{
       if(!sel||!body||(sel.outfit&&!outfit))return null;
       body.src=sel.body;body.removeAttribute('data-fb');
       if(sel.outfit){outfit.src=sel.outfit;outfit.removeAttribute('data-fb');}
-      // Preserve the existing winter-fitted shoe policy. Other seated outfits intentionally
-      // use the original seated bare feet; only winter cases had a fitted footwear layer.
-      showSitShoe=!!(sel.winter&&sel.outfit&&shoe);
+      // Every fitted shoe moves with the ankle. Never flash the standing shoe at the wrong height.
+      showSitShoe=!!(shoe&&sel.shoe);
       if(showSitShoe&&sel.shoe){
         const original=shoe.getAttribute('src'),fb=shoe.dataset.fb||'';
         shoe.removeAttribute('data-fb');shoe.src=sel.shoe;
         exactShoe=await decodePoseImage(shoe,true);
-        if(!exactShoe){shoe.src=original;if(fb)shoe.dataset.fb=fb;}
+        if(!exactShoe){showSitShoe=false;shoe.src=original;if(fb)shoe.dataset.fb=fb;shoe.style.visibility='hidden';}
       }
     }
     const images=[...next.querySelectorAll('.wLayer')];
@@ -8155,6 +8194,7 @@ const WORLD = (()=>{
       }
       if(best){ pose='sit'; snapped=true; ce.x=best.x; ce.y=best.y; seatTaken=null; }
     }
+    if(!snapped && seatTaken && scene==='cafe'&&geo('cafe')===CAFE4_GEO){const q=chooseSpawn('cafe',sc,ce.id,true,ce);ce.x=q[0];ce.y=q[1];seatTaken=null;}
     if(!snapped && seatTaken){ /* 앉을 자리가 이미 찼으면 옆으로 비켜 서요 */
       const side = ce.x>=seatTaken.x ? 1 : -1;
       ce.x = clamp(seatTaken.x + side*16, WCHAR_X[0], WCHAR_X[1]);
