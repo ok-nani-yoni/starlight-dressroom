@@ -1568,7 +1568,6 @@ const PARTS = [
   {id:'hair_silver_sweep', category:'hair', name:'실버 사이드', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_silver_sweep.png', thumb:'assets/thumbs/hair_silver_sweep.png', unlocked:false, tags:['귀여움']},
   {id:'hair_ink_spikes', category:'hair', name:'잉크 스파이크', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_ink_spikes.png', thumb:'assets/thumbs/hair_ink_spikes.png', unlocked:false, tags:['귀여움']},
   {id:'hair_caramel_bowl', category:'hair', name:'카라멜 댄디', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_caramel_bowl.png', thumb:'assets/thumbs/hair_caramel_bowl.png', unlocked:false, tags:['귀여움']},
-  {id:'hair_wine_wolf', category:'hair', name:'와인 울프', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_wine_wolf.png', srcBack:'assets/hair_back/hair_wine_wolf.png', thumb:'assets/thumbs/hair_wine_wolf.png', unlocked:false, tags:['귀여움']},
   {id:'hair_chestnut_bob', category:'hair', name:'밤색 단발', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_chestnut_bob.png', srcBack:'assets/hair_back/hair_chestnut_bob.png', thumb:'assets/thumbs/hair_chestnut_bob.png', unlocked:false, tags:['귀여움']},
   {id:'hair_honey_twintails', category:'hair', name:'허니 트윈테일', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_honey_twintails.png', srcBack:'assets/hair_back/hair_honey_twintails.png', thumb:'assets/thumbs/hair_honey_twintails.png', unlocked:false, tags:['귀여움']},
   {id:'hair_silky_black', category:'hair', name:'블랙 롱헤어', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'assets/hair_front/hair_silky_black.png', srcBack:'assets/hair_back/hair_silky_black.png', thumb:'assets/thumbs/hair_silky_black.png', unlocked:false, tags:['귀여움']},
@@ -1680,6 +1679,9 @@ function buildPlaceholders(){
   }
 }
 buildPlaceholders();
+/* 헤어·표정 그림을 고칠 때마다 폰에 저장된 예전 그림 대신 새 그림을 받도록 버전 표시를 붙여요 */
+const ART_VER='20261222b';
+for(const p of PARTS){ if((p.category==='hair'||p.category==='face') && p.src && !p.src.includes('?')){ p.src+='?v='+ART_VER; if(p.srcBack) p.srcBack+='?v='+ART_VER; } }
 const P = Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const srcOf = (p,back=false)=> back ? (p.srcBack||p._phBack||'') : (p.src||p._ph);
 const fbOf  = (p,back=false)=> back ? (p._phBack||'') : p._ph;
@@ -2000,8 +2002,14 @@ function refundBackgrounds(s){
   }
   s.bgRefund=1;
 }
+/* 와인 울프 헤어가 없어지면서, 샀던 친구에게는 헤어 값(40코인)을 한 번 돌려줘요. 쓰던 친구는 기본 머리로 돌아가요(lookFix) */
+function refundWineWolf(s){
+  if(!s || s.wolfRefund) return;
+  if(Array.isArray(s.unlocked) && s.unlocked.includes('hair_wine_wolf')){ s.coins=(s.coins|0)+40; s.unlocked=s.unlocked.filter(id=>id!=='hair_wine_wolf'); }
+  s.wolfRefund=1;
+}
 function isUnlockedIn(s,p){return p.unlocked||!!s.admin||s.unlocked.includes(p.id);}
-let S = loadSave(); { const before=S.bgRefund; refundBackgrounds(S); if(!before){ try{ store.setItem(KEY, JSON.stringify(S)); }catch(e){} } }
+let S = loadSave(); { const before=S.bgRefund&&S.wolfRefund; refundBackgrounds(S); refundWineWolf(S); if(!before){ try{ store.setItem(KEY, JSON.stringify(S)); }catch(e){} } }
 /* 현재 친구의 시그니처(def) 아이템은 그 친구에게 늘 열려 있어요 (다른 친구에게 쓰려면 코인으로 사요) */
 const isUnlocked = p => isUnlockedIn(S,p) || Object.values(CHARS[S.cur].def).some(id=>id===p.id);
 function save(){try{store.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -2322,6 +2330,8 @@ function setLayer(layer,src,fb,anim){
   if(el.getAttribute('src')!==src){el.src=src;if(anim){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}}
   el.hidden=false;
 }
+const DRESS_FULL_HAIR_FRONT = new Set(["hair_auburn_braid", "hair_chestnut_bob", "hair_cocoa_french_bob", "hair_honey_twintails", "hair_lavender_braids", "hair_midnight_buns", "hair_peach_crown", "hair_platinum_waves", "hair_rose_halfup", "hair_silky_black", "hair_wine_wolf"]);
+const dressLayerOrder = hairId => DRESS_FULL_HAIR_FRONT.has(hairId) ? ['bg','body','face','shoes','outfit','hair_back','hair_front'] : LAYERS;
 function renderStage(changedCat){
   const L=look(), a=c=>changedCat===c;
   const pick=c=>L[c]?P[L[c]]:null;
@@ -2332,6 +2342,11 @@ function renderStage(changedCat){
   const useHold=false;
   setLayer('body', bodySrcFor(body, L.outfit, hug, useHold), fbOf(body));
   const hair=pick('hair'); setLayer('hair_back',hair&&srcOf(hair,true),hair&&fbOf(hair,true),a('hair')); setLayer('hair_front',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
+  // A continuous hair silhouette in the dressing screen. Only true transparent
+  // rear-strand assets belong in front; the two original full silhouettes stay behind.
+  const rearHair=LEL.hair_back;
+  const hairNext=DRESS_FULL_HAIR_FRONT.has(L.hair) ? LEL.hair_front : LEL.body;
+  if(rearHair.nextElementSibling!==hairNext) rearHair.parentNode.insertBefore(rearHair,hairNext);
   { const sh=pick('shoes'); setLayer('shoes', sh&&srcOf(sh), sh&&fbOf(sh), a('shoes')); }
   for(const c of ['face','outfit']){
     const p=pick(c);
@@ -2562,7 +2577,7 @@ async function composePhoto(){
   if(look().bg){ctx.fillStyle='#fff';}else{const g=ctx.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#fdf8ff');g.addColorStop(.55,'#f4eaff');g.addColorStop(1,'#eaf4ff');ctx.fillStyle=g;}
   ctx.fillRect(0,0,CW,CH);
   const facePart = look().face ? P[look().face] : null;
-  for(const l of LAYERS){const el=LEL[l];if(el.hidden||!el.getAttribute('src'))continue;
+  for(const l of dressLayerOrder(look().hair)){const el=LEL[l];if(el.hidden||!el.getAttribute('src'))continue;
     let im=null;
     try{im=await loadImg(el.currentSrc||el.src);}catch(e){try{im=await loadImg(el.dataset.fb);}catch(e2){}}
     if(!im)continue;
@@ -5916,7 +5931,7 @@ const WORLD = (()=>{
   function dressFacePart(cid, expr){
     const lk=lookForWorld(cid);
     /* 졸리거나 침대에 누우면 눈을 꼭 감은 얼굴로 바뀌어요 */
-    if(expr==='sleepy') return {id:'face_sleep', category:'face', src:(CHAR_GENDER[cid]==='boy')?'assets/face/face_b_sleep.png':'assets/face/face_g_sleep.png'};
+    if(expr==='sleepy') return {id:'face_sleep', category:'face', src:(CHAR_GENDER[cid]==='boy')?'assets/face/face_b_sleep.png?v='+ART_VER:'assets/face/face_g_sleep.png?v='+ART_VER};
     if(expr && expr!=='smile' && W_EXPR_FACE[expr]) return P[W_EXPR_FACE[expr]]||null;
     return (lk && lk.face && P[lk.face]) ? P[lk.face] : null;
   }
