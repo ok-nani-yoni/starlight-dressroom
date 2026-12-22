@@ -794,7 +794,11 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wHintBar b{background:rgba(255,255,255,.9);color:#6a4a98;border-radius:9px;padding:1px 6px;font-size:10.5px;text-shadow:none;white-space:nowrap}
 .wHintBar button{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.3);font-size:11px;color:#fff}
 .wHintBar[hidden]{display:none}
-.wStageOuter{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 8px 4px}
+.wStageOuter{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+#wStageView .wStageOuter{position:absolute;inset:0}
+#wStageView .wStageTop{position:absolute;left:0;right:0;top:0;z-index:8;background:linear-gradient(rgba(40,25,80,.45),rgba(40,25,80,0))}
+#wStageView .wHintBar{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 58px);z-index:8}
+#wStageView .wStage{border:0;border-radius:0;box-shadow:none}
 .wStage{position:relative;flex:0 0 auto;width:374px;height:561px;border-radius:20px;overflow:hidden;touch-action:none;
   border:2px solid rgba(255,255,255,.75);box-shadow:0 12px 32px rgba(30,15,70,.4);background:#d6c5ee;transform:translateZ(0)}
 .wBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none}
@@ -961,9 +965,23 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wReward .rSub{font-size:calc(var(--k,1)*11.5px);font-weight:800;color:#9a7cb8;margin-top:3px}
 
 /* ---------- 하단 트레이 독 ---------- */
-.wDock{position:relative;z-index:7;flex:0 0 auto;background:rgba(255,250,255,.97);border-radius:24px 24px 0 0;padding:7px 10px calc(7px + var(--safe-b));
-  box-shadow:0 -8px 24px rgba(40,20,90,.28)}
-.wDockTabs{display:flex;gap:6px;margin-bottom:6px}
+.wDock{position:absolute;z-index:22;left:10px;right:10px;bottom:10px;max-height:min(62%,440px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:rgba(255,250,255,.98);border-radius:24px;padding:8px 12px 12px;box-shadow:0 14px 40px rgba(40,20,90,.45);animation:wPopIn .2s ease-out}
+.wDock[hidden]{display:none}
+@keyframes wPopIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.wPopHead{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 8px}
+.wPopHead b{font-size:15px;font-weight:900;color:#6a4a98}
+.wPopX{width:32px;height:32px;border-radius:50%;background:#f2ebfb;color:#7a60a0;font-size:14px;font-weight:900}
+.wPopBack{position:absolute;inset:0;z-index:21;background:rgba(30,15,70,.28)}
+.wPopBack[hidden]{display:none}
+.wFabs{position:absolute;z-index:9;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.wFab{width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:rgba(255,252,255,.94);box-shadow:0 5px 16px rgba(40,20,90,.35);color:#7a4fa0;font-weight:900;font-size:10.5px;border:2px solid #ffd3e6}
+.wFab i{font-style:normal;font-size:22px;line-height:1.05}
+.wFab:active{transform:scale(.93)}
+.wFab[hidden]{display:none}
+.wDock .wTray{flex-wrap:wrap;overflow-x:visible;justify-content:flex-start}
+.wDockTabs{display:flex;gap:6px;margin-bottom:8px}
 .wDockTabs button{flex:1 1 0;height:32px;border-radius:12px;font-size:12.5px;font-weight:900;color:#7a60a0;background:#f2ebfb;transition:background .18s,color .18s}
 .wDockTabs button.on{background:linear-gradient(135deg,#ffa8ca,#c5abff);color:#fff;box-shadow:0 3px 9px rgba(190,110,190,.32)}
 .wDockTabs button[hidden]{display:none}
@@ -1180,14 +1198,8 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
   /* 별빛 월드: 맵은 그림 전체가 보이게 세로 비율로 가운데, 장소 안은 무대(왼쪽)와 친구·소품 칸(오른쪽) 나란히 */
   .wWrap{max-width:none}
   #wMapView{left:50%;right:auto;width:min(100%, calc(100dvh * 2 / 3));transform:translateX(-50%)}
-  #wStageView:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,34%);grid-template-rows:auto auto minmax(0,1fr);
-    grid-template-areas:"top dock" "hint dock" "stage dock";padding-left:var(--safe-l)}
-  #wStageView .wStageTop{grid-area:top}
-  #wStageView .wHintBar{grid-area:hint}
-  #wStageView .wStageOuter{grid-area:stage;min-height:0}
-  #wStageView .wDock{grid-area:dock;height:100%;overflow-y:auto;border-radius:24px 0 0 24px;
-    padding:calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) 10px;box-shadow:-8px 0 24px rgba(40,20,90,.28)}
-  #wStageView .wTray{flex-wrap:wrap;overflow-x:visible}
+  #wStageView .wDock{left:auto;right:calc(10px + var(--safe-r));top:calc(10px + var(--safe-t));bottom:calc(10px + var(--safe-b));width:min(420px,60%);max-height:none}
+  #wStageView .wFabs{right:calc(10px + var(--safe-r))}
   #moreSheet{left:calc(var(--rail) + var(--safe-l) + 8px);right:auto;bottom:calc(8px + var(--safe-b));width:min(420px, 70vw);margin:0}
 }
 
@@ -5644,7 +5656,14 @@ const WORLD = (()=>{
           <div class="wFx" id="wFx"></div>
           <div class="wGiftFly" id="wGiftFly" hidden><img src="assets/world/props/gift.png" alt="" draggable="false"></div>
         </div></div>
-        <div class="wDock">
+        <div class="wFabs" id="wFabs">
+          <button class="wFab" data-wopen="chars" aria-label="친구 부르기"><i>👧</i><span>친구</span></button>
+          <button class="wFab" data-wopen="props" aria-label="소품 꺼내기"><i>🧸</i><span>소품</span></button>
+          <button class="wFab" data-wopen="deco" id="wDecoFab" aria-label="방 꾸미기"><i>🎀</i><span>꾸미기</span></button>
+        </div>
+        <div class="wPopBack" id="wPopBack" hidden></div>
+        <div class="wDock" id="wPop" hidden>
+          <div class="wPopHead"><b id="wPopTitle">친구 부르기</b><button class="wPopX" id="wPopX" aria-label="닫기">✕</button></div>
           <div class="wDockTabs" id="wDockTabs">
             <button data-wtab="chars" class="on">👧 친구</button>
             <button data-wtab="props">🧸 소품</button>
@@ -5669,25 +5688,30 @@ const WORLD = (()=>{
   function onRootClick(e){
     const go=e.target.closest('[data-go]');
     if(go){ const id=go.dataset.go; sfx.tap(); enterScene(id); return; }
+    const wo=e.target.closest('[data-wopen]');
+    if(wo){ sfx.tap(); openPop(wo.dataset.wopen); return; }
+    if(e.target.closest('#wPopX') || e.target.closest('#wPopBack')){ sfx.tap(); closePop(); return; }
     const wt=e.target.closest('[data-wtab]');
     if(wt){ sfx.tap(); setWtab(wt.dataset.wtab); return; }
     const cc=e.target.closest('[data-char]');
-    if(cc){ sfx.tap(); onTrayChar(cc.dataset.char); return; }
+    if(cc){ sfx.tap(); const n0=W().scenes[scene].chars.length; onTrayChar(cc.dataset.char); if(W().scenes[scene].chars.length!==n0) closePop(); return; }
     const pc=e.target.closest('[data-prop]');
-    if(pc){ sfx.tap(); onTrayProp(pc.dataset.prop); return; }
+    if(pc){ sfx.tap(); const n0=W().scenes[scene].props.length; onTrayProp(pc.dataset.prop); if(W().scenes[scene].props.length!==n0) closePop(); return; }
     const ds=e.target.closest('[data-dsub]');
     if(ds){ sfx.tap(); decoSub=ds.dataset.dsub; renderDecoSheet(); return; }
     const di=e.target.closest('[data-ditem]');
-    if(di){ sfx.tap(); onDecoPick(di.dataset.dkind, di.dataset.ditem); return; }
+    if(di){ sfx.tap(); const k0=di.dataset.dkind, n0=W().furn.length+W().scenes[scene].props.length; onDecoPick(k0, di.dataset.ditem); if((k0==='furn'||k0==='prop') && W().furn.length+W().scenes[scene].props.length!==n0) closePop(); return; }
     const hot=e.target.closest('[data-hot]');
     if(hot){ onHot(hot.dataset.hot, hot); return; }
   }
 
   function fitStage(){
     const outer=$w('wStageOuter'), st=$w('wStage'); if(!outer||!st) return;
-    const Wd=outer.clientWidth-16, Ht=outer.clientHeight-6;
+    const Wd=outer.clientWidth, Ht=outer.clientHeight;
     if(Wd<=0||Ht<=0) return;
-    let w=Math.min(Wd, Ht*2/3); w=Math.floor(w); const h=Math.floor(w*1.5);
+    /* 화면을 꽉 채워요. 다만 가장자리가 너무 많이 잘리지 않게 좌우·위아래 각각 10% 안쪽까지만 잘라요 */
+    let w=Math.max(Wd, Ht*2/3); w=Math.min(w, Wd*1.2, Ht*1.2/1.5); w=Math.max(w, Math.min(Wd, Ht*2/3));
+    w=Math.ceil(w); const h=Math.ceil(w*1.5);
     st.style.width=w+'px'; st.style.height=h+'px'; st.style.setProperty('--k',(w/390).toFixed(4));
     stageW=w; k=w/390;
   }
@@ -5741,7 +5765,7 @@ const WORLD = (()=>{
 
   function enterScene(id){
     ensure(); if(!ready) build();
-    scene=id; view='stage'; mapPage = WSCENE[id].town===2 ? 2 : 1;
+    scene=id; view='stage'; mapPage = WSCENE[id].town===2 ? 2 : 1; closePop();
     $w('wMapView').hidden=true; $w('wStageView').hidden=false;
     const sc=WSCENE[id];
     $w('wSceneTitle').textContent=`${sc.icon} ${sc.name}`;
@@ -6408,12 +6432,21 @@ const WORLD = (()=>{
       const yy=80+Math.random()*8; spawnProp(id, freeSpotX(yy), yy); sPop();
     }
   }
+  /* 친구·소품·꾸미기는 작은 버튼으로 두고, 고르는 칸은 팝업으로 열어요 */
+  const POP_TITLE={chars:'👧 친구 부르기', props:'🧸 소품 꺼내기', deco:'🎀 방 꾸미기'};
+  function openPop(t){
+    setWtab(t);
+    $w('wPop').hidden=false; $w('wPopBack').hidden=false;
+  }
+  function closePop(){
+    const p=$w('wPop'), b=$w('wPopBack'); if(p) p.hidden=true; if(b) b.hidden=true;
+  }
   function setWtab(t){
     if(t==='deco' && scene!=='room') t='chars';
     wtab=t;
+    const pt=$w('wPopTitle'); if(pt) pt.textContent=POP_TITLE[t]||'';
     root.querySelectorAll('[data-wtab]').forEach(b=>b.classList.toggle('on', b.dataset.wtab===t));
     renderTray();
-    requestAnimationFrame(fitStage);
   }
   function renderDecoSheet(){
     const w=W(); const ds=$w('wDecoSheet'); if(!ds) return;
@@ -6447,6 +6480,7 @@ const WORLD = (()=>{
   function renderTray(){
     const tray=$w('wTray'), deco=$w('wDecoSheet'), dt=$w('wDecoTab'); if(!tray) return;
     if(dt) dt.hidden = scene!=='room';
+    const df=$w('wDecoFab'); if(df) df.hidden = scene!=='room';
     if(wtab==='deco'){ tray.hidden=true; deco.hidden=false; renderDecoSheet(); return; }
     deco.hidden=true; tray.hidden=false;
     const onStage=W().scenes[scene].chars;
@@ -6545,7 +6579,9 @@ const WORLD = (()=>{
       t.style.left=item.x+'%'; t.style.top=item.y+'%'; t.style.zIndex=(item.z=nextZ());
       if(holder) refreshDress(holder);
     }
-    const rect=st.getBoundingClientRect();
+    const rr=st.getBoundingClientRect(), ob=$w('wStageOuter').getBoundingClientRect();
+    /* 화면 밖으로 잘린 부분이 있어도, 보이는 화면 아래로 끌어 내리면 정리돼요 */
+    const rect={left:rr.left, top:rr.top, width:rr.width, height:rr.height, right:rr.right, bottom:ob.height>0?Math.min(rr.bottom, ob.bottom):rr.bottom};
     drag={type, uid:uid_, el:t, item, sx:e.clientX, sy:e.clientY, rect, moved:false, pid:e.pointerId,
       dx:(e.clientX-(rect.left+item.x/100*rect.width))/rect.width*100,
       dy:(e.clientY-(rect.top+item.y/100*rect.height))/rect.height*100};
