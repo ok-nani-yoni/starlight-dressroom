@@ -8,13 +8,51 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="별빛 드레스룸">
 <meta name="theme-color" content="#ffe9f3">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=ayla">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=ayla">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=ayla">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
 <title>별빛 드레스룸</title>
 <meta name="claude:search" content="아일라, 스텔라, 밴, 레오 네 친구에게 옷을 입히는 인형 꾸미기 게임이에요. 배경, 헤어, 표정, 의상을 골라 층층이 입히고 사진으로 저장해요. 테마 미션으로 별점과 코인을 모아 보물상자에서 희귀 아이템을 열어요. 2D 카툰풍 종이인형, 드레스업 게임.">
+<script>
+/* 가로 전용: 맨 바깥 페이지는 게임을 가로 크기 틀(iframe)에 넣어 보여 줘요.
+   휴대폰을 세로로 들고 있으면 틀을 90도 돌려서 처음부터 가로로 보이고, 가로로 들면 그대로 보여요.
+   틀 안의 게임은 언제나 가로 화면이라고 느끼기 때문에 손가락 좌표·스크롤·크기 계산이 그대로 맞아요. */
+(function(){
+  if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
+  window.__STAR_SHELL__=true;
+  var BUILD='land5'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
+  document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
+    +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
+    +'#starSafe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style>'
+    +'<div id="starSafe"></div><iframe id="starFrame" title="별빛 드레스룸" allow="autoplay; fullscreen" src="'+src+'"></iframe>');
+  function px(v){ return parseFloat(v)||0; }
+  function fit(){
+    var f=document.getElementById('starFrame'), sp=document.getElementById('starSafe'); if(!f||!sp) return;
+    var cs=getComputedStyle(sp), st=px(cs.paddingTop), sr=px(cs.paddingRight), sb=px(cs.paddingBottom), sl=px(cs.paddingLeft);
+    var vv=window.visualViewport, W=Math.round(vv?vv.width:innerWidth), H=Math.round(vv?vv.height:innerHeight);
+    if(H>W){ /* 세로: 돌려서 가로로. 노치(위)는 게임의 왼쪽, 홈 바(아래)는 오른쪽 */
+      var gw=H-st-sb, gh=W-sl-sr;
+      f.style.width=gw+'px'; f.style.height=gh+'px';
+      f.style.transform='translate('+(W-sr)+'px,'+st+'px) rotate(90deg)';
+    } else {
+      f.style.width=(W-sl-sr)+'px'; f.style.height=(H-st-sb)+'px';
+      f.style.transform='translate('+sl+'px,'+st+'px)';
+    }
+  }
+  window.addEventListener('resize',fit); window.addEventListener('orientationchange',function(){ setTimeout(fit,60); setTimeout(fit,400); });
+  if(window.visualViewport) visualViewport.addEventListener('resize',fit);
+  document.addEventListener('DOMContentLoaded',fit); setTimeout(fit,0); setTimeout(fit,300);
+  document.addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false});
+  /* 나머지 페이지(게임 본문)는 틀 안에서만 돌아가요: 여기서는 읽지 않고 멈춰요 */
+  document.write('<plaintext style="display:none">');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 html{color-scheme:light}
 :root{
@@ -1278,7 +1316,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
    세로 화면은 그대로 두고, 높이가 낮은 가로 화면에서만 바꿔요.
    - 아래 메뉴를 왼쪽 세로 막대로 옮기고, 아이폰 가로의 카메라·홈 바 자리(safe area)를 비워요.
    - 꾸미기는 인형(왼쪽)과 아이템 칸(오른쪽)을 나란히 놓아요. */
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape){
   :root{--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--rail:66px}
   #app{max-width:none;flex-direction:row;padding-left:calc(var(--rail) + var(--safe-l));padding-right:var(--safe-r)}
   #dock{left:calc(5px + var(--safe-l));right:auto;top:calc(6px + var(--safe-t));bottom:calc(6px + var(--safe-b));width:calc(var(--rail) - 8px);
@@ -1376,6 +1414,68 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
  #gameHub .hubGame{grid-template-columns:minmax(0,1fr) minmax(70px,36%);min-height:160px}
  #gameHub .hubMeta{padding:10px 0 10px 12px}
  #gameHub .hubName{font-size:clamp(16px,3vw,23px)}
+}
+</style>
+<style id="starlightLandscapeCSS">
+
+/* 가로 전용 다듬기: 화면 비율이 16:9와 달라 남는 가장자리는 같은 그림을 흐리게 깔아 채워요 */
+@media (orientation:landscape){
+  #home::before,#wMapView::before,#wStageView::before{content:"";position:absolute;inset:-30px;z-index:0;pointer-events:none;
+    background:var(--bd,none) center/cover no-repeat;filter:blur(18px) saturate(1.05) brightness(.82);transform:translateZ(0)}
+  /* 방 색칠·무드등·밤 그림자를 넓은 그림 전체에 */
+  #wStageView .wStage .wTint,#wStageView .wStage .wMood{left:calc((100% - var(--land-w,100%)) / 2);right:auto;width:var(--land-w,100%)}
+  #wStageView .wStage .wFx{overflow:visible}
+
+  /* 미니게임 가로: 왼쪽 칸을 조금 넓혀 제목이 한 줄에, 게임 고르기 카드는 화면 높이를 채워요 */
+  #mj{grid-template-columns:minmax(250px,300px) minmax(0,1fr) 92px}
+  #pz{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}
+  #mj .pzTitle,#pz .pzTitle{white-space:nowrap;font-size:clamp(14px,2.2vw,18px)}
+  #gameHub{justify-content:center}
+  #gameHub .hubCard{max-width:min(1100px,100%)}
+  #gameHub .hubGame{min-height:min(58vh,440px);grid-template-columns:minmax(0,1fr) minmax(120px,46%)}
+  #gameHub .hubName{font-size:clamp(20px,3vw,30px)}
+  #gameHub .hubDesc{font-size:clamp(12px,1.5vw,15px)}
+  #gameHub .hubPlay{font-size:14px;padding:9px 14px;min-height:36px}
+}
+/* Wide art: the middle 624×936 is exactly the original 2:3 artwork. */
+@media (orientation:landscape) {
+  #world { background:#28223c }
+  body.worldOpen #world { padding-right:var(--safe-r); }
+  .wWrap { background:#28223c }
+  #wMapView { inset:0; left:0; right:0; width:auto; transform:none; background:#28223c }
+  #wStageView { background:#28223c }
+  #wMapView .wMapBg {
+    inset:auto; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:var(--land-w,100%); height:var(--land-h,100%);
+  }
+  #wMapView .wMapBg img,#homeBg { object-fit:contain; object-position:center }
+  #wMapView .wMapShade { background:linear-gradient(180deg,#251b4772,transparent 23%,transparent 87%,#261e4b61) }
+  #wMapView .wMapSub { align-self:center; max-width:calc(100% - 100px); margin-top:-2px; }
+  #wStageView .wStage { overflow:visible; background:transparent; }
+  #wStageView .wBg,#wStageView .wQuilt { object-fit:contain; object-position:center; }
+  #wStageView .wBg[data-land-wide="1"],#wStageView .wQuilt[data-land-wide="1"] {
+    right:auto; left:calc((100% - var(--land-w)) / 2); width:var(--land-w);
+  }
+  #wStageView .wHintBar { width:min(400px,42%); max-width:400px; right:auto; }
+  #wStageView .wStageTop { padding-left:14px; padding-right:14px; }
+  #wStageView .wDock {
+    left:auto; right:calc(8px + var(--safe-r)); top:calc(8px + var(--safe-t));
+    bottom:calc(8px + var(--safe-b)); width:min(420px,53%); max-height:none;
+  }
+  #wStageView .wFabs { right:calc(12px + var(--safe-r)); bottom:calc(10px + var(--safe-b)); }
+  #home { background:#435a56; }
+  #homeBg { inset:auto; left:50%; top:50%; transform:translate(-50%,-50%); width:var(--land-w,100%); height:var(--land-h,100%); }
+  #homeChars {
+    left:50%; top:50%; right:auto; bottom:auto; transform:translate(-50%,-50%);
+    width:var(--home-walk-w,var(--land-w,100%)); height:var(--land-h,100%);
+  }
+  #homeChars .hChar { width:var(--home-char-w,60px) !important; }
+  #gameHub { padding-bottom:calc(var(--safe-b) + 15px); }
+  #gameHub .hubList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (orientation:landscape) and (max-height:330px) {
+  #wStageView .wHintBar { display:none; }
+  #wMapView .wMapSub { display:none; }
 }
 </style>
 </head>
@@ -2003,6 +2103,27 @@ const MISSIONS = [
   {id:'school', name:'마법 학교 첫날', icon:'wand',emoji:'마법', tags:['학교','단정','귀여움']},
   {id:'forest', name:'요정의 숲 산책', icon:'wing',emoji:'요정', tags:['요정','꽃','야외','반짝']}];
 const PRICE = {'일반':40,'희귀':80,'전설':160}, CHEST_COST = 40, REWARD = [0,10,20,35];
+
+const STAR_WIDE = (() => {
+  const mq=window.matchMedia?matchMedia('(orientation:landscape)'):{matches:false};
+  const ratio=16/9, fraction=3/8;
+  const frame=(w,h)=>{const height=Math.min(h,w/ratio);return {width:height*ratio,height,core:height*2/3};};
+  const isURL=url=>typeof url==='string' && url.includes('/bg/landscape/');
+  const portrait=url=>url.replace('/bg/landscape/','/bg/seasonal/');
+  function setFlag(img,wide){
+    if(wide) img.dataset.landWide='1';
+    else delete img.dataset.landWide;
+  }
+  // Static background layers: exact same center region if a wide asset fails.
+  function put(img,src,onChange){
+    if(!img || img.dataset.landRequest===src) return;
+    img.dataset.landRequest=src;
+    img.onload=()=>{ if(src!==img.dataset.landRequest)return; if(typeof onChange==='function')onChange(img); };
+    img.onerror=()=>{ if(src!==img.dataset.landRequest)return; if(isURL(src) && isURL(img.getAttribute('src'))){ setFlag(img,false);img.src=portrait(src); if(typeof onChange==='function')onChange(img); } };
+    setFlag(img,isURL(src)); img.src=src;
+  }
+  return {on:()=>mq.matches,frame,fraction,isURL,portrait,setFlag,put};
+})();
 
 /* ==================================================================
    🌍 별빛 월드 데이터 (토카보카 월드 1~3단계)
@@ -3227,6 +3348,8 @@ const PZ = (()=>{
     window.addEventListener('pointerup',onUp);
     window.addEventListener('pointercancel',onUp);
     window.addEventListener('resize',()=>{if(running)layout();});
+    /* 판 칸의 크기가 바뀌면(가로 화면 배치, 회전) 바로 다시 맞춰요 */
+    if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(running) layout(); }); ro.observe(el.querySelector('#pzWrap')); }
   }
   function save2(){ S.pz=S.pz||{max:1,stars:{}}; save(); }
   function prog(){ if(!S.pz||typeof S.pz!=='object') S.pz={max:1,stars:{}}; if(!S.pz.stars)S.pz.stars={}; S.pz.max=Math.max(1,S.pz.max|0); return S.pz; }
@@ -5187,6 +5310,7 @@ const MJ = (() => {
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
     window.addEventListener('resize', ()=>{ if(running){ layout(); } });
+    if(window.ResizeObserver){ const bw=el.querySelector('.mjBoardWrap'); if(bw){ const ro=new ResizeObserver(()=>{ if(running) layout(); }); ro.observe(bw); } }
   }
 
   function showPanel(html,btns){
@@ -5485,7 +5609,7 @@ const MJ = (() => {
     ctx.save(); ctx.scale(dpr,dpr);
     ctx.clearRect(0,0,W,H);
     if(!ended && startTs){
-      const sec=Math.floor((now-startTs)/1000);
+      const sec=Math.max(0,Math.floor((now-startTs)/1000));
       el.querySelector('#mjTime').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
     }
     if(curtain && curtain.open && curtain.roll<1) curtain.roll=Math.min(1, curtain.roll+0.022);
@@ -5778,7 +5902,10 @@ const WORLD = (()=>{
     playground: [[0,100,62]]
   };
   const WDESK = { room:[{x1:18, x2:47, y:62.5, top:54, bottom:71}] };
+  /* 가로 그림의 양옆(원래 그림 밖, x<0 또는 x>100) 바닥 높이: 실제 그림의 바닥선을 보고 정했어요 */
+  const WFLOOR_SIDE = { room:[75,75], cafe:[77,77], post:[80,80], shop:[79,79], hospital:[70,70], school:[72,72], park:[62,62], playground:[62,62] };
   function floorYAt(sc, x){
+    if(STAR_WIDE.on() && (x<0 || x>100) && WFLOOR_SIDE[sc]) return WFLOOR_SIDE[sc][x<0?0:1];
     const segs=WFLOOR[sc]||[[0,100,60]];
     for(const [a,b,y] of segs) if(x>=a && x<=b) return y;
     return segs[segs.length-1][2];
@@ -5798,7 +5925,9 @@ const WORLD = (()=>{
   /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
   const WBED = { cx:76.5, cy:70 };
   /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
-  const WCHAR_X = [15, 85], WCHAR_Y_MIN = 38;
+  /* 이동 범위(원래 그림 기준 %): 가로 화면에서는 넓어진 양옆 바닥까지 걸어갈 수 있어요 */
+  const WCHAR_X = { get 0(){ return STAR_WIDE.on()?-70:15; }, get 1(){ return STAR_WIDE.on()?170:85; } }, WCHAR_Y_MIN = 38;
+  const PX = { get 0(){ return STAR_WIDE.on()?-76:8; }, get 1(){ return STAR_WIDE.on()?176:92; } };
   const WHINTS = {
     room:'침대에 눕히고 의자에 앉혀 봐! 창문·옷장·스위치를 콕콕',
     cafe:'친구를 의자에 앉혀 봐! 머신·케이크·창문을 콕콕',
@@ -5936,7 +6065,22 @@ const WORLD = (()=>{
       toast(`관리자: ${SEASON_KO[W().seasonPick]} 배경으로 바꿨어요`);
     });
     $w('wHideTip').addEventListener('click', (e)=>{ e.stopPropagation(); hintHidden=true; $w('wHintBar').hidden=true; requestAnimationFrame(fitStage); });
-    window.addEventListener('resize', ()=>{ if(root && !root.hidden){ if(view==='stage') fitStage(); else placeHouses(); } });
+    let wasWide=STAR_WIDE.on(), resizeRAF=0;
+    window.addEventListener('resize', ()=>{
+      cancelAnimationFrame(resizeRAF);
+      resizeRAF=requestAnimationFrame(()=>{
+        const isWide=STAR_WIDE.on(), changed=isWide!==wasWide;
+        wasWide=isWide;
+        if(root.hidden) return;
+        if(view==='stage'){
+          if((changed || isWide) && drag) cancelWideDrag();
+          fitStage();
+          if(changed) applyRoomLook(false);
+        }else{
+          syncMapArt();placeHouses();
+        }
+      });
+    });
     ready=true;
   }
 
@@ -5964,6 +6108,17 @@ const WORLD = (()=>{
     const outer=$w('wStageOuter'), st=$w('wStage'); if(!outer||!st) return;
     const Wd=outer.clientWidth, Ht=outer.clientHeight;
     if(Wd<=0||Ht<=0) return;
+    if(STAR_WIDE.on()){
+      // Keep 0–100% interaction coordinates and sizes on the real 2:3 core,
+      // while the background alone spans the entire wide frame.
+      const fr=STAR_WIDE.frame(Wd,Ht);
+      st.style.width=fr.core+'px'; st.style.height=fr.height+'px';
+      st.style.setProperty('--k',(fr.core/390).toFixed(4));
+      st.style.setProperty('--land-w',fr.width+'px');
+      stageW=fr.core;k=fr.core/390;
+      return;
+    }
+    st.style.removeProperty('--land-w');
     /* 화면을 꽉 채워요. 좌우는 각각 10% 안쪽까지만 자르고, 바닥의 친구가 잘리지 않게 위아래는 거의 자르지 않아요 */
     let w=Math.max(Wd, Ht*2/3); w=Math.min(w, Wd*1.2, Ht*1.04/1.5); w=Math.max(w, Math.min(Wd, Ht*2/3));
     w=Math.ceil(w); const h=Math.ceil(w*1.5);
@@ -5999,19 +6154,33 @@ const WORLD = (()=>{
     ensure(); if(!ready) build();
     view='map'; $w('wStageView').hidden=true; $w('wMapView').hidden=false;
     updateCoins();
-    const img=$w('wMapView').querySelector('.wMapBg img'); const src=seasonalSrc(mapPage===2?'map2.jpg':'map.jpg');
-    if(img && img.getAttribute('src')!==src) img.src=src;
+    syncMapArt();
     const sub=$w('wMapView').querySelector('.wMapSub'); if(sub) sub.textContent = mapSubText();
     const nx=$w('wMapNext'); if(nx) nx.innerHTML = mapPage===2 ? '‹ 별빛 마을' : '옆 마을 ›';
     $w('wPins').innerHTML = mapPins().map(p=>`<button class="wHouse" data-go="${p.id}" aria-label="${p.name}"></button>`).join('');
     placeHouses(); requestAnimationFrame(placeHouses);
   }
-  /* 그림이 화면을 꽉 채우며(cover) 잘려도 집 위에 정확히 누르는 자리가 오도록 계산해요 */
+  function syncMapArt(){
+    const img=$w('wMapView').querySelector('.wMapBg img');
+    const src=seasonalSrc(mapPage===2?'map2.jpg':'map.jpg');
+    STAR_WIDE.put(img,src);
+    $w('wMapView').style.setProperty('--bd', `url("${src}")`);
+  }
+  /* 그림과 집 클릭 영역은 같은 변환으로 배치해요. */
   function placeHouses(){
     const host=$w('wPins'); if(!host) return;
     const Wv=host.clientWidth, Hv=host.clientHeight; if(!Wv||!Hv) return;
-    const sc=Math.max(Wv/MAP_IMG.w, Hv/MAP_IMG.h), dw=MAP_IMG.w*sc, dh=MAP_IMG.h*sc;
-    const ox=(Wv-dw)*0.5, oy=(Hv-dh)*MAP_IMG.posY;
+    const mv=$w('wMapView');
+    let dw,dh,ox,oy;
+    if(STAR_WIDE.on()){
+      const fr=STAR_WIDE.frame(Wv,Hv);
+      mv.style.setProperty('--land-w',fr.width+'px'); mv.style.setProperty('--land-h',fr.height+'px');
+      dw=fr.core;dh=fr.height;ox=(Wv-dw)*.5;oy=(Hv-dh)*.5;
+    }else{
+      mv.style.removeProperty('--land-w');mv.style.removeProperty('--land-h');
+      const sc=Math.max(Wv/MAP_IMG.w, Hv/MAP_IMG.h);
+      dw=MAP_IMG.w*sc;dh=MAP_IMG.h*sc;ox=(Wv-dw)*.5;oy=(Hv-dh)*MAP_IMG.posY;
+    }
     host.querySelectorAll('.wHouse').forEach(b=>{
       const p=mapPins().find(q=>q.id===b.dataset.go); if(!p) return;
       b.style.left=(ox+dw*p.x1/100)+'px'; b.style.top=(oy+dh*p.y1/100)+'px';
@@ -6072,10 +6241,12 @@ const WORLD = (()=>{
   function bgUrl(img){ return img.dataset.bg || img.getAttribute('src') || ''; }
   function putBg(img, src){
     img.dataset.bg=src; img.dataset.retry='';
-    img.src=src;
+    const sv=$w('wStageView'); if(sv) sv.style.setProperty('--bd', `url("${src}")`);
+    STAR_WIDE.setFlag(img,STAR_WIDE.isURL(src)); img.src=src;
   }
   function bgRetry(img){
     const want=img.dataset.bg; if(!want || img.dataset.retry) return;
+    if(STAR_WIDE.isURL(want)){ putBg(img,STAR_WIDE.portrait(want)); return; }
     img.dataset.retry='1';
     setTimeout(()=>{ if(img.dataset.bg===want) img.src=want+(want.includes('?')?'&':'?')+'r='+Date.now(); }, 300);
   }
@@ -6107,7 +6278,8 @@ const WORLD = (()=>{
   function seasonNow(){ const p=W().seasonPick; return (S.admin && SEASONS.includes(p)) ? p : seasonByDate(); }
   function timeNow(){ return W().outside==='night' ? 'night' : 'day'; }
   function timeByClock(){ const h=new Date().getHours(); return (h>=6 && h<19) ? 'day' : 'night'; }
-  function seasonalSrc(file){ return SEASON_DIR+seasonNow()+'/'+timeNow()+'/'+file; }
+  function seasonRoot(){ return STAR_WIDE.on()?'assets/world/bg/landscape/':SEASON_DIR; }
+  function seasonalSrc(file){ return seasonRoot()+seasonNow()+'/'+timeNow()+'/'+file; }
   function bgOf(id){ return seasonalSrc(id+'.jpg'); }
   function mapSubText(){
     const place = mapPage===2 ? '병원·학교·공원·놀이터가 있는 옆 마을' : '아일라·스텔라·밴·레오가 사는 별빛 마을';
@@ -6364,7 +6536,7 @@ const WORLD = (()=>{
     if(!liers.length){ if(q) q.remove(); return; }
     if(!q){ q=document.createElement('img'); q.className='wQuilt fresh'; q.alt=''; q.draggable=false; q.addEventListener('animationend', ()=>q.classList.remove('fresh'), {once:true}); }
     const src = seasonalSrc(scene==='hospital' ? 'hospital_quilt.png' : 'room_quilt.png');
-    if(q.getAttribute('src')!==src) q.src=src;
+    STAR_WIDE.put(q,src);
     const zq=String(Math.max(...liers.map(c=>c.z||10)));
     if(q.style.zIndex!==zq) q.style.zIndex=zq;
     if(host.lastElementChild!==q) host.appendChild(q); /* 이미 맨 위면 다시 붙이지 않아 깜빡이지 않아요 */
@@ -6412,7 +6584,7 @@ const WORLD = (()=>{
   function spawnProp(id, x, y){
     if(!WPROP[id]) return null;
     const sc=W().scenes[scene];
-    const pe={uid:uid(), id, x:clamp(x??50,8,92), y:clamp(y??84,24,96), z:nextZ()};
+    const pe={uid:uid(), id, x:clamp(x??50,PX[0],PX[1]), y:clamp(y??84,24,96), z:nextZ()};
     sc.props.push(pe); save(); renderPropOne(pe);
     return pe;
   }
@@ -6819,7 +6991,8 @@ const WORLD = (()=>{
   function freeSpotX(yPct){
     const sc=W().scenes[scene]; const chars=sc.chars, props=sc.props;
     let best=50, bd=-1;
-    for(let x=12; x<=88; x+=5){
+    const wideX=STAR_WIDE.on();
+    for(let x=wideX?-60:12; x<=(wideX?160:88); x+=5){
       const dc = chars.length ? Math.min(...chars.map(c=>Math.hypot((c.x-x)*1.5, (c.y-yPct)*0.3))) : 60;
       const dp = props.length ? Math.min(...props.map(p=>Math.hypot((p.x-x)*1.0, (p.y-yPct)*1.5))) : 60;
       const d=Math.min(dc, dp*1.25);
@@ -6846,6 +7019,7 @@ const WORLD = (()=>{
     const item = type==='char' ? sc.chars.find(c=>c.uid===uid_) : type==='prop' ? sc.props.find(p=>p.uid===uid_) : W().furn.find(f=>f.uid===uid_);
     if(!item) return;
     e.preventDefault();
+    const wideDragStart={x:item.x,y:item.y,pose:item.pose,face:item.face,z:item.z,heldBy:item.heldBy};
     if(type==='prop' && item.heldBy){
       const holder=sc.chars.find(c=>c.uid===item.heldBy);
       item.heldBy=null; t.className='wProp'; t.style.cssText='';
@@ -6857,7 +7031,7 @@ const WORLD = (()=>{
     const rr=st.getBoundingClientRect(), ob=$w('wStageOuter').getBoundingClientRect();
     /* 화면 밖으로 잘린 부분이 있어도, 보이는 화면 아래로 끌어 내리면 정리돼요 */
     const rect={left:rr.left, top:rr.top, width:rr.width, height:rr.height, right:rr.right, bottom:ob.height>0?Math.min(rr.bottom, ob.bottom):rr.bottom};
-    drag={type, uid:uid_, el:t, item, sx:e.clientX, sy:e.clientY, rect, moved:false, pid:e.pointerId,
+    drag={type, uid:uid_, el:t, item, start:wideDragStart, sx:e.clientX, sy:e.clientY, rect, moved:false, pid:e.pointerId,
       dx:(e.clientX-(rect.left+item.x/100*rect.width))/rect.width*100,
       dy:(e.clientY-(rect.top+item.y/100*rect.height))/rect.height*100};
     window.addEventListener('pointermove', stageMove, {passive:false});
@@ -6882,10 +7056,25 @@ const WORLD = (()=>{
     const r=drag.rect;
     let nx=((e.clientX-r.left)/r.width*100)-drag.dx;
     let ny=((e.clientY-r.top)/r.height*100)-drag.dy;
-    nx=clamp(nx, drag.type==='char'?WCHAR_X[0]:6, drag.type==='char'?WCHAR_X[1]:94); ny=clamp(ny, drag.type==='char'?WCHAR_Y_MIN:(drag.type==='furn'?36:24), 99);
+    nx=clamp(nx, drag.type==='char'?WCHAR_X[0]:PX[0]-2, drag.type==='char'?WCHAR_X[1]:PX[1]+2); ny=clamp(ny, drag.type==='char'?WCHAR_Y_MIN:(drag.type==='furn'?36:24), 99);
     drag.item.x=+nx.toFixed(2); drag.item.y=+ny.toFixed(2);
     /* 한 화면 그릴 때 한 번만 옮겨요 (손가락 이벤트가 많아도 화면에 자국이 안 남게) */
     if(!drag.raf){ const d=drag; d.raf=requestAnimationFrame(()=>{ d.raf=0; d.el.style.left=d.item.x+'%'; d.el.style.top=d.item.y+'%'; }); }
+  }
+  function cancelWideDrag(){
+    if(!drag) return;
+    const d=drag; drag=null;
+    window.removeEventListener('pointermove',stageMove);
+    window.removeEventListener('pointerup',stageUp);
+    window.removeEventListener('pointercancel',stageUp);
+    if(d.raf) cancelAnimationFrame(d.raf);
+    Object.assign(d.item,d.start);
+    if(d.type==='char') renderChars();
+    else if(d.type==='prop' && d.start.heldBy){ renderProps();renderChars(); }
+    else{
+      d.el.style.left=d.item.x+'%';d.el.style.top=d.item.y+'%';d.el.style.zIndex=d.item.z||14;
+      d.el.classList.remove('dragging');
+    }
   }
   function stageUp(e){
     if(!drag) return; if(drag.pid!==undefined && e.pointerId!==undefined && e.pointerId!==drag.pid) return;
@@ -7032,7 +7221,7 @@ const WORLD = (()=>{
     const sc=W().scenes[scene]; const i=sc.chars.findIndex(c=>c.uid===uid_); if(i<0) return;
     const ce=sc.chars[i];
     sc.props.filter(p=>p.heldBy===uid_).forEach(p=>{
-      p.heldBy=null; const pn=propNode(p.uid); if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); p.x=clamp(ce.x+6,8,92); p.y=clamp(ce.y-4,24,95); pn.style.left=p.x+'%'; pn.style.top=p.y+'%'; pn.style.zIndex=p.z||14; }
+      p.heldBy=null; const pn=propNode(p.uid); if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); p.x=clamp(ce.x+6,PX[0],PX[1]); p.y=clamp(ce.y-4,24,95); pn.style.left=p.x+'%'; pn.style.top=p.y+'%'; pn.style.zIndex=p.z||14; }
     });
     sc.chars.splice(i,1);
     const n=charNode(uid_); if(n) n.remove();
@@ -7075,7 +7264,7 @@ const WORLD = (()=>{
     const prev=sc.props.find(p=>p.heldBy===ce.uid && p.uid!==pe.uid);
     if(prev){
       prev.heldBy=null; const pn=propNode(prev.uid);
-      if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); prev.x=clamp(ce.x+10,8,92); prev.y=clamp(ce.y-2,24,95); pn.style.left=prev.x+'%'; pn.style.top=prev.y+'%'; pn.style.zIndex=prev.z||14; }
+      if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); prev.x=clamp(ce.x+10,PX[0],PX[1]); prev.y=clamp(ce.y-2,24,95); pn.style.left=prev.x+'%'; pn.style.top=prev.y+'%'; pn.style.zIndex=prev.z||14; }
     }
     pe.heldBy=ce.uid;
     const cn=charNode(ce.uid); if(!cn) return;
@@ -7099,7 +7288,7 @@ const WORLD = (()=>{
     if(cn){
       const cr=cn.getBoundingClientRect(), r=$w('wStage').getBoundingClientRect();
       const cx=(cr.left+cr.width/2-r.left)/r.width*100, cy=(cr.top+cr.height*0.44-r.top)/r.height*100;
-      for(let j=0;j<6;j++){ const side=j%2?-1:1; setTimeout(()=>fxFloat('💖', clamp(cx+side*(8+Math.random()*5),6,94), cy-(j*3), 'heart'), 120+j*160); }
+      for(let j=0;j<6;j++){ const side=j%2?-1:1; setTimeout(()=>fxFloat('💖', clamp(cx+side*(8+Math.random()*5),PX[0],PX[1]), cy-(j*3), 'heart'), 120+j*160); }
     }
     sChomp(); save();
   }
@@ -7165,7 +7354,7 @@ const WORLD = (()=>{
     const pr=WPROP[pe.id]; const U=WUSE[pr.use]; const cn=charNode(ce.uid);
     if(!U || !cn){ node.style.left=pe.x+'%'; node.style.top=pe.y+'%'; save(); return; }
     /* 소품은 친구 옆 바닥으로 돌아가 있고, 쓰는 동안만 친구 손·몸에 보여요 */
-    pe.x=clamp(ce.x+(ce.x<50?15:-15),8,92); pe.y=clamp(Math.max(ce.y-1, floorYAt(scene,pe.x)+4),24,97);
+    pe.x=clamp(ce.x+(ce.x<50?15:-15),PX[0],PX[1]); pe.y=clamp(Math.max(ce.y-1, floorYAt(scene,pe.x)+4),24,97);
     node.style.left=pe.x+'%'; node.style.top=pe.y+'%';
     if(cn._using){ save(); return; }
     cn._using=true; node.classList.add('inUse');
@@ -7180,7 +7369,7 @@ const WORLD = (()=>{
     bubble(cn, U.lines[0], U.t2+200);
     const T=[];
     T.push(setTimeout(()=>bubble(cn, U.lines[1], 1900), U.t2));
-    if(U.fx){ U.fx.forEach((f,i)=>T.push(setTimeout(()=>{ const c=charCenter(cn,0.3); fxFloat(f, clamp(c[0]+(i%2?-7:7),6,94), c[1]-i*3); }, (U.fxAt||0)+i*260))); }
+    if(U.fx){ U.fx.forEach((f,i)=>T.push(setTimeout(()=>{ const c=charCenter(cn,0.3); fxFloat(f, clamp(c[0]+(i%2?-7:7),PX[0],PX[1]), c[1]-i*3); }, (U.fxAt||0)+i*260))); }
     if(U.done) T.push(setTimeout(()=>{ const c=charCenter(cn,0.2); fxBubble(U.done, c[0], c[1]-8, 1500); }, U.dur-300));
     if(U.all){ T.push(setTimeout(()=>{ for(const o of W().scenes[scene].chars){ if(o===ce) continue; const on_=charNode(o.uid); if(!on_) continue; on_.classList.remove('hop'); void on_.offsetWidth; on_.classList.add('hop'); bubble(on_, U.all, 1300); } }, 900)); }
     if(U.ground){ T.push(setTimeout(()=>groundFx(ce, cn, U.ground), U.ground.at)); }
@@ -7201,7 +7390,7 @@ const WORLD = (()=>{
     const im=document.createElement('img'); im.className='wGfx'; im.alt=''; im.draggable=false;
     im.src=`assets/world/props/place/${g.src}.png?v=pl2`;
     const side = ce.x<50 ? 1 : -1;
-    im.style.left=clamp(ce.x+side*(g.dx||0),8,92)+'%'; im.style.top=clamp(ce.y+(g.dy||0)+1,24,99)+'%'; im.style.width=g.w+'%';
+    im.style.left=clamp(ce.x+side*(g.dx||0),PX[0],PX[1])+'%'; im.style.top=clamp(ce.y+(g.dy||0)+1,24,99)+'%'; im.style.width=g.w+'%';
     im.style.zIndex=String(Math.max(1,(ce.z||10)-1));
     host.prepend(im);
     setTimeout(()=>{ im.classList.add('fade'); setTimeout(()=>im.remove(),600); }, g.life||12000);
@@ -7242,10 +7431,10 @@ const WORLD = (()=>{
       const i=W().furn.indexOf(f); if(i>=0) W().furn.splice(i,1);
       d.el.remove(); sfx.tap(); toast('가구를 치웠어요 (소유는 그대로예요)'); return;
     }
-    f.x=clamp(f.x,6,94); f.y=clamp(f.y,40,97); d.el.style.left=f.x+'%'; d.el.style.top=f.y+'%'; sfx.tap();
+    f.x=clamp(f.x,PX[0]-2,PX[1]+2); f.y=clamp(f.y,40,97); d.el.style.left=f.x+'%'; d.el.style.top=f.y+'%'; sfx.tap();
   }
 
-  return {open, close, hide, showMap, enterScene, isOpen:()=>!!root && !root.hidden, dressFor:(cid,face)=>dressHTMLFor(cid, face, false), homeBgSrc:()=>SEASON_DIR+seasonNow()+'/'+timeByClock()+'/home.jpg', faceImgFor:(cid,face)=>{const fp=dressFacePart(cid,face); return fp?srcOf(fp):'';}};
+  return {open, close, hide, showMap, enterScene, isOpen:()=>!!root && !root.hidden, dressFor:(cid,face)=>dressHTMLFor(cid, face, false), homeBgSrc:()=>seasonRoot()+seasonNow()+'/'+timeByClock()+'/home.jpg', faceImgFor:(cid,face)=>{const fp=dressFacePart(cid,face); return fp?srcOf(fp):'';}};
 })();
 
 /* ==================================================================
@@ -7268,19 +7457,52 @@ const HOME = (()=>{
   const XL = 13, XR = 87, YT = 70, YB = 94.5;
   let host=null, list=[], on=false, raf=0, lastTs=0, ready=false;
   let nextHomeBgCheck=0;
+  let homeFitPending=0, homeWide=false;
+  function fitHome(){
+    const el=document.getElementById('home');
+    if(!el||el.hidden||!STAR_WIDE.on()) return;
+    const f=STAR_WIDE.frame(el.clientWidth,el.clientHeight);
+    el.style.setProperty('--land-w',f.width+'px');el.style.setProperty('--land-h',f.height+'px');
+    el.style.setProperty('--home-char-w',(f.core*.25)+'px');
+    el.style.setProperty('--home-walk-w',(homeWide?f.width:f.core)+'px');
+  }
   function refreshHomeBg(){
     const img=document.getElementById('homeBg'); if(!img) return;
     const want=WORLD.homeBgSrc();
     if(!img.dataset.seasonFallbackBound){
       img.dataset.seasonFallbackBound='1';
-      img.addEventListener('error',()=>{if(img.getAttribute('src')!=='assets/bg/bg_home.jpg')img.src='assets/bg/bg_home.jpg';});
+      img.addEventListener('load',()=>{
+        homeWide=STAR_WIDE.isURL(img.getAttribute('src'))&&img.naturalWidth>img.naturalHeight;
+        fitHome();
+      });
+      img.addEventListener('error',()=>{
+        const cur=img.getAttribute('src');
+        if(STAR_WIDE.isURL(cur))img.src=STAR_WIDE.portrait(cur);
+        else if(cur!=='assets/bg/bg_home.jpg')img.src='assets/bg/bg_home.jpg';
+      });
+      window.addEventListener('resize',()=>{
+        if(!on)return;
+        cancelAnimationFrame(homeFitPending);
+        homeFitPending=requestAnimationFrame(()=>{
+          for(const st of list) if(st.drag){
+            const d=st.drag; st.drag=null;
+            if(d.raf) cancelAnimationFrame(d.raf);
+            try{ st.node.releasePointerCapture(d.id); }catch(_){}
+            st.x=d.x0;st.y=d.y0;st.node.style.transform='';st.node.classList.remove('held','drop');
+            place(st);
+          }
+          refreshHomeBg();fitHome();
+        });
+      });
     }
-    if(img.dataset.seasonRequested===want) return;
-    img.dataset.seasonRequested=want;
-    img.src=want;
+    if(img.dataset.seasonRequested!==want){
+      img.dataset.seasonRequested=want;homeWide=false;img.src=want;
+      const hm=document.getElementById('home'); if(hm) hm.style.setProperty('--bd', `url("${want}")`);
+    }
+    fitHome();
   }
   const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const clampX=v=>clampN(v,XL,XR), clampY=v=>clampN(v,YT,YB);
+  const clampX=v=>clampN(v,XL,XR), clampY=v=>STAR_WIDE.on()?clampN(v,Math.max(68,YT),92):clampN(v,YT,YB);
   /* 위치·깊이 정렬을 한곳에서: x/ y를 땅 범위로 클램핑하고, 아래(발끝 y가 큰) 캐릭터가 위 캐릭터를 가리도록 z-index를 y의 단조함수로 준다 */
   function place(st){
     st.x=clampX(st.x); st.y=clampY(st.y);
