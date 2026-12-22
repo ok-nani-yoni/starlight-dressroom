@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native8'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native9'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -2150,26 +2150,26 @@ const PARTS = [
   {id:'face_b_shy', category:'face', name:'수줍은 볼터치', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_shy.png', unlocked:false, tags:['귀여움']},
   {id:'face_b_laugh', category:'face', name:'크게 웃음', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_laugh.png', unlocked:false, tags:['귀여움']},
   // 신발 20종 (남자아이 10 · 여자아이 10, 사용자가 보낸 신발 파츠 V2). 기본은 '없음', 모두 코인으로 사요 → assets/shoes/<id>.png
-  {id:'shoe_mint_star', category:'shoes', name:'유칼립투스 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_mint_star.png?v=cartoon5', unlocked:false, tags:['야외', '반짝']},
-  {id:'shoe_navy_racer', category:'shoes', name:'미드나잇 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_navy_racer.png?v=cartoon5', unlocked:false, tags:['야외']},
-  {id:'shoe_red_canvas', category:'shoes', name:'버건디 하이탑', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_red_canvas.png?v=cartoon5', unlocked:false, tags:['야외']},
-  {id:'shoe_trail_hiker', category:'shoes', name:'샌드스톤 하이커', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_trail_hiker.png?v=cartoon5', unlocked:false, tags:['야외']},
-  {id:'shoe_school_loafer', category:'shoes', name:'에스프레소 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_school_loafer.png?v=cartoon5', unlocked:false, tags:['학교', '단정']},
-  {id:'shoe_gentle_oxford', category:'shoes', name:'월넛 옥스퍼드', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_gentle_oxford.png?v=cartoon5', unlocked:false, tags:['단정']},
-  {id:'shoe_sunny_rain', category:'shoes', name:'머스타드 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_sunny_rain.png?v=cartoon5', unlocked:false, tags:['야외']},
-  {id:'shoe_lunar_boot', category:'shoes', name:'미드나잇 트레일 부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_lunar_boot.png?v=cartoon5', unlocked:false, tags:['밤', '반짝']},
-  {id:'shoe_ocean_slipon', category:'shoes', name:'퍼시픽 슬립온', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_ocean_slipon.png?v=cartoon5', unlocked:false, tags:['야외']},
-  {id:'shoe_winter_fox', category:'shoes', name:'캐러멜 양털부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_winter_fox.png?v=cartoon5', unlocked:false, tags:['귀여움']},
-  {id:'shoe_rose_mary', category:'shoes', name:'더스티 로즈 메리제인', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_rose_mary.png?v=cartoon5', unlocked:false, tags:['공주', '귀여움']},
-  {id:'shoe_lavender_bow', category:'shoes', name:'라벤더 발레 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_lavender_bow.png?v=cartoon5', unlocked:false, tags:['귀여움']},
-  {id:'shoe_berry_sneaker', category:'shoes', name:'라즈베리 레트로 스니커즈', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_berry_sneaker.png?v=cartoon5', unlocked:false, tags:['딸기', '야외']},
-  {id:'shoe_fairy_leaf', category:'shoes', name:'세이지 페탈 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_fairy_leaf.png?v=cartoon5', unlocked:false, tags:['요정', '꽃']},
-  {id:'shoe_star_glitter', category:'shoes', name:'별빛 플럼 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_star_glitter.png?v=cartoon5', unlocked:false, tags:['반짝', '밤']},
-  {id:'shoe_pearl_princess', category:'shoes', name:'펄 코트 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pearl_princess.png?v=cartoon5', unlocked:false, tags:['공주', '무도회']},
-  {id:'shoe_pink_rain', category:'shoes', name:'모브 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pink_rain.png?v=cartoon5', unlocked:false, tags:['야외', '귀여움']},
-  {id:'shoe_snow_bunny', category:'shoes', name:'오트밀 퀼팅 부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_snow_bunny.png?v=cartoon5', unlocked:false, tags:['귀여움']},
-  {id:'shoe_cherry_heart', category:'shoes', name:'체리 T바 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_cherry_heart.png?v=cartoon5', unlocked:false, tags:['귀여움']},
-  {id:'shoe_school_ribbon', category:'shoes', name:'이브닝 리본 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_school_ribbon.png?v=cartoon5', unlocked:false, tags:['학교']},
+  {id:'shoe_mint_star', category:'shoes', name:'유칼립투스 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_mint_star.png?v=cartoon6', unlocked:false, tags:['야외', '반짝']},
+  {id:'shoe_navy_racer', category:'shoes', name:'미드나잇 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_navy_racer.png?v=cartoon6', unlocked:false, tags:['야외']},
+  {id:'shoe_red_canvas', category:'shoes', name:'버건디 하이탑', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_red_canvas.png?v=cartoon6', unlocked:false, tags:['야외']},
+  {id:'shoe_trail_hiker', category:'shoes', name:'샌드스톤 하이커', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_trail_hiker.png?v=cartoon6', unlocked:false, tags:['야외']},
+  {id:'shoe_school_loafer', category:'shoes', name:'에스프레소 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_school_loafer.png?v=cartoon6', unlocked:false, tags:['학교', '단정']},
+  {id:'shoe_gentle_oxford', category:'shoes', name:'월넛 옥스퍼드', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_gentle_oxford.png?v=cartoon6', unlocked:false, tags:['단정']},
+  {id:'shoe_sunny_rain', category:'shoes', name:'머스타드 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_sunny_rain.png?v=cartoon6', unlocked:false, tags:['야외']},
+  {id:'shoe_lunar_boot', category:'shoes', name:'미드나잇 트레일 부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_lunar_boot.png?v=cartoon6', unlocked:false, tags:['밤', '반짝']},
+  {id:'shoe_ocean_slipon', category:'shoes', name:'퍼시픽 슬립온', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_ocean_slipon.png?v=cartoon6', unlocked:false, tags:['야외']},
+  {id:'shoe_winter_fox', category:'shoes', name:'캐러멜 양털부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_winter_fox.png?v=cartoon6', unlocked:false, tags:['귀여움']},
+  {id:'shoe_rose_mary', category:'shoes', name:'더스티 로즈 메리제인', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_rose_mary.png?v=cartoon6', unlocked:false, tags:['공주', '귀여움']},
+  {id:'shoe_lavender_bow', category:'shoes', name:'라벤더 발레 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_lavender_bow.png?v=cartoon6', unlocked:false, tags:['귀여움']},
+  {id:'shoe_berry_sneaker', category:'shoes', name:'라즈베리 레트로 스니커즈', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_berry_sneaker.png?v=cartoon6', unlocked:false, tags:['딸기', '야외']},
+  {id:'shoe_fairy_leaf', category:'shoes', name:'세이지 페탈 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_fairy_leaf.png?v=cartoon6', unlocked:false, tags:['요정', '꽃']},
+  {id:'shoe_star_glitter', category:'shoes', name:'별빛 플럼 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_star_glitter.png?v=cartoon6', unlocked:false, tags:['반짝', '밤']},
+  {id:'shoe_pearl_princess', category:'shoes', name:'펄 코트 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pearl_princess.png?v=cartoon6', unlocked:false, tags:['공주', '무도회']},
+  {id:'shoe_pink_rain', category:'shoes', name:'모브 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pink_rain.png?v=cartoon6', unlocked:false, tags:['야외', '귀여움']},
+  {id:'shoe_snow_bunny', category:'shoes', name:'오트밀 퀼팅 부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_snow_bunny.png?v=cartoon6', unlocked:false, tags:['귀여움']},
+  {id:'shoe_cherry_heart', category:'shoes', name:'체리 T바 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_cherry_heart.png?v=cartoon6', unlocked:false, tags:['귀여움']},
+  {id:'shoe_school_ribbon', category:'shoes', name:'이브닝 리본 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_school_ribbon.png?v=cartoon6', unlocked:false, tags:['학교']},
   // 의상 (v3 기본 의상 4종, 모두 무료 해금) → assets/outfit/<id>.png
   {id:'outfit_ayla',   category:'outfit', name:'파스텔 핑크 원피스',      rarity:'일반', src:'assets/outfit/outfit_ayla.png', srcHug:'assets/outfit/outfit_ayla_hug.png', armHug:{ayla:'assets/arm/arm_ayla_outfit_ayla_hug_front.png', stella:'assets/arm/arm_stella_outfit_ayla_hug_front.png'},   thumb:'assets/thumbs/outfit_ayla.png',   unlocked:true, tags:['귀여움','피크닉','드레스']},
   {id:'outfit_stella', category:'outfit', name:'라벤더 프릴 원피스',      rarity:'일반', src:'assets/outfit/outfit_stella.png', srcHug:'assets/outfit/outfit_stella_hug.png', armHug:{ayla:'assets/arm/arm_ayla_outfit_stella_hug_front.png', stella:'assets/arm/arm_stella_outfit_stella_hug_front.png'}, thumb:'assets/thumbs/outfit_stella.png', unlocked:true, tags:['공주','무도회','드레스','반짝']},
@@ -7018,7 +7018,7 @@ const WORLD = (()=>{
     const sitOutfit = (outfitId && P[outfitId] && SIT_OUTFIT[outfitId]) ? SIT_OUTFIT[outfitId] : null;
     const winter=WINTER_OUTFIT_IDS.has(outfitId);
     const shoeId=winter && lk.shoes && P[lk.shoes]?.category==='shoes' ? lk.shoes : null;
-    const shoe=shoeId ? 'assets/shoes/sit/'+shoeId+'.png?v=cartoon5' : null;
+    const shoe=shoeId ? 'assets/shoes/sit/'+shoeId+'.png?v=cartoon6' : null;
     return {body:SIT_BODY[body.id],outfit:sitOutfit,outfitId,winter,shoe,shoeId};
   }
   function sitMatches(ce,node,dress,sceneAt,token,selection){
