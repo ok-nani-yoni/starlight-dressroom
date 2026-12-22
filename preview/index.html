@@ -1418,6 +1418,15 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 }
 </style>
 <style id="starlightLandscapeCSS">
+
+/* 가로 전용 다듬기: 화면 비율이 16:9와 달라 남는 가장자리는 같은 그림을 흐리게 깔아 채워요 */
+@media (orientation:landscape){
+  #home::before,#wMapView::before,#wStageView::before{content:"";position:absolute;inset:-30px;z-index:0;pointer-events:none;
+    background:var(--bd,none) center/cover no-repeat;filter:blur(18px) saturate(1.05) brightness(.82);transform:translateZ(0)}
+  /* 방 색칠·무드등·밤 그림자를 넓은 그림 전체에 */
+  #wStageView .wStage .wTint,#wStageView .wStage .wMood{left:calc((100% - var(--land-w,100%)) / 2);right:auto;width:var(--land-w,100%)}
+  #wStageView .wStage .wFx{overflow:visible}
+}
 /* Wide art: the middle 624×936 is exactly the original 2:3 artwork. */
 @media (orientation:landscape) {
   #world { background:#28223c }
@@ -5880,7 +5889,10 @@ const WORLD = (()=>{
     playground: [[0,100,62]]
   };
   const WDESK = { room:[{x1:18, x2:47, y:62.5, top:54, bottom:71}] };
+  /* 가로 그림의 양옆(원래 그림 밖, x<0 또는 x>100) 바닥 높이: 실제 그림의 바닥선을 보고 정했어요 */
+  const WFLOOR_SIDE = { room:[75,75], cafe:[77,77], post:[80,80], shop:[79,79], hospital:[70,70], school:[72,72], park:[62,62], playground:[62,62] };
   function floorYAt(sc, x){
+    if(STAR_WIDE.on() && (x<0 || x>100) && WFLOOR_SIDE[sc]) return WFLOOR_SIDE[sc][x<0?0:1];
     const segs=WFLOOR[sc]||[[0,100,60]];
     for(const [a,b,y] of segs) if(x>=a && x<=b) return y;
     return segs[segs.length-1][2];
@@ -5900,7 +5912,9 @@ const WORLD = (()=>{
   /* 내 방 침대 위에 누울 때: 머리가 베개 위에, 발은 이불 쪽으로 기울어지게 */
   const WBED = { cx:76.5, cy:70 };
   /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
-  const WCHAR_X = [15, 85], WCHAR_Y_MIN = 38;
+  /* 이동 범위(원래 그림 기준 %): 가로 화면에서는 넓어진 양옆 바닥까지 걸어갈 수 있어요 */
+  const WCHAR_X = { get 0(){ return STAR_WIDE.on()?-70:15; }, get 1(){ return STAR_WIDE.on()?170:85; } }, WCHAR_Y_MIN = 38;
+  const PX = { get 0(){ return STAR_WIDE.on()?-76:8; }, get 1(){ return STAR_WIDE.on()?176:92; } };
   const WHINTS = {
     room:'침대에 눕히고 의자에 앉혀 봐! 창문·옷장·스위치를 콕콕',
     cafe:'친구를 의자에 앉혀 봐! 머신·케이크·창문을 콕콕',
@@ -6137,6 +6151,7 @@ const WORLD = (()=>{
     const img=$w('wMapView').querySelector('.wMapBg img');
     const src=seasonalSrc(mapPage===2?'map2.jpg':'map.jpg');
     STAR_WIDE.put(img,src);
+    $w('wMapView').style.setProperty('--bd', `url("${src}")`);
   }
   /* 그림과 집 클릭 영역은 같은 변환으로 배치해요. */
   function placeHouses(){
@@ -6213,6 +6228,7 @@ const WORLD = (()=>{
   function bgUrl(img){ return img.dataset.bg || img.getAttribute('src') || ''; }
   function putBg(img, src){
     img.dataset.bg=src; img.dataset.retry='';
+    const sv=$w('wStageView'); if(sv) sv.style.setProperty('--bd', `url("${src}")`);
     STAR_WIDE.setFlag(img,STAR_WIDE.isURL(src)); img.src=src;
   }
   function bgRetry(img){
@@ -6555,7 +6571,7 @@ const WORLD = (()=>{
   function spawnProp(id, x, y){
     if(!WPROP[id]) return null;
     const sc=W().scenes[scene];
-    const pe={uid:uid(), id, x:clamp(x??50,8,92), y:clamp(y??84,24,96), z:nextZ()};
+    const pe={uid:uid(), id, x:clamp(x??50,PX[0],PX[1]), y:clamp(y??84,24,96), z:nextZ()};
     sc.props.push(pe); save(); renderPropOne(pe);
     return pe;
   }
@@ -6962,7 +6978,8 @@ const WORLD = (()=>{
   function freeSpotX(yPct){
     const sc=W().scenes[scene]; const chars=sc.chars, props=sc.props;
     let best=50, bd=-1;
-    for(let x=12; x<=88; x+=5){
+    const wideX=STAR_WIDE.on();
+    for(let x=wideX?-60:12; x<=(wideX?160:88); x+=5){
       const dc = chars.length ? Math.min(...chars.map(c=>Math.hypot((c.x-x)*1.5, (c.y-yPct)*0.3))) : 60;
       const dp = props.length ? Math.min(...props.map(p=>Math.hypot((p.x-x)*1.0, (p.y-yPct)*1.5))) : 60;
       const d=Math.min(dc, dp*1.25);
@@ -7026,7 +7043,7 @@ const WORLD = (()=>{
     const r=drag.rect;
     let nx=((e.clientX-r.left)/r.width*100)-drag.dx;
     let ny=((e.clientY-r.top)/r.height*100)-drag.dy;
-    nx=clamp(nx, drag.type==='char'?WCHAR_X[0]:6, drag.type==='char'?WCHAR_X[1]:94); ny=clamp(ny, drag.type==='char'?WCHAR_Y_MIN:(drag.type==='furn'?36:24), 99);
+    nx=clamp(nx, drag.type==='char'?WCHAR_X[0]:PX[0]-2, drag.type==='char'?WCHAR_X[1]:PX[1]+2); ny=clamp(ny, drag.type==='char'?WCHAR_Y_MIN:(drag.type==='furn'?36:24), 99);
     drag.item.x=+nx.toFixed(2); drag.item.y=+ny.toFixed(2);
     /* 한 화면 그릴 때 한 번만 옮겨요 (손가락 이벤트가 많아도 화면에 자국이 안 남게) */
     if(!drag.raf){ const d=drag; d.raf=requestAnimationFrame(()=>{ d.raf=0; d.el.style.left=d.item.x+'%'; d.el.style.top=d.item.y+'%'; }); }
@@ -7191,7 +7208,7 @@ const WORLD = (()=>{
     const sc=W().scenes[scene]; const i=sc.chars.findIndex(c=>c.uid===uid_); if(i<0) return;
     const ce=sc.chars[i];
     sc.props.filter(p=>p.heldBy===uid_).forEach(p=>{
-      p.heldBy=null; const pn=propNode(p.uid); if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); p.x=clamp(ce.x+6,8,92); p.y=clamp(ce.y-4,24,95); pn.style.left=p.x+'%'; pn.style.top=p.y+'%'; pn.style.zIndex=p.z||14; }
+      p.heldBy=null; const pn=propNode(p.uid); if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); p.x=clamp(ce.x+6,PX[0],PX[1]); p.y=clamp(ce.y-4,24,95); pn.style.left=p.x+'%'; pn.style.top=p.y+'%'; pn.style.zIndex=p.z||14; }
     });
     sc.chars.splice(i,1);
     const n=charNode(uid_); if(n) n.remove();
@@ -7234,7 +7251,7 @@ const WORLD = (()=>{
     const prev=sc.props.find(p=>p.heldBy===ce.uid && p.uid!==pe.uid);
     if(prev){
       prev.heldBy=null; const pn=propNode(prev.uid);
-      if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); prev.x=clamp(ce.x+10,8,92); prev.y=clamp(ce.y-2,24,95); pn.style.left=prev.x+'%'; pn.style.top=prev.y+'%'; pn.style.zIndex=prev.z||14; }
+      if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); prev.x=clamp(ce.x+10,PX[0],PX[1]); prev.y=clamp(ce.y-2,24,95); pn.style.left=prev.x+'%'; pn.style.top=prev.y+'%'; pn.style.zIndex=prev.z||14; }
     }
     pe.heldBy=ce.uid;
     const cn=charNode(ce.uid); if(!cn) return;
@@ -7258,7 +7275,7 @@ const WORLD = (()=>{
     if(cn){
       const cr=cn.getBoundingClientRect(), r=$w('wStage').getBoundingClientRect();
       const cx=(cr.left+cr.width/2-r.left)/r.width*100, cy=(cr.top+cr.height*0.44-r.top)/r.height*100;
-      for(let j=0;j<6;j++){ const side=j%2?-1:1; setTimeout(()=>fxFloat('💖', clamp(cx+side*(8+Math.random()*5),6,94), cy-(j*3), 'heart'), 120+j*160); }
+      for(let j=0;j<6;j++){ const side=j%2?-1:1; setTimeout(()=>fxFloat('💖', clamp(cx+side*(8+Math.random()*5),PX[0],PX[1]), cy-(j*3), 'heart'), 120+j*160); }
     }
     sChomp(); save();
   }
@@ -7324,7 +7341,7 @@ const WORLD = (()=>{
     const pr=WPROP[pe.id]; const U=WUSE[pr.use]; const cn=charNode(ce.uid);
     if(!U || !cn){ node.style.left=pe.x+'%'; node.style.top=pe.y+'%'; save(); return; }
     /* 소품은 친구 옆 바닥으로 돌아가 있고, 쓰는 동안만 친구 손·몸에 보여요 */
-    pe.x=clamp(ce.x+(ce.x<50?15:-15),8,92); pe.y=clamp(Math.max(ce.y-1, floorYAt(scene,pe.x)+4),24,97);
+    pe.x=clamp(ce.x+(ce.x<50?15:-15),PX[0],PX[1]); pe.y=clamp(Math.max(ce.y-1, floorYAt(scene,pe.x)+4),24,97);
     node.style.left=pe.x+'%'; node.style.top=pe.y+'%';
     if(cn._using){ save(); return; }
     cn._using=true; node.classList.add('inUse');
@@ -7339,7 +7356,7 @@ const WORLD = (()=>{
     bubble(cn, U.lines[0], U.t2+200);
     const T=[];
     T.push(setTimeout(()=>bubble(cn, U.lines[1], 1900), U.t2));
-    if(U.fx){ U.fx.forEach((f,i)=>T.push(setTimeout(()=>{ const c=charCenter(cn,0.3); fxFloat(f, clamp(c[0]+(i%2?-7:7),6,94), c[1]-i*3); }, (U.fxAt||0)+i*260))); }
+    if(U.fx){ U.fx.forEach((f,i)=>T.push(setTimeout(()=>{ const c=charCenter(cn,0.3); fxFloat(f, clamp(c[0]+(i%2?-7:7),PX[0],PX[1]), c[1]-i*3); }, (U.fxAt||0)+i*260))); }
     if(U.done) T.push(setTimeout(()=>{ const c=charCenter(cn,0.2); fxBubble(U.done, c[0], c[1]-8, 1500); }, U.dur-300));
     if(U.all){ T.push(setTimeout(()=>{ for(const o of W().scenes[scene].chars){ if(o===ce) continue; const on_=charNode(o.uid); if(!on_) continue; on_.classList.remove('hop'); void on_.offsetWidth; on_.classList.add('hop'); bubble(on_, U.all, 1300); } }, 900)); }
     if(U.ground){ T.push(setTimeout(()=>groundFx(ce, cn, U.ground), U.ground.at)); }
@@ -7360,7 +7377,7 @@ const WORLD = (()=>{
     const im=document.createElement('img'); im.className='wGfx'; im.alt=''; im.draggable=false;
     im.src=`assets/world/props/place/${g.src}.png?v=pl2`;
     const side = ce.x<50 ? 1 : -1;
-    im.style.left=clamp(ce.x+side*(g.dx||0),8,92)+'%'; im.style.top=clamp(ce.y+(g.dy||0)+1,24,99)+'%'; im.style.width=g.w+'%';
+    im.style.left=clamp(ce.x+side*(g.dx||0),PX[0],PX[1])+'%'; im.style.top=clamp(ce.y+(g.dy||0)+1,24,99)+'%'; im.style.width=g.w+'%';
     im.style.zIndex=String(Math.max(1,(ce.z||10)-1));
     host.prepend(im);
     setTimeout(()=>{ im.classList.add('fade'); setTimeout(()=>im.remove(),600); }, g.life||12000);
@@ -7401,7 +7418,7 @@ const WORLD = (()=>{
       const i=W().furn.indexOf(f); if(i>=0) W().furn.splice(i,1);
       d.el.remove(); sfx.tap(); toast('가구를 치웠어요 (소유는 그대로예요)'); return;
     }
-    f.x=clamp(f.x,6,94); f.y=clamp(f.y,40,97); d.el.style.left=f.x+'%'; d.el.style.top=f.y+'%'; sfx.tap();
+    f.x=clamp(f.x,PX[0]-2,PX[1]+2); f.y=clamp(f.y,40,97); d.el.style.left=f.x+'%'; d.el.style.top=f.y+'%'; sfx.tap();
   }
 
   return {open, close, hide, showMap, enterScene, isOpen:()=>!!root && !root.hidden, dressFor:(cid,face)=>dressHTMLFor(cid, face, false), homeBgSrc:()=>seasonRoot()+seasonNow()+'/'+timeByClock()+'/home.jpg', faceImgFor:(cid,face)=>{const fp=dressFacePart(cid,face); return fp?srcOf(fp):'';}};
@@ -7467,6 +7484,7 @@ const HOME = (()=>{
     }
     if(img.dataset.seasonRequested!==want){
       img.dataset.seasonRequested=want;homeWide=false;img.src=want;
+      const hm=document.getElementById('home'); if(hm) hm.style.setProperty('--bd', `url("${want}")`);
     }
     fitHome();
   }
