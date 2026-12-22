@@ -5670,7 +5670,6 @@ const WORLD = (()=>{
         </div></div>
         <div class="wFabs" id="wFabs">
           <button class="wFab" data-wopen="chars" aria-label="친구·소품 고르기"><i>👧</i><span>친구·소품</span></button>
-          <button class="wFab" data-wopen="deco" id="wDecoFab" aria-label="방 꾸미기"><i>🎀</i><span>꾸미기</span></button>
         </div>
         <div class="wPopBack" id="wPopBack" hidden></div>
         <div class="wDock" id="wPop" hidden>
@@ -6467,7 +6466,7 @@ const WORLD = (()=>{
     }
   }
   /* 친구·소품·꾸미기는 작은 버튼으로 두고, 고르는 칸은 팝업으로 열어요 */
-  const POP_TITLE={chars:'친구·소품 고르기', props:'친구·소품 고르기', deco:'🎀 방 꾸미기'};
+  const POP_TITLE={chars:'친구·소품 고르기', props:'친구·소품 고르기', deco:'친구·소품 고르기'};
   function openPop(t){
     setWtab(t);
     $w('wPop').hidden=false; $w('wPopBack').hidden=false;
@@ -6478,7 +6477,7 @@ const WORLD = (()=>{
   function setWtab(t){
     if(t==='deco' && scene!=='room') t='chars';
     wtab=t;
-    const pt=$w('wPopTitle'); if(pt) pt.textContent=POP_TITLE[t]||'';
+    const pt=$w('wPopTitle'); if(pt) pt.textContent = scene==='room' ? '친구·소품·방 꾸미기' : (POP_TITLE[t]||'');
     root.querySelectorAll('[data-wtab]').forEach(b=>b.classList.toggle('on', b.dataset.wtab===t));
     renderTray();
   }
@@ -6514,7 +6513,6 @@ const WORLD = (()=>{
   function renderTray(){
     const tray=$w('wTray'), deco=$w('wDecoSheet'), dt=$w('wDecoTab'); if(!tray) return;
     if(dt) dt.hidden = scene!=='room';
-    const df=$w('wDecoFab'); if(df) df.hidden = scene!=='room';
     if(wtab==='deco'){ tray.hidden=true; deco.hidden=false; renderDecoSheet(); return; }
     deco.hidden=true; tray.hidden=false;
     const onStage=W().scenes[scene].chars;
