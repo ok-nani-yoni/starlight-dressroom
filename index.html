@@ -978,6 +978,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wFab{width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   background:rgba(255,252,255,.94);box-shadow:0 5px 16px rgba(40,20,90,.35);color:#7a4fa0;font-weight:900;font-size:10.5px;border:2px solid #ffd3e6}
 .wFab i{font-style:normal;font-size:22px;line-height:1.05}
+.wFab span{white-space:nowrap;font-size:9.5px;letter-spacing:-.3px}
 .wFab:active{transform:scale(.93)}
 .wFab[hidden]{display:none}
 .wDock .wTray{flex-wrap:wrap;overflow-x:visible;justify-content:flex-start}
@@ -5657,8 +5658,7 @@ const WORLD = (()=>{
           <div class="wGiftFly" id="wGiftFly" hidden><img src="assets/world/props/gift.png" alt="" draggable="false"></div>
         </div></div>
         <div class="wFabs" id="wFabs">
-          <button class="wFab" data-wopen="chars" aria-label="친구 부르기"><i>👧</i><span>친구</span></button>
-          <button class="wFab" data-wopen="props" aria-label="소품 꺼내기"><i>🧸</i><span>소품</span></button>
+          <button class="wFab" data-wopen="chars" aria-label="친구·소품 고르기"><i>👧</i><span>친구·소품</span></button>
           <button class="wFab" data-wopen="deco" id="wDecoFab" aria-label="방 꾸미기"><i>🎀</i><span>꾸미기</span></button>
         </div>
         <div class="wPopBack" id="wPopBack" hidden></div>
@@ -6433,7 +6433,7 @@ const WORLD = (()=>{
     }
   }
   /* 친구·소품·꾸미기는 작은 버튼으로 두고, 고르는 칸은 팝업으로 열어요 */
-  const POP_TITLE={chars:'👧 친구 부르기', props:'🧸 소품 꺼내기', deco:'🎀 방 꾸미기'};
+  const POP_TITLE={chars:'친구·소품 고르기', props:'친구·소품 고르기', deco:'🎀 방 꾸미기'};
   function openPop(t){
     setWtab(t);
     $w('wPop').hidden=false; $w('wPopBack').hidden=false;
