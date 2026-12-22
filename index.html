@@ -942,6 +942,72 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 
 /* FX */
 .wFx{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+/* 장소 소품 동작 */
+.wProp.inUse{opacity:0;transition:opacity .15s}
+.wPchip.place{background:linear-gradient(180deg,#fff7fb,#f2fbff)}
+.wUse{position:absolute;transform:translate(-50%,-50%);height:auto;pointer-events:none;z-index:8;filter:drop-shadow(0 2px 2px rgba(70,40,110,.3))}
+.wUse.fade,.wGfx.fade{opacity:0;transition:opacity .5s}
+.uoPoke{animation:uoPoke 1.6s ease-in-out forwards}
+@keyframes uoPoke{0%{opacity:0;transform:translate(10%,-90%) scale(.7)}25%{opacity:1;transform:translate(-30%,-62%)}45%,62%{transform:translate(-44%,-52%)}52%{transform:translate(-50%,-48%)}100%{opacity:0;transform:translate(0%,-90%) scale(.8)}}
+.uoPress{animation:uoPress 2.5s ease-in-out forwards}
+@keyframes uoPress{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%,50%,75%{transform:translate(-50%,-50%) scale(1)}37%,62%,87%{transform:translate(-50%,-50%) scale(1.07)}100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}
+.uoWiggle{animation:uoWiggle 2.5s ease-in-out forwards}
+@keyframes uoWiggle{0%{opacity:0;transform:translate(-30%,-80%) rotate(0)}15%{opacity:1;transform:translate(-50%,-50%) rotate(0)}30%,60%{transform:translate(-50%,-50%) rotate(-5deg)}45%,75%{transform:translate(-50%,-50%) rotate(5deg)}90%{opacity:1}100%{opacity:0;transform:translate(-30%,-80%)}}
+.uoStick,.uoStuck{animation:uoStick .5s cubic-bezier(.3,1.6,.5,1) forwards}
+.uoStuck{animation:none}
+@keyframes uoStick{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8) rotate(-20deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.uoPop{animation:uoPop var(--ud,2.6s) ease-out forwards}
+@keyframes uoPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-40%) scale(.9)}}
+.uoScribble{animation:uoScribble 2.3s ease-in-out forwards}
+@keyframes uoScribble{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%)}20%,40%,60%,80%{transform:translate(-56%,-44%) rotate(-8deg)}30%,50%,70%{transform:translate(-44%,-50%) rotate(6deg)}92%{opacity:1}100%{opacity:0}}
+.uoRing{transform-origin:50% 10%;animation:uoRing 2.1s ease-in-out forwards}
+@keyframes uoRing{0%{opacity:0;transform:translate(-50%,-50%) rotate(0)}10%{opacity:1}20%,40%,60%,80%{transform:translate(-50%,-50%) rotate(-22deg)}30%,50%,70%{transform:translate(-50%,-50%) rotate(22deg)}92%{opacity:1;transform:translate(-50%,-50%) rotate(0)}100%{opacity:0}}
+.uoSpin{animation:uoSpin 2.5s ease-in-out forwards}
+@keyframes uoSpin{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-50%) scaleX(-1)}50%{transform:translate(-50%,-50%) scaleX(1)}70%{transform:translate(-50%,-50%) scaleX(-1)}88%{opacity:1;transform:translate(-50%,-50%) scaleX(1)}100%{opacity:0}}
+.uoKite{animation:uoKite 3.5s ease-in-out forwards}
+@keyframes uoKite{0%{opacity:0;transform:translate(-20%,180%) scale(.5)}25%{opacity:1;transform:translate(-50%,-40%) scale(1) rotate(-8deg)}40%{transform:translate(-44%,-60%) rotate(8deg)}55%{transform:translate(-56%,-46%) rotate(-10deg)}70%{transform:translate(-46%,-64%) rotate(6deg)}88%{opacity:1;transform:translate(-50%,-52%) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-80%)}}
+.uoHide{opacity:0}
+.uoRope{transform-origin:50% 50%;animation:uoRope .725s linear 4;opacity:1}
+@keyframes uoRope{0%{transform:translate(-50%,-50%) scaleY(1)}50%{transform:translate(-50%,-50%) scaleY(-1.75)}100%{transform:translate(-50%,-50%) scaleY(1)}}
+.uoHoop{animation:uoHoop .5s ease-in-out 6}
+@keyframes uoHoop{0%,100%{transform:translate(-56%,-50%) scaleY(.26) rotate(-4deg)}50%{transform:translate(-44%,-50%) scaleY(.3) rotate(4deg)}}
+.uoBounce{animation:uoBounce .5s cubic-bezier(.4,0,.6,1) 5}
+@keyframes uoBounce{0%,100%{transform:translate(-50%,-50%) scale(1.08,.9)}12%{transform:translate(-50%,-70%) scale(1)}50%{transform:translate(-50%,-150%) scale(.96,1.04)}88%{transform:translate(-50%,-70%) scale(1)}}
+.wGfx{position:absolute;transform:translate(-50%,-100%);height:auto;pointer-events:none;animation:uoStick .45s ease-out}
+.wSoap{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.95) 0 12%,rgba(255,255,255,.15) 30%,rgba(190,220,255,.25) 60%,rgba(255,180,220,.45) 100%);
+  border:1.5px solid rgba(255,255,255,.85);animation:wSoap 2.2s ease-out forwards}
+@keyframes wSoap{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1)}}
+.wFris{position:absolute;width:10%;height:auto;pointer-events:none;transform:translate(-50%,-50%);z-index:3}
+/* 몸 동작 */
+.wChar.ubShiver .wCharIn{animation:ubShiver 1.3s ease-in-out, charHop .42s ease-out 1.4s}
+@keyframes ubShiver{0%,100%{transform:translateX(0)}10%,30%,50%,70%{transform:translateX(-1.6%) rotate(-1deg)}20%,40%,60%,80%{transform:translateX(1.6%) rotate(1deg)}}
+.wChar.ubBeat .wCharIn{animation:ubBeat .62s ease-in-out 4}
+@keyframes ubBeat{0%,100%{transform:scale(1)}20%{transform:scale(1.03,1.02)}40%{transform:scale(1)}60%{transform:scale(1.025,1.015)}}
+.wChar.ubNod .wCharIn{animation:ubNod .9s ease-in-out 3}
+@keyframes ubNod{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg) translateY(1%)}60%{transform:rotate(2deg)}}
+.wChar.ubHop .wCharIn{animation:charHop .42s ease-out 2}
+.wChar.ubRead .wCharIn{animation:ubRead 1.6s ease-in-out 2}
+@keyframes ubRead{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg) translateY(1%)}75%{transform:rotate(2.5deg) translateY(1%)}}
+.wChar.ubScribble .wCharIn{animation:ubScribble .28s ease-in-out 8}
+@keyframes ubScribble{0%,100%{transform:rotate(0)}50%{transform:rotate(1.6deg) translateY(.6%)}}
+.wChar.ubRing .wCharIn{animation:ubRing .26s ease-in-out 8}
+@keyframes ubRing{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.wChar.ubLookUp .wCharIn{animation:ubLookUp 3.5s ease-in-out}
+@keyframes ubLookUp{0%,100%{transform:rotate(0)}20%,80%{transform:rotate(-3deg) translateY(-1%)}50%{transform:rotate(2deg) translateY(-1.5%)}}
+.wChar.ubBlow .wCharIn{animation:ubBlow 1.3s ease-in-out 2}
+@keyframes ubBlow{0%,100%{transform:scale(1)}40%{transform:scale(1.02,.985) translateY(.5%)}70%{transform:scale(.99,1.015)}}
+.wChar.ubThrow .wCharIn{animation:ubThrow .9s ease-in-out}
+@keyframes ubThrow{0%,100%{transform:rotate(0)}35%{transform:rotate(-6deg) translateX(-2%)}55%{transform:rotate(7deg) translateX(3%)}}
+.wChar.ubSkip .wCharIn{animation:ubSkip .725s ease-in-out 4}
+@keyframes ubSkip{0%,40%,100%{transform:translateY(0) scale(1.03,.97)}20%{transform:translateY(-1%)}65%{transform:translateY(-9%) scale(.98,1.03)}}
+.wChar.ubHula .wCharIn{animation:ubHula .5s ease-in-out 6}
+@keyframes ubHula{0%,100%{transform:translateX(2%) rotate(-1.5deg)}50%{transform:translateX(-2%) rotate(1.5deg)}}
+.wChar.ubDig .wCharIn{animation:ubDig .8s ease-in-out 3}
+@keyframes ubDig{0%,100%{transform:scale(1,1) rotate(0)}45%{transform:scale(1.03,.93) rotate(4deg) translateY(1%)}}
+.wChar.ubDribble .wCharIn{animation:ubDribble .5s ease-in-out 5}
+@keyframes ubDribble{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5%) scale(1.01,.985)}}
+
 .wFloat{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--k,1)*17px);font-weight:900;animation:wFloat 1.4s ease-out forwards;white-space:nowrap}
 @keyframes wFloat{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-90%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-240%) scale(1)}}
 .wFloat.heart{font-size:calc(var(--k,1)*20px)}
@@ -1990,6 +2056,24 @@ const WPROPS = [
   {id:"p_table_tennis_paddle", name:"탁구채", kind:"toy", pose:"hold", emoji:"🏓", price:17, src:"assets/world/props/p_table_tennis_paddle.png", poseSrc:"assets/hand/hand_table_tennis_paddle_hd.png", say:"탁구 한 판 어때?"},
   {id:"p_lacrosse_stick", name:"라크로스 스틱", kind:"toy", pose:"hold", emoji:"🥍", price:20, src:"assets/world/props/p_lacrosse_stick.png", poseSrc:"assets/hand/hand_lacrosse_stick_hd.png", say:"라크로스 연습 중!"},
   {id:"p_foam_baseball_bat", name:"야구 연습 배트", kind:"toy", pose:"hold", emoji:"⚾", price:17, src:"assets/world/props/p_foam_baseball_bat.png", poseSrc:"assets/hand/hand_foam_baseball_bat_hd.png", say:"홈런 연습해볼까?"},
+
+  /* 옆 마을 장소 소품: 그 장소 안에 놓여 있고, 친구에게 가져다 대면 맞는 동작을 해요 (지금은 임시 그림) */
+  {id:'u_syringe', name:'장난감 주사기', kind:'use', place:'hospital', use:'syringe', emoji:'💉', price:0, src:'assets/world/props/place/u_syringe.png'},
+  {id:'u_stetho', name:'장난감 청진기', kind:'use', place:'hospital', use:'stetho', emoji:'🩺', price:0, src:'assets/world/props/place/u_stetho.png'},
+  {id:'u_thermo', name:'체온계', kind:'use', place:'hospital', use:'thermo', emoji:'🌡️', price:0, src:'assets/world/props/place/u_thermo.png'},
+  {id:'u_bandage', name:'하트 반창고', kind:'use', place:'hospital', use:'bandage', emoji:'🩹', price:0, src:'assets/world/props/place/u_bandage.png'},
+  {id:'u_book', name:'그림책', kind:'use', place:'school', use:'book', emoji:'📖', price:0, src:'assets/world/props/place/u_book.png'},
+  {id:'u_crayons', name:'크레파스', kind:'use', place:'school', use:'crayons', emoji:'🖍️', price:0, src:'assets/world/props/place/u_crayons.png'},
+  {id:'u_bell', name:'학교 종', kind:'use', place:'school', use:'bell', emoji:'🔔', price:0, src:'assets/world/props/place/u_bell.png'},
+  {id:'u_globe', name:'지구본', kind:'use', place:'school', use:'globe', emoji:'🌏', price:0, src:'assets/world/props/place/u_globe.png'},
+  {id:'u_kite', name:'연', kind:'use', place:'park', use:'kite', emoji:'🪁', price:0, src:'assets/world/props/place/u_kite.png'},
+  {id:'u_bubble', name:'비눗방울', kind:'use', place:'park', use:'bubble', emoji:'🫧', price:0, src:'assets/world/props/place/u_bubble.png'},
+  {id:'u_frisbee', name:'원반', kind:'use', place:'park', use:'frisbee', emoji:'🥏', price:0, src:'assets/world/props/place/u_frisbee.png'},
+  {id:'u_rope', name:'줄넘기', kind:'use', place:'park', use:'rope', emoji:'🪢', price:0, src:'assets/world/props/place/u_rope.png'},
+  {id:'u_hoop', name:'훌라후프', kind:'use', place:'playground', use:'hoop', emoji:'⭕', price:0, src:'assets/world/props/place/u_hoop.png'},
+  {id:'u_bucket', name:'모래 놀이 세트', kind:'use', place:'playground', use:'bucket', emoji:'🪣', price:0, src:'assets/world/props/place/u_bucket.png'},
+  {id:'u_ball', name:'통통 공', kind:'use', place:'playground', use:'ball', emoji:'⚽', price:0, src:'assets/world/props/place/u_ball.png'},
+  {id:'u_chalk', name:'분필', kind:'use', place:'playground', use:'chalk', emoji:'🖍️', price:0, src:'assets/world/props/place/u_chalk.png'},
   {id:"p_floor_hockey_stick", name:"플로어볼 스틱", kind:"toy", pose:"hold", emoji:"🏑", price:20, src:"assets/world/props/p_floor_hockey_stick.png", poseSrc:"assets/hand/hand_floor_hockey_stick_hd.png", say:"슛! 골이에요!"}
 ];
 const GIFT_PROPS = false; /* 선물 상자에서는 소품이 나오지 않아요(코인·열쇠만) */
@@ -5692,10 +5776,10 @@ const WORLD = (()=>{
     cafe:'친구를 의자에 앉혀 봐! 머신·케이크·창문을 콕콕',
     post:'큰 선물 상자를 눌러 깜짝 선물을 열어 봐! 🎁',
     shop:'옷걸이·전신 거울·진열대·계산대를 콕콕 눌러 옷가게 구경을 해 봐! 👗',
-    hospital:'진료 침대에 눕히고 의자에 앉혀 봐! 키 재는 자 앞에 세우면 키를 알려 줘요',
-    school:'책상 의자에 앉혀 봐! 칠판·시계·책장을 콕콕',
-    park:'벤치에 앉혀 봐! 분수·꽃밭·나무를 콕콕',
-    playground:'그네에 앉히면 흔들흔들, 미끄럼틀 위에 놓으면 슝! 시소 양쪽에 둘을 앉혀 봐'
+    hospital:'진료 침대에 눕히고 의자에 앉혀 봐! 주사기·청진기 같은 병원 놀이 소품을 친구에게 가져다 대 봐요',
+    school:'책상 의자에 앉혀 봐! 그림책·크레파스·종을 친구에게 가져다 대 봐요',
+    park:'벤치에 앉혀 봐! 연·비눗방울·원반·줄넘기를 친구에게 가져다 대 봐요',
+    playground:'그네·미끄럼틀·시소에서 놀아 봐! 훌라후프·모래 놀이·공·분필을 친구에게 가져다 대 봐요'
   };
 
   let root=null, ready=false, view='map', scene='room', wtab='chars', decoSub='furn', hintHidden=false, backCb=null;
@@ -5918,6 +6002,7 @@ const WORLD = (()=>{
     updateCoins();
     applyRoomLook(false);
     renderHotspots(); renderFurn(); renderProps();
+    placePropsOnce(id);
     if(pending && WCH[pending]){
       const pid=pending; pending=null;
       const dc=charByWorldId(pid);
@@ -6628,7 +6713,7 @@ const WORLD = (()=>{
         return `<button class="wDitem${cur?' on':''}${own?'':' lock'}" data-dkind="floor" data-ditem="${x.id}"><span class="wDsw sw-floor-${x.id}"></span><span class="wDnm">${x.name}</span><span class="wDbtn">${own?(cur?'사용 중':'깔기'):`${ico('coin')} ${x.price}`}</span></button>`;
       }).join('');
     } else {
-      items=WPROPS.map(p=>{
+      items=WPROPS.filter(p=>!p.place).map(p=>{
         const own=wOwns(p.id);
         return `<button class="wDitem${own?'':' lock'}" data-dkind="prop" data-ditem="${p.id}"><span class="wDimg"><img src="${p.src}" alt="" draggable="false"></span><span class="wDnm">${p.name}</span><span class="wDbtn">${own?'꺼내기':`${ico('coin')} ${p.price}`}</span></button>`;
       }).join('');
@@ -6656,9 +6741,10 @@ const WORLD = (()=>{
           ${av}<span class="wChipNm">${wc.name}</span>${tag}</button>`;
       }).join('');
     } else {
-      tray.innerHTML=WPROPS.map(p=>{
+      const here=WPROPS.filter(p=>p.place===scene), rest=WPROPS.filter(p=>!p.place);
+      tray.innerHTML=[...here, ...rest].map(p=>{
         const own=wOwns(p.id);
-        return `<button class="wPchip${own?'':' lock'}" data-prop="${p.id}" aria-label="${p.name}">
+        return `<button class="wPchip${p.place?' place':''}${own?'':' lock'}" data-prop="${p.id}" aria-label="${p.name}">
           <span class="wPimg"><img src="${p.src}" alt="" draggable="false"></span>
           <span class="wPnm">${p.name}</span>${own?`<i class="wPtag" style="background:#e7f6ee;color:#2f8a68">꺼내기</i>`:`<i class="wPtag">${ico('coin')} ${p.price}</i>`}</button>`;
       }).join('');
@@ -6795,7 +6881,7 @@ const WORLD = (()=>{
         if(ce){ if(pr.kind==='food'||pr.kind==='drink'){ eatProp(pe, ce, d.el); return; } bubble(charNode(ce.uid), `${pr.name}! ${pr.kind==='toy'?'꼭 안을래':'좋아!'}`, 1600); sfx.tap(); }
         return;
       }
-      bubbleFxAt(pe.x, pe.y-14, pr.kind==='food'?'냠냠 맛있어 보여!':pr.kind==='drink'?'꿀꺽 마시고 싶어!':'귀여워!', 1200);
+      bubbleFxAt(pe.x, pe.y-14, pr.kind==='use'?`${pr.emoji} 친구에게 가져다 대 봐요!`:pr.kind==='food'?'냠냠 맛있어 보여!':pr.kind==='drink'?'꿀꺽 마시고 싶어!':'귀여워!', 1400);
       sfx.tap(); return;
     }
     if(d.type==='furn'){ d.el.classList.remove('wig'); void d.el.offsetWidth; d.el.classList.add('wig'); sfx.tap(); }
@@ -6947,6 +7033,7 @@ const WORLD = (()=>{
       if(dHand<rad && (!hit || dHand<hit.dist)) hit={ce, how:'hold', dist:dHand};
       else if(dFace<(pos==='lie'?12:9) && (!hit || dFace<hit.dist)) hit={ce, how:'hold', dist:dFace};
     }
+    if(pr.kind==='use'){ const uc=useTarget(sc, px, py, r); if(uc){ useProp(pe, uc, node); return; } hit=null; }
     if(hit && hit.how==='eat'){ eatProp(pe, hit.ce, node); return; }
     if(hit && hit.how==='hold'){ holdProp(pe, hit.ce, node); return; }
     node.style.left=pe.x+'%'; node.style.top=pe.y+'%';
@@ -6985,6 +7072,139 @@ const WORLD = (()=>{
       for(let j=0;j<6;j++){ const side=j%2?-1:1; setTimeout(()=>fxFloat('💖', clamp(cx+side*(8+Math.random()*5),6,94), cy-(j*3), 'heart'), 120+j*160); }
     }
     sChomp(); save();
+  }
+
+  /* ---------------- 장소 소품: 친구에게 가져다 대면 그 소품에 맞는 동작 ---------------- */
+  const PLACE_SPOTS = {
+    hospital:  {u_syringe:[46,95], u_stetho:[58,97], u_thermo:[70,95], u_bandage:[84,97]},
+    school:    {u_book:[16,97], u_crayons:[44,96], u_bell:[58,97], u_globe:[86,96]},
+    park:      {u_kite:[44,79], u_bubble:[58,82], u_frisbee:[28,96], u_rope:[90,96]},
+    playground:{u_hoop:[86,96], u_bucket:[72,74], u_ball:[48,74], u_chalk:[50,98]}
+  };
+  function placePropsOnce(id){
+    const spots=PLACE_SPOTS[id]; if(!spots) return;
+    const w=W(); w.placeInit=w.placeInit||{}; if(w.placeInit[id]) return;
+    w.placeInit[id]=1;
+    const sc=w.scenes[id];
+    for(const [pid,[x,y]] of Object.entries(spots)){
+      if(!WPROP[pid] || sc.props.some(p=>p.id===pid)) continue;
+      sc.props.push({uid:uid(), id:pid, x, y, z:nextZ()});
+    }
+    save(); renderProps();
+  }
+  /* 놓은 자리에서 가장 가까운 친구(몸 어디든 닿으면) */
+  function useTarget(sc, px, py, r){
+    let best=null, bd=1e9;
+    for(const ce of sc.chars){
+      const n=charNode(ce.uid); if(!n) continue;
+      const cr=n.getBoundingClientRect(); if(!cr.width) continue;
+      const x1=(cr.left-r.left)/r.width*100, x2=(cr.right-r.left)/r.width*100, y1=(cr.top-r.top)/r.height*100, y2=(cr.bottom-r.top)/r.height*100;
+      const ix=x1+(x2-x1)*0.18, ax=x2-(x2-x1)*0.18, iy=y1+(y2-y1)*0.12;
+      const dx=px<ix?ix-px:px>ax?px-ax:0, dy=py<iy?iy-py:py>y2?py-y2:0;
+      const d=Math.hypot(dx,dy);
+      if(d<4 && d<bd){ bd=d; best=ce; }
+    }
+    return best;
+  }
+  /* 동작 정의: at=소품이 친구 몸 어디에 오는지(친구 그림 상자 기준 %), w=소품 크기, body=몸 동작, ov=소품 동작 */
+  const WUSE = {
+    syringe:{at:[34,47], w:26, ov:'uoPoke', body:'ubShiver', dur:2600, lines:['따끔! 앗…','하나도 안 아파! 💪'], t2:1300, fx:['⭐','✨'], fxAt:1400, done:'용감한 어린이 스티커!'},
+    stetho: {at:[50,48], w:30, ov:'uoPress', body:'ubBeat', dur:2600, lines:['콩닥콩닥 💓','심장 소리가 튼튼해요!'], t2:1300, fx:['💓','💓','💓'], fxAt:200},
+    thermo: {at:[62,29], w:22, ov:'uoWiggle', body:'ubNod', dur:2600, lines:['음… 🤔','36.5도! 건강해요 😊'], t2:1400},
+    bandage:{at:[42,77], w:16, ov:'uoStick', body:'ubHop', dur:1600, keep:9000, lines:['호~ 🩹','다 나았다!'], t2:800, fx:['💖'], fxAt:500},
+    book:   {at:[50,56], w:42, ov:'uoPop', body:'ubRead', dur:3200, lines:['옛날 옛적에… 📖','재밌다! 또 읽어 줘!'], t2:1700, fx:['✨'], fxAt:900},
+    crayons:{at:[78,58], w:22, ov:'uoScribble', body:'ubScribble', dur:2400, lines:['쓱쓱 싹싹 🖍️','무지개를 그렸어!'], t2:1300, ground:{src:'fx_paper', w:16, dx:12, life:12000, at:1300}},
+    bell:   {at:[80,50], w:24, ov:'uoRing', body:'ubRing', dur:2200, lines:['딩동댕~ 🔔','수업 시작!'], t2:1100, fx:['🎵','🎶','🎵'], fxAt:200, all:'네~!'},
+    globe:  {at:[50,62], w:36, ov:'uoSpin', body:'ubNod', dur:2600, lines:['빙글빙글 지구본','우리 동네는 여기! 🌏'], t2:1300},
+    kite:   {at:[64,-14], w:36, ov:'uoKite', body:'ubLookUp', dur:3600, lines:['연을 날려 볼까?','높이높이 날아라! 🪁'], t2:1400},
+    bubble: {at:[68,36], w:24, ov:'uoPop', body:'ubBlow', dur:2800, lines:['후~','비눗방울이 둥둥! 🫧'], t2:900, bubbles:true},
+    frisbee:{at:[80,56], w:26, ov:'uoHide', body:'ubThrow', dur:2400, lines:['받아라~!','슝~ 🥏'], t2:600, throwIt:true},
+    rope:   {at:[50,61], w:100, ov:'uoRope', body:'ubSkip', dur:2900, src:'fx_rope', lines:['하나, 둘!','셋, 넷! 줄넘기 최고!'], t2:1450},
+    hoop:   {at:[50,58], w:88, ov:'uoHoop', body:'ubHula', dur:3000, lines:['빙글빙글~','훌라후프 잘 돌아가! ⭕'], t2:1500},
+    bucket: {at:[84,84], w:30, ov:'uoPop', body:'ubDig', dur:2600, lines:['영차영차 🪣','모래성 완성! 🏰'], t2:1500, ground:{src:'fx_castle', w:15, dx:13, life:14000, at:1500}},
+    ball:   {at:[64,82], w:22, ov:'uoBounce', body:'ubDribble', dur:2500, lines:['통통통!','공놀이 신나! ⚽'], t2:1300},
+    chalk:  {at:[78,60], w:20, ov:'uoScribble', body:'ubDig', dur:2400, lines:['땅에 그림 그리자!','사방치기 완성! 1, 2, 3!'], t2:1300, ground:{src:'fx_chalkdraw', w:30, dx:0, dy:2, life:14000, at:1200}}
+  };
+  const UB_CLASSES=['ubShiver','ubBeat','ubNod','ubHop','ubRead','ubScribble','ubRing','ubLookUp','ubBlow','ubThrow','ubSkip','ubHula','ubDig','ubDribble'];
+  function charCenter(cn, fy){
+    const cr=cn.getBoundingClientRect(), r=$w('wStage').getBoundingClientRect();
+    if(!r.width) return [50,50];
+    return [(cr.left+cr.width/2-r.left)/r.width*100, (cr.top+cr.height*fy-r.top)/r.height*100, cr.width/r.width*100];
+  }
+  function useProp(pe, ce, node){
+    const pr=WPROP[pe.id]; const U=WUSE[pr.use]; const cn=charNode(ce.uid);
+    if(!U || !cn){ node.style.left=pe.x+'%'; node.style.top=pe.y+'%'; save(); return; }
+    /* 소품은 친구 옆 바닥으로 돌아가 있고, 쓰는 동안만 친구 손·몸에 보여요 */
+    pe.x=clamp(ce.x+(ce.x<50?15:-15),8,92); pe.y=clamp(Math.max(ce.y-1, floorYAt(scene,pe.x)+4),24,97);
+    node.style.left=pe.x+'%'; node.style.top=pe.y+'%';
+    if(cn._using){ save(); return; }
+    cn._using=true; node.classList.add('inUse');
+    const host=cn.querySelector('.wCharIn')||cn;
+    const ov=document.createElement('img'); ov.className='wUse '+U.ov; ov.alt=''; ov.draggable=false;
+    ov.src = U.src ? `assets/world/props/place/${U.src}.png` : pr.src;
+    ov.style.left=U.at[0]+'%'; ov.style.top=U.at[1]+'%'; ov.style.width=U.w+'%';
+    ov.style.setProperty('--ud', Math.max(1,(U.dur/1000-0.1)).toFixed(2)+'s');
+    host.appendChild(ov);
+    const stand=(ce.pose||'stand')==='stand';
+    if(stand && U.body){ UB_CLASSES.forEach(c=>cn.classList.remove(c)); void cn.offsetWidth; cn.classList.add(U.body); }
+    bubble(cn, U.lines[0], U.t2+200);
+    const T=[];
+    T.push(setTimeout(()=>bubble(cn, U.lines[1], 1900), U.t2));
+    if(U.fx){ U.fx.forEach((f,i)=>T.push(setTimeout(()=>{ const c=charCenter(cn,0.3); fxFloat(f, clamp(c[0]+(i%2?-7:7),6,94), c[1]-i*3); }, (U.fxAt||0)+i*260))); }
+    if(U.done) T.push(setTimeout(()=>{ const c=charCenter(cn,0.2); fxBubble(U.done, c[0], c[1]-8, 1500); }, U.dur-300));
+    if(U.all){ T.push(setTimeout(()=>{ for(const o of W().scenes[scene].chars){ if(o===ce) continue; const on_=charNode(o.uid); if(!on_) continue; on_.classList.remove('hop'); void on_.offsetWidth; on_.classList.add('hop'); bubble(on_, U.all, 1300); } }, 900)); }
+    if(U.ground){ T.push(setTimeout(()=>groundFx(ce, cn, U.ground), U.ground.at)); }
+    if(U.bubbles){ for(let i=0;i<9;i++) T.push(setTimeout(()=>soapBubble(cn), 700+i*190)); }
+    if(U.throwIt) T.push(setTimeout(()=>throwFrisbee(ce, cn, pr), 500));
+    try{ sPop(); }catch(e){}
+    setTimeout(()=>{
+      UB_CLASSES.forEach(c=>cn.classList.remove(c));
+      node.classList.remove('inUse'); cn._using=false;
+      if(U.keep){ ov.className='wUse uoStuck'; setTimeout(()=>{ ov.classList.add('fade'); setTimeout(()=>ov.remove(),500); }, U.keep); }
+      else ov.remove();
+    }, U.dur);
+    save();
+  }
+  /* 바닥에 남는 그림(모래성·사방치기·그림 종이): 친구 발밑 옆에 잠깐 놓였다가 사라져요 */
+  function groundFx(ce, cn, g){
+    const host=$w('wChars'); if(!host) return;
+    const im=document.createElement('img'); im.className='wGfx'; im.alt=''; im.draggable=false;
+    im.src=`assets/world/props/place/${g.src}.png`;
+    const side = ce.x<50 ? 1 : -1;
+    im.style.left=clamp(ce.x+side*(g.dx||0),8,92)+'%'; im.style.top=clamp(ce.y+(g.dy||0)+1,24,99)+'%'; im.style.width=g.w+'%';
+    im.style.zIndex=String(Math.max(1,(ce.z||10)-1));
+    host.prepend(im);
+    setTimeout(()=>{ im.classList.add('fade'); setTimeout(()=>im.remove(),600); }, g.life||12000);
+  }
+  function soapBubble(cn){
+    const fx=$w('wFx'); if(!fx) return; const c=charCenter(cn,0.32);
+    const b=document.createElement('div'); b.className='wSoap';
+    const sz=(2+Math.random()*2.6)*(c[2]||26)/26;
+    b.style.left=(c[0]+(c[2]||26)*0.18)+'%'; b.style.top=c[1]+'%'; b.style.width=sz+'%';
+    b.style.setProperty('--dx',(4+Math.random()*14)+'vw'); b.style.setProperty('--dy',(-10-Math.random()*16)+'vh');
+    fx.appendChild(b); setTimeout(()=>b.remove(),2300);
+  }
+  function throwFrisbee(ce, cn, pr){
+    const fx=$w('wFx'); if(!fx) return;
+    const from=charCenter(cn,0.5);
+    const others=W().scenes[scene].chars.filter(o=>o!==ce);
+    const tgt=others.length ? others[Math.floor(Math.random()*others.length)] : null;
+    const tn=tgt?charNode(tgt.uid):null;
+    const to = tn ? charCenter(tn,0.5) : [from[0]<50?88:12, from[1]-18];
+    const im=document.createElement('img'); im.className='wFris'; im.src=pr.src; im.alt='';
+    im.style.left=from[0]+'%'; im.style.top=from[1]+'%';
+    fx.appendChild(im);
+    const st=$w('wStage').getBoundingClientRect();
+    const dx=(to[0]-from[0])/100*st.width, dy=(to[1]-from[1])/100*st.height;
+    const back = !tn;
+    const frames = back
+      ? [{transform:'translate(-50%,-50%) rotate(0)'},{transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(540deg)`,offset:.5},{transform:'translate(-50%,-50%) rotate(1080deg)'}]
+      : [{transform:'translate(-50%,-50%) rotate(0)'},{transform:`translate(calc(-50% + ${dx/2}px), calc(-50% + ${dy/2 - st.height*0.12}px)) rotate(360deg)`,offset:.5},{transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(720deg)`}];
+    try{ im.animate(frames,{duration:back?1500:1000,easing:'ease-in-out',fill:'forwards'}); }catch(e){}
+    setTimeout(()=>{
+      im.remove();
+      if(tn){ tn.classList.remove('hop'); void tn.offsetWidth; tn.classList.add('hop'); bubble(tn,'잡았다! 🙌',1500); }
+    }, back?1500:1000);
   }
   function dropFurn(d, e){
     const r=d.rect; const f=d.item;
