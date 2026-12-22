@@ -6953,7 +6953,7 @@ const WORLD = (()=>{
     f.x=clamp(f.x,6,94); f.y=clamp(f.y,40,97); d.el.style.left=f.x+'%'; d.el.style.top=f.y+'%'; sfx.tap();
   }
 
-  return {open, close, hide, showMap, enterScene, isOpen:()=>!!root && !root.hidden, dressFor:(cid,face)=>dressHTMLFor(cid, face, false), faceImgFor:(cid,face)=>{const fp=dressFacePart(cid,face); return fp?srcOf(fp):'';}};
+  return {open, close, hide, showMap, enterScene, isOpen:()=>!!root && !root.hidden, dressFor:(cid,face)=>dressHTMLFor(cid, face, false), homeBgSrc:()=>SEASON_DIR+seasonNow()+'/'+timeByClock()+'/home.jpg', faceImgFor:(cid,face)=>{const fp=dressFacePart(cid,face); return fp?srcOf(fp):'';}};
 })();
 
 /* ==================================================================
@@ -6968,6 +6968,18 @@ const HOME = (()=>{
      → YB = 94.5% (뷰포트 725.8px) — 아래 안내 말풍선(top 731px)·하단 독(776px) 위에서 멈춘다. */
   const XL = 13, XR = 87, YT = 70, YB = 94.5;
   let host=null, list=[], on=false, raf=0, lastTs=0, ready=false;
+  let nextHomeBgCheck=0;
+  function refreshHomeBg(){
+    const img=document.getElementById('homeBg'); if(!img) return;
+    const want=WORLD.homeBgSrc();
+    if(!img.dataset.seasonFallbackBound){
+      img.dataset.seasonFallbackBound='1';
+      img.addEventListener('error',()=>{if(img.getAttribute('src')!=='assets/bg/bg_home.jpg')img.src='assets/bg/bg_home.jpg';});
+    }
+    if(img.dataset.seasonRequested===want) return;
+    img.dataset.seasonRequested=want;
+    img.src=want;
+  }
   const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
   const clampX=v=>clampN(v,XL,XR), clampY=v=>clampN(v,YT,YB);
   /* 위치·깊이 정렬을 한곳에서: x/ y를 땅 범위로 클램핑하고, 아래(발끝 y가 큰) 캐릭터가 위 캐릭터를 가리도록 z-index를 y의 단조함수로 준다 */
@@ -7140,6 +7152,7 @@ const HOME = (()=>{
   }
   function tick(ts){
     if(!on) return;
+    if(ts>=nextHomeBgCheck){ refreshHomeBg(); nextHomeBgCheck=ts+60000; }
     if(!lastTs) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0, (ts-lastTs)/1000)); lastTs = ts;
     for(const st of list){
@@ -7169,6 +7182,7 @@ const HOME = (()=>{
     raf = requestAnimationFrame(tick);
   }
   function start(){
+    refreshHomeBg();
     if(!ready) build();
     if(on || !host) return;
     on = true; lastTs = 0;
