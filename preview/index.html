@@ -25,7 +25,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='land3'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='land4'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -1427,6 +1427,17 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
   /* 방 색칠·무드등·밤 그림자를 넓은 그림 전체에 */
   #wStageView .wStage .wTint,#wStageView .wStage .wMood{left:calc((100% - var(--land-w,100%)) / 2);right:auto;width:var(--land-w,100%)}
   #wStageView .wStage .wFx{overflow:visible}
+
+  /* 미니게임 가로: 왼쪽 칸을 조금 넓혀 제목이 한 줄에, 게임 고르기 카드는 화면 높이를 채워요 */
+  #mj{grid-template-columns:minmax(250px,300px) minmax(0,1fr) 92px}
+  #pz{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}
+  #mj .pzTitle,#pz .pzTitle{white-space:nowrap;font-size:clamp(14px,2.2vw,18px)}
+  #gameHub{justify-content:center}
+  #gameHub .hubCard{max-width:min(1100px,100%)}
+  #gameHub .hubGame{min-height:min(58vh,440px);grid-template-columns:minmax(0,1fr) minmax(120px,46%)}
+  #gameHub .hubName{font-size:clamp(20px,3vw,30px)}
+  #gameHub .hubDesc{font-size:clamp(12px,1.5vw,15px)}
+  #gameHub .hubPlay{font-size:14px;padding:9px 14px;min-height:36px}
 }
 /* Wide art: the middle 624×936 is exactly the original 2:3 artwork. */
 @media (orientation:landscape) {
@@ -5597,7 +5608,7 @@ const MJ = (() => {
     ctx.save(); ctx.scale(dpr,dpr);
     ctx.clearRect(0,0,W,H);
     if(!ended && startTs){
-      const sec=Math.floor((now-startTs)/1000);
+      const sec=Math.max(0,Math.floor((now-startTs)/1000));
       el.querySelector('#mjTime').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
     }
     if(curtain && curtain.open && curtain.roll<1) curtain.roll=Math.min(1, curtain.roll+0.022);
