@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native10'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native11'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -1750,6 +1750,16 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 @media(prefers-reduced-motion:reduce){#knowledgeQuiz .qChoice{transition:none}}
 
 </style>
+<style id="starLandscapeFlashCSS">
+/* Whole-surface entrance fade exposed the portrait dressing canvas on fast navigation. */
+#app:not([data-star-view="dress"]) > #stageWrap,#app:not([data-star-view="dress"]) > #panel,body.worldOpen #app > #stageWrap,body.worldOpen #app > #panel{visibility:hidden!important;pointer-events:none!important}
+#charsView,#gameHub,#world{animation:none!important}
+@media(orientation:landscape){
+ #homeBg:not([data-bg-ready]),#wMapView .wMapBg img:not([data-bg-ready]),#wStageView .wBg:not([data-bg-ready]),#wStageView .wQuilt:not([data-bg-ready]),#startBg:not([data-bg-ready]){visibility:hidden}
+ #homeBg,#wMapView .wMapBg img,#wStageView .wBg,#wStageView .wQuilt,#startBg{object-fit:contain}
+ #startBg{object-fit:cover}
+}
+</style>
 <style id="homeMotionV6CSS">
 /* HOME_MOTION_V6: actual route determines position; flip doesn't shrink the doll on turns. */
 #homeChars .hChar .wDress{transition:none}
@@ -1760,18 +1770,18 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 </head>
 <body>
 <div id="startSplash" role="dialog" aria-modal="true" aria-label="별빛 드레스룸 시작">
-  <img class="startBg" id="startBg" src="assets/world/bg/native/winter/day/home.jpg" alt="" draggable="false">
+  <img class="startBg" id="startBg" alt="" draggable="false">
   <div class="startGlow" aria-hidden="true"></div>
   <div class="startInner">
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.10</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.11</span></footer>
 </div>
 
-<div id="app">
+<div id="app" data-star-view="home">
   <section id="home" aria-label="메인 화면">
-    <img id="homeBg" src="assets/bg/bg_home.jpg" alt="" draggable="false">
+    <img id="homeBg" alt="" draggable="false">
     <div class="homeTop">
       <div class="homeLogo"><span class="sp">✨</span> 별빛 드레스룸</div>
       <div class="homeCoin"><span data-ico="coin"></span><b id="homeCoinN">0</b></div>
@@ -2407,26 +2417,97 @@ const nativeEnabled=id=>STAR_WIDE.on()&&!!STAR_NATIVE[id]&&!NATIVE_OFF.has(id);
 const nativeURL=url=>typeof url==='string'&&url.includes('/bg/native/');
 const nativeFallback=url=>url.replace('/bg/native/','/bg/landscape/');
 
+/* STAR LANDSCAPE ATOMIC v1 — never present a portrait scene in landscape. */
 const STAR_WIDE = (() => {
   const mq=window.matchMedia?matchMedia('(orientation:landscape)'):{matches:false};
-  const ratio=16/9, fraction=3/8;
+  const ratio=16/9,fraction=3/8;
   const frame=(w,h)=>{const height=Math.min(h,w/ratio);return {width:height*ratio,height,core:height*2/3};};
-  const isURL=url=>typeof url==='string' && (url.includes('/bg/landscape/')||nativeURL(url));
-  const portrait=url=>nativeURL(url)?nativeFallback(url):url.replace('/bg/landscape/','/bg/seasonal/');
-  function setFlag(img,wide){
-    if(wide) img.dataset.landWide='1';
-    else delete img.dataset.landWide;
+  const isURL=url=>typeof url==='string'&&(url.includes('/bg/landscape/')||nativeURL(url));
+  const portrait=url=>isURL(url)?url.replace('/bg/native/','/bg/seasonal/').replace('/bg/landscape/','/bg/seasonal/'):url;
+  const key=url=>String(url||'').split('?')[0].split('/').pop();
+  const cache=new Map(),requests=new WeakMap();
+  const on=()=>mq.matches;
+  function setFlag(img,wide){if(wide)img.dataset.landWide='1';else delete img.dataset.landWide;}
+  function candidates(src,wide){
+    if(!src)return [];
+    if(wide){
+      // Native failure may fall back to the same scene's existing wide artwork only.
+      // Do not ever request a portrait fallback for a landscape presentation layer.
+      if(nativeURL(src))return [src,nativeFallback(src)];
+      if(isURL(src))return [src];
+      if(src.includes('/bg/seasonal/'))return [src.replace('/bg/seasonal/','/bg/landscape/')];
+      return [];
+    }
+    return isURL(src)?[portrait(src)]:[src];
   }
-  // Static background layers: exact same center region if a wide asset fails.
-  function put(img,src,onChange){
-    if(!img || img.dataset.landRequest===src) return;
-    img.dataset.landRequest=src;
-    img.onload=()=>{ if(src!==img.dataset.landRequest)return; if(typeof onChange==='function')onChange(img); };
-    img.onerror=()=>{ if(src!==img.dataset.landRequest)return; const cur=img.getAttribute('src'); if(isURL(cur)){ const next=portrait(cur);setFlag(img,isURL(next));img.src=next; if(typeof onChange==='function')onChange(img); } };
-    setFlag(img,isURL(src)); img.src=src;
+  function compatible(img,wide){
+    if(!img||!img.naturalWidth||!img.naturalHeight)return false;
+    return wide?img.naturalWidth>img.naturalHeight:img.naturalHeight>=img.naturalWidth;
   }
-  return {on:()=>mq.matches,frame,fraction,isURL,portrait,setFlag,put};
+  function loadOne(url,wide){
+    const cacheKey=(wide?'w:':'p:')+url;
+    if(cache.has(cacheKey))return cache.get(cacheKey);
+    const task=new Promise((resolve,reject)=>{
+      const im=new Image();im.decoding='async';
+      let done=false;
+      const fail=()=>{if(done)return;done=true;reject(new Error('image unavailable'));};
+      im.onerror=fail;
+      im.onload=async()=>{if(done)return;if(!compatible(im,wide)){fail();return;}
+        try{if(im.decode)await im.decode();}catch(_){/* successful loaded image can still render */} 
+        if(done)return;done=true;resolve({url,wide,width:im.naturalWidth,height:im.naturalHeight,image:im});
+      };
+      im.src=url;
+    });
+    cache.set(cacheKey,task);
+    // Evict failed requests, and bound decoded image references on long sessions.
+    task.catch(()=>{if(cache.get(cacheKey)===task)cache.delete(cacheKey);});
+    while(cache.size>12)cache.delete(cache.keys().next().value);
+    return task;
+  }
+  async function load(src,wide=on()){
+    for(const url of candidates(src,wide)){
+      try{return await loadOne(url,wide);}catch(_){}
+    }
+    return null;
+  }
+  function cancel(img,clear=false){
+    if(!img)return;
+    requests.delete(img);delete img.dataset.landRequest;
+    if(clear){img.removeAttribute('src');delete img.dataset.bgReady;delete img.dataset.bg;setFlag(img,false);}
+  }
+  function apply(img,res){
+    if(!img||!res||res.wide!==on())return false;
+    setFlag(img,res.wide);img.dataset.bgReady=res.url;
+    // The decoded candidate is in the browser cache before changing the displayed element.
+    // Never replace a valid loaded landscape with an unverified portrait/empty placeholder.
+    if(img.getAttribute('src')!==res.url)img.src=res.url;
+    return true;
+  }
+  function put(img,src,onChange,opts={}){
+    if(!img)return Promise.resolve(null);
+    const wide=on(),old=requests.get(img),requestKey=(wide?'w:':'p:')+src;
+    if(old&&old.key===requestKey&&!opts.force){
+      if(old.result&&img.dataset.bgReady===old.result.url&&img.getAttribute('src')===old.result.url){if(onChange)onChange(img,old.result);return Promise.resolve(old.result);}
+      if(old.pending)return old.pending;
+    }
+    const token={key:requestKey,result:null,pending:null};requests.set(img,token);img.dataset.landRequest=src;
+    // Clear stale portrait or a different scene immediately; same-scene day/night stays until decoded.
+    if(img.getAttribute('src')&&(!img.dataset.bgReady||isURL(img.dataset.bgReady)!==wide||key(img.dataset.bgReady)!==key(src))){
+      img.removeAttribute('src');delete img.dataset.bgReady;setFlag(img,false);
+    }
+    token.pending=load(src,wide).then(res=>{
+      if(requests.get(img)!==token||wide!==on())return null;
+      token.pending=null;token.result=res;
+      if(!res){if(opts.onFail)opts.onFail(img);return null;}
+      if(!apply(img,res))return null;
+      if(onChange)onChange(img,res);return res;
+    });
+    return token.pending;
+  }
+  function warm(src){return load(src,on());}
+  return {on,frame,fraction,isURL,portrait,key,setFlag,put,load,apply,cancel,warm};
 })();
+
 
 /* ==================================================================
    🌍 별빛 월드 데이터 (토카보카 월드 1~3단계)
@@ -6633,7 +6714,7 @@ const WORLD = (()=>{
     root.innerHTML=`
     <div class="wWrap">
       <section class="wView" id="wMapView">
-        <div class="wMapBg"><img src="assets/world/bg/map.jpg" alt="" draggable="false"></div>
+        <div class="wMapBg"><img alt="" draggable="false"></div>
         <div class="wMapShade"></div>
         <header class="wTop">
           <button class="wBack" id="wMapBack" aria-label="뒤로 가기"><i>‹</i><span>뒤로</span></button>
@@ -6789,14 +6870,15 @@ const WORLD = (()=>{
     placeHouses(); requestAnimationFrame(placeHouses);
   }
   function syncMapArt(){
-    const img=$w('wMapView').querySelector('.wMapBg img');
-    const src=seasonalSrc(mapPage===2?'map2.jpg':'map.jpg');
-    STAR_WIDE.put(img,src,im=>{
-      const id=mapPage===2?'map2':'map';
-      if(nativeURL(src)&&!nativeURL(im.getAttribute('src'))){NATIVE_OFF.add(id);placeHouses();}
-      $w('wMapView').style.setProperty('--bd', `url("${im.getAttribute('src')}")`);
+    const mv=$w('wMapView'),img=mv.querySelector('.wMapBg img');
+    const id=mapPage===2?'map2':'map',src=seasonalSrc(id+'.jpg');
+    if(!img.dataset.bgReady||STAR_WIDE.key(img.dataset.bgReady)!==STAR_WIDE.key(src)||STAR_WIDE.isURL(img.dataset.bgReady)!==STAR_WIDE.on())mv.style.removeProperty('--bd');
+    STAR_WIDE.put(img,src,(im,res)=>{
+      if(id!==(mapPage===2?'map2':'map'))return;
+      if(nativeURL(src)&&!nativeURL(res.url))NATIVE_OFF.add(id);
+      mv.style.setProperty('--bd', `url("${res.url}")`);
+      placeHouses();
     });
-    $w('wMapView').style.setProperty('--bd', `url("${src}")`);
   }
   /* 그림과 집 클릭 영역은 같은 변환으로 배치해요. */
   function placeHouses(){
@@ -6869,41 +6951,34 @@ const WORLD = (()=>{
   /* ---------------- 배경·벽지·바닥·무드등 ---------------- */
   /* 배경 바꾸기: 방 창문(낮↔밤) 전환 중에 다른 곳으로 가도, 늦게 끝난 전환이 새 장소 배경을 덮어쓰지 않게 해요.
      그림을 못 불러오면 한 번 더 받아 와요(폰에서 잠깐 끊겼을 때) */
-  let bgTok=0;
-  function bgUrl(img){ return img.dataset.bg || img.getAttribute('src') || ''; }
-  function putBg(img, src){
-    img.dataset.bg=src; img.dataset.retry='';
-    const sv=$w('wStageView'); if(sv) sv.style.setProperty('--bd', `url("${src}")`);
-    STAR_WIDE.setFlag(img,STAR_WIDE.isURL(src)); img.src=src;
-  }
-  function bgRetry(img){
-    const want=img.dataset.bg; if(!want || img.dataset.retry) return;
-    if(nativeURL(want)){
-      const id=NATIVE_KEY(want); if(id===scene){
+  let bgTok=0,bgWanted='';
+  function bgUrl(img){return img.dataset.bgReady||'';}
+  function setBg(src,fade){
+    const sv=$w('wStageView'),a=$w('wBgA'),b=$w('wBgB');
+    if(bgWanted===src&&((bgUrl(a)===src&&a.complete&&a.naturalWidth)||b.dataset.landRequest===src))return;
+    bgWanted=src;
+    const tok=++bgTok,old=bgUrl(a),id=NATIVE_KEY(src),wide=STAR_WIDE.on();
+    const same=old&&STAR_WIDE.key(old)===STAR_WIDE.key(src)&&STAR_WIDE.isURL(old)===wide;
+    STAR_WIDE.cancel(b,true);b.classList.remove('show');
+    if(!same){STAR_WIDE.cancel(a,true);sv.style.removeProperty('--bd');}
+    STAR_WIDE.load(src,wide).then(res=>{
+      if(tok!==bgTok||id!==scene||wide!==STAR_WIDE.on())return;
+      if(!res){bgWanted='';return;}
+      if(nativeURL(src)&&!nativeURL(res.url)&&!NATIVE_OFF.has(id)){
         NATIVE_OFF.add(id);relocateScene(id,W());renderHotspots();renderFurn();renderProps();renderChars();
       }
-      putBg(img,nativeFallback(want));return;
-    }
-    if(STAR_WIDE.isURL(want)){ putBg(img,STAR_WIDE.portrait(want)); return; }
-    img.dataset.retry='1';
-    setTimeout(()=>{ if(img.dataset.bg===want) img.src=want+(want.includes('?')?'&':'?')+'r='+Date.now(); }, 300);
-  }
-  function setBg(src, fade){
-    const a=$w('wBgA'), b=$w('wBgB');
-    if(!a._bgErr){ a._bgErr=1; a.addEventListener('error',()=>bgRetry(a)); b.addEventListener('error',()=>bgRetry(b)); }
-    const tok=++bgTok;
-    if(!fade || !bgUrl(a)){
-      if(bgUrl(a)!==src || !a.complete || !a.naturalWidth) putBg(a, src);
-      b.removeAttribute('src'); delete b.dataset.bg; b.classList.remove('show');
-      return;
-    }
-    if(bgUrl(a)===src){ b.classList.remove('show'); return; }
-    putBg(b, src); b.classList.add('show');
-    setTimeout(()=>{
-      if(tok!==bgTok) return;
-      putBg(a, src); b.classList.remove('show');
-      setTimeout(()=>{ if(tok===bgTok && !b.classList.contains('show')){ b.removeAttribute('src'); delete b.dataset.bg; } }, 540);
-    }, 500);
+      const commit=()=>{
+        if(tok!==bgTok||id!==scene)return;
+        STAR_WIDE.apply(a,res);a.dataset.bg=res.url;
+        sv.style.setProperty('--bd',`url("${res.url}")`);
+        b.classList.remove('show');STAR_WIDE.cancel(b,true);
+      };
+      if(fade&&same&&a.complete&&a.naturalWidth&&old!==res.url){
+        STAR_WIDE.apply(b,res);b.dataset.bg=res.url;
+        requestAnimationFrame(()=>{if(tok===bgTok)b.classList.add('show');});
+        setTimeout(commit,500);
+      }else commit();
+    });
   }
   /* ---------------- 사계절·낮밤 배경 ----------------
      계절: 기기 날짜 기준 (3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울)
@@ -8125,39 +8200,36 @@ const HOME = (()=>{
     el.style.setProperty('--home-walk-w',ww+'px');
     measureFootprints();
   }
+  let homeWarmKey='';
   function refreshHomeBg(){
-    const img=document.getElementById('homeBg'); if(!img) return;
+    const img=document.getElementById('homeBg'),hm=document.getElementById('home');if(!img)return;
     const want=WORLD.homeBgSrc();
     if(!img.dataset.seasonFallbackBound){
       img.dataset.seasonFallbackBound='1';
-      img.addEventListener('load',()=>{
-        const wide=STAR_WIDE.isURL(img.getAttribute('src'))&&img.naturalWidth>img.naturalHeight;
-        const changed=wide!==homeWide;homeWide=wide;fitHome();if(changed&&on)normalizeLayout();
-      });
-      img.addEventListener('error',()=>{
-        const cur=img.getAttribute('src');
-        if(STAR_WIDE.isURL(cur))img.src=STAR_WIDE.portrait(cur);
-        else if(cur!=='assets/bg/bg_home.jpg')img.src='assets/bg/bg_home.jpg';
-      });
       window.addEventListener('resize',()=>{
         if(!on)return;
         cancelAnimationFrame(homeFitPending);
         homeFitPending=requestAnimationFrame(()=>{
           for(const st of list) if(st.drag){
-            const d=st.drag; st.drag=null;
-            if(d.raf) cancelAnimationFrame(d.raf);
-            try{ st.node.releasePointerCapture(d.id); }catch(_){}
-            st.node.style.transform='';st.node.classList.remove('held','drop');resetRoute(st);st.v=0;
-            place(st);
+            const d=st.drag;st.drag=null;if(d.raf)cancelAnimationFrame(d.raf);
+            try{st.node.releasePointerCapture(d.id);}catch(_){}
+            st.node.style.transform='';st.node.classList.remove('held','drop');resetRoute(st);st.v=0;place(st);
           }
           refreshHomeBg();fitHome();normalizeLayout();
         });
       });
     }
-    if(img.dataset.seasonRequested!==want){
-      img.dataset.seasonRequested=want;homeWide=STAR_WIDE.isURL(want);img.src=want;
-      const hm=document.getElementById('home'); if(hm) hm.style.setProperty('--bd', `url("${want}")`);
-    }
+    if(!img.dataset.bgReady){homeWide=STAR_WIDE.on();if(hm)hm.style.removeProperty('--bd');}
+    STAR_WIDE.put(img,want,(im,res)=>{
+      const changed=res.wide!==homeWide;homeWide=res.wide;
+      if(hm)hm.style.setProperty('--bd',`url("${res.url}")`);
+      fitHome();if(changed&&on)normalizeLayout();
+      // Warm common next screen once per season/time, without delaying current scene.
+      if(homeWarmKey!==want){homeWarmKey=want;const root=want.replace(/home\.jpg$/,'');
+        const prefetch=()=>{STAR_WIDE.warm(root+'map.jpg');};
+        if(window.requestIdleCallback)requestIdleCallback(prefetch,{timeout:1000});else setTimeout(prefetch,300);
+      }
+    });
     fitHome();
   }
   const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -8602,6 +8674,7 @@ function setView(v, opts){
   const prev = curView;
   if(v==='chars' && prev!=='chars') charsReturnView = prev;
   curView = v;
+  $('app').dataset.starView=v;
   const home=$('home'), ch=$('charsView'), gh=$('gameHub');
   if(home) home.hidden = v!=='home';
   if(ch) ch.hidden = v!=='chars';
@@ -8629,8 +8702,8 @@ hydrateStaticIcons();initTwinkles();applyFx();renderAll();setView('home',{force:
 (function(){
  const s=document.getElementById('startSplash'),b=document.getElementById('startPlay'),a=document.getElementById('app'),home=document.getElementById('homeBg'),bg=document.getElementById('startBg');if(!s||!b)return;
  if(a)a.inert=true;
- const sync=()=>{if(home&&bg&&home.complete&&home.naturalWidth&&bg.getAttribute('src')!==home.getAttribute('src'))bg.src=home.getAttribute('src')};
- const ob=home?new MutationObserver(sync):null;if(ob)ob.observe(home,{attributes:true,attributeFilter:['src']});if(home)home.addEventListener('load',sync);sync();
+ const sync=()=>{if(!home||!bg)return;const src=home.dataset.bgReady;if(!src||bg.dataset.bgReady===src)return;STAR_WIDE.put(bg,src);};
+ const ob=home?new MutationObserver(sync):null;if(ob)ob.observe(home,{attributes:true,attributeFilter:['src','data-bg-ready']});if(home)home.addEventListener('load',sync);sync();
  b.focus({preventScroll:true});
  let closed=false;
  b.addEventListener('click',()=>{if(closed)return;closed=true;s.classList.add('startFade');if(ob)ob.disconnect();if(home)home.removeEventListener('load',sync);if(a)a.inert=false;
