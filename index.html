@@ -5709,8 +5709,8 @@ const WORLD = (()=>{
     const outer=$w('wStageOuter'), st=$w('wStage'); if(!outer||!st) return;
     const Wd=outer.clientWidth, Ht=outer.clientHeight;
     if(Wd<=0||Ht<=0) return;
-    /* 화면을 꽉 채워요. 다만 가장자리가 너무 많이 잘리지 않게 좌우·위아래 각각 10% 안쪽까지만 잘라요 */
-    let w=Math.max(Wd, Ht*2/3); w=Math.min(w, Wd*1.2, Ht*1.2/1.5); w=Math.max(w, Math.min(Wd, Ht*2/3));
+    /* 화면을 꽉 채워요. 좌우는 각각 10% 안쪽까지만 자르고, 바닥의 친구가 잘리지 않게 위아래는 거의 자르지 않아요 */
+    let w=Math.max(Wd, Ht*2/3); w=Math.min(w, Wd*1.2, Ht*1.04/1.5); w=Math.max(w, Math.min(Wd, Ht*2/3));
     w=Math.ceil(w); const h=Math.ceil(w*1.5);
     st.style.width=w+'px'; st.style.height=h+'px'; st.style.setProperty('--k',(w/390).toFixed(4));
     stageW=w; k=w/390;
