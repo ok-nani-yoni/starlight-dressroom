@@ -1005,9 +1005,20 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wChipTag.on{background:#7bc9a8}
 .wPchip{flex:0 0 auto;width:62px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px 6px;border-radius:16px;background:#faf5ff;border:1.5px solid #efe3fb;position:relative}
 .wPchip:active{transform:scale(.95)}
-.wPchip .wPimg{width:44px;height:44px;display:grid;place-items:center}
-.wPchip .wPimg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.wPchip .wPnm{font-size:10px;font-weight:900;color:#5a3f82;white-space:nowrap}
+/* Prop thumbnails only: the stage and held sprite keep their original size. */
+.wPchip .wPimg,.wDitem[data-dkind="prop"] .wDimg{
+  position:relative;display:block;flex:0 0 40px;width:40px;height:40px;max-width:100%;
+  overflow:hidden;contain:layout paint
+}
+.wPchip .wPimg img,.wDitem[data-dkind="prop"] .wDimg img{
+  position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;
+  padding:3px;box-sizing:border-box;object-fit:contain;object-position:center
+}
+.wPchip .wPnm,.wDitem[data-dkind="prop"] .wDnm{
+  display:block;width:100%;min-width:0;min-height:24px;text-align:center;
+  font-size:10px;font-weight:900;color:#5a3f82;line-height:12px;white-space:normal;overflow-wrap:anywhere
+}
+.wPchip .wPtag,.wDitem[data-dkind="prop"] .wDbtn{margin-top:auto}
 .wPchip.lock .wPimg{filter:grayscale(.55) opacity(.65)}
 .wPchip .wPtag{font-size:9px;font-weight:900;color:#8b6a22;background:#ffe9a8;border-radius:8px;padding:1px 5px;white-space:nowrap;line-height:1.3}
 
