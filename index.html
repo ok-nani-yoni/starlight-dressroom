@@ -8895,8 +8895,8 @@ const HOME = (()=>{
       const guide=list.find(st=>st.id===KNOWLEDGE_FRIEND);
       if(guide&&!guide.drag&&guide.actT<=0&&guide.laughT<=0&&!document.hidden&&
          !list.some(st=>st.node.querySelector('.wBubble.show'))){
-        const hint=KNOWLEDGE.nextHint();
-        say(guide,hint,Math.max(7500,Math.min(10500,2400+hint.length*150)),true);
+        const fact=KNOWLEDGE.nextFact();
+        say(guide,fact,Math.max(7500,Math.min(10500,2400+fact.length*150)),true);
         nextFactAt=ts+16000+Math.random()*7000;
       }else nextFactAt=ts+1200;
     }
