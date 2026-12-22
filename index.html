@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native5'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native6'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -1749,6 +1749,13 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 @media(prefers-reduced-motion:reduce){#knowledgeQuiz .qChoice{transition:none}}
 
 </style>
+<style id="homeMotionV6CSS">
+/* HOME_MOTION_V6: actual route determines position; flip doesn't shrink the doll on turns. */
+#homeChars .hChar .wDress{transition:none}
+#homeChars .hChar.drop{transition:none}
+#homeChars .hChar.held .wCharIn{transform:translateY(-2%) scale(1.025) rotate(-2deg);transition:none}
+
+</style>
 </head>
 <body>
 <div id="startSplash" role="dialog" aria-modal="true" aria-label="별빛 드레스룸 시작">
@@ -2384,7 +2391,7 @@ const MISSIONS = [
 const PRICE = {'일반':40,'희귀':80,'전설':160}, CHEST_COST = 40, REWARD = [0,10,20,35];
 
 // STARNATIVE patch — canonical full-art coordinates; logical stage retains legacy scale.
-const STAR_NATIVE = {"room":{"scene":"room","hotspots":{"window":[18.4,15.7,23.7,36.8],"wardrobe":[4.7,24.5,12.5,50.3],"drawer":[22.4,60.4,15.5,3.6],"lights":[43.05,49.4,2.55,5.8]},"floor":[[0,4.9,80.0],[4.9,18,76.0],[18,39.3,78.7],[39.3,58.5,70.0],[58.5,66.2,75.0],[66.2,96.8,91.0],[96.8,100,78.0]],"seats":[{"x":30.2,"y":70.0}],"beds":[{"cx":77.5,"cy":63.5,"rect":[69.5,54.1,95.4,84.4],"angle":-45,"visualDollWidth":14.5,"pillow":[73.05,55.9],"scale":1.0}],"desks":[{"x1":22.4,"x2":38.1,"y":58.9,"top":50.5,"bottom":62.5}],"props":{},"effects":{"window":[30.1,34.8],"wardrobe":[10.9,46.0],"drawer":[30.1,61.9],"lights":[44.3,52.3]}},"home":{"floor":[[0,12,67.4],[12,32,64.2],[32,48,64.4],[48,73,61.3],[73,93.5,66.0],[93.5,100,67.5]],"walkY":[69,94.5]},"school":{"scene":"school","canvas":[1664,936],"hotspots":{"board":[32.1,11.5,34.2,28.7],"sclock":[66.6,9.2,5.3,10.3],"books":[1.5,9.7,18.1,50.0]},"floor":[[0,6,65],[6,31,69],[31,68,84],[68,100,71]],"seats":[{"x":40.4,"y":75.0},{"x":58.9,"y":75.0}],"beds":[],"desks":[],"props":{"u_book":[17,95],"u_crayons":[34,94],"u_bell":[69,94],"u_globe":[86,95]},"effects":{},"notes":["Seat y is actual front seat surface. Existing sit sprite compositor should be visually checked in runtime; chair leg floor y=82.5.","Right stools are painted additional art-station seats, not required by original gameplay; enable additionalSeat only if desired and verify sprite size.","Standing movement y is minimally below furniture feet by x-band. Existing WUSE object-local percentages remain unchanged."],"optionalAdditionalSeat":[{"x":86.4,"y":61.0},{"x":94.4,"y":61.1}]},"hospital":{"scene":"hospital","canvas":[1664,936],"hotspots":{"height":[4.0,17.3,5.4,47.3],"meds":[73.2,19.7,19.3,24.0],"hwin":[39.2,6.4,21.8,37.3]},"floor":[[0,10.8,65.4],[10.8,37,66.9],[37,59,68.0],[59,66,64.0],[66,100,70.4]],"seats":[{"x":45.4,"y":59.0},{"x":54.5,"y":59.0}],"beds":[{"cx":75,"cy":53.3,"rect":[66.5,44.0,95.5,69.5],"angle":-80,"pillow":[70.5,49.2],"quilt":"hospital_quilt.png","quiltVisualBounds":[72.5,48.7,94.2,61.0],"scale":0.9}],"desks":[],"props":{"u_syringe":[22,94],"u_stetho":[38,94],"u_thermo":[64,94],"u_bandage":[84,94]},"effects":{"heightStand":[12.4,82]},"notes":["Bed center is actual lying doll visual center; angle -80° puts head near pillow and feet under quilt. Integrator should set actual transformed sprite center, rather than old WBED.cy plus width approximation.","Bed drop rect excludes the two main waiting seats; old portrait broad hardcoded drop bounds must not apply to this new 16:9 art.","Existing WUSE object-local percentages unchanged. Height-relative size scaling character width ≈0.375× portrait width; 17% portrait prop width converts to 6.375% landscape.","Seat anchors align front seat surface; floor bands avoid feet overlapping furniture. Optional roller stool center (32.9,52.3) not enabled by original game."]},"playground":{"scene":"playground","hotspots":{"sand":[25.5,52.2,23,18]},"floor":[[0,100,72]],"seats":[{"x":9.4,"y":66.3,"ride":"swing"},{"x":17.2,"y":66.3,"ride":"swing"},{"x":80,"y":67.8,"ride":"seesawL"},{"x":95.3,"y":67.0,"ride":"seesawR"}],"beds":[],"desks":[],"props":{"u_hoop":[61,88],"u_bucket":[37,68],"u_ball":[45,88],"u_chalk":[72,91]},"effects":{"sand":[37,61.3]},"slide":{"rect":[55.5,31.4,65,57],"exit":[70.5,75]},"notes":"Sandbox occupies x25.5–48.5 y52–71. Swing seats anchor exact seat center; seesaw seats x80,95.3. Slide climb/top is x55.5–65 y31.4–57, exit bottom x70.5 y75. Open walkable field from y72 to 95, no loose baked props. Use actual independent props from latest repo."},"map2":{"hospital":[12.5,4,40,43],"school":[61,1,89,44],"park":[8,53,42,91],"playground":[59,53,94,92]},"park":{"scene":"park","hotspots":{"fountain":[28.5,29.5,21,39.5],"flowers":[9,44,21,18],"tree":[0,4,13,57]},"floor":[[0,10,70],[10,28,86.5],[28,49.7,69.5],[49.7,73,58],[73,91,87],[91,100,75]],"seats":[{"x":16.2,"y":78.7},{"x":22.1,"y":78.7},{"x":77.6,"y":80.4},{"x":84.8,"y":80.4}],"beds":[],"desks":[],"props":{"u_kite":[50,78],"u_bubble":[60,89],"u_frisbee":[37,90],"u_rope":[70,90]},"effects":{"fountain":[38.9,39.5],"flowers":[20,51],"tree":[8,37]},"notes":"All x,y % full 16:9. Benches left/right, open paved play space center/right. Avoid fountains and bench legs. Walkable foreground 69–95; central-right path behind 50–75. Seat y is sprite bottom sit anchor."},"map":{"shop":[10,5,36,42],"cafe":[59,4,91,45],"room":[8,46,34,85],"post":[67,47,94,88]},"shop":{"scene":"shop","hotspots":{"mirror":[33.3,37.9,8.1,28.7],"rack":[3,40.3,29.9,27.2],"shelf":[71.25,23.55,24.6,20.3],"counter":[69.5,45.1,26.8,22.2],"shopwin":[42.3,28.6,22.9,27.8]},"floor":[[0,42,72.3],[42,69,67.1],[69,85.4,69.3],[85.4,96,73.2],[96,100,69.3]],"seats":[{"x":90.1,"y":62.0}],"beds":[],"desks":[],"props":{},"effects":{"mirrorStand":[37.8,77.2],"mirrorConfetti":[37.6,48.8],"rackConfetti":[17.2,50.1],"shelfConfetti":[83.3,37.6],"counterConfetti":[79.1,51],"windowConfetti":[53.3,36]},"spawn":[53,83]},"post":{"scene":"post","hotspots":{"mail":[3.2,29.7,11,27.6],"shelf":[13.9,6.9,20.7,17.6],"clock":[45.5,6.9,8.9,15.4],"giftbox":[43.4,32.2,13.6,20.6],"bell":[57.5,44.2,5,8.2]},"floor":[[0,65,70.8],[65,72,71],[72,100,69.4]],"seats":[{"x":68.1,"y":57.1}],"beds":[],"desks":[],"props":{},"effects":{"giftOrigin":[50.25,43.2],"giftConfetti":[50.25,42.9],"giftBubble":[50.25,32.5],"giftSpawn":[50,81],"bellConfetti":[59.9,48.5],"mailConfetti":[7.5,39.8]},"spawn":[50,86]},"cafe":{"scene":"cafe","hotspots":{"machine":[25.7,39.8,8.7,17.9],"cake":[1.1,42.9,24.3,31.7],"cafewin":[38.3,11.9,22.5,49.5]},"floor":[[0,26,76],[26,37.7,73],[37.7,63,68],[63,100,77]],"seats":[{"x":66.9,"y":62.2},{"x":76.8,"y":62.0},{"x":84.6,"y":63.4},{"x":95.1,"y":62.1},{"x":77.9,"y":69.4},{"x":93.7,"y":69.7}],"beds":[],"desks":[],"props":{},"effects":{"machineCup":[30.8,52.9],"machineDone":[30.3,46.3],"cakeConfetti":[13.3,54.7],"windowStar":[44,32.6],"windowConfetti":[53.5,36.1]},"spawn":[52,85]}};
+const STAR_NATIVE = {"room":{"scene":"room","hotspots":{"window":[18.4,15.7,23.7,36.8],"wardrobe":[4.7,24.5,12.5,50.3],"drawer":[22.4,60.4,15.5,3.6],"lights":[43.05,49.4,2.55,5.8]},"floor":[[0,4.9,80.0],[4.9,18,76.0],[18,39.3,78.7],[39.3,58.5,70.0],[58.5,66.2,75.0],[66.2,96.8,91.0],[96.8,100,78.0]],"seats":[{"x":30.2,"y":70.0}],"beds":[{"cx":77.5,"cy":63.5,"rect":[69.5,54.1,95.4,84.4],"angle":-45,"visualDollWidth":14.5,"pillow":[73.05,55.9],"scale":1.0}],"desks":[{"x1":22.4,"x2":38.1,"y":58.9,"top":50.5,"bottom":62.5}],"props":{},"effects":{"window":[30.1,34.8],"wardrobe":[10.9,46.0],"drawer":[30.1,61.9],"lights":[44.3,52.3]}},"home":{"floor":[[0,12,67.4],[12,32,64.2],[32,48,64.4],[48,73,61.3],[73,93.5,66.0],[93.5,100,67.5]],"walkY":[69,94.5]},"school":{"scene":"school","canvas":[1664,936],"hotspots":{"board":[32.1,11.5,34.2,28.7],"sclock":[66.6,9.2,5.3,10.3],"books":[1.5,9.7,18.1,50.0]},"floor":[[0,6,65],[6,31,69],[31,68,84],[68,100,71]],"seats":[{"x":40.4,"y":75.0},{"x":58.9,"y":75.0}],"beds":[],"desks":[],"props":{"u_book":[17,95],"u_crayons":[34,94],"u_bell":[69,94],"u_globe":[86,95]},"effects":{},"notes":["Seat y is actual front seat surface. Existing sit sprite compositor should be visually checked in runtime; chair leg floor y=82.5.","Right stools are painted additional art-station seats, not required by original gameplay; enable additionalSeat only if desired and verify sprite size.","Standing movement y is minimally below furniture feet by x-band. Existing WUSE object-local percentages remain unchanged."],"optionalAdditionalSeat":[{"x":86.4,"y":61.0},{"x":94.4,"y":61.1}]},"hospital":{"scene":"hospital","canvas":[1664,936],"hotspots":{"height":[4.0,17.3,5.4,47.3],"meds":[73.2,19.7,19.3,24.0],"hwin":[39.2,6.4,21.8,37.3]},"floor":[[0,10.8,65.4],[10.8,37,66.9],[37,59,68.0],[59,66,64.0],[66,100,70.4]],"seats":[{"x":45.4,"y":59.0},{"x":54.5,"y":59.0}],"beds":[{"cx":75,"cy":53.3,"rect":[66.5,44.0,95.5,69.5],"angle":-80,"pillow":[70.5,49.2],"quilt":"hospital_quilt.png","quiltVisualBounds":[72.5,48.7,94.2,61.0],"scale":0.9}],"desks":[],"props":{"u_syringe":[22,94],"u_stetho":[38,94],"u_thermo":[64,94],"u_bandage":[84,94]},"effects":{"heightStand":[12.4,82]},"notes":["Bed center is actual lying doll visual center; angle -80° puts head near pillow and feet under quilt. Integrator should set actual transformed sprite center, rather than old WBED.cy plus width approximation.","Bed drop rect excludes the two main waiting seats; old portrait broad hardcoded drop bounds must not apply to this new 16:9 art.","Existing WUSE object-local percentages unchanged. Height-relative size scaling character width ≈0.375× portrait width; 17% portrait prop width converts to 6.375% landscape.","Seat anchors align front seat surface; floor bands avoid feet overlapping furniture. Optional roller stool center (32.9,52.3) not enabled by original game."]},"playground":{"scene":"playground","hotspots":{"sand":[25.5,52.2,23,18]},"floor":[[0,100,72]],"seats":[{"x":9.4,"y":66.3,"ride":"swing"},{"x":17.2,"y":66.3,"ride":"swing"},{"x":80,"y":67.8,"ride":"seesawL"},{"x":95.3,"y":67.0,"ride":"seesawR"}],"beds":[],"desks":[],"props":{"u_hoop":[61,88],"u_bucket":[37,68],"u_ball":[45,88],"u_chalk":[72,91]},"effects":{"sand":[37,61.3]},"slide":{"rect":[55.5,31.4,65,57],"exit":[70.5,75]},"notes":"Sandbox occupies x25.5–48.5 y52–71. Swing seats anchor exact seat center; seesaw seats x80,95.3. Slide climb/top is x55.5–65 y31.4–57, exit bottom x70.5 y75. Open walkable field from y72 to 95, no loose baked props. Use actual independent props from latest repo."},"map2":{"hospital":[8,5,36,45.5],"school":[63,1,91,45],"park":[4,55,37,94],"playground":[59.5,54,94,91.5]},"park":{"scene":"park","hotspots":{"fountain":[28.5,29.5,21,39.5],"flowers":[9,44,21,18],"tree":[0,4,13,57]},"floor":[[0,10,70],[10,28,86.5],[28,49.7,69.5],[49.7,73,58],[73,91,87],[91,100,75]],"seats":[{"x":16.2,"y":78.7},{"x":22.1,"y":78.7},{"x":77.6,"y":80.4},{"x":84.8,"y":80.4}],"beds":[],"desks":[],"props":{"u_kite":[50,78],"u_bubble":[60,89],"u_frisbee":[37,90],"u_rope":[70,90]},"effects":{"fountain":[38.9,39.5],"flowers":[20,51],"tree":[8,37]},"notes":"All x,y % full 16:9. Benches left/right, open paved play space center/right. Avoid fountains and bench legs. Walkable foreground 69–95; central-right path behind 50–75. Seat y is sprite bottom sit anchor."},"map":{"shop":[10,5,36,42],"cafe":[59,4,91,45],"room":[8,46,34,85],"post":[67,47,94,88]},"shop":{"scene":"shop","hotspots":{"mirror":[33.3,37.9,8.1,28.7],"rack":[3,40.3,29.9,27.2],"shelf":[71.25,23.55,24.6,20.3],"counter":[69.5,45.1,26.8,22.2],"shopwin":[42.3,28.6,22.9,27.8]},"floor":[[0,42,72.3],[42,69,67.1],[69,85.4,69.3],[85.4,96,73.2],[96,100,69.3]],"seats":[{"x":90.1,"y":62.0}],"beds":[],"desks":[],"props":{},"effects":{"mirrorStand":[37.8,77.2],"mirrorConfetti":[37.6,48.8],"rackConfetti":[17.2,50.1],"shelfConfetti":[83.3,37.6],"counterConfetti":[79.1,51],"windowConfetti":[53.3,36]},"spawn":[53,83]},"post":{"scene":"post","hotspots":{"mail":[3.2,29.7,11,27.6],"shelf":[13.9,6.9,20.7,17.6],"clock":[45.5,6.9,8.9,15.4],"giftbox":[43.4,32.2,13.6,20.6],"bell":[57.5,44.2,5,8.2]},"floor":[[0,65,70.8],[65,72,71],[72,100,69.4]],"seats":[{"x":68.1,"y":57.1}],"beds":[],"desks":[],"props":{},"effects":{"giftOrigin":[50.25,43.2],"giftConfetti":[50.25,42.9],"giftBubble":[50.25,32.5],"giftSpawn":[50,81],"bellConfetti":[59.9,48.5],"mailConfetti":[7.5,39.8]},"spawn":[50,86]},"cafe":{"scene":"cafe","hotspots":{"machine":[25.7,39.8,8.7,17.9],"cake":[1.1,42.9,24.3,31.7],"cafewin":[38.3,11.9,22.5,49.5]},"floor":[[0,26,76],[26,37.7,73],[37.7,63,68],[63,100,77]],"seats":[{"x":66.9,"y":62.2},{"x":76.8,"y":62.0},{"x":84.6,"y":63.4},{"x":95.1,"y":62.1},{"x":77.9,"y":69.4},{"x":93.7,"y":69.7}],"beds":[],"desks":[],"props":{},"effects":{"machineCup":[30.8,52.9],"machineDone":[30.3,46.3],"cakeConfetti":[13.3,54.7],"windowStar":[44,32.6],"windowConfetti":[53.5,36.1]},"spawn":[52,85]}};
 const NATIVE_X=x=> (Number(x)-31.25)/.375;
 const FULL_X=x=> 31.25+.375*Number(x);
 const NATIVE_POINT=p=> [NATIVE_X(p[0]),Number(p[1])];
@@ -8110,8 +8117,10 @@ const HOME = (()=>{
     if(!el||el.hidden||!STAR_WIDE.on()) return;
     const f=STAR_WIDE.frame(el.clientWidth,el.clientHeight);
     el.style.setProperty('--land-w',f.width+'px');el.style.setProperty('--land-h',f.height+'px');
-    el.style.setProperty('--home-char-w',(f.core*.25)+'px');
-    el.style.setProperty('--home-walk-w',(homeWide?f.width:f.core)+'px');
+    const ww=homeWide?f.width:f.core;
+    el.style.setProperty('--home-char-w',Math.min(f.core*.25,ww*.18)+'px');
+    el.style.setProperty('--home-walk-w',ww+'px');
+    measureFootprints();
   }
   function refreshHomeBg(){
     const img=document.getElementById('homeBg'); if(!img) return;
@@ -8119,8 +8128,8 @@ const HOME = (()=>{
     if(!img.dataset.seasonFallbackBound){
       img.dataset.seasonFallbackBound='1';
       img.addEventListener('load',()=>{
-        homeWide=STAR_WIDE.isURL(img.getAttribute('src'))&&img.naturalWidth>img.naturalHeight;
-        fitHome();
+        const wide=STAR_WIDE.isURL(img.getAttribute('src'))&&img.naturalWidth>img.naturalHeight;
+        const changed=wide!==homeWide;homeWide=wide;fitHome();if(changed&&on)normalizeLayout();
       });
       img.addEventListener('error',()=>{
         const cur=img.getAttribute('src');
@@ -8135,15 +8144,15 @@ const HOME = (()=>{
             const d=st.drag; st.drag=null;
             if(d.raf) cancelAnimationFrame(d.raf);
             try{ st.node.releasePointerCapture(d.id); }catch(_){}
-            st.x=d.x0;st.y=d.y0;st.node.style.transform='';st.node.classList.remove('held','drop');
+            st.node.style.transform='';st.node.classList.remove('held','drop');resetRoute(st);st.v=0;
             place(st);
           }
-          refreshHomeBg();fitHome();
+          refreshHomeBg();fitHome();normalizeLayout();
         });
       });
     }
     if(img.dataset.seasonRequested!==want){
-      img.dataset.seasonRequested=want;homeWide=false;img.src=want;
+      img.dataset.seasonRequested=want;homeWide=STAR_WIDE.isURL(want);img.src=want;
       const hm=document.getElementById('home'); if(hm) hm.style.setProperty('--bd', `url("${want}")`);
     }
     fitHome();
@@ -8168,10 +8177,10 @@ const HOME = (()=>{
       n.appendChild(inner);
       const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
       const width = 24 + (i%2)*1.5;
-      const XS = [14, 35, 54, 74, 88];
-      const x = clampX(XS[i % XS.length] + (i%2?2:-2));
+      const count=Math.max(1,CHARS.length);
+      const x=clampX(XL+(XR-XL)*(count>1?i/(count-1):.5));
       const y = clampY(YT + (((i*41)+20)%100)/100*(YB-YT));
-      const st={ id:c.id, name:c.name, node:n, x, y, ty:y, dir:i%2?-1:1, speed:6.2 + (i%3)*1.1, v:0, waiting:0.5 + i*0.8, laughT:0, faceT:1 + Math.random()*3, drag:null, greetT:4+Math.random()*6, actT:0, nextDir:0 };
+      const st={ id:c.id, name:c.name, node:n, x, y, ty:y, dir:i%2?-1:1, speed:6.2 + (i%3)*1.1, v:0, waiting:0.5 + i*0.8, laughT:0, faceT:1 + Math.random()*3, drag:null, greetT:4+Math.random()*6, actT:0, nextDir:0, route:[],goal:null,replanAt:0 };
       n.style.width = width+'%';
       n.style.setProperty('--wd', (6.6/st.speed).toFixed(2)+'s');
       n.style.setProperty('--ph', (-Math.random()*2.8).toFixed(2)+'s');
@@ -8185,7 +8194,7 @@ const HOME = (()=>{
       host.appendChild(n);
       list.push(st);
     });
-    ready = true;
+    ready = true;normalizeLayout();
   }
 
   function setFaceSrc(st, s){
@@ -8230,7 +8239,7 @@ const HOME = (()=>{
     return LINES[Math.floor(Math.random()*LINES.length)];
   }
   function pause(st, sec){
-    st.waiting = sec!==undefined ? sec : (1.5 + Math.random()*2.4);
+    st.waiting = sec!==undefined ? sec : (1.5 + Math.random()*2.4);st.v=0;resetRoute(st);
     st.node.classList.remove('walking');
   }
   function setDir(st, d){ st.dir = d<0?-1:1; st.node.classList.toggle('flip', st.dir<0); }
@@ -8244,9 +8253,10 @@ const HOME = (()=>{
     setTimeout(()=>f.remove(), 1250);
   }
   const ACTS = {wave:1.15, spin:.8, jump:.9, dance:1.3, stretch:1.4};
-  function clearAct(st){ clearTimeout(st._actT); (st._lookT||[]).forEach(clearTimeout); st._lookT=[]; st.node.classList.remove('act-wave','act-spin','act-jump','act-dance','act-stretch'); st.actT=0; }
+  function clearAct(st){ clearTimeout(st._actT); (st._lookT||[]).forEach(clearTimeout); st._lookT=[]; st.node.classList.remove('act-wave','act-spin','act-jump','act-dance','act-stretch'); st.actT=0;st.motionAct=''; }
   function act(st, name){
     clearAct(st);
+    if(name!=='look'&&!safeAction(st))name='look';
     if(name==='look'){ /* 두리번두리번: 고개를 이쪽저쪽 돌려 봐요 */
       st.actT = 1.8;
       st._lookT=[setTimeout(()=>setDir(st,-st.dir),350), setTimeout(()=>setDir(st,-st.dir),950), setTimeout(()=>{ if(Math.random()<0.5) setDir(st,-st.dir); },1500)];
@@ -8255,7 +8265,7 @@ const HOME = (()=>{
     }
     const dur = ACTS[name]||1;
     void st.node.offsetWidth; st.node.classList.add('act-'+name);
-    st.actT = dur;
+    st.actT=dur;st.motionAct=name;
     st._actT = setTimeout(()=>st.node.classList.remove('act-'+name), dur*1000+30);
     if(name==='dance') fx(st,'🎵'); else if(name==='jump') fx(st,'✨'); else if(name==='spin' && Math.random()<0.5) fx(st,'💫');
   }
@@ -8279,8 +8289,8 @@ const HOME = (()=>{
     if(greetGap>0 || st.greetT>0 || st.actT>0 || st.laughT>0 || host.querySelector('.wBubble.show.fact')) return false;
     for(const o of list){
       if(o===st || o.greetT>0 || o.actT>0 || o.laughT>0 || o.drag || o.node.querySelector('.wBubble.show.fact')) continue;
-      const dx=o.x-st.x, dy=o.y-st.y;
-      if(Math.abs(dx) < GAPX+8 && Math.abs(dx) > GAPX-6 && Math.abs(dy) < GAPY+3){
+      const dx=o.x-st.x, dy=o.y-st.y, gap=shape(st).rx+shape(o).rx;
+      if(Math.abs(dx)<gap+6&&Math.abs(dx)>gap+1.1&&Math.abs(dy)<6){
         greet(st,o); return true;
       }
     }
@@ -8291,58 +8301,181 @@ const HOME = (()=>{
     for(const [st,dd] of [[a,d],[b,-d]]){ clearAct(st); setDir(st,dd); st.v=0; pause(st, 2.6); st.greetT = 16 + Math.random()*12; st.nextDir = -dd; happyFace(st); }
     act(a,'wave'); fx(a,'👋');
     say(a, b.name+', 안녕!', 1700);
-    setTimeout(()=>{ if(!on) return; act(b, Math.random()<0.5?'wave':'jump'); fx(b,'💕'); say(b, GREET[Math.floor(Math.random()*GREET.length)], 1700); }, 550);
+    setTimeout(()=>{ if(!on||b.drag||b.waiting<=0)return; act(b, Math.random()<0.5?'wave':'jump'); fx(b,'💕'); say(b, GREET[Math.floor(Math.random()*GREET.length)], 1700); }, 550);
     greetGap = 6 + Math.random()*5;
   }
   function poke(st){
     if(!on) return;
     place(st);
     try{ sfx.switchChar(); }catch(e){}
-    st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop');
+    st.node.classList.remove('hop'); if(safeAction(st)){st.hopReserve=.5;void st.node.offsetWidth;st.node.classList.add('hop');}
     randomFace(st);
     say(st, lineFor(st), 2000);
     st.laughT = 2.2;
     clearAct(st); st.v = 0;
     pause(st, 2.2);
   }
-  /* 서로 겹치지 않기: 가로로 GAPX, 세로(깊이)로 GAPY 안에 다른 친구가 있으면 겹친 것으로 봐요 */
-  const GAPX = 16, GAPY = 7;
-  const near = (a,b)=> Math.abs(a.x-b.x) < GAPX && Math.abs(a.y-b.y) < GAPY;
-  function crowded(st, x, y){ return list.some(o=>o!==st && !(o.drag&&o.drag.moved) && Math.abs(x-o.x)<GAPX && Math.abs(y-o.y)<GAPY); }
-  /* 놓은 자리가 다른 친구와 겹치면 가까운 빈자리로 살짝 비켜 줘요 */
-  function freeSpot(st){
-    const y0=clampY(st.y), x0=clampX(st.x);
-    if(!crowded(st,x0,y0)) return {x:x0,y:y0};
-    for(const r of [1,2,3,4,5]) for(const [dx,dy] of [[GAPX,0],[-GAPX,0],[0,GAPY],[0,-GAPY],[GAPX,GAPY],[-GAPX,GAPY],[GAPX,-GAPY],[-GAPX,-GAPY]]){
-      const x=clampX(x0+dx*r*0.6), y=clampY(y0+dy*r*0.6); if(!crowded(st,x,y)) return {x,y};
-    }
-    return {x:x0,y:y0};
-  }
-  /* 걷다가 앞에 친구가 있으면 위·아래로 비켜 가고, 비킬 자리가 없으면 돌아서요 */
-  function avoid(st, dt){
-    for(const o of list){
-      if(o===st || (o.drag&&o.drag.moved)) continue;
-      const dx=o.x-st.x, dy=o.y-st.y;
-      const ahead = Math.sign(dx)===st.dir || Math.abs(dx)<4;
-      if(ahead && Math.abs(dx) < GAPX+4 && Math.abs(dy) < GAPY+1.5){
-        const up=clampY(o.y-GAPY-1.5), down=clampY(o.y+GAPY+1.5);
-        const canUp = Math.abs(up-o.y)>=GAPY && !crowded(st, st.x, up);
-        const canDown = Math.abs(down-o.y)>=GAPY && !crowded(st, st.x, down);
-        if(canUp || canDown){ st.ty = (canUp && (!canDown || dy>0)) ? up : down; }
-        else if(Math.abs(dx) < GAPX){ turn(st); }
-      }
-      if(near(st,o)){ /* 이미 겹쳤으면 서로 조금씩 밀어내요 */
-        const push = (dx===0 ? (st.id<o.id?-1:1) : -Math.sign(dx)) * 7 * dt;
-        st.x = clampX(st.x + push);
-        if(Math.abs(dy) < GAPY) st.ty = clampY(st.y + (dy>0?-1:1)*(GAPY-Math.abs(dy)+0.5));
-      }
+  /* HOME_MOTION_V6: padded visible-sprite envelopes; routes are collision-free segments, never pushing. */
+  let walkRatio=9/16;
+  const EPS=.015, CLEAR=.18, CORNER=.40;
+  function measureFootprints(){
+    if(!host||!list.length)return;
+    const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
+    walkRatio=h/w;
+    for(const st of list){
+      const wp=st.node.offsetWidth/w*100,hp=st.node.offsetHeight/h*100;
+      // Source character ink sits inside the 2:3 layer canvas; include arm/hair width,
+      // 1.08 dress scale, walking lean, shadow and several pixels of breathing room.
+      st.footprint={rx:wp*.55+.32, up:hp*.94+.18, down:hp*.035+.15};
     }
   }
+  function shape(st){
+    const p=st.footprint||{rx:5.5,up:23.7,down:1.05};
+    if((st.actT>0&&st.motionAct&&st.motionAct!=='look')||st.hopReserve>0)
+      return {rx:p.rx+.45,up:p.up+2.2,down:p.down+.25};
+    return p;
+  }
+  function obstacles(st){
+    const a=shape(st);
+    return list.filter(o=>o!==st).map(o=>{
+      const b=shape(o);
+      return {o,l:o.x-a.rx-b.rx-CLEAR,r:o.x+a.rx+b.rx+CLEAR,t:o.y-b.up-a.down-CLEAR,b:o.y+b.down+a.up+CLEAR};
+    });
+  }
+  const inRect=(x,y,r)=>x>r.l+EPS&&x<r.r-EPS&&y>r.t+EPS&&y<r.b-EPS;
+  function crowded(st,x,y){return obstacles(st).some(r=>inRect(x,y,r));}
+  function bounded(x,y){return{x:clampX(x),y:clampY(y)};}
+  function segmentHits(a,b,r){
+    // Slab intersection with the interior only, so a character can move away from a boundary.
+    let lo=0,hi=1;
+    for(const [p,q,L,R] of [[a.x,b.x,r.l+EPS,r.r-EPS],[a.y,b.y,r.t+EPS,r.b-EPS]]){
+      const d=q-p;
+      if(Math.abs(d)<1e-9){if(p<=L||p>=R)return false;continue;}
+      let t1=(L-p)/d,t2=(R-p)/d;if(t1>t2)[t1,t2]=[t2,t1];
+      lo=Math.max(lo,t1);hi=Math.min(hi,t2);if(lo>=hi-EPS*.001)return false;
+    }
+    return hi>0&&lo<1&&hi-lo>EPS*.001;
+  }
+  function clearSegment(a,b,rects){return !rects.some(r=>segmentHits(a,b,r));}
+  const metric=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*walkRatio);
+  function nearestValidOnSegment(st,x,y){
+    const from={x:st.x,y:st.y},to=bounded(x,y),rects=obstacles(st);
+    if(clearSegment(from,to,rects))return to;
+    // Drag stops at the first blocked point, never moves another doll or jumps behind it.
+    let l=0,r=1;
+    for(let i=0;i<14;i++){const m=(l+r)*.5,p={x:from.x+(to.x-from.x)*m,y:from.y+(to.y-from.y)*m};
+      if(clearSegment(from,p,rects))l=m;else r=m;}
+    const d=Math.max(.001,metric(from,to)),q=Math.max(0,l-.08/d);
+    return{x:from.x+(to.x-from.x)*q,y:from.y+(to.y-from.y)*q};
+  }
+  function normalizeLayout(){
+    measureFootprints();
+    // Native wide resizes preserve normalized positions and envelopes. If fallback artwork
+    // changes the proportions, only invalid placements are remapped to the nearest free spot.
+    const placed=[];
+    for(const st of list){
+      const a=shape(st);
+      const valid=(x,y)=>!placed.some(o=>{const b=shape(o);return Math.abs(x-o.x)<a.rx+b.rx+CLEAR-EPS&&y>o.y-b.up-a.down-CLEAR+EPS&&y<o.y+b.down+a.up+CLEAR-EPS;});
+      const at=bounded(st.x,st.y);
+      if(!valid(at.x,at.y)){
+        let best=null,bd=Infinity;
+        for(let y=YT;y<=YB+.02;y+=.9)for(let x=XL;x<=XR+.02;x+=.9){
+          if(!valid(x,y))continue;const d=Math.hypot(x-at.x,(y-at.y)*walkRatio);if(d<bd){best={x,y};bd=d;}
+        }
+        if(best)Object.assign(at,best);
+      }
+      st.x=at.x;st.y=at.y;st.ty=st.y;st.route=[];st.goal=null;st.v=0;place(st);placed.push(st);
+    }
+  }
+  function resetRoute(st){st.route=[];st.goal=null;st.replanAt=0;st.scanAt=0;}
+  function routeFor(st){
+    const start={x:st.x,y:st.y},obs=obstacles(st),nodes=[start],goals=[];
+    const add=(x,y,goal=false)=>{
+      const p=bounded(x,y);
+      if(obs.some(r=>inRect(p.x,p.y,r)))return;
+      let i=nodes.findIndex(q=>metric(p,q)<.08);
+      if(i<0){nodes.push(p);i=nodes.length-1;}
+      if(goal&&i&&goals.indexOf(i)<0)goals.push(i);
+    };
+    // Visibility graph corners around real padded sprites. A route can move above/below a
+    // neighbor if a full footprint fits; otherwise choose another reachable open destination.
+    for(const o of obs)for(const x of [o.l-CORNER,o.r+CORNER])for(const y of [o.t-CORNER,o.b+CORNER])add(x,y);
+    const lo=YT, hi=Math.min(95,YB);
+    const targetY=lo+Math.random()*(hi-lo), targetX=st.dir>0?XR:XL;
+    if(st.goal)add(st.goal.x,st.goal.y,true);
+    for(const x of [targetX,targetX-st.dir*9,st.x+st.dir*15,st.x+st.dir*7,st.x-st.dir*7,st.x-st.dir*20,st.dir>0?XL:XR]){
+      for(const y of [targetY,st.y,lo,hi,(lo+hi)*.5])add(x,y,true);
+    }
+    // Dijkstra over unobstructed straight segments, with screen aspect rather than raw %.
+    const n=nodes.length,dist=Array(n).fill(Infinity),prev=Array(n).fill(-1),done=Array(n).fill(false);dist[0]=0;
+    for(let k=0;k<n;k++){
+      let u=-1;for(let j=0;j<n;j++)if(!done[j]&&(u<0||dist[j]<dist[u]))u=j;
+      if(u<0||!Number.isFinite(dist[u]))break;done[u]=true;
+      for(let v=1;v<n;v++){
+        if(done[v])continue;
+        const d=dist[u]+metric(nodes[u],nodes[v]);
+        if(d+1e-6<dist[v]&&clearSegment(nodes[u],nodes[v],obs)){dist[v]=d;prev[v]=u;}
+      }
+    }
+    let best=-1,score=-Infinity;
+    for(const i of goals){
+      if(!Number.isFinite(dist[i])||dist[i]<2.1)continue;
+      const p=nodes[i],forward=(p.x-st.x)*st.dir;
+      // Prefer continuing direction and a long free walk, with modest detour cost.
+      const s=forward*.62+Math.min(dist[i],24)*.40-Math.abs(p.y-targetY)*.14-Math.max(0,dist[i]-metric(start,p))*.27+Math.random()*1.8;
+      if(s>score){score=s;best=i;}
+    }
+    if(best<0){st.route=[];st.goal=null;return false;}
+    const path=[];let i=best;
+    while(i>0&&prev[i]>=0){path.unshift(nodes[i]);i=prev[i];}
+    if(i!==0||!path.length){st.route=[];return false;}
+    st.goal=nodes[best];st.route=path;return true;
+  }
+  function safeAction(st){
+    // A tap/idle should not extend a lifted arm or jumping head into another doll's space.
+    return list.every(o=>o===st||Math.abs(st.x-o.x)>shape(st).rx+shape(o).rx+2.4||Math.abs(st.y-o.y)>shape(st).up+shape(o).down+4);
+  }
+  function walkStep(st,dt,ts){
+    if(st.route&&st.route.length&&metric(st,st.route[0])<.12)st.route.shift();
+    if(!st.route||!st.route.length){
+      if(ts<(st.replanAt||0)){st.node.classList.remove('walking');return;}
+      if(!routeFor(st)){st.v=0;st.node.classList.remove('walking');st.replanAt=ts+250+Math.random()*450;return;}
+      st.replanAt=ts+250;
+    }
+    let wp=st.route[0],dx=wp.x-st.x,dy=wp.y-st.y,L=metric(st,wp);
+    if(L<.0001){st.route.shift();return;}
+    // Look almost one second ahead. A moving neighbor entering the planned corridor
+    // triggers a smooth early detour, not a stop exactly at the safety boundary.
+    if(ts>=(st.scanAt||0)){
+      st.scanAt=ts+280;
+      const k=Math.min(1,(st.speed*.9+1)/L),ahead=bounded(st.x+dx*k,st.y+dy*k);
+      if(!clearSegment(st,ahead,obstacles(st))){
+        st.route=[];st.goal=null;
+        if(!routeFor(st)){st.v=0;st.node.classList.remove('walking');st.replanAt=ts+250;return;}
+        wp=st.route[0];dx=wp.x-st.x;dy=wp.y-st.y;L=metric(st,wp);
+        if(L<.0001){st.route.shift();return;}
+      }
+    }
+    st.v+=(st.speed-st.v)*Math.min(1,dt*3.4);
+    const travel=Math.min(L,st.v*dt),f=Math.min(1,travel/L,Math.abs(dy)>1e-6?7.2*dt/Math.abs(dy):1);
+    const from={x:st.x,y:st.y},to=bounded(st.x+dx*f,st.y+dy*f),obs=obstacles(st);
+    if(!clearSegment(from,to,obs)){
+      // No position correction or pairwise push. Stop on the safe anchor and reroute.
+      st.v=0;st.route=[];st.goal=null;st.replanAt=ts+120+Math.random()*220;st.node.classList.remove('walking');return;
+    }
+    const mx=to.x-st.x,my=to.y-st.y;
+    if(Math.abs(mx)>0.002&&st.dir!==Math.sign(mx))setDir(st,Math.sign(mx));
+    st.x=to.x;st.y=to.y;st.ty=st.y;place(st);
+    st.node.classList.toggle('walking',Math.abs(mx)+Math.abs(my)>.003);
+    if(metric(st,wp)<.12){st.route.shift();if(!st.route.length){st.goal=null;st.replanAt=ts;}}
+  }
+
   /* 손가락으로 집어서 떼었다 붙였다 — 살짝 누르기만 하면 콕(poke), 움직이면 들어서 옮기고 놓으면 땅으로 내려와요 */
   function grab(st, e){
     if(!on || st.drag) return;
     if(e.button!==undefined && e.button>0) return;
     const r = host.getBoundingClientRect(); if(!r.width || !r.height) return;
+    st.v=0;st.hopReserve=0;resetRoute(st);st.node.classList.remove('walking','hop');
     st.drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:st.x - (e.clientX-r.left)/r.width*100, oy:st.y - (e.clientY-r.top)/r.height*100, moved:false, x0:st.x, y0:st.y, w:r.width, h:r.height, raf:0 };
     try{ st.node.setPointerCapture(e.pointerId); }catch(_){}
     e.preventDefault();
@@ -8358,8 +8491,9 @@ const HOME = (()=>{
       randomFace(st);
     }
     const r = host.getBoundingClientRect();
-    st.x = clampN((e.clientX-r.left)/r.width*100 + d.ox, 4, 96);
-    st.y = clampN((e.clientY-r.top)/r.height*100 + d.oy, 22, 99);
+    if(!r.width||!r.height)return;
+    const to=nearestValidOnSegment(st,(e.clientX-r.left)/r.width*100+d.ox,(e.clientY-r.top)/r.height*100+d.oy);
+    st.x=to.x;st.y=to.y;
     /* 끄는 동안에는 자리(left/top)를 바꾸지 않고 transform으로만 옮겨서, 화면에 지난 자리 자국이 남지 않게 해요 */
     if(!d.raf) d.raf = requestAnimationFrame(()=>{ d.raf=0;
       const px=(st.x-d.x0)/100*d.w, py=(st.y-d.y0)/100*d.h;
@@ -8375,17 +8509,16 @@ const HOME = (()=>{
     if(!d.moved){ if(!cancel) poke(st); return; }
     /* 놓은 자리를 left/top에 한 번만 적고 transform은 원래대로 */
     st.node.style.left = st.x.toFixed(2)+'%'; st.node.style.top = st.y.toFixed(2)+'%'; st.node.style.transform='';
-    st.node.classList.remove('held'); void st.node.offsetWidth; st.node.classList.add('drop');
-    const fs = freeSpot(st); st.x = fs.x; st.y = fs.y;
-    st.ty = st.y;
+    st.node.classList.remove('held','drop');resetRoute(st);st.ty=st.y;
     place(st);
     clearTimeout(st._dropT); st._dropT = setTimeout(()=>st.node.classList.remove('drop'), 260);
-    st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop');
+    st.node.classList.remove('hop');if(safeAction(st)){st.hopReserve=.5;void st.node.offsetWidth;st.node.classList.add('hop');}
     say(st, Math.random()<0.5 ? '여기 좋아! 🌼' : '와, 날았다! ✨', 1600);
     pause(st, 1.4 + Math.random());
   }
   function tick(ts){
     if(!on) return;
+    if(document.hidden){lastTs=0;raf=requestAnimationFrame(tick);return;}
     if(ts>=nextHomeBgCheck){ refreshHomeBg(); nextHomeBgCheck=ts+60000; }
     if(!lastTs) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0, (ts-lastTs)/1000)); lastTs = ts;
@@ -8400,38 +8533,29 @@ const HOME = (()=>{
       }else nextFactAt=ts+1200;
     }
     for(const st of list){
-      if(st.drag && st.drag.moved) continue;
+      if(st.drag) continue;
+      st.hopReserve=Math.max(0,(st.hopReserve||0)-dt);
       st.faceT -= dt; if(st.faceT<=0) randomFace(st);
       if(st.laughT>0) st.laughT -= dt;
       if(st.greetT>0) st.greetT -= dt;
       if(st.actT>0) st.actT -= dt;
       if(st.waiting>0){
-        /* 멈출 때 바로 서지 않고 한두 걸음 미끄러지듯 천천히 서요 */
-        if(st.v>0.05){ st.v *= Math.max(0, 1-dt*7); st.x = clampX(st.x + st.dir*st.v*dt); place(st); } else st.v = 0;
-        if(list.some(o=>o!==st && !(o.drag&&o.drag.moved) && near(st,o))){ avoid(st, dt); const dy2=clampY(st.ty)-st.y; if(Math.abs(dy2)>0.03) st.y += clampN(dy2,-2.2*dt,2.2*dt); place(st); }
-        st.waiting -= dt;
+        // A stationary character remains an obstacle. No braking drift, no separation push.
+        st.v=0;st.node.classList.remove('walking');
+        st.waiting-=dt;
         if(st.waiting<=0){
-          if(st.actT>0){ st.waiting = st.actT; continue; }
-          if(st.nextDir){ setDir(st, st.nextDir); st.nextDir=0; }
-          st.node.classList.add('walking');
-          if(Math.random()<0.3&&!host.querySelector('.wBubble.show.fact')){ say(st, lineFor(st), 1500); randomFace(st); }
+          if(st.actT>0){st.waiting=st.actT;continue;}
+          if(st.nextDir){setDir(st,st.nextDir);st.nextDir=0;}
+          resetRoute(st);
+          if(Math.random()<0.3&&!host.querySelector('.wBubble.show.fact')){say(st,lineFor(st),1500);randomFace(st);}
         }
         continue;
       }
-      if(tryGreet(st)) continue;
-      avoid(st, dt);
-      /* 출발할 때는 천천히, 점점 제 속도로 */
-      st.v += (st.speed - st.v) * Math.min(1, dt*2.6);
-      st.x += st.dir * st.v * dt;
-      if(st.x>=XR){ st.x=XR; turn(st); }
-      else if(st.x<=XL){ st.x=XL; turn(st); }
-      /* 땅 안에서만 살짝 깊이를 바꿔 가며 걷는다 — 목표 y(ty)도 [YT,YB] 안에서만 고르고, 매 프레임 다시 클램핑 */
-      if(Math.random() < dt*0.10){ const ny = YT + Math.random()*(YB-YT); if(!crowded(st, st.x, ny)) st.ty = ny; }
-      const dy = clampY(st.ty) - st.y;
-      if(Math.abs(dy) > 0.03) st.y += clampN(dy, -2.2*dt, 2.2*dt);
-      place(st);
-      if(Math.random() < dt*0.035){ setDir(st,-st.dir); st.v*=0.3; }   /* 가끔 마음이 바뀌어 반대로 걸어요 */
-      if(Math.random() < dt*0.08){ pause(st); if(Math.random()<0.6) idleAct(st); }
+      if(st.actT>0){st.node.classList.remove('walking');continue;}
+      if(tryGreet(st))continue;
+      walkStep(st,dt,ts);
+      if(Math.random()<dt*.035){setDir(st,-st.dir);st.v*=.35;resetRoute(st);}
+      if(Math.random()<dt*.08){pause(st);if(Math.random()<.6)idleAct(st);}
     }
     raf = requestAnimationFrame(tick);
   }
@@ -8439,14 +8563,14 @@ const HOME = (()=>{
     refreshHomeBg();
     if(!ready) build();
     if(on || !host) return;
-    on = true; lastTs = 0; nextFactAt=performance.now()+6000; KNOWLEDGE.loadBank();
+    on = true; normalizeLayout();lastTs = 0; nextFactAt=performance.now()+6000; KNOWLEDGE.loadBank();
     for(const st of list){ st.waiting = Math.random()*1.2; st.node.classList.toggle('walking', st.waiting<=0); }
     raf = requestAnimationFrame(tick);
   }
   function stop(){
     on = false; if(raf) cancelAnimationFrame(raf); raf = 0;
     for(const st of list){const b=st.node.querySelector('.wBubble.fact');if(b){clearTimeout(b._t);b.className='wBubble';}}
-    for(const st of list){ clearAct(st); st.node.querySelectorAll('.hFx').forEach(f=>f.remove()); st.v=0; st.node.classList.remove('walking','hop','held','drop'); st.node.style.transform=''; if(st.drag&&st.drag.raf) cancelAnimationFrame(st.drag.raf); st.drag=null; }
+    for(const st of list){ clearAct(st); st.node.querySelectorAll('.hFx').forEach(f=>f.remove()); st.v=0; st.node.classList.remove('walking','hop','held','drop'); st.node.style.transform=''; if(st.drag){if(st.drag.raf)cancelAnimationFrame(st.drag.raf);try{st.node.releasePointerCapture(st.drag.id);}catch(_){}st.drag=null;place(st);}st.hopReserve=0;resetRoute(st); }
   }
   function refresh(){
     if(!ready) return;
