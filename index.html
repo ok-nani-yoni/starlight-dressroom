@@ -1902,15 +1902,15 @@ const WFLOORS = [
   {id:'star', name:'별빛 바닥', price:25}
 ];
 const WSCENE = {
-  room:{name:'아늑한 내 방', icon:'🛏️', bgDay:'assets/world/bg/room_day.jpg', bgNight:'assets/world/bg/room_night.jpg'},
-  cafe:{name:'별빛 카페',   icon:'☕',  bg:'assets/world/bg/cafe.jpg'},
-  post:{name:'선물 우체국', icon:'🎁', bg:'assets/world/bg/post.jpg'},
-  shop:{name:'옷가게',     icon:'👗',  bg:'assets/world/bg/shop.jpg'},
+  room:{name:'아늑한 내 방', icon:'🛏️'},  /* 배경은 계절·낮밤에 맞춰 assets/world/bg/seasonal/<계절>/<낮밤>/<장소>.jpg */
+  cafe:{name:'별빛 카페',   icon:'☕'},
+  post:{name:'선물 우체국', icon:'🎁'},
+  shop:{name:'옷가게',     icon:'👗'},
   /* 옆 마을(임시 그림, 2026-12-21): 진짜 그림이 오면 같은 파일 이름으로 바꾸면 돼요 */
-  hospital:  {name:'별빛 병원', icon:'🏥', bg:'assets/world/bg/hospital.jpg',   town:2},
-  school:    {name:'별빛 학교', icon:'🏫', bg:'assets/world/bg/school.jpg',     town:2},
-  park:      {name:'꽃잎 공원', icon:'🌳', bg:'assets/world/bg/park.jpg',       town:2},
-  playground:{name:'무지개 놀이터', icon:'🛝', bg:'assets/world/bg/playground.jpg', town:2}
+  hospital:  {name:'별빛 병원', icon:'🏥', town:2},
+  school:    {name:'별빛 학교', icon:'🏫', town:2},
+  park:      {name:'꽃잎 공원', icon:'🌳', town:2},
+  playground:{name:'무지개 놀이터', icon:'🛝', town:2}
 };
 function freshWorld(){ return {
   day: worldToday(), owned:['chair','lamp','plant','cake','milk','coffee','teddy','dodo','book','gift','bag'],
@@ -5680,6 +5680,12 @@ const WORLD = (()=>{
     $w('wBackMap').addEventListener('click', ()=>{ sfx.tap(); showMap(); });
     $w('wMapBack').addEventListener('click', ()=>{ sfx.tap(); close(); });
     $w('wMapNext').addEventListener('click', ()=>{ sfx.tap(); mapPage = mapPage===2?1:2; showMap(); });
+    /* 관리자 모드: 지도 위 안내 줄을 누르면 계절 배경을 차례로 바꿔 볼 수 있어요 */
+    $w('wMapView').querySelector('.wMapSub').addEventListener('click', ()=>{
+      if(!S.admin) return;
+      const i=SEASONS.indexOf(seasonNow()); W().seasonPick=SEASONS[(i+1)%4]; save(); sfx.tap(); showMap();
+      toast(`관리자: ${SEASON_KO[W().seasonPick]} 배경으로 바꿨어요`);
+    });
     $w('wHideTip').addEventListener('click', (e)=>{ e.stopPropagation(); hintHidden=true; $w('wHintBar').hidden=true; requestAnimationFrame(fitStage); });
     window.addEventListener('resize', ()=>{ if(root && !root.hidden){ if(view==='stage') fitStage(); else placeHouses(); } });
     ready=true;
@@ -5721,6 +5727,7 @@ const WORLD = (()=>{
     ensure(); if(!ready) build();
     backCb = (typeof onBack==='function') ? onBack : null;
     pending = fromChar ? (WSUMMON[fromChar]||null) : null;
+    W().outside = timeByClock(); /* 월드를 열 때마다 지금 시각에 맞춰 낮·밤을 정해요 */
     root.hidden=false; document.body.classList.add('worldOpen');
     if(typeof syncDock==='function') syncDock('world');
     if(target && WSCENE[target]) enterScene(target); else showMap();
@@ -5743,9 +5750,9 @@ const WORLD = (()=>{
     ensure(); if(!ready) build();
     view='map'; $w('wStageView').hidden=true; $w('wMapView').hidden=false;
     updateCoins();
-    const img=$w('wMapView').querySelector('.wMapBg img'); const src=mapPage===2?'assets/world/bg/map2.jpg':'assets/world/bg/map.jpg';
+    const img=$w('wMapView').querySelector('.wMapBg img'); const src=seasonalSrc(mapPage===2?'map2.jpg':'map.jpg');
     if(img && img.getAttribute('src')!==src) img.src=src;
-    const sub=$w('wMapView').querySelector('.wMapSub'); if(sub) sub.textContent = mapPage===2 ? '병원·학교·공원·놀이터가 있는 옆 마을' : '아일라·스텔라·밴·레오가 사는 별빛 마을';
+    const sub=$w('wMapView').querySelector('.wMapSub'); if(sub) sub.textContent = mapSubText();
     const nx=$w('wMapNext'); if(nx) nx.innerHTML = mapPage===2 ? '‹ 별빛 마을' : '옆 마을 ›';
     $w('wPins').innerHTML = mapPins().map(p=>`<button class="wHouse" data-go="${p.id}" aria-label="${p.name}"></button>`).join('');
     placeHouses(); requestAnimationFrame(placeHouses);
@@ -5839,16 +5846,33 @@ const WORLD = (()=>{
       setTimeout(()=>{ if(tok===bgTok && !b.classList.contains('show')){ b.removeAttribute('src'); delete b.dataset.bg; } }, 540);
     }, 500);
   }
+  /* ---------------- 사계절·낮밤 배경 ----------------
+     계절: 기기 날짜 기준 (3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울)
+     낮밤: 월드를 열 때 기기 시각 기준 (6시~18시 59분 낮, 그 밖에는 밤). 내 방 창문을 누르면 마을 전체가 낮↔밤으로 바뀌어요.
+     관리자 모드에서는 지도 위 안내 줄을 눌러 계절을 바꿔 볼 수 있어요. */
+  const SEASON_DIR='assets/world/bg/seasonal/';
+  const SEASONS=['spring','summer','autumn','winter'];
+  const SEASON_KO={spring:'🌸 봄', summer:'🌻 여름', autumn:'🍁 가을', winter:'⛄ 겨울'};
+  function seasonByDate(){ const m=new Date().getMonth()+1; return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'; }
+  function seasonNow(){ const p=W().seasonPick; return (S.admin && SEASONS.includes(p)) ? p : seasonByDate(); }
+  function timeNow(){ return W().outside==='night' ? 'night' : 'day'; }
+  function timeByClock(){ const h=new Date().getHours(); return (h>=6 && h<19) ? 'day' : 'night'; }
+  function seasonalSrc(file){ return SEASON_DIR+seasonNow()+'/'+timeNow()+'/'+file; }
+  function bgOf(id){ return seasonalSrc(id+'.jpg'); }
+  function mapSubText(){
+    const place = mapPage===2 ? '병원·학교·공원·놀이터가 있는 옆 마을' : '아일라·스텔라·밴·레오가 사는 별빛 마을';
+    return `${SEASON_KO[seasonNow()]} ${timeNow()==='night'?'밤':'낮'} · ${place}`;
+  }
   function applyRoomLook(fade){
     const w=W();
     if(scene==='room'){
       const night = w.outside==='night';
-      setBg(night ? WSCENE.room.bgNight : WSCENE.room.bgDay, fade); updateQuilt();
+      setBg(bgOf('room'), fade); updateQuilt();
       $w('wWallTint').className='wTint wWallTint'+(w.wall && w.wall!=='pink' ? ' wall-'+w.wall : '');
       $w('wFloorTint').className='wTint wFloorTint'+(w.floor && w.floor!=='wood' ? ' floor-'+w.floor : '');
       $w('wMood').className='wMood'+(w.light?' on':'')+(night?' night':'');
     } else {
-      setBg(WSCENE[scene].bg, fade);
+      setBg(bgOf(scene), fade); updateQuilt();
       $w('wWallTint').className='wTint wWallTint';
       $w('wFloorTint').className='wTint wFloorTint';
       $w('wMood').className='wMood';
@@ -6087,8 +6111,7 @@ const WORLD = (()=>{
     applyRides();
     if(!liers.length){ if(q) q.remove(); return; }
     if(!q){ q=document.createElement('img'); q.className='wQuilt fresh'; q.alt=''; q.draggable=false; q.addEventListener('animationend', ()=>q.classList.remove('fresh'), {once:true}); }
-    const night = W().outside==='night';
-    const src = scene==='hospital' ? 'assets/world/bg/hospital_quilt.png' : night ? 'assets/world/bg/room_night_quilt.png' : 'assets/world/bg/room_day_quilt.png';
+    const src = seasonalSrc(scene==='hospital' ? 'hospital_quilt.png' : 'room_quilt.png');
     if(q.getAttribute('src')!==src) q.src=src;
     const zq=String(Math.max(...liers.map(c=>c.z||10)));
     if(q.style.zIndex!==zq) q.style.zIndex=zq;
@@ -6198,7 +6221,7 @@ const WORLD = (()=>{
     if(scene==='room'){
       if(kkey==='window'){
         w.outside = w.outside==='night'?'day':'night'; applyRoomLook(true); save(); sfx.switchChar();
-        bub(w.outside==='night'?'밤이 되었어요 🌙':'해가 떴어요 ☀️'); fxConfetti(37,30,10);
+        bub(w.outside==='night'?'마을에 밤이 왔어요 🌙':'마을에 해가 떴어요 ☀️'); fxConfetti(37,30,10);
       } else if(kkey==='lights'){
         w.light=!w.light; applyRoomLook(false); save(); sfx.tap();
         bub(w.light?'무드등 켜짐 💡':'무드등 꺼짐 🌙'); if(w.light) fxConfetti(52,44,8);
