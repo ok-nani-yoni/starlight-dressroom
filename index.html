@@ -1272,11 +1272,12 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 #homeChars .hChar::before{content:"";position:absolute;left:50%;bottom:-1.4%;width:44%;height:4.6%;transform:translateX(-50%);border-radius:50%;
   background:radial-gradient(ellipse at center,rgba(60,40,95,.26) 0,rgba(60,40,95,.12) 45%,rgba(60,40,95,0) 72%);pointer-events:none;z-index:-1}
 #homeChars .hChar.held::before{opacity:.35;transform:translateX(-50%) scale(.7)}
-#homeChars .hChar.walking .wCharIn{animation:homeWalk var(--wd) ease-in-out infinite}
-#homeChars .hChar.walking::before{animation:homeShadow calc(var(--wd) / 2) ease-in-out infinite}
-@keyframes homeWalk{0%,100%{transform:translateY(0) rotate(-2deg) scale(1.012,.988)}25%{transform:translateY(-4.2%) rotate(0deg) scale(.992,1.01)}50%{transform:translateY(0) rotate(2deg) scale(1.012,.988)}75%{transform:translateY(-4.2%) rotate(0deg) scale(.992,1.01)}}
+/* 모든 친구가 같은 걷기 모션: 걸을 때는 남은 hop(콕)·동작 클래스보다 걷기 애니메이션이 우선해요 */
+#homeChars .hChar.walking:not(.held) .wCharIn{animation:homeWalk var(--wd) ease-in-out infinite}
+#homeChars .hChar.walking:not(.held)::before{animation:homeShadow calc(var(--wd) / 2) ease-in-out infinite}
+@keyframes homeWalk{0%,100%{transform:translateY(0) rotate(-2.6deg) scale(1.014,.986)}25%{transform:translateY(-5%) rotate(0deg) scale(.99,1.012)}50%{transform:translateY(0) rotate(2.6deg) scale(1.014,.986)}75%{transform:translateY(-5%) rotate(0deg) scale(.99,1.012)}}
 @keyframes homeShadow{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(.84);opacity:.8}}
-#homeChars .hChar.hop .wCharIn{animation:homeHop .46s ease-out}
+#homeChars .hChar.hop:not(.walking) .wCharIn{animation:homeHop .46s ease-out}
 #homeChars .hChar .wBubble.fact{white-space:normal;width:9.6em;text-align:center;word-break:keep-all;line-height:1.3;border-color:#ffe08a;background:#fffdf3}
 #homeChars .hChar .wBubble.fact::after{background:#fffdf3;border-color:#ffe08a}
 #homeChars .hChar .wBubble.fact.fl{left:8%;transform:translate(0,6%) scale(.6);transform-origin:20% 100%}
@@ -1784,7 +1785,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 #knowledgeQuiz .qNext:disabled{background:#c6d9d7;color:#587174;box-shadow:none;cursor:default}
 #knowledgeQuiz .qStatus{margin:0;font-size:11px;color:#7c6750;font-weight:800;line-height:1.4;text-align:center}
 @media(orientation:landscape){
- #knowledgeQuiz .qBody{grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)}
+ #knowledgeQuiz .qBody{grid-template-columns:repeat(2,minmax(0,1fr))}
  #knowledgeQuiz .qChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
  #knowledgeQuiz .qAnswerPane{justify-content:center}
 }
@@ -1810,6 +1811,20 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 }
 @media (max-width:380px){#knowledgeQuiz .qChip.mastered{display:none}}
 @media(prefers-reduced-motion:reduce){#knowledgeQuiz .qChoice{transition:none}}
+/* 빨간 크레용 채점 표시: 정답 O(동그라미) · 오답 X(엑스) — 문제 화면 한가운데에 그려졌다가 사라져요 */
+#knowledgeQuiz .qGrade{position:fixed;left:50%;top:46%;width:clamp(160px,48vmin,340px);height:clamp(160px,48vmin,340px);
+  transform:translate(-50%,-50%) rotate(-5deg);pointer-events:none;z-index:80;visibility:hidden;opacity:0}
+#knowledgeQuiz .qGrade .gO,#knowledgeQuiz .qGrade[data-kind="o"] .gX,#knowledgeQuiz .qGrade[data-kind="x"] .gO,#knowledgeQuiz .qGrade[data-kind="x"] .gX{display:none}
+#knowledgeQuiz .qGrade[data-kind="o"] .gO{display:block}
+#knowledgeQuiz .qGrade[data-kind="x"] .gX{display:block}
+#knowledgeQuiz .qGrade svg{width:100%;height:100%;display:block;overflow:visible}
+#knowledgeQuiz .qGrade path{fill:none;stroke:#e0202c;stroke-width:23;stroke-linecap:round;stroke-linejoin:round}
+#knowledgeQuiz .qGrade.show{visibility:visible;animation:qStampPop 1.3s ease-out both}
+#knowledgeQuiz .qGrade.show path{animation:qDraw .28s cubic-bezier(.5,.05,.35,1) both}
+#knowledgeQuiz .qGrade.show .gX path:nth-of-type(2){animation-delay:.22s}
+@keyframes qDraw{from{stroke-dashoffset:var(--qlen,700px)}to{stroke-dashoffset:0}}
+@keyframes qStampPop{0%{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(.55)}12%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1.06)}22%{transform:translate(-50%,-50%) rotate(-5deg) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){#knowledgeQuiz .qGrade.show{animation:none;opacity:1}#knowledgeQuiz .qGrade.show path{animation:none;stroke-dashoffset:0!important}}
 
 </style>
 <style id="starLandscapeFlashCSS">
@@ -2577,10 +2592,10 @@ const STAR_WIDE = (() => {
 function worldToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 /* 별빛 월드 전용 2D 토카 카툰 친구들 (드레스룸 48종 인형 파츠와 분리) */
 const WCHARS = [
-  {id:'ayla',   name:'아일라', kind:'sprite', emoji:'🌸', color:'#ffd6e6', line:'같이 놀자~!', desc:'브라운 생머리에 핑크 원피스를 입은 별빛 마을 단짝', w:27, files:{smile:'ayla', wink:'ayla', happy:'ayla', wow:'ayla', sleepy:'ayla'}},
-  {id:'stella', name:'스텔라', kind:'sprite', emoji:'✨', color:'#c8f0e0', line:'반짝반짝!', desc:'금발 트윈테일에 라벤더 원피스를 입은 별빛 소녀', w:27, files:{smile:'stella', wink:'stella', happy:'stella', wow:'stella', sleepy:'stella'}},
-  {id:'ben',    name:'밴',     kind:'sprite', emoji:'🌻', color:'#ffe7a8', line:'얍! 신난다!', desc:'노란 티에 데님 반바지를 입은 씩씩한 친구', w:27, files:{smile:'ben', wink:'ben', happy:'ben', wow:'ben', sleepy:'ben'}},
-  {id:'leo',    name:'레오',   kind:'sprite', emoji:'🧢', color:'#cfe8ff', line:'같이 놀자!', desc:'민트 후드티가 귀여운 남자아이 친구', w:27, files:{smile:'leo', wink:'leo', happy:'leo', wow:'leo', sleepy:'leo'}}
+  {id:'ayla',   name:'아일라', kind:'sprite', emoji:'🌸', color:'#ffd6e6', line:'같이 놀자~!', desc:'브라운 생머리에 핑크 원피스를 입은 별빛 마을 단짝', w:32.5, files:{smile:'ayla', wink:'ayla', happy:'ayla', wow:'ayla', sleepy:'ayla'}},
+  {id:'stella', name:'스텔라', kind:'sprite', emoji:'✨', color:'#c8f0e0', line:'반짝반짝!', desc:'금발 트윈테일에 라벤더 원피스를 입은 별빛 소녀', w:32.5, files:{smile:'stella', wink:'stella', happy:'stella', wow:'stella', sleepy:'stella'}},
+  {id:'ben',    name:'밴',     kind:'sprite', emoji:'🌻', color:'#ffe7a8', line:'얍! 신난다!', desc:'노란 티에 데님 반바지를 입은 씩씩한 친구', w:32.5, files:{smile:'ben', wink:'ben', happy:'ben', wow:'ben', sleepy:'ben'}},
+  {id:'leo',    name:'레오',   kind:'sprite', emoji:'🧢', color:'#cfe8ff', line:'같이 놀자!', desc:'민트 후드티가 귀여운 남자아이 친구', w:32.5, files:{smile:'leo', wink:'leo', happy:'leo', wow:'leo', sleepy:'leo'}}
 ];
 /* 예전 월드 저장에 남아 있는 구 친구 id는 지금 4명 친구로 이어 줘요 */
 const WCHALIAS = {momo:'ayla', lumi:'stella', hana:'ayla', sora:'stella', luna:'stella', coco:'stella'};
@@ -2895,6 +2910,20 @@ const AUDIO=(()=>{
       voice(sfxBus,{freq:196,t,dur:.17,type:'sine',gain:.1,attack:.008,release:.14,lp:520,harm:[1,.15],slideTo:130});
       noise(sfxBus,{t,dur:.06,gain:.015,type:'lowpass',f0:420,q:.7,attack:.008});
     },
+    /* 별빛 상식 퀴즈 채점: 정답 O는 따뜻한 '딩동~', 오답 X는 둥글고 낮은 '땡~' (날카로운 고음 없이) */
+    quizOk(){
+      if(!readySfx()) return; const t=ctx.currentTime;
+      [659.25,783.99,1046.5].forEach((fq,i)=>{
+        voice(sfxBus,{freq:fq,t:t+i*.075,dur:.36,type:'sine',gain:.058,attack:.012,release:.32,lp:2000,q:.6,harm:[1,.15,.04]});
+      });
+      voice(sfxBus,{freq:523.25,t,dur:.3,type:'triangle',gain:.03,attack:.012,release:.26,lp:1200,harm:[1,.12]});
+    },
+    quizNo(){
+      if(!readySfx()) return; const t=ctx.currentTime;
+      voice(sfxBus,{freq:293.66,t,dur:.24,type:'triangle',gain:.062,attack:.012,release:.2,lp:900,harm:[1,.2],slideTo:220});
+      voice(sfxBus,{freq:246.94,t:t+.17,dur:.34,type:'sine',gain:.06,attack:.012,release:.3,lp:760,harm:[1,.16],slideTo:174.61});
+      noise(sfxBus,{t,dur:.07,gain:.013,type:'lowpass',f0:360,q:.6,attack:.01});
+    },
     chain(n=1){
       if(!readySfx()) return; const t=ctx.currentTime;
       const scale=[523.25,587.33,659.25,783.99,880,987.77,1174.66,1318.51,1567.98,1760];
@@ -3064,7 +3093,8 @@ const sfx = {
   tap:()=>AUDIO.SFX.tap(), open:()=>AUDIO.SFX.open(), switchChar:()=>AUDIO.SFX.switchChar(),
   equip:()=>AUDIO.SFX.equip(), unlock:()=>AUDIO.SFX.unlock(), coin:()=>AUDIO.SFX.coin(),
   fan:()=>AUDIO.SFX.fan(), no:()=>AUDIO.SFX.no(), chain:n=>AUDIO.SFX.chain(n), match:()=>AUDIO.SFX.match(),
-  mjPick:()=>AUDIO.SFX.mjPick(), mjMatch:n=>AUDIO.SFX.mjMatch(n), mjNo:()=>AUDIO.SFX.mjNo()
+  mjPick:()=>AUDIO.SFX.mjPick(), mjMatch:n=>AUDIO.SFX.mjMatch(n), mjNo:()=>AUDIO.SFX.mjNo(),
+  quizOk:()=>AUDIO.SFX.quizOk(), quizNo:()=>AUDIO.SFX.quizNo()
 };
 
 /* ---------------- 화면 ---------------- */
@@ -6215,8 +6245,37 @@ const QUIZ_FALLBACK=[
  {id:'offline-triangle',category:'일반 · 수학',difficulty:1,question:'삼각형의 변은 몇 개일까요?',options:['2개','3개','4개','5개'],correctIndex:1,explanation:'삼각형은 세 변으로 둘러싸인 도형이에요.',fact:'삼각형에는 변이 세 개 있대!'}
 ];
 function quizShuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* 집 홈 화면의 상식 말풍선은 퀴즈 힌트예요: 정답 단어는 ○○로 가리고, 짧은 정답엔 초성을 붙여요. */
+const HINT_CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const HINT_SUFFIX=/^(은|는|이|가|을|를|의|에|에서|에게|께|으로|로|과|와|도|만|부터|까지|보다|처럼|같이|이나|나|이란|라는|라고|이라고|예요|이에요|이야|이다|이며|이고|이면|인|인지|만큼|조차|마저|밖에|쯤|대로|뿐|였|였어요|였습니다|네요|입니다|에는|에도|에만|에서도|에서는|으로는|로는|으로도|이라도|이지만|이면서|일까|인가)(?=$|[\s.,?!'"”’)\]}」』])/;
+const HINT_START=/^$|[\s"'‘“(\[『「·,:]/;
+function hintChosung(s){let o='';for(const ch of s){const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)o+=HINT_CHO[Math.floor((c-0xAC00)/588)];else if(/\s/.test(ch))o+=' ';}return o.trim();}
+function hintMaskAnswer(exp,ans){
+ if(!ans)return null;
+ let out='',i=0,hit=false;
+ while(i<=exp.length){
+  const at=exp.indexOf(ans,i);
+  if(at<0)break;
+  const before=at>0?exp[at-1]:'';
+  const after=exp.slice(at+ans.length);
+  if(HINT_START.test(before)&&(after===''||/^[\s.,?!'"”’)\]}」』]/.test(after)||HINT_SUFFIX.test(after))){
+   out+=exp.slice(i,at)+ans.replace(/\S/g,'○');hit=true;i=at+ans.length;
+  }else{out+=exp.slice(i,at+ans.length);i=at+ans.length;}
+ }
+ out+=exp.slice(i);
+ return hit?out:null;
+}
+function hintForRow(row){
+ const ans=String(row.options[row.correctIndex]||'').trim();
+ const exp=String(row.explanation||row.fact||'').trim();
+ const clue=hintMaskAnswer(exp,ans)||exp;
+ const syl=(ans.match(/[\uAC00-\uD7A3]/g)||[]).length;
+ const solid=ans.replace(/\s/g,'').length;
+ const cho=(syl>0&&syl<=4&&syl*10>=solid*6)?hintChosung(ans):'';
+ return '힌트! '+clue+(cho?' (초성 '+cho+')':'');
+}
 const KNOWLEDGE = (()=>{
- let bankPromise=null, bank=QUIZ_FALLBACK, offline=true, fetchedAt=0, deck=[], factDeck=[], lastFact='';
+ let bankPromise=null, bank=QUIZ_FALLBACK, offline=true, fetchedAt=0, deck=[], factDeck=[], hintDeck=[], lastFact='', lastHint='';
  let openToken=0;
  let el=null, current=null, selected=null, shownOptions=[], loading=false, sessionAnswered=0, sessionCorrect=0, opened=false;
  const fmt=n=>(Number(n)||0).toLocaleString('ko-KR');
@@ -6253,10 +6312,10 @@ const KNOWLEDGE = (()=>{
     if(!response.ok)throw new Error('HTTP '+response.status);
     const rows=validBank(await response.json());
     if(rows.length<4)throw new Error('Invalid question array');
-    bank=rows;offline=false;fetchedAt=Date.now();deck=[];factDeck=[];
+    bank=rows;offline=false;fetchedAt=Date.now();deck=[];factDeck=[];hintDeck=[];
    }catch(_){
     // A previously loaded good bank remains usable. Otherwise provide a small no-reward offline deck.
-    if(offline){bank=QUIZ_FALLBACK;deck=[];factDeck=[];}
+    if(offline){bank=QUIZ_FALLBACK;deck=[];factDeck=[];hintDeck=[];}
    }finally{bankPromise=null;}
    return bank;
   })();
@@ -6277,6 +6336,10 @@ const KNOWLEDGE = (()=>{
   if(!factDeck.length){factDeck=quizShuffle([...new Set(bank.map(r=>r.fact))]);if(factDeck.length>1&&factDeck[0]===lastFact)factDeck.push(factDeck.shift());}
   const fact=factDeck.shift();lastFact=fact||lastFact;return fact||'오늘 새로운 사실을 배워 볼까?';
  }
+ function nextHint(){
+  if(!hintDeck.length){hintDeck=quizShuffle([...new Set(bank.map(hintForRow))]);if(hintDeck.length>1&&hintDeck[0]===lastHint)hintDeck.push(hintDeck.shift());}
+  const hint=hintDeck.shift();lastHint=hint||lastHint;return hint||'힌트! 오늘 배운 상식을 떠올려 볼까?';
+ }
  function build(){
   if(el)return;
   el=document.createElement('section');el.id='knowledgeQuiz';el.hidden=true;el.setAttribute('aria-label','별빛 상식 퀴즈');
@@ -6292,7 +6355,18 @@ const KNOWLEDGE = (()=>{
       <div id="qChoices" class="qChoices" aria-label="답 보기"></div>
       <div class="qFeedback" id="qFeedback" role="status" aria-live="polite">하나씩 생각하며 맞혀 볼까요?</div>
       <div class="qActions"><span id="qReward" class="qReward">처음 맞힌 문제마다 코인 1개!</span><button id="qNext" class="qNext" type="button" disabled>다음 문제 ›</button></div>
-    </article></div><p id="qStatus" class="qStatus" hidden></p>
+    </article></div>
+    <div id="qGrade" class="qGrade" aria-hidden="true"><svg viewBox="0 0 240 240" focusable="false">
+      <defs><filter id="qBrush" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.028 0.036" numOctaves="2" seed="9" result="wob"/>
+        <feDisplacementMap in="SourceGraphic" in2="wob" scale="8" xChannelSelector="R" yChannelSelector="G" result="shaped"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.30" numOctaves="2" seed="4" result="grain"/>
+        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -8 6.5" result="speck"/>
+        <feComposite in="shaped" in2="speck" operator="in"/>
+      </filter></defs>
+      <g class="gO"><path filter="url(#qBrush)" d="M169 34 C 205 58 224 102 214 144 C 202 190 154 216 106 212 C 56 208 22 170 24 124 C 26 80 58 42 108 30 C 140 23 172 40 190 62"/></g>
+      <g class="gX"><path filter="url(#qBrush)" d="M44 40 C 88 88 148 150 198 202"/><path filter="url(#qBrush)" d="M198 40 C 154 92 92 148 42 200"/></g>
+    </svg></div><p id="qStatus" class="qStatus" hidden></p>
   </div>`;
   document.body.appendChild(el);
   qel('qExit').onclick=()=>{sfx.tap();close();openGameMenu();};
@@ -6303,6 +6377,25 @@ const KNOWLEDGE = (()=>{
    else if(/^[1-4]$/.test(e.key)&&selected===null&&!loading){e.preventDefault();choose(+e.key-1);}
   });
  }
+ /* 빨간 크레용 O/X 채점 도장: 답을 고르면 화면 가운데에 그려졌다가 잠시 뒤 사라져요 */
+ let gradeEl=null, gradeT=0;
+ function clearGrade(){ clearTimeout(gradeT); if(gradeEl) gradeEl.classList.remove('show'); }
+ function gradeMark(kind){
+  if(!el) return;
+  if(!gradeEl) gradeEl=el.querySelector('#qGrade');
+  if(!gradeEl) return;
+  clearTimeout(gradeT);
+  gradeEl.classList.remove('show');
+  gradeEl.setAttribute('data-kind', kind==='o'?'o':'x');
+  gradeEl.querySelectorAll('path').forEach(p=>{
+   let L=0; try{ L=p.getTotalLength(); }catch(_){}
+   if(!L) L=700;
+   p.style.strokeDasharray=L+'px'; p.style.strokeDashoffset=L+'px'; p.style.setProperty('--qlen', L.toFixed(1)+'px');
+  });
+  void gradeEl.offsetWidth;
+  gradeEl.classList.add('show');
+  gradeT=setTimeout(()=>gradeEl.classList.remove('show'), 1350);
+ }
  function metrics(){
    const p=progress();qel('qMastered').textContent=fmt(p.rewarded.length);
    qel('qScore').textContent=fmt(sessionCorrect)+' / '+fmt(sessionAnswered);
@@ -6310,6 +6403,7 @@ const KNOWLEDGE = (()=>{
  }
  function showQuestion(){
   if(!opened)return;
+  clearGrade();
   current=nextQuestion();selected=null;
   shownOptions=quizShuffle(current.options.map((text,i)=>({text,correct:i===current.correctIndex})));
   qel('qCategory').textContent=current.category;
@@ -6339,7 +6433,8 @@ const KNOWLEDGE = (()=>{
   let earned=false;
   if(correct){p.correct++;sessionCorrect++;if(!offline&&!p.rewarded.includes(current.id)){p.rewarded.push(current.id);earned=true;}}
   if(earned)awardGame(1);else save(); // atomic state + wallet write includes rewarded ID.
-  sfx.tap();
+  if(correct) sfx.quizOk(); else sfx.quizNo();
+  gradeMark(correct?'o':'x');
   const choices=[...qel('qChoices').children];
   choices.forEach((b,j)=>{b.disabled=true;
    if(shownOptions[j].correct){b.classList.add('correct');b.querySelector('.qNum').textContent='✓';b.setAttribute('aria-label','정답: '+shownOptions[j].text);}
@@ -6366,9 +6461,10 @@ const KNOWLEDGE = (()=>{
  }
  function close(){
   if(!opened)return;opened=false;openToken++;loading=false;current=null;selected=null;
+  clearGrade();
   if(el)el.hidden=true;AUDIO.setBgm('dress');renderWallet();
  }
- return {open,close,loadBank,nextFact,progress,isOpen:()=>opened,bankSize:()=>offline?0:bank.length};
+ return {open,close,loadBank,nextFact,nextHint,progress,isOpen:()=>opened,bankSize:()=>offline?0:bank.length};
 })();
 let starWeekendLast=starKoreaWeekend();
 function starRefreshWeekend(){
@@ -6596,7 +6692,7 @@ const WORLD = (()=>{
   const WBED = { cx:76.5, cy:70 };
   /* 무대 좌우 경계: 날개·모자·손 소품까지 잘리지 않는 이동 범위 */
   /* 이동 범위(원래 그림 기준 %): 가로 화면에서는 넓어진 양옆 바닥까지 걸어갈 수 있어요 */
-  const WCHAR_X = { get 0(){ return STAR_WIDE.on()?-70:15; }, get 1(){ return STAR_WIDE.on()?170:85; } }, WCHAR_Y_MIN = 38;
+  const WCHAR_X = { get 0(){ return STAR_WIDE.on()?-67:16.5; }, get 1(){ return STAR_WIDE.on()?167:83.5; } }, WCHAR_Y_MIN = 38;
   const PX = { get 0(){ return STAR_WIDE.on()?-76:8; }, get 1(){ return STAR_WIDE.on()?176:92; } };
   const WHINTS = {
     room:'침대에 눕히고 의자에 앉혀 봐! 창문·옷장·스위치를 콕콕',
@@ -6629,7 +6725,7 @@ const WORLD = (()=>{
     const g=native&&nativeManifest(id), b=g&&g.beds&&g.beds[0];
     return b ? {...b,cx:NATIVE_X(b.cx),rect:NATIVE_RECT(b.rect)} : (id==='room'||id==='hospital') ? {cx:76.5,cy:70,rect:[56,58,98,93],angle:-43,scale:.9}:null;
   }
-  function bedAnchor(ce,b){return {x:b.cx,y:+Math.min(99,b.cy+.4*(wchOf(ce.id).w||26)).toFixed(1)};}
+  function bedAnchor(ce,b){return {x:b.cx,y:+Math.min(99,b.cy+.4*(wchOf(ce.id).w||32.5)).toFixed(1)};}
   function within(rect,x,y){return x>=rect[0]&&x<=rect[2]&&y>=rect[1]&&y<=rect[3];}
   function nativeFloor(id,x){
     const g=geo(id); if(!g||!Array.isArray(g.floor)||!g.floor.length)return null;
@@ -6755,7 +6851,7 @@ const WORLD = (()=>{
       });
       /* 침대(내 방·병원)에는 한 명만 누워요: 예전 저장에 둘 이상 누워 있으면 나머지는 침대 옆에 서요 */
       { let lay=false; w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='lie') return; if(!lay){ lay=true; return; } c.pose='stand'; c.face='smile'; c.x=48; const st=standFix(sn, c.x, 88); c.y=+st.y.toFixed(1); }); }
-      if(seatsFor(sn).length){ const used=new Set(); w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='sit') return; const key=c.x.toFixed(1)+','+c.y.toFixed(1); if(used.has(key)){ c.pose='stand'; c.x=clamp(c.x+11, WCHAR_X[0], WCHAR_X[1]); const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); } else used.add(key); }); }
+      if(seatsFor(sn).length){ const used=new Set(); w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='sit') return; const key=c.x.toFixed(1)+','+c.y.toFixed(1); if(used.has(key)){ c.pose='stand'; c.x=clamp(c.x+16, WCHAR_X[0], WCHAR_X[1]); const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); } else used.add(key); }); }
     }
     if(invalidSpawnRepaired)save();
     if(!Array.isArray(w.owned)) w.owned=d.owned;
@@ -7340,7 +7436,7 @@ const WORLD = (()=>{
     const n=document.createElement('div');
     n.className='wChar'+(ce.pose==='sit'?' sit':ce.pose==='lie'?' lie':'');
     n.dataset.uid=ce.uid; n.dataset.kind=wc.kind; n.dataset.wc=wc.id;
-    n.style.left=ce.x+'%'; n.style.top=ce.y+'%'; n.style.zIndex=ce.z||10; n.style.width=(wc.w||26)+'%';
+    n.style.left=ce.x+'%'; n.style.top=ce.y+'%'; n.style.zIndex=ce.z||10; n.style.width=(wc.w||32.5)+'%';
     const inner=document.createElement('div'); inner.className='wCharIn';
     n.dataset.renderPose='pending';
     n.appendChild(inner); syncPosed(n); bedStyle(ce,n);
@@ -7798,7 +7894,7 @@ const WORLD = (()=>{
   // All spawn points use the same logical-coordinate system as the character layer.
   // Native art manifests may specify a single [x,y] pair, not an array of pairs.
   function visibleSpawnBounds(id, measured){
-    const margin=(wchOf(id).w||27)*.54+1.5;
+    const margin=(wchOf(id).w||32.5)*.54+1.5;
     let lo=WCHAR_X[0], hi=WCHAR_X[1], bottom=97;
     if(measured){
       const rr=logicalRect(), el=$w('wStageOuter'), ob=el&&el.getBoundingClientRect();
@@ -8046,7 +8142,7 @@ const WORLD = (()=>{
       bedTaken=true; snapped=true; ce.x=bed.cx-24; ce.y=88; /* 침대에 이미 누가 자고 있으면 옆에 서요 */
     }
     if(!snapped && bed&&within(bed.rect,ce.x,ce.y)){
-      const bw=wchOf(ce.id).w||26;
+      const bw=wchOf(ce.id).w||32.5;
       pose='lie'; snapped=true; if(ng)Object.assign(ce,bedAnchor(ce,bed));else {ce.x=clamp(ce.x,68,84);ce.y=+(WBED.cy+0.4*bw).toFixed(1);}
     }
     if(!snapped && seatsFor(scene).length){
@@ -8061,8 +8157,8 @@ const WORLD = (()=>{
     }
     if(!snapped && seatTaken){ /* 앉을 자리가 이미 찼으면 옆으로 비켜 서요 */
       const side = ce.x>=seatTaken.x ? 1 : -1;
-      ce.x = clamp(seatTaken.x + side*11, WCHAR_X[0], WCHAR_X[1]);
-      if(ce.x===seatTaken.x || Math.abs(ce.x-seatTaken.x)<6) ce.x = clamp(seatTaken.x - side*11, WCHAR_X[0], WCHAR_X[1]);
+      ce.x = clamp(seatTaken.x + side*16, WCHAR_X[0], WCHAR_X[1]);
+      if(ce.x===seatTaken.x || Math.abs(ce.x-seatTaken.x)<8) ce.x = clamp(seatTaken.x - side*16, WCHAR_X[0], WCHAR_X[1]);
     }
     if(pose==='stand'){ const st=standFix(scene, ce.x, ce.y); if(st.y!==ce.y || st.desk){ ce.y=+st.y.toFixed(1); snapped=true; } }
     ce.pose=pose;
@@ -8452,12 +8548,12 @@ const HOME = (()=>{
   }
   function say(st, text, ms=1800, isFact=false){
     const b=st.node.querySelector('.wBubble'); if(!b) return;
-    if(isFact){ /* 상식은 두세 줄로 접고, 화면 가장자리에서는 말풍선을 안쪽으로 붙여요 */
-      b.textContent='💡 '+text; ms=Math.max(ms, 3600);
+    if(isFact){ /* 상식 힌트는 여러 줄로 접고, 화면 가장자리에서는 말풍선을 안쪽으로 붙여요 */
+      b.textContent='💡 '+text; ms=Math.max(ms, 7500);
       b.className='wBubble show fact'+(st.x<32?' fl':st.x>68?' fr':'');
       clearTimeout(b._t); b._t=setTimeout(()=>{ b.className='wBubble'; }, ms); return;
     }
-    for(const other of list){const prior=other.node.querySelector('.wBubble.show.fact');if(prior){clearTimeout(prior._t);prior.className='wBubble';}}
+    const prior=st.node.querySelector('.wBubble.show.fact');if(prior){clearTimeout(prior._t);prior.className='wBubble';}
     b.textContent=text; b.className='wBubble show';
     clearTimeout(b._t); b._t=setTimeout(()=>{ b.className='wBubble'; }, ms);
   }
@@ -8481,6 +8577,8 @@ const HOME = (()=>{
     setTimeout(()=>f.remove(), 1250);
   }
   const ACTS = {wave:1.15, spin:.8, jump:.9, dance:1.3, stretch:1.4};
+  /* 한 번 콩 하고 뛰는 hop 클래스는 끝나면 바로 지워서, 걷기 시작할 때 걷기 모션을 막지 않게 해요 */
+  function hop(st){ clearTimeout(st._hopT); st.node.classList.remove('hop'); void st.node.offsetWidth; st.node.classList.add('hop'); st._hopT=setTimeout(()=>st.node.classList.remove('hop'), 480); }
   function clearAct(st){ clearTimeout(st._actT); (st._lookT||[]).forEach(clearTimeout); st._lookT=[]; st.node.classList.remove('act-wave','act-spin','act-jump','act-dance','act-stretch'); st.actT=0;st.motionAct=''; }
   function act(st, name){
     clearAct(st);
@@ -8536,7 +8634,7 @@ const HOME = (()=>{
     if(!on) return;
     place(st);
     try{ sfx.switchChar(); }catch(e){}
-    st.node.classList.remove('hop'); if(safeAction(st)){st.hopReserve=.5;void st.node.offsetWidth;st.node.classList.add('hop');}
+    if(safeAction(st)){st.hopReserve=.5;hop(st);}
     randomFace(st);
     say(st, lineFor(st), 2000);
     st.laughT = 2.2;
@@ -8552,9 +8650,9 @@ const HOME = (()=>{
     walkRatio=h/w;
     for(const st of list){
       const wp=st.node.offsetWidth/w*100,hp=st.node.offsetHeight/h*100;
-      // Source character ink sits inside the 2:3 layer canvas; include arm/hair width,
-      // 1.08 dress scale, walking lean, shadow and several pixels of breathing room.
-      st.footprint={rx:wp*.55+.32, up:hp*.94+.18, down:hp*.035+.15};
+      // Source character ink sits inside the 2:3 layer canvas. Keep only the ink width so
+      // friends can stand much closer and slightly overlap (no full fenced-off bubble).
+      st.footprint={rx:wp*.28+.10, up:hp*.86+.12, down:hp*.035+.15};
     }
   }
   function shape(st){
@@ -8647,7 +8745,7 @@ const HOME = (()=>{
     }
     let best=-1,score=-Infinity;
     for(const i of goals){
-      if(!Number.isFinite(dist[i])||dist[i]<2.1)continue;
+      if(!Number.isFinite(dist[i])||dist[i]<1.6)continue;
       const p=nodes[i],forward=(p.x-st.x)*st.dir;
       // Prefer continuing direction and a long free walk, with modest detour cost.
       const s=forward*.62+Math.min(dist[i],24)*.40-Math.abs(p.y-targetY)*.14-Math.max(0,dist[i]-metric(start,p))*.27+Math.random()*1.8;
@@ -8694,7 +8792,9 @@ const HOME = (()=>{
     const mx=to.x-st.x,my=to.y-st.y;
     if(Math.abs(mx)>0.002&&st.dir!==Math.sign(mx))setDir(st,Math.sign(mx));
     st.x=to.x;st.y=to.y;st.ty=st.y;place(st);
-    st.node.classList.toggle('walking',Math.abs(mx)+Math.abs(my)>.003);
+    const isMoving=Math.abs(mx)+Math.abs(my)>.003;
+    if(isMoving&&st.node.classList.contains('hop')){clearTimeout(st._hopT);st.node.classList.remove('hop');}
+    st.node.classList.toggle('walking',isMoving);
     if(metric(st,wp)<.12){st.route.shift();if(!st.route.length){st.goal=null;st.replanAt=ts;}}
   }
 
@@ -8703,7 +8803,7 @@ const HOME = (()=>{
     if(!on || st.drag) return;
     if(e.button!==undefined && e.button>0) return;
     const r = host.getBoundingClientRect(); if(!r.width || !r.height) return;
-    st.v=0;st.hopReserve=0;resetRoute(st);st.node.classList.remove('walking','hop');
+    st.v=0;st.hopReserve=0;resetRoute(st);clearTimeout(st._hopT);st.node.classList.remove('walking','hop');
     st.drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:st.x - (e.clientX-r.left)/r.width*100, oy:st.y - (e.clientY-r.top)/r.height*100, moved:false, x0:st.x, y0:st.y, w:r.width, h:r.height, raf:0 };
     try{ st.node.setPointerCapture(e.pointerId); }catch(_){}
     e.preventDefault();
@@ -8740,7 +8840,7 @@ const HOME = (()=>{
     st.node.classList.remove('held','drop');resetRoute(st);st.ty=st.y;
     place(st);
     clearTimeout(st._dropT); st._dropT = setTimeout(()=>st.node.classList.remove('drop'), 260);
-    st.node.classList.remove('hop');if(safeAction(st)){st.hopReserve=.5;void st.node.offsetWidth;st.node.classList.add('hop');}
+    if(safeAction(st)){st.hopReserve=.5;hop(st);}
     say(st, Math.random()<0.5 ? '여기 좋아! 🌼' : '와, 날았다! ✨', 1600);
     pause(st, 1.4 + Math.random());
   }
@@ -8755,9 +8855,9 @@ const HOME = (()=>{
       const guide=list.find(st=>st.id===KNOWLEDGE_FRIEND);
       if(guide&&!guide.drag&&guide.actT<=0&&guide.laughT<=0&&!document.hidden&&
          !list.some(st=>st.node.querySelector('.wBubble.show'))){
-        const fact=KNOWLEDGE.nextFact();
-        say(guide,fact,Math.max(4200,Math.min(7500,fact.length*125)),true);
-        nextFactAt=ts+14000+Math.random()*7000;
+        const hint=KNOWLEDGE.nextHint();
+        say(guide,hint,Math.max(7500,Math.min(10500,2400+hint.length*150)),true);
+        nextFactAt=ts+16000+Math.random()*7000;
       }else nextFactAt=ts+1200;
     }
     for(const st of list){
@@ -8798,7 +8898,7 @@ const HOME = (()=>{
   function stop(){
     on = false; if(raf) cancelAnimationFrame(raf); raf = 0;
     for(const st of list){const b=st.node.querySelector('.wBubble.fact');if(b){clearTimeout(b._t);b.className='wBubble';}}
-    for(const st of list){ clearAct(st); st.node.querySelectorAll('.hFx').forEach(f=>f.remove()); st.v=0; st.node.classList.remove('walking','hop','held','drop'); st.node.style.transform=''; if(st.drag){if(st.drag.raf)cancelAnimationFrame(st.drag.raf);try{st.node.releasePointerCapture(st.drag.id);}catch(_){}st.drag=null;place(st);}st.hopReserve=0;resetRoute(st); }
+    for(const st of list){ clearTimeout(st._hopT); clearAct(st); st.node.querySelectorAll('.hFx').forEach(f=>f.remove()); st.v=0; st.node.classList.remove('walking','hop','held','drop'); st.node.style.transform=''; if(st.drag){if(st.drag.raf)cancelAnimationFrame(st.drag.raf);try{st.node.releasePointerCapture(st.drag.id);}catch(_){}st.drag=null;place(st);}st.hopReserve=0;resetRoute(st); }
   }
   function refresh(){
     if(!ready) return;
