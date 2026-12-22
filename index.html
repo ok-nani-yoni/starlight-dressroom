@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native1'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native2'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -1605,7 +1605,6 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
       <div class="homeCoin"><span data-ico="coin"></span><b id="homeCoinN">0</b></div>
     </div>
     <div id="homeChars"></div>
-    <div class="homeTip">✨ 친구를 콕 누르거나 끌어서 옮겨 보세요!</div>
   </section>
   <section id="stageWrap">
     <img id="stageBlur" alt="" hidden>
