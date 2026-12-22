@@ -1746,44 +1746,50 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 #knowledgeQuiz .qBrandMark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#397586;color:white;font-weight:900;font-size:22px;box-shadow:0 3px 8px #39758633}
 #knowledgeQuiz .qBrandText strong{display:block;font-size:clamp(17px,3vw,24px);line-height:1.15;font-weight:900;letter-spacing:-.04em}
 #knowledgeQuiz .qBrandText small{font-size:10px;font-weight:800;color:#5d777a;letter-spacing:.05em}
-#knowledgeQuiz .qMetrics{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;font-size:12px;font-weight:800;white-space:nowrap}
-#knowledgeQuiz .qChip{border:1px solid #d0e0de;border-radius:10px;background:#fffd;padding:7px 9px;font-variant-numeric:tabular-nums}
+#knowledgeQuiz .qMetrics{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;font-size:13px;font-weight:800;white-space:nowrap}
+#knowledgeQuiz .qChip{border:1px solid #d0e0de;border-radius:10px;background:#fffd;padding:7px 10px;font-variant-numeric:tabular-nums}
 #knowledgeQuiz .qChip b{color:#2a5e68}
 #knowledgeQuiz button{font:inherit;cursor:pointer;color:inherit}
-#knowledgeQuiz .qExit{flex:0 0 auto;border:1px solid #cadfdf;background:#fff;min-width:40px;min-height:40px;padding:0 12px;border-radius:13px;font-size:14px;font-weight:850;box-shadow:0 3px 8px #335c5910}
+#knowledgeQuiz .qExit{flex:0 0 auto;border:1px solid #cadfdf;background:#fff;min-width:40px;min-height:42px;padding:0 13px;border-radius:13px;font-size:15px;font-weight:850;box-shadow:0 3px 8px #335c5910}
 #knowledgeQuiz button:focus-visible{outline:3px solid #366d77;outline-offset:2px}
 #knowledgeQuiz .qBody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;flex:1}
 #knowledgeQuiz .qQuestion,#knowledgeQuiz .qAnswerPane{position:relative;border:1px solid var(--q-line);border-radius:22px;background:var(--q-paper);box-shadow:0 9px 22px #355b5911;padding:16px;min-width:0}
 #knowledgeQuiz .qQuestion{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#fcfffe,#f3f8f5)}
 #knowledgeQuiz .qQuestion::after{content:"";position:absolute;right:-30px;bottom:-48px;z-index:-1;width:190px;height:190px;border:34px solid #dcebe62f;border-radius:50%;pointer-events:none}
 #knowledgeQuiz .qTags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 11px}
-#knowledgeQuiz .qTag{display:inline-flex;align-items:center;border-radius:30px;background:#ddeee9;color:#3d736c;padding:5px 10px;font-size:11px;font-weight:850}
+#knowledgeQuiz .qTag{display:inline-flex;align-items:center;border-radius:30px;background:#ddeee9;color:#3d736c;padding:5px 11px;font-size:12px;font-weight:850}
 #knowledgeQuiz .qTag.level{background:#f2ebda;color:#786339}
-#knowledgeQuiz .qPrompt{font-size:clamp(21px,4vw,32px);font-weight:900;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;margin:0;color:var(--q-ink);letter-spacing:-.035em}
+#knowledgeQuiz .qPrompt{font-size:clamp(22px,4.2vw,34px);font-weight:900;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;margin:0;color:var(--q-ink);letter-spacing:-.035em}
 #knowledgeQuiz .qPrompt[tabindex]{outline:none}
-#knowledgeQuiz .qHint{font-size:12px;line-height:1.45;margin:12px 0 0;color:var(--q-muted);word-break:keep-all}
+#knowledgeQuiz .qHint{font-size:14px;line-height:1.45;margin:12px 0 0;color:var(--q-muted);word-break:keep-all}
 #knowledgeQuiz .qAnswerPane{display:flex;flex-direction:column;gap:10px;justify-content:space-between}
 #knowledgeQuiz .qChoices{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-#knowledgeQuiz .qChoice{display:flex;align-items:center;gap:10px;min-height:48px;text-align:left;min-width:0;border:1.5px solid #d3e3e2;border-radius:14px;background:#fff;padding:8px 10px;font-size:clamp(14px,2.4vw,18px);line-height:1.33;word-break:keep-all;overflow-wrap:anywhere;font-weight:750;transition:background .12s,border-color .12s}
+#knowledgeQuiz .qChoice{display:flex;align-items:center;gap:11px;min-height:54px;text-align:left;min-width:0;border:1.5px solid #d3e3e2;border-radius:14px;background:#fff;padding:10px 11px;font-size:clamp(16px,2.6vw,19px);line-height:1.33;word-break:keep-all;overflow-wrap:anywhere;font-weight:750;transition:background .12s,border-color .12s,opacity .18s,box-shadow .18s}
 #knowledgeQuiz .qChoice:active:not(:disabled){transform:scale(.98)}
 #knowledgeQuiz .qChoice:disabled{cursor:default;opacity:1}
-#knowledgeQuiz .qChoice .qNum{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:9px;background:#e7f1f0;color:#4b777a;font-size:12px;font-weight:900}
+/* 답을 고른 뒤에는 정답·내 선택 외의 보기를 살짝 가라앉혀 해설 쪽으로 시선이 가게 해요 */
+#knowledgeQuiz .qChoice:disabled:not(.correct):not(.wrong){opacity:.5}
+#knowledgeQuiz .qChoice .qNum{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:#e7f1f0;color:#4b777a;font-size:13px;font-weight:900}
 #knowledgeQuiz .qChoice .qChoiceText{min-width:0}
-#knowledgeQuiz .qChoice.correct{background:#e6f4e8;border-color:#86b995;color:#24563a}
+#knowledgeQuiz .qChoice.correct{background:#e6f4e8;border-color:#6aa87f;color:#1d5232;box-shadow:0 0 0 1.5px #7ab792,0 4px 10px #4a875c24}
 #knowledgeQuiz .qChoice.correct .qNum{background:#6ea582;color:#fff}
-#knowledgeQuiz .qChoice.wrong{background:#ffefeb;border-color:#d9a297;color:#8b4c40}
+#knowledgeQuiz .qChoice.wrong{background:#ffefeb;border-color:#cf8d80;color:#8b4c40}
 #knowledgeQuiz .qChoice.wrong .qNum{background:#ca9587;color:white}
-#knowledgeQuiz .qFeedback{min-height:65px;padding:10px 12px;background:#edf4f2;border:1px solid #dce9e4;border-radius:13px;color:#496a6b;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-#knowledgeQuiz .qFeedback strong{display:block;font-size:14px;color:#315e63;font-weight:900;margin-bottom:2px}
-#knowledgeQuiz .qFeedback.good{background:#e8f5e9;border-color:#c5e3cc;color:#345e40}
-#knowledgeQuiz .qFeedback.good strong{color:#245c3b}
-#knowledgeQuiz .qFeedback.retry{background:#fff2e8;border-color:#ead8c4;color:#7d5c43}
-#knowledgeQuiz .qFeedback.retry strong{color:#854f37}
+#knowledgeQuiz .qFeedback{min-height:70px;padding:12px 14px;background:#edf4f2;border:1px solid #dce9e4;border-radius:13px;color:#496a6b;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#knowledgeQuiz .qFeedback strong{display:block;font-size:16px;color:#315e63;font-weight:900;margin-bottom:3px}
+#knowledgeQuiz .qFeedback.good,#knowledgeQuiz .qFeedback.retry{position:relative;padding:13px 16px 14px 15px;border:1px solid;border-left-width:6px;border-radius:15px;font-size:17px;font-weight:700;line-height:1.5;animation:qFeedbackIn .26s ease-out both}
+#knowledgeQuiz .qFeedback.good{background:linear-gradient(180deg,#ecf9ef,#dcf1e2);border-color:#a9d6b5;border-left-color:#2f9a5d;color:#173f29;box-shadow:0 8px 20px #23433b1c,0 2px 5px #23433b12}
+#knowledgeQuiz .qFeedback.good strong{color:#0f6a3b}
+#knowledgeQuiz .qFeedback.retry{background:linear-gradient(180deg,#fff3e8,#ffe6d3);border-color:#efc7a8;border-left-color:#d97f3f;color:#6b3517;box-shadow:0 8px 20px #6b35171c,0 2px 5px #6b351712}
+#knowledgeQuiz .qFeedback.retry strong{color:#a34114}
+#knowledgeQuiz .qFeedback.good strong,#knowledgeQuiz .qFeedback.retry strong{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin-bottom:5px}
+#knowledgeQuiz .qExplain{display:block}
+@keyframes qFeedbackIn{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
 #knowledgeQuiz .qActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#knowledgeQuiz .qReward{font-size:11px;font-weight:700;line-height:1.25;color:#607878;word-break:keep-all}
-#knowledgeQuiz .qNext{flex:0 0 auto;border:none;border-radius:12px;padding:10px 17px;min-height:42px;background:var(--q-accent);color:#fff;font-size:15px;font-weight:900;box-shadow:0 4px 10px #39758633}
+#knowledgeQuiz .qReward{font-size:13px;font-weight:700;line-height:1.3;color:#4f6d70;word-break:keep-all}
+#knowledgeQuiz .qNext{flex:0 0 auto;border:none;border-radius:13px;padding:10px 20px;min-height:46px;background:var(--q-accent);color:#fff;font-size:16px;font-weight:900;box-shadow:0 4px 10px #39758633}
 #knowledgeQuiz .qNext:disabled{background:#c6d9d7;color:#587174;box-shadow:none;cursor:default}
-#knowledgeQuiz .qStatus{margin:0;font-size:11px;color:#7c6750;font-weight:800;line-height:1.4;text-align:center}
+#knowledgeQuiz .qStatus{margin:0;font-size:12px;color:#7c6750;font-weight:800;line-height:1.4;text-align:center}
 @media(orientation:landscape){
  #knowledgeQuiz .qBody{grid-template-columns:repeat(2,minmax(0,1fr))}
  #knowledgeQuiz .qChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1793,24 +1799,32 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
  #knowledgeQuiz{padding:calc(var(--safe-t,0px) + 8px) calc(var(--safe-r,0px) + 12px) calc(var(--safe-b,0px) + 10px) calc(var(--safe-l,0px) + 12px)}
  #knowledgeQuiz .qFrame{gap:8px}
  #knowledgeQuiz .qTop{gap:8px;min-height:36px}
- #knowledgeQuiz .qQuestion,#knowledgeQuiz .qAnswerPane{padding:12px;border-radius:15px}
+ #knowledgeQuiz .qQuestion,#knowledgeQuiz .qAnswerPane{padding:13px 14px;border-radius:16px}
  #knowledgeQuiz .qBrandMark{width:32px;height:32px}
  #knowledgeQuiz .qBrandText small{display:none}
- #knowledgeQuiz .qPrompt{font-size:clamp(18px,3vw,26px);line-height:1.35}
- #knowledgeQuiz .qTag{font-size:10px;padding:4px 7px}
+ #knowledgeQuiz .qPrompt{font-size:clamp(20px,3.25vw,28px);line-height:1.36}
+ #knowledgeQuiz .qTag{font-size:11px;padding:4px 8px}
  #knowledgeQuiz .qTags{margin-bottom:7px}
- #knowledgeQuiz .qHint{margin-top:8px;font-size:11px}
- #knowledgeQuiz .qChoice{min-height:43px;font-size:14px;padding:6px 7px;gap:6px}
- #knowledgeQuiz .qChoice .qNum{flex-basis:22px;width:22px;height:23px}
- #knowledgeQuiz .qFeedback{min-height:56px;font-size:12px;padding:7px 9px}
- #knowledgeQuiz .qFeedback strong{font-size:12px}
- #knowledgeQuiz .qAnswerPane{gap:7px}
- #knowledgeQuiz .qExit{min-height:35px;padding:0 8px;font-size:12px}
- #knowledgeQuiz .qChip{padding:5px 7px;font-size:11px}
- #knowledgeQuiz .qNext{min-height:36px;padding:8px 13px;font-size:13px}
+ #knowledgeQuiz .qHint{margin-top:8px;font-size:13px}
+ #knowledgeQuiz .qChoice{min-height:46px;font-size:16.5px;padding:7px 9px;gap:7px;line-height:1.3}
+ #knowledgeQuiz .qChoice .qNum{flex-basis:24px;width:24px;height:24px;font-size:12.5px}
+ /* 보기 글자가 긴 문제는 두 줄·세 줄로 접혀 화면이 넘치지 않게 보기만 살짝 작게 맞춰요 */
+ #knowledgeQuiz .qChoices.longOpt .qChoice{min-height:42px;font-size:14.5px;padding:6px 8px;gap:7px}
+ #knowledgeQuiz .qChoices.longOpt .qChoice .qNum{flex-basis:22px;width:22px;height:22px;font-size:11.5px}
+ #knowledgeQuiz .qFeedback{min-height:60px;font-size:14px;padding:9px 11px}
+ #knowledgeQuiz .qFeedback strong{font-size:15px}
+ #knowledgeQuiz .qFeedback.good,#knowledgeQuiz .qFeedback.retry{padding:9px 14px 10px 13px;border-left-width:6px;border-radius:14px;font-size:16.5px;line-height:1.45}
+ #knowledgeQuiz .qFeedback.good strong,#knowledgeQuiz .qFeedback.retry strong{font-size:17.5px;margin-bottom:3px}
+ #knowledgeQuiz .qChoices.longOpt + .qFeedback.good,#knowledgeQuiz .qChoices.longOpt + .qFeedback.retry{padding:8px 13px 8px 12px}
+ #knowledgeQuiz .qChoices.longOpt + .qFeedback.good strong,#knowledgeQuiz .qChoices.longOpt + .qFeedback.retry strong{font-size:16px;margin-bottom:2px}
+ #knowledgeQuiz .qAnswerPane{gap:8px}
+ #knowledgeQuiz .qExit{min-height:36px;padding:0 10px;font-size:13px}
+ #knowledgeQuiz .qChip{padding:5px 8px;font-size:12px}
+ #knowledgeQuiz .qReward{font-size:12.5px}
+ #knowledgeQuiz .qNext{min-height:40px;padding:8px 16px;font-size:15px}
 }
 @media (max-width:380px){#knowledgeQuiz .qChip.mastered{display:none}}
-@media(prefers-reduced-motion:reduce){#knowledgeQuiz .qChoice{transition:none}}
+@media(prefers-reduced-motion:reduce){#knowledgeQuiz .qChoice{transition:none}#knowledgeQuiz .qFeedback.good,#knowledgeQuiz .qFeedback.retry{animation:none}}
 /* 빨간 크레용 채점 표시: 정답 O(동그라미) · 오답 X(엑스) — 문제 화면 한가운데에 그려졌다가 사라져요 */
 #knowledgeQuiz .qGrade{position:fixed;left:50%;top:46%;width:clamp(160px,48vmin,340px);height:clamp(160px,48vmin,340px);
   transform:translate(-50%,-50%) rotate(-5deg);pointer-events:none;z-index:80;visibility:hidden;opacity:0}
@@ -6432,6 +6446,7 @@ const KNOWLEDGE = (()=>{
   metrics();
   qel('qStatus').hidden=!offline;
   qel('qStatus').textContent='전체 문제를 연결하지 못했어요. 연습 문제로 퀴즈를 즐기고 다시 접속해 주세요.';
+  qel('qChoices').classList.toggle('longOpt',shownOptions.some(o=>o.text.length>=19));
   qel('qPrompt').focus({preventScroll:true});
  }
  function choose(i){
@@ -6451,7 +6466,8 @@ const KNOWLEDGE = (()=>{
   const feedback=qel('qFeedback');feedback.className='qFeedback '+(correct?'good':'retry');feedback.replaceChildren();
   const title=document.createElement('strong');
   title.textContent=correct?(earned?'정답이에요! 코인 +1 ✨':'정답이에요! ✨'):'아쉬워요. 정답은 '+current.options[current.correctIndex]+'!';
-  feedback.append(title,document.createTextNode(current.explanation));
+  const explain=document.createElement('span');explain.className='qExplain';explain.textContent=current.explanation;
+  feedback.append(title,explain);
   qel('qHint').textContent=correct?'잘했어요! 오늘도 상식 하나 더 챙겼어요.':'괜찮아요. 해설을 읽고 다음 문제에 도전해 보세요.';
   qel('qReward').textContent=earned?'코인 1개를 받았어요.':offline?'오프라인 연습 · 코인 보상 없음':'다음 문제에서 다시 도전해요.';
   qel('qNext').disabled=false;metrics();
@@ -8466,8 +8482,8 @@ const WORLD = (()=>{
    🏠 메인(홈) 화면 — 꾸민 친구들이 정원을 걸어 다니며 노는 첫 화면
    ================================================================== */
 const HOME = (()=>{
-  /* 레오만 상식을 이야기해요. 다른 친구의 인사와 사용자의 터치를 우선합니다. */
-  const KNOWLEDGE_FRIEND='leo';
+  /* 아일라·스텔라·밴·레오가 상식 말풍선을 한 명씩 번갈아 이야기해요. 다른 친구의 인사와 사용자의 터치를 우선합니다. */
+  let factTurn=0;
   let nextFactAt=0;
   const LINES = ['같이 놀자~!','오늘 날씨 최고야! ☀️','히히, 간지러워!','반짝반짝 ✨','정원 산책 좋아! 🌷','너를 기다렸어!','냠냠? 🍓','신난다! 🎵'];
   /* 발 위치(%) — #homeChars 영역 기준 (390×844).
@@ -8892,11 +8908,19 @@ const HOME = (()=>{
     const dt = Math.min(0.05, Math.max(0, (ts-lastTs)/1000)); lastTs = ts;
     if(greetGap>0) greetGap -= dt;
     if(ts>=nextFactAt){
-      const guide=list.find(st=>st.id===KNOWLEDGE_FRIEND);
-      if(guide&&!guide.drag&&guide.actT<=0&&guide.laughT<=0&&!document.hidden&&
-         !list.some(st=>st.node.querySelector('.wBubble.show'))){
+      /* 상식 말풍선은 factTurn 자리부터 돌아가며, 지금 한가한 친구 한 명이 말해요 */
+      const total=list.length; let pick=-1;
+      if(total&&!document.hidden&&!list.some(st=>st.node.querySelector('.wBubble.show'))){
+        for(let k=0;k<total;k++){
+          const idx=(factTurn+k)%total, cand=list[idx];
+          if(!cand.drag&&cand.actT<=0&&cand.laughT<=0){ pick=idx; break; }
+        }
+      }
+      if(pick>=0){
+        const guide=list[pick];
         const fact=KNOWLEDGE.nextFact();
         say(guide,fact,Math.max(7500,Math.min(10500,2400+fact.length*150)),true);
+        factTurn=(pick+1)%total;
         nextFactAt=ts+16000+Math.random()*7000;
       }else nextFactAt=ts+1200;
     }
