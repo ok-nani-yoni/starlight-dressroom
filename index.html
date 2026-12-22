@@ -705,6 +705,16 @@ h2 .ico{width:22px;height:22px;margin-right:4px;vertical-align:-0.2em}
 .pzStars span{filter:grayscale(1);opacity:.32}
 .pzStars span.on{filter:none;opacity:1}
 .pzBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+/* 게임 단계 고르기: 팝업 대신 전체 화면 */
+.pzPanel.lvFull{display:block;padding:0;background:linear-gradient(180deg,#fbf3ff 0%,#f1f6ff 55%,#fff5fa 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+.pzPanel.lvFull .pzCard{max-width:none;width:100%;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:transparent;animation:none;
+  padding:0 max(16px,calc((100% - 560px)/2)) calc(var(--safe-b) + 18px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lvTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -4px 6px;padding:calc(var(--safe-t) + 10px) 0 8px;background:linear-gradient(180deg,#fbf3ff 70%,rgba(251,243,255,0))}
+.lvBack{display:inline-flex;align-items:center;gap:4px;min-height:42px;padding:0 16px 0 10px;border:1.5px solid #fff;border-radius:99px;background:#fff;color:#5a3a80;font:inherit;font-size:15px;font-weight:800;box-shadow:0 4px 12px rgba(100,60,150,.16);cursor:pointer}
+.lvBack svg{width:20px;height:20px}
+.lvBack:active{transform:scale(.96)}
+.pzPanel.lvFull .roadWrap{max-height:max(280px,calc(100dvh - var(--safe-t) - var(--safe-b) - 300px))}
+@media(orientation:landscape) and (max-height:600px){.pzPanel.lvFull .roadWrap{max-height:max(220px,calc(100dvh - 150px))}}
 
 
 .pzSkipBtn{
@@ -3112,11 +3122,12 @@ const PZ = (()=>{
   }
   function showPanel(html,btns){
     const p=el.querySelector('#pzPanel'), c=el.querySelector('#pzCard');
+    p.classList.remove('lvFull');
     c.innerHTML=html+(btns&&btns.length?`<div class="pzBtns">${btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}" ${b.disabled?'disabled':''}>${b.label}</button>`).join('')}</div>`:'');
     c.querySelectorAll('.pzBtns .btn').forEach(b=>b.onclick=()=>{sfx.tap();const o=btns[+b.dataset.i];hidePanel();o.fn&&o.fn();});
     p.hidden=false;
   }
-  function hidePanel(){el.querySelector('#pzPanel').hidden=true;}
+  function hidePanel(){const p=el.querySelector('#pzPanel');p.hidden=true;p.classList.remove('lvFull');}
   function setSkipVisible(v){const sb=el&&el.querySelector('#pzSkip');if(sb)sb.hidden=!v;}
   const iconURLs=new Map();
   function goalIcon(q){ if(q.k) return iconObs(q.k); return iconCanvas(q.c,'',22); }
@@ -3132,7 +3143,8 @@ const PZ = (()=>{
       <img alt="" src="${iconCanvas(0,'r',30)}" width="30" height="30"><span>5개를 맞추면 <b>무지개 별</b>: 같은 색 전부!</span>
       <img alt="" src="${iconObs('ice')}" width="30" height="30"><span><b>얼음판</b>(51단계~): 위의 사탕을 터뜨리면 얼음이 깨져요</span>
       <img alt="" src="${iconObs('drop')}" width="30" height="30"><span><b>별똥별</b>(76단계~): 맨 아래 줄까지 내려보내요</span></div>`;
-    showPanel(h,[{label:'게임 선택',fn:()=>{close();openGameMenu();}},{label:'닫기',fn:close}]);
+    showPanel(h,[]);
+    lvFullScreen(el.querySelector('#pzPanel'), el.querySelector('#pzCard'), ()=>{ hidePanel(); close(); openGameMenu(); });
     map.bind(el.querySelector('#pzCard'));
   }
 
@@ -4285,6 +4297,11 @@ function mjTilePalette(theme, sel, hinted, free){
    ================================================================== */
 /* 지도는 50단계씩 나눠서 보여 줘요 (1000단계도 가볍게) */
 const MAP_CHAPTER = 50, _mapCh = {};
+function lvFullScreen(panel, card, onBack){
+  panel.classList.add('lvFull'); card.scrollTop=0;
+  card.insertAdjacentHTML('afterbegin','<div class="lvTop"><button class="lvBack" type="button" aria-label="게임 목록으로 돌아가기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>뒤로</button></div>');
+  card.querySelector('.lvBack').onclick=()=>{ sfx.tap(); onBack(); };
+}
 function renderWindingMap(total, maxOpen, starsMap, isHardFn, onPick, opts){
   opts = opts || {};
   const key = opts.key || 'map', nCh = Math.ceil(total/MAP_CHAPTER);
@@ -5039,11 +5056,12 @@ const MJ = (() => {
 
   function showPanel(html,btns){
     const p=el.querySelector('#mjPanel'), c=el.querySelector('#mjCard');
+    p.classList.remove('lvFull');
     c.innerHTML=html+(btns&&btns.length?`<div class="pzBtns">${btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${b.label}</button>`).join('')}</div>`:'');
     c.querySelectorAll('.pzBtns .btn').forEach(b=>b.onclick=()=>{sfx.tap();const o=btns[+b.dataset.i];hidePanel();o.fn&&o.fn();});
     p.hidden=false;
   }
-  function hidePanel(){ el.querySelector('#mjPanel').hidden=true; }
+  function hidePanel(){ const p=el.querySelector('#mjPanel'); p.hidden=true; p.classList.remove('lvFull'); }
 
   function showMap(){
     const P2=prog();
@@ -5052,7 +5070,8 @@ const MJ = (() => {
       <div class="walletPill"><span>${ico('coin')} ${coinText()}</span><span>·</span><span>최고 ${P2.max}/${MJ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
       <p style="margin:4px 0 6px;font-size:13px">위에 얹힌 타일이 없는 타일을 눌러 <b>4칸 트레이</b>에 담아요!<br>같은 그림 2개가 모이면 사라지고, 파란 뒷면 타일은 덮개를 치우면 열려요.<br><small>11단계부터 빨간 커튼, 101단계부터 50단계마다 새 방해 요소가 나와요.</small></p>
       ${map.html}`;
-    showPanel(h,[{label:'게임 선택',fn:()=>{close();openGameMenu();}},{label:'닫기',fn:close}]);
+    showPanel(h,[]);
+    lvFullScreen(el.querySelector('#mjPanel'), el.querySelector('#mjCard'), ()=>{ hidePanel(); close(); openGameMenu(); });
     map.bind(el.querySelector('#mjCard'));
   }
 
