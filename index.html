@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native4'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native5'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -933,6 +933,8 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wChar.sit.sit-ready .wCharIn{clip-path:none}
 /* 앉으면 다리 자리가 바뀌어서 서 있는 자세용 신발은 잠시 숨겨요 */
 .wChar.sit .wShoes{display:none}
+.wChar.sit.sit-ready.sit-winter-shoes .wShoes{display:block;transform:translateY(var(--winter-sit-shoe-dy,-12.24%))}
+.wChar.sit.sit-ready.sit-winter-shoes.sit-exact-shoe .wShoes{transform:none}
 .wChar.sit .wBubble{bottom:calc(100% - 26%)}
 .wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
 .wChar.lie .wBubble{bottom:calc(100% + 2%)}
@@ -1640,6 +1642,113 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 #startSplash .startButton:focus-visible{outline:3px solid #fff4c8;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){#startSplash{transition:none}}
 </style>
+<style id="simonQuizV3CSS">
+/* Simon knowledge-game: self-contained styles, existing arcade layout unaffected elsewhere. */
+#gameHub .hubGame.knowledge{--paper:#eaf4f5;--ink:#294c57;--line:#c6dee0;--accent:#397586;--wash:#d5e7ec}
+#gameHub .hubGame.knowledge .hubArt{background:radial-gradient(ellipse at top,#eaf7f5,#c4dbe3)}
+#gameHub .hubGame.knowledge .hubArt .quizArtFallback{font-size:clamp(50px,10vw,90px);line-height:1}
+#gameHub .hubGame.knowledge .hubArt img{object-position:52% 53%}
+#gameHub .hubCard[data-weekend="0"] .hubList{grid-template-columns:minmax(0,1fr);max-width:690px;margin:0 auto;width:100%}
+#gameHub .hubCard[data-weekend="0"] .hubGame.knowledge{min-height:min(48dvh,330px);grid-template-columns:minmax(0,1fr) minmax(124px,43%)}
+#gameHub .hubCard[data-weekend="0"] .hubGame.knowledge .hubName{font-size:clamp(23px,4vw,34px)}
+#gameHub .hubWeekNote{margin:12px auto 0;display:flex;justify-content:center;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#58686a;line-height:1.4;word-break:keep-all}
+#gameHub .hubWeekNote .weekMark{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#fffdf5;border:1px solid #e5dbca;color:#89754e;font-weight:800}
+@media(orientation:landscape){
+ #gameHub .hubCard[data-weekend="1"]{max-width:1120px}
+ #gameHub .hubCard[data-weekend="1"] .hubList{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #gameHub .hubCard[data-weekend="1"] .hubGame{min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(105px,24dvh) minmax(0,1fr);border-radius:18px;overflow:hidden}
+ #gameHub .hubCard[data-weekend="1"] .hubArt{grid-column:1;grid-row:1;min-height:0;height:100%;border:0}
+ #gameHub .hubCard[data-weekend="1"] .hubArt img{object-position:50% 53%}
+ #gameHub .hubCard[data-weekend="1"] .hubArt::after{background:linear-gradient(0deg,var(--paper),transparent 13%)}
+ #gameHub .hubCard[data-weekend="1"] .hubMeta{grid-column:1;grid-row:2;justify-content:flex-start;padding:8px 11px 10px}
+ #gameHub .hubCard[data-weekend="1"] .hubName{font-size:clamp(16px,2.4vw,25px)}
+ #gameHub .hubCard[data-weekend="1"] .hubKind{font-size:10px;margin-bottom:3px}
+ #gameHub .hubCard[data-weekend="1"] .hubDesc{font-size:11px;margin:3px 0 4px}
+ #gameHub .hubCard[data-weekend="1"] .hubPlay{min-height:27px;font-size:11px;padding:5px 8px;margin-top:7px}
+ #gameHub .hubCard[data-weekend="1"] .hubWeekNote{margin-top:9px}
+}
+#knowledgeQuiz{
+ --q-ink:#294954;--q-muted:#5f767a;--q-accent:#397586;--q-paper:#f9fcfb;--q-line:#c7dfe0;
+ position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+ color:var(--q-ink);background:radial-gradient(95% 80% at 0 0,#dcebe7 0,transparent 64%),radial-gradient(80% 90% at 100% 0,#ebebfa 0,transparent 68%),#eef5f4;
+ padding:calc(var(--safe-t,0px) + 12px) calc(var(--safe-r,0px) + 18px) calc(var(--safe-b,0px) + 16px) calc(var(--safe-l,0px) + 18px);
+ font:inherit;box-sizing:border-box;
+}
+#knowledgeQuiz[hidden]{display:none!important}
+#knowledgeQuiz *{box-sizing:border-box}
+#knowledgeQuiz .qFrame{width:min(100%,1020px);margin:0 auto;flex:1 0 auto;display:flex;flex-direction:column;gap:12px}
+#knowledgeQuiz .qTop{display:flex;align-items:center;gap:12px;min-height:42px}
+#knowledgeQuiz .qBrand{display:flex;align-items:center;gap:9px;min-width:0}
+#knowledgeQuiz .qBrandMark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#397586;color:white;font-weight:900;font-size:22px;box-shadow:0 3px 8px #39758633}
+#knowledgeQuiz .qBrandText strong{display:block;font-size:clamp(17px,3vw,24px);line-height:1.15;font-weight:900;letter-spacing:-.04em}
+#knowledgeQuiz .qBrandText small{font-size:10px;font-weight:800;color:#5d777a;letter-spacing:.05em}
+#knowledgeQuiz .qMetrics{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;font-size:12px;font-weight:800;white-space:nowrap}
+#knowledgeQuiz .qChip{border:1px solid #d0e0de;border-radius:10px;background:#fffd;padding:7px 9px;font-variant-numeric:tabular-nums}
+#knowledgeQuiz .qChip b{color:#2a5e68}
+#knowledgeQuiz button{font:inherit;cursor:pointer;color:inherit}
+#knowledgeQuiz .qExit{flex:0 0 auto;border:1px solid #cadfdf;background:#fff;min-width:40px;min-height:40px;padding:0 12px;border-radius:13px;font-size:14px;font-weight:850;box-shadow:0 3px 8px #335c5910}
+#knowledgeQuiz button:focus-visible{outline:3px solid #366d77;outline-offset:2px}
+#knowledgeQuiz .qBody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;flex:1}
+#knowledgeQuiz .qQuestion,#knowledgeQuiz .qAnswerPane{position:relative;border:1px solid var(--q-line);border-radius:22px;background:var(--q-paper);box-shadow:0 9px 22px #355b5911;padding:16px;min-width:0}
+#knowledgeQuiz .qQuestion{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#fcfffe,#f3f8f5)}
+#knowledgeQuiz .qQuestion::after{content:"";position:absolute;right:-30px;bottom:-48px;z-index:-1;width:190px;height:190px;border:34px solid #dcebe62f;border-radius:50%;pointer-events:none}
+#knowledgeQuiz .qTags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 11px}
+#knowledgeQuiz .qTag{display:inline-flex;align-items:center;border-radius:30px;background:#ddeee9;color:#3d736c;padding:5px 10px;font-size:11px;font-weight:850}
+#knowledgeQuiz .qTag.level{background:#f2ebda;color:#786339}
+#knowledgeQuiz .qPrompt{font-size:clamp(21px,4vw,32px);font-weight:900;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;margin:0;color:var(--q-ink);letter-spacing:-.035em}
+#knowledgeQuiz .qPrompt[tabindex]{outline:none}
+#knowledgeQuiz .qHint{font-size:12px;line-height:1.45;margin:12px 0 0;color:var(--q-muted);word-break:keep-all}
+#knowledgeQuiz .qAnswerPane{display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+#knowledgeQuiz .qChoices{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#knowledgeQuiz .qChoice{display:flex;align-items:center;gap:10px;min-height:48px;text-align:left;min-width:0;border:1.5px solid #d3e3e2;border-radius:14px;background:#fff;padding:8px 10px;font-size:clamp(14px,2.4vw,18px);line-height:1.33;word-break:keep-all;overflow-wrap:anywhere;font-weight:750;transition:background .12s,border-color .12s}
+#knowledgeQuiz .qChoice:active:not(:disabled){transform:scale(.98)}
+#knowledgeQuiz .qChoice:disabled{cursor:default;opacity:1}
+#knowledgeQuiz .qChoice .qNum{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:9px;background:#e7f1f0;color:#4b777a;font-size:12px;font-weight:900}
+#knowledgeQuiz .qChoice .qChoiceText{min-width:0}
+#knowledgeQuiz .qChoice.correct{background:#e6f4e8;border-color:#86b995;color:#24563a}
+#knowledgeQuiz .qChoice.correct .qNum{background:#6ea582;color:#fff}
+#knowledgeQuiz .qChoice.wrong{background:#ffefeb;border-color:#d9a297;color:#8b4c40}
+#knowledgeQuiz .qChoice.wrong .qNum{background:#ca9587;color:white}
+#knowledgeQuiz .qFeedback{min-height:65px;padding:10px 12px;background:#edf4f2;border:1px solid #dce9e4;border-radius:13px;color:#496a6b;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+#knowledgeQuiz .qFeedback strong{display:block;font-size:14px;color:#315e63;font-weight:900;margin-bottom:2px}
+#knowledgeQuiz .qFeedback.good{background:#e8f5e9;border-color:#c5e3cc;color:#345e40}
+#knowledgeQuiz .qFeedback.good strong{color:#245c3b}
+#knowledgeQuiz .qFeedback.retry{background:#fff2e8;border-color:#ead8c4;color:#7d5c43}
+#knowledgeQuiz .qFeedback.retry strong{color:#854f37}
+#knowledgeQuiz .qActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#knowledgeQuiz .qReward{font-size:11px;font-weight:700;line-height:1.25;color:#607878;word-break:keep-all}
+#knowledgeQuiz .qNext{flex:0 0 auto;border:none;border-radius:12px;padding:10px 17px;min-height:42px;background:var(--q-accent);color:#fff;font-size:15px;font-weight:900;box-shadow:0 4px 10px #39758633}
+#knowledgeQuiz .qNext:disabled{background:#c6d9d7;color:#587174;box-shadow:none;cursor:default}
+#knowledgeQuiz .qStatus{margin:0;font-size:11px;color:#7c6750;font-weight:800;line-height:1.4;text-align:center}
+@media(orientation:landscape){
+ #knowledgeQuiz .qBody{grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)}
+ #knowledgeQuiz .qChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #knowledgeQuiz .qAnswerPane{justify-content:center}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #knowledgeQuiz{padding:calc(var(--safe-t,0px) + 8px) calc(var(--safe-r,0px) + 12px) calc(var(--safe-b,0px) + 10px) calc(var(--safe-l,0px) + 12px)}
+ #knowledgeQuiz .qFrame{gap:8px}
+ #knowledgeQuiz .qTop{gap:8px;min-height:36px}
+ #knowledgeQuiz .qQuestion,#knowledgeQuiz .qAnswerPane{padding:12px;border-radius:15px}
+ #knowledgeQuiz .qBrandMark{width:32px;height:32px}
+ #knowledgeQuiz .qBrandText small{display:none}
+ #knowledgeQuiz .qPrompt{font-size:clamp(18px,3vw,26px);line-height:1.35}
+ #knowledgeQuiz .qTag{font-size:10px;padding:4px 7px}
+ #knowledgeQuiz .qTags{margin-bottom:7px}
+ #knowledgeQuiz .qHint{margin-top:8px;font-size:11px}
+ #knowledgeQuiz .qChoice{min-height:43px;font-size:14px;padding:6px 7px;gap:6px}
+ #knowledgeQuiz .qChoice .qNum{flex-basis:22px;width:22px;height:23px}
+ #knowledgeQuiz .qFeedback{min-height:56px;font-size:12px;padding:7px 9px}
+ #knowledgeQuiz .qFeedback strong{font-size:12px}
+ #knowledgeQuiz .qAnswerPane{gap:7px}
+ #knowledgeQuiz .qExit{min-height:35px;padding:0 8px;font-size:12px}
+ #knowledgeQuiz .qChip{padding:5px 7px;font-size:11px}
+ #knowledgeQuiz .qNext{min-height:36px;padding:8px 13px;font-size:13px}
+}
+@media (max-width:380px){#knowledgeQuiz .qChip.mastered{display:none}}
+@media(prefers-reduced-motion:reduce){#knowledgeQuiz .qChoice{transition:none}}
+
+</style>
 </head>
 <body>
 <div id="startSplash" role="dialog" aria-modal="true" aria-label="별빛 드레스룸 시작">
@@ -2034,26 +2143,26 @@ const PARTS = [
   {id:'face_b_shy', category:'face', name:'수줍은 볼터치', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_shy.png', unlocked:false, tags:['귀여움']},
   {id:'face_b_laugh', category:'face', name:'크게 웃음', rarity:'일반', price:FACE_PRICE, gender:'boy', src:'assets/face/face_b_laugh.png', unlocked:false, tags:['귀여움']},
   // 신발 20종 (남자아이 10 · 여자아이 10, 사용자가 보낸 신발 파츠 V2). 기본은 '없음', 모두 코인으로 사요 → assets/shoes/<id>.png
-  {id:'shoe_mint_star', category:'shoes', name:'민트 별 운동화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_mint_star.png', unlocked:false, tags:['야외', '반짝']},
-  {id:'shoe_navy_racer', category:'shoes', name:'네이비 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_navy_racer.png', unlocked:false, tags:['야외']},
-  {id:'shoe_red_canvas', category:'shoes', name:'레드 하이탑', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_red_canvas.png', unlocked:false, tags:['야외']},
-  {id:'shoe_trail_hiker', category:'shoes', name:'샌드 등산화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_trail_hiker.png', unlocked:false, tags:['야외']},
-  {id:'shoe_school_loafer', category:'shoes', name:'클래식 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_school_loafer.png', unlocked:false, tags:['학교', '단정']},
-  {id:'shoe_gentle_oxford', category:'shoes', name:'브라운 옥스퍼드', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_gentle_oxford.png', unlocked:false, tags:['단정']},
-  {id:'shoe_sunny_rain', category:'shoes', name:'노란 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_sunny_rain.png', unlocked:false, tags:['야외']},
-  {id:'shoe_lunar_boot', category:'shoes', name:'우주 탐험 부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_lunar_boot.png', unlocked:false, tags:['밤', '반짝']},
-  {id:'shoe_ocean_slipon', category:'shoes', name:'오션 슬립온', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_ocean_slipon.png', unlocked:false, tags:['야외']},
-  {id:'shoe_winter_fox', category:'shoes', name:'폭신 여우 부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_winter_fox.png', unlocked:false, tags:['귀여움']},
-  {id:'shoe_rose_mary', category:'shoes', name:'로즈 메리제인', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_rose_mary.png', unlocked:false, tags:['공주', '귀여움']},
-  {id:'shoe_lavender_bow', category:'shoes', name:'라벤더 리본 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_lavender_bow.png', unlocked:false, tags:['귀여움']},
-  {id:'shoe_berry_sneaker', category:'shoes', name:'딸기 스니커즈', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_berry_sneaker.png', unlocked:false, tags:['딸기', '야외']},
-  {id:'shoe_fairy_leaf', category:'shoes', name:'요정 잎사귀 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_fairy_leaf.png', unlocked:false, tags:['요정', '꽃']},
-  {id:'shoe_star_glitter', category:'shoes', name:'별빛 반짝 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_star_glitter.png', unlocked:false, tags:['반짝', '밤']},
-  {id:'shoe_pearl_princess', category:'shoes', name:'진주 공주 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pearl_princess.png', unlocked:false, tags:['공주', '무도회']},
-  {id:'shoe_pink_rain', category:'shoes', name:'핑크 하트 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pink_rain.png', unlocked:false, tags:['야외', '귀여움']},
-  {id:'shoe_snow_bunny', category:'shoes', name:'눈토끼 털부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_snow_bunny.png', unlocked:false, tags:['귀여움']},
-  {id:'shoe_cherry_heart', category:'shoes', name:'체리 하트 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_cherry_heart.png', unlocked:false, tags:['귀여움']},
-  {id:'shoe_school_ribbon', category:'shoes', name:'스쿨 리본 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_school_ribbon.png', unlocked:false, tags:['학교']},
+  {id:'shoe_mint_star', category:'shoes', name:'유칼립투스 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_mint_star.png?v=shoev3', unlocked:false, tags:['야외', '반짝']},
+  {id:'shoe_navy_racer', category:'shoes', name:'미드나잇 러닝화', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_navy_racer.png?v=shoev3', unlocked:false, tags:['야외']},
+  {id:'shoe_red_canvas', category:'shoes', name:'버건디 하이탑', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_red_canvas.png?v=shoev3', unlocked:false, tags:['야외']},
+  {id:'shoe_trail_hiker', category:'shoes', name:'샌드스톤 하이커', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_trail_hiker.png?v=shoev3', unlocked:false, tags:['야외']},
+  {id:'shoe_school_loafer', category:'shoes', name:'에스프레소 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_school_loafer.png?v=shoev3', unlocked:false, tags:['학교', '단정']},
+  {id:'shoe_gentle_oxford', category:'shoes', name:'월넛 옥스퍼드', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_gentle_oxford.png?v=shoev3', unlocked:false, tags:['단정']},
+  {id:'shoe_sunny_rain', category:'shoes', name:'머스타드 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_sunny_rain.png?v=shoev3', unlocked:false, tags:['야외']},
+  {id:'shoe_lunar_boot', category:'shoes', name:'미드나잇 트레일 부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_lunar_boot.png?v=shoev3', unlocked:false, tags:['밤', '반짝']},
+  {id:'shoe_ocean_slipon', category:'shoes', name:'퍼시픽 슬립온', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_ocean_slipon.png?v=shoev3', unlocked:false, tags:['야외']},
+  {id:'shoe_winter_fox', category:'shoes', name:'캐러멜 양털부츠', rarity:'일반', price:SHOE_PRICE, gender:'boy', src:'assets/shoes/shoe_winter_fox.png?v=shoev3', unlocked:false, tags:['귀여움']},
+  {id:'shoe_rose_mary', category:'shoes', name:'더스티 로즈 메리제인', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_rose_mary.png?v=shoev3', unlocked:false, tags:['공주', '귀여움']},
+  {id:'shoe_lavender_bow', category:'shoes', name:'라벤더 발레 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_lavender_bow.png?v=shoev3', unlocked:false, tags:['귀여움']},
+  {id:'shoe_berry_sneaker', category:'shoes', name:'라즈베리 레트로 스니커즈', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_berry_sneaker.png?v=shoev3', unlocked:false, tags:['딸기', '야외']},
+  {id:'shoe_fairy_leaf', category:'shoes', name:'세이지 페탈 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_fairy_leaf.png?v=shoev3', unlocked:false, tags:['요정', '꽃']},
+  {id:'shoe_star_glitter', category:'shoes', name:'별빛 플럼 플랫', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_star_glitter.png?v=shoev3', unlocked:false, tags:['반짝', '밤']},
+  {id:'shoe_pearl_princess', category:'shoes', name:'펄 코트 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pearl_princess.png?v=shoev3', unlocked:false, tags:['공주', '무도회']},
+  {id:'shoe_pink_rain', category:'shoes', name:'모브 레인부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_pink_rain.png?v=shoev3', unlocked:false, tags:['야외', '귀여움']},
+  {id:'shoe_snow_bunny', category:'shoes', name:'오트밀 퀼팅 부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_snow_bunny.png?v=shoev3', unlocked:false, tags:['귀여움']},
+  {id:'shoe_cherry_heart', category:'shoes', name:'체리 T바 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_cherry_heart.png?v=shoev3', unlocked:false, tags:['귀여움']},
+  {id:'shoe_school_ribbon', category:'shoes', name:'이브닝 리본 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_school_ribbon.png?v=shoev3', unlocked:false, tags:['학교']},
   // 의상 (v3 기본 의상 4종, 모두 무료 해금) → assets/outfit/<id>.png
   {id:'outfit_ayla',   category:'outfit', name:'파스텔 핑크 원피스',      rarity:'일반', src:'assets/outfit/outfit_ayla.png',   thumb:'assets/thumbs/outfit_ayla.png',   unlocked:true, tags:['귀여움','피크닉','드레스']},
   {id:'outfit_stella', category:'outfit', name:'라벤더 프릴 원피스',      rarity:'일반', src:'assets/outfit/outfit_stella.png', thumb:'assets/thumbs/outfit_stella.png', unlocked:true, tags:['공주','무도회','드레스','반짝']},
@@ -2120,7 +2229,7 @@ function buildPlaceholders(){
 }
 buildPlaceholders();
 /* 헤어·표정 그림을 고칠 때마다 폰에 저장된 예전 그림 대신 새 그림을 받도록 버전 표시를 붙여요 */
-const ART_VER='20261222c';
+const ART_VER='20261222d';
 for(const p of PARTS){ if((p.category==='hair'||p.category==='face') && p.src && !p.src.includes('?')){ p.src+='?v='+ART_VER; if(p.srcBack) p.srcBack+='?v='+ART_VER; } }
 const P = Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const srcOf = (p,back=false)=> back ? (p.srcBack||p._phBack||'') : (p.src||p._ph);
@@ -2826,7 +2935,9 @@ function setLayer(layer,src,fb,anim){
 }
 const DRESS_FULL_HAIR_FRONT = new Set(["hair_auburn_braid", "hair_chestnut_bob", "hair_cocoa_french_bob", "hair_honey_twintails", "hair_lavender_braids", "hair_midnight_buns", "hair_peach_crown", "hair_platinum_waves", "hair_rose_halfup", "hair_silky_black", "hair_wine_wolf"]);
 const WINTER_OUTFIT_IDS = new Set(["outfit_b_winter_cord", "outfit_b_winter_duffle", "outfit_b_winter_quilt", "outfit_g_winter_rosecoat", "outfit_g_winter_icepuffer", "outfit_g_winter_nordic"]);
-const winterShoesOnTop = id => WINTER_OUTFIT_IDS.has(id);
+/* simon-winter-sit-v3 */
+// Long trouser/tights hems occlude the upper shoe shaft; the foot remains underneath.
+const winterShoesOnTop = () => false;
 const dressLayerOrder = (hairId, outfitId=look().outfit) => {
   const order = DRESS_FULL_HAIR_FRONT.has(hairId) ? ['bg','body','face','shoes','outfit','hair_back','hair_front'] : [...LAYERS];
   if(winterShoesOnTop(outfitId)){const i=order.indexOf('shoes');order.splice(i,1);order.splice(order.indexOf('outfit')+1,0,'shoes');}
@@ -3541,6 +3652,7 @@ const PZ = (()=>{
 
   /* ---------- 화면 ---------- */
   function open(){
+    if(!starWeekendAccess(el,close))return;
     if(!el) buildDom();
     stopMiniGame(); closeModal();
     el.hidden=false; running=true;
@@ -3577,6 +3689,7 @@ const PZ = (()=>{
   function iconObs(k){const key='obs|'+k;if(!iconURLs.has(key)){const px=Math.round(44*(window.devicePixelRatio||1));const c=k==='drop'?dropSprite(px):k==='ice'?iceIconSprite(px):obsIconSprite(k,px);iconURLs.set(key,c.toDataURL());}return iconURLs.get(key);}
   function iconCanvas(t,s,cssPx){const k=t+'|'+(s||'')+'|'+cssPx;if(!iconURLs.has(k)){const c=pzSprite(t,s||'',Math.round(cssPx*2*(window.devicePixelRatio||1)));iconURLs.set(k,c.toDataURL());}return iconURLs.get(k);}
   function showMap(){
+    if(!starWeekendAccess(el,close))return;
     const P2=prog();
     const map=renderWindingMap(PZ_LEVELS, P2.max, P2.stars, pzHard, L=>{hidePanel();startLevel(L);}, {key:'pz', reopen:showMap, chapterName:pzChapterName});
     let h=`<h2>${ico('star')} 별사탕 팡팡</h2><div class="walletPill"><span>${ico('coin')} ${coinText()}</span><span>·</span><span>최고 ${P2.max}/${PZ_LEVELS}</span>${S.admin?'<i class="adminTag">관리자 전체</i>':''}</div>
@@ -3701,6 +3814,7 @@ const PZ = (()=>{
     for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(!isSlot(r,c)) g[r][c]=null;
   }
   function startLevel(L){
+    if(!starWeekendAccess(el,close))return;
     skipWin=false; winFinished=false; bonusLeft=0; setSkipVisible(false);
     hidePanel();
     lv=pzLevel(L); blocks=[...Array(N)].map(()=>Array(N).fill(null)); voids=[...Array(N)].map(()=>Array(N).fill(false)); dropsOnBoard=0; dropsToSpawn=0; moves=lv.moves; score=0; collected=lv.goals.map(()=>0); busy=false; sel=null; ended=false; hint=null; lastAct=0; parts=[]; beams=[]; pops=[]; pendingSwap=null; down=null;
@@ -5508,6 +5622,7 @@ const MJ = (() => {
   function hidePanel(){ const p=el.querySelector('#mjPanel'); p.hidden=true; p.classList.remove('lvFull'); }
 
   function showMap(){
+    if(!starWeekendAccess(el,close))return;
     const P2=prog();
     const map=renderWindingMap(MJ_LEVELS, P2.max, P2.stars, L=>L%10===0, L=>startLevel(L), {key:'mj', reopen:showMap, chapterName:mjChapterName});
     const h=`<h2>${ico('star')} 별빛 마작</h2>
@@ -5520,6 +5635,7 @@ const MJ = (() => {
   }
 
   function startLevel(L){
+    if(!starWeekendAccess(el,close))return;
     if(!el) buildDom();
     level=Math.max(1, Math.min(MJ_LEVELS, L|0)); hidePanel(); ended=false; busy=false; hintIds=[]; history=[]; tray=[]; sparks=[]; floaters=[]; shakeMap.clear(); press=null; pressId=null; pendingSlot=-1;
     score=0; iq=0; combo=0; maxCombo=0; prevHint=null; curtainShake=0;
@@ -5894,6 +6010,7 @@ const MJ = (() => {
   }
 
   function open(directLevel){
+    if(!starWeekendAccess(el,close))return;
     if(!el) buildDom();
     stopMiniGame(); closeModal();
     el.hidden=false; running=true;
@@ -5917,6 +6034,202 @@ const MJ = (() => {
 /* ==================================================================
    게임 선택 허브 (꾸미기 · 친구 · [게임] · 저장 · 더보기)
    ================================================================== */
+/* === SIMON KNOWLEDGE V3 ===
+   Weekends use Korea's civil time, never the user's local timezone.
+   A first correct answer for any distinct stable bank ID earns exactly one coin. */
+function starKoreaWeekend(now=new Date()){
+  try{const day=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Seoul'}).format(now);return day==='Sat'||day==='Sun';}
+  catch(_){const day=new Date(now.getTime()+9*3600000).getUTCDay();return day===0||day===6;}
+}
+function starWeekendAccess(el,close){
+  if(starKoreaWeekend())return true;
+  if(el&&!el.hidden)close();
+  toast('별빛 마작과 별사탕 팡팡은 토·일요일에만 열려요.');
+  if(typeof curView!=='undefined'&&curView==='games')renderGameHub();
+  return false;
+}
+const QUIZ_BANK_PATH='assets/data/quiz_bank.json';
+const QUIZ_FALLBACK=[
+ {id:'offline-oxygen',category:'과학 · 물질',difficulty:1,question:'산소 기체의 화학식은 무엇일까요?',options:['O₂','CO₂','H₂O','N₂'],correctIndex:0,explanation:'O₂는 산소, CO₂는 이산화탄소의 화학식이에요.',fact:'산소 기체의 화학식은 O₂래!'},
+ {id:'offline-moon',category:'과학 · 우주',difficulty:1,question:'달이 밝게 보이는 까닭은 무엇일까요?',options:['달이 스스로 빛을 내서','햇빛을 반사해서','지구가 빛을 비춰서','별빛을 모아서'],correctIndex:1,explanation:'달은 태양빛을 반사해 밝게 보여요.',fact:'달은 햇빛을 반사해서 빛난대!'},
+ {id:'offline-octopus',category:'과학 · 생물',difficulty:1,question:'문어의 심장은 몇 개일까요?',options:['1개','2개','3개','4개'],correctIndex:2,explanation:'문어는 심장이 세 개 있어요.',fact:'문어는 심장이 3개래!'},
+ {id:'offline-earth',category:'과학 · 지구',difficulty:1,question:'지구가 태양 주위를 한 바퀴 도는 데 걸리는 시간은 약 얼마일까요?',options:['하루','한 달','한 주','1년'],correctIndex:3,explanation:'지구의 공전 주기는 약 1년이에요.',fact:'지구가 태양을 한 바퀴 도는 데 약 1년 걸린대!'},
+ {id:'offline-freeze',category:'과학 · 물질',difficulty:1,question:'보통 기압에서 순수한 물이 어는 온도는?',options:['0℃','10℃','50℃','100℃'],correctIndex:0,explanation:'보통 기압에서는 순수한 물이 0℃에서 얼기 시작해요.',fact:'순수한 물은 보통 기압에서 0℃에 언대!'},
+ {id:'offline-north',category:'일반 · 생활',difficulty:1,question:'나침반의 N은 어느 방향을 가리킬까요?',options:['동쪽','북쪽','남쪽','서쪽'],correctIndex:1,explanation:'N은 북쪽을 뜻하는 North의 첫 글자예요.',fact:'나침반 N은 북쪽이래!'},
+ {id:'offline-plant',category:'과학 · 생물',difficulty:1,question:'대부분의 식물이 햇빛을 이용해 양분을 만드는 과정을 무엇이라고 할까요?',options:['소화','증발','광합성','응결'],correctIndex:2,explanation:'식물은 광합성을 하여 빛 에너지를 이용해 양분을 만들어요.',fact:'식물은 광합성으로 양분을 만들 수 있대!'},
+ {id:'offline-seoul',category:'일반 · 사회',difficulty:1,question:'우리나라의 수도는 어느 도시일까요?',options:['부산','인천','대구','서울'],correctIndex:3,explanation:'대한민국의 수도는 서울이에요.',fact:'대한민국의 수도는 서울이래!'},
+ {id:'offline-magnet',category:'과학 · 물리',difficulty:1,question:'자석에 잘 붙는 물건은 무엇일까요?',options:['철못','종이','나무젓가락','고무줄'],correctIndex:0,explanation:'철은 자석에 잘 붙는 물질이에요.',fact:'철은 자석에 잘 붙는 물질이래!'},
+ {id:'offline-triangle',category:'일반 · 수학',difficulty:1,question:'삼각형의 변은 몇 개일까요?',options:['2개','3개','4개','5개'],correctIndex:1,explanation:'삼각형은 세 변으로 둘러싸인 도형이에요.',fact:'삼각형에는 변이 세 개 있대!'}
+];
+function quizShuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const KNOWLEDGE = (()=>{
+ let bankPromise=null, bank=QUIZ_FALLBACK, offline=true, fetchedAt=0, deck=[], factDeck=[], lastFact='';
+ let openToken=0;
+ let el=null, current=null, selected=null, shownOptions=[], loading=false, sessionAnswered=0, sessionCorrect=0, opened=false;
+ const fmt=n=>(Number(n)||0).toLocaleString('ko-KR');
+ const qel=id=>el.querySelector('#'+id);
+ function progress(){
+  let p=S.knowledge;
+  if(!p||typeof p!=='object'||Array.isArray(p))p=S.knowledge={};
+  for(const k of ['answered','correct'])p[k]=Math.max(0,Number.isFinite(+p[k])?Math.floor(+p[k]):0);
+  if(!Array.isArray(p.rewarded))p.rewarded=[];
+  if(!Array.isArray(p.recent))p.recent=[];
+  p.rewarded=[...new Set(p.rewarded.filter(x=>typeof x==='string'))];
+  p.recent=p.recent.filter(x=>typeof x==='string').slice(-24);
+  return p;
+ }
+ function validBank(rows){
+  if(!Array.isArray(rows))return [];
+  const ids=new Set(), questions=new Set(), good=[];
+  for(const r of rows){
+   if(!r||typeof r.id!=='string'||!r.id||ids.has(r.id)||typeof r.question!=='string'||!r.question.trim()||questions.has(r.question.trim())||
+      typeof r.category!=='string'||![1,2,3].includes(r.difficulty)||!Array.isArray(r.options)||r.options.length!==4||
+      r.options.some(x=>typeof x!=='string'||!x.trim())||new Set(r.options.map(x=>x.trim())).size!==4||
+      !Number.isInteger(r.correctIndex)||r.correctIndex<0||r.correctIndex>3||typeof r.explanation!=='string'||!r.explanation.trim()||typeof r.fact!=='string'||!r.fact.trim())continue;
+   ids.add(r.id);questions.add(r.question.trim());good.push(r);
+  }
+  return good;
+ }
+ function loadBank(force=false){
+  if(bankPromise)return bankPromise;
+  if(!force&&!offline&&Date.now()-fetchedAt<3600000)return Promise.resolve(bank);
+  // No permanent cache: new questions appended under stable IDs will be picked up next visit.
+  bankPromise=(async()=>{
+   try{
+    const response=await fetch(QUIZ_BANK_PATH,{cache:'no-cache'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const rows=validBank(await response.json());
+    if(rows.length<4)throw new Error('Invalid question array');
+    bank=rows;offline=false;fetchedAt=Date.now();deck=[];factDeck=[];
+   }catch(_){
+    // A previously loaded good bank remains usable. Otherwise provide a small no-reward offline deck.
+    if(offline){bank=QUIZ_FALLBACK;deck=[];factDeck=[];}
+   }finally{bankPromise=null;}
+   return bank;
+  })();
+  return bankPromise;
+ }
+ function nextQuestion(){
+  const p=progress(), maxRecent=Math.min(24,bank.length-1);
+  const recent=new Set(p.recent.slice(-maxRecent));
+  if(!deck.length)deck=quizShuffle(bank);
+  let ix=deck.findIndex(r=>!recent.has(r.id));
+  if(ix<0){deck=quizShuffle(bank);ix=deck.findIndex(r=>!recent.has(r.id));}
+  if(ix<0)ix=0;
+  const row=deck.splice(ix,1)[0];
+  p.recent.push(row.id);p.recent=p.recent.slice(-24);save();
+  return row;
+ }
+ function nextFact(){
+  if(!factDeck.length){factDeck=quizShuffle([...new Set(bank.map(r=>r.fact))]);if(factDeck.length>1&&factDeck[0]===lastFact)factDeck.push(factDeck.shift());}
+  const fact=factDeck.shift();lastFact=fact||lastFact;return fact||'오늘 새로운 사실을 배워 볼까?';
+ }
+ function build(){
+  if(el)return;
+  el=document.createElement('section');el.id='knowledgeQuiz';el.hidden=true;el.setAttribute('aria-label','별빛 상식 퀴즈');
+  el.innerHTML=`<div class="qFrame">
+    <header class="qTop"><button id="qExit" class="qExit" type="button" aria-label="게임 목록으로 돌아가기">‹ 게임 목록</button>
+      <div class="qBrand"><span class="qBrandMark" aria-hidden="true">✦</span><span class="qBrandText"><strong>별빛 상식 퀴즈</strong><small>STARLIGHT KNOWLEDGE</small></span></div>
+      <div class="qMetrics"><span class="qChip mastered">배운 문제 <b id="qMastered">0</b></span><span class="qChip">정답 <b id="qScore">0 / 0</b></span><span class="qChip" aria-label="보유 코인">${ico('coin')} <b id="qCoins">0</b></span></div></header>
+    <div class="qBody"><article class="qQuestion">
+      <div class="qTags"><span id="qCategory" class="qTag">상식 퀴즈</span><span id="qDifficulty" class="qTag level">준비 중</span></div>
+      <h2 id="qPrompt" class="qPrompt" tabindex="-1">문제를 준비하고 있어요.</h2>
+      <p class="qHint" id="qHint">네 가지 보기 중 알맞은 답을 골라 보세요.</p>
+    </article><article class="qAnswerPane">
+      <div id="qChoices" class="qChoices" aria-label="답 보기"></div>
+      <div class="qFeedback" id="qFeedback" role="status" aria-live="polite">하나씩 생각하며 맞혀 볼까요?</div>
+      <div class="qActions"><span id="qReward" class="qReward">처음 맞힌 문제마다 코인 1개!</span><button id="qNext" class="qNext" type="button" disabled>다음 문제 ›</button></div>
+    </article></div><p id="qStatus" class="qStatus" hidden></p>
+  </div>`;
+  document.body.appendChild(el);
+  qel('qExit').onclick=()=>{sfx.tap();close();openGameMenu();};
+  qel('qNext').onclick=()=>{if(selected!==null){sfx.tap();showQuestion();}};
+  el.addEventListener('keydown',e=>{
+   if(el.hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.key==='Escape'){e.preventDefault();close();openGameMenu();}
+   else if(/^[1-4]$/.test(e.key)&&selected===null&&!loading){e.preventDefault();choose(+e.key-1);}
+  });
+ }
+ function metrics(){
+   const p=progress();qel('qMastered').textContent=fmt(p.rewarded.length);
+   qel('qScore').textContent=fmt(sessionCorrect)+' / '+fmt(sessionAnswered);
+   qel('qCoins').textContent=coinText();
+ }
+ function showQuestion(){
+  if(!opened)return;
+  current=nextQuestion();selected=null;
+  shownOptions=quizShuffle(current.options.map((text,i)=>({text,correct:i===current.correctIndex})));
+  qel('qCategory').textContent=current.category;
+  qel('qDifficulty').textContent=(typeof current.gradeBand==='string'&&current.gradeBand.trim()?current.gradeBand.trim()+' · ':'')+(['','기초','도전','탐구'][current.difficulty]||'상식');
+  qel('qPrompt').textContent=current.question;
+  qel('qHint').textContent='네 가지 보기 중 알맞은 답을 골라 보세요.';
+  qel('qFeedback').className='qFeedback';
+  qel('qFeedback').textContent='천천히 생각해도 괜찮아요. 하나씩 골라 보세요!';
+  qel('qReward').textContent=offline?'오프라인 연습 · 코인 보상 없음':'처음 맞힌 문제마다 코인 1개!';
+  qel('qNext').disabled=true;
+  qel('qChoices').replaceChildren();
+  shownOptions.forEach((opt,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='qChoice';b.dataset.option=String(i);
+    const num=document.createElement('span');num.className='qNum';num.textContent=String(i+1);
+    const txt=document.createElement('span');txt.className='qChoiceText';txt.textContent=opt.text;
+    b.append(num,txt);b.onclick=()=>choose(i);qel('qChoices').appendChild(b);
+  });
+  metrics();
+  qel('qStatus').hidden=!offline;
+  qel('qStatus').textContent='전체 문제를 연결하지 못했어요. 연습 문제로 퀴즈를 즐기고 다시 접속해 주세요.';
+  qel('qPrompt').focus({preventScroll:true});
+ }
+ function choose(i){
+  if(!opened||loading||!current||selected!==null||!shownOptions[i])return;
+  selected=i;const correct=shownOptions[i].correct;
+  const p=progress();p.answered++;sessionAnswered++;
+  let earned=false;
+  if(correct){p.correct++;sessionCorrect++;if(!offline&&!p.rewarded.includes(current.id)){p.rewarded.push(current.id);earned=true;}}
+  if(earned)awardGame(1);else save(); // atomic state + wallet write includes rewarded ID.
+  sfx.tap();
+  const choices=[...qel('qChoices').children];
+  choices.forEach((b,j)=>{b.disabled=true;
+   if(shownOptions[j].correct){b.classList.add('correct');b.querySelector('.qNum').textContent='✓';b.setAttribute('aria-label','정답: '+shownOptions[j].text);}
+   else if(j===i){b.classList.add('wrong');b.querySelector('.qNum').textContent='×';b.setAttribute('aria-label','내가 선택한 답: '+shownOptions[j].text);}
+  });
+  const feedback=qel('qFeedback');feedback.className='qFeedback '+(correct?'good':'retry');feedback.replaceChildren();
+  const title=document.createElement('strong');
+  title.textContent=correct?(earned?'정답이에요! 코인 +1 ✨':'정답이에요! ✨'):'아쉬워요. 정답은 '+current.options[current.correctIndex]+'!';
+  feedback.append(title,document.createTextNode(current.explanation));
+  qel('qHint').textContent=correct?'잘했어요! 새로운 상식을 하나 알게 됐네요.':'괜찮아요. 해설을 읽고 다음 문제에 도전해 보세요.';
+  qel('qReward').textContent=earned?'코인 1개를 받았어요.':(correct&&!offline?'이미 보상을 받은 문제예요.':offline?'오프라인 연습 · 코인 보상 없음':'다음 문제에서 다시 도전해요.');
+  qel('qNext').disabled=false;metrics();
+ }
+ async function open(){
+  build();if(opened)return;closeModal();opened=true;loading=true;const ticket=++openToken;
+  el.hidden=false;sessionAnswered=0;sessionCorrect=0;current=null;selected=null;
+  qel('qNext').disabled=true;qel('qChoices').replaceChildren();qel('qPrompt').textContent='문제를 준비하고 있어요.';
+  qel('qCategory').textContent='상식 퀴즈';qel('qDifficulty').textContent='준비 중';qel('qFeedback').className='qFeedback';qel('qFeedback').textContent='별빛 지식 도감을 불러오고 있어요.';qel('qStatus').hidden=true;
+  metrics();AUDIO.setBgm('game');
+  // The bank request may have been started by HOME; closing while loading is safe.
+  await loadBank(offline);
+  if(!opened||ticket!==openToken)return;
+  loading=false;showQuestion();
+ }
+ function close(){
+  if(!opened)return;opened=false;openToken++;loading=false;current=null;selected=null;
+  if(el)el.hidden=true;AUDIO.setBgm('dress');renderWallet();
+ }
+ return {open,close,loadBank,nextFact,progress,isOpen:()=>opened,bankSize:()=>offline?0:bank.length};
+})();
+let starWeekendLast=starKoreaWeekend();
+function starRefreshWeekend(){
+ const now=starKoreaWeekend();if(now===starWeekendLast)return;starWeekendLast=now;
+ if(!now){
+   if(document.getElementById('mj')&&!document.getElementById('mj').hidden)MJ.close();
+   if(document.getElementById('pz')&&!document.getElementById('pz').hidden)PZ.close();
+ }
+ if(typeof curView!=='undefined'&&curView==='games'&&!KNOWLEDGE.isOpen())renderGameHub();
+}
+setInterval(starRefreshWeekend,10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)starRefreshWeekend();});
+window.addEventListener('focus',starRefreshWeekend);
+
 let _hubEl=null;
 function drawHubThumb(canvas, mode){
   const dpr=Math.min(2,window.devicePixelRatio||1), sz=68;
@@ -5937,6 +6250,8 @@ function drawHubThumb(canvas, mode){
 }
 function renderGameHub(){
   stopMiniGame();
+  if(KNOWLEDGE.isOpen())KNOWLEDGE.close();
+  const weekend=starKoreaWeekend();
   if(!_hubEl){
     _hubEl=document.createElement('div'); _hubEl.id='gameHub'; _hubEl.hidden=true;
     (document.getElementById('app')||document.body).appendChild(_hubEl);
@@ -5958,27 +6273,43 @@ function renderGameHub(){
     </button>`;
   _hubEl.setAttribute('aria-labelledby','hubHeading');
   _hubEl.setAttribute('role','region');
-  _hubEl.innerHTML=`<div class="hubCard">
+  _hubEl.innerHTML=`<div class="hubCard" data-weekend="${weekend?1:0}">
     <div class="hubTop">
       <span class="hubBrand"><span class="hubSeal" aria-hidden="true">✦</span> 별빛 아케이드</span>
       <div class="walletPill hubWallet" aria-label="보유 코인 ${coinText()}, 열쇠 ${S.keys}개"><span>${ico('coin')} ${coinText()}</span><span aria-hidden="true">·</span><span>${ico('key')} ${S.keys}</span></div>
     </div>
     <h2 class="hubTitle" id="hubHeading">미니게임</h2>
-    <p class="hubSub">게임을 골라 별과 코인을 모아 보세요.${S.admin?' <i class="adminTag">관리자 전체</i>':''}</p>
+    <p class="hubSub">매일 새로운 상식을 만나고 코인을 모아 보세요.${S.admin?' <i class="adminTag">관리자 전체</i>':''}</p>
     <div class="hubList">
-      ${card({mode:'mj',name:'별빛 마작',desc:'같은 그림 2개를 4칸 트레이에서 맞춰요.',kind:'짝 맞추기',stars:mStars,total:MJ_LEVELS,max:mp.max||1,art:'mahjong',id:'goMj',canvas:'hubMjCv'})}
-      ${card({mode:'pz',name:'별사탕 팡팡',desc:'같은 사탕 3개를 이어 맞춰요.',kind:'3매치 퍼즐',stars:pStars,total:PZ_LEVELS,max:pp.max||1,art:'candy',id:'goPz',canvas:'hubPzCv'})}
+      <button class="hubGame knowledge" id="goKnowledge" type="button">
+        <span class="hubArt" aria-hidden="true"><span class="quizArtFallback">✦</span><img alt="" src="assets/ui/gamehub/quiz.webp" decoding="async"></span>
+        <span class="hubMeta"><span class="hubKind">매일 열려요 · 과학·일반상식</span>
+          <strong class="hubName">별빛 상식 퀴즈</strong>
+          <span class="hubDesc">새로운 사실을 배우고 처음 맞힌 문제마다 코인을 받아요.</span>
+          <span class="hubProg" id="quizHubProg"><b>${ico('star')} ${KNOWLEDGE.progress().rewarded.length.toLocaleString('ko-KR')}개 배움</b><span>· 매일 도전!</span></span>
+          <span class="hubPlay" aria-hidden="true">시작하기 ${arrow}</span></span>
+      </button>
+      ${weekend?card({mode:'mj',name:'별빛 마작',desc:'같은 그림 2개를 4칸 트레이에서 맞춰요.',kind:'짝 맞추기',stars:mStars,total:MJ_LEVELS,max:mp.max||1,art:'mahjong',id:'goMj',canvas:'hubMjCv'}):''}
+      ${weekend?card({mode:'pz',name:'별사탕 팡팡',desc:'같은 사탕 3개를 이어 맞춰요.',kind:'3매치 퍼즐',stars:pStars,total:PZ_LEVELS,max:pp.max||1,art:'candy',id:'goPz',canvas:'hubPzCv'}):''}
     </div>
+    <p class="hubWeekNote"><span class="weekMark" aria-hidden="true">✦</span>${weekend?'오늘은 주말! 세 가지 게임을 모두 즐길 수 있어요.':'별빛 마작과 별사탕 팡팡은 토·일요일에 만나요.'}</p>
   </div>`;
   for(const img of _hubEl.querySelectorAll('.hubArt img')){
     img.addEventListener('error',()=>{ img.hidden=true; },{once:true});
     if(img.complete && !img.naturalWidth) img.hidden=true;
   }
   _hubEl.hidden=false;
-  drawHubThumb(_hubEl.querySelector('#hubMjCv'),'mj');
-  drawHubThumb(_hubEl.querySelector('#hubPzCv'),'pz');
-  _hubEl.querySelector('#goMj').onclick=()=>{sfx.tap();MJ.open();};
-  _hubEl.querySelector('#goPz').onclick=()=>{sfx.tap();PZ.open();};
+  _hubEl.querySelector('#goKnowledge').onclick=()=>{sfx.tap();KNOWLEDGE.open();};
+  if(weekend){
+    drawHubThumb(_hubEl.querySelector('#hubMjCv'),'mj');
+    drawHubThumb(_hubEl.querySelector('#hubPzCv'),'pz');
+    _hubEl.querySelector('#goMj').onclick=()=>{sfx.tap();MJ.open();};
+    _hubEl.querySelector('#goPz').onclick=()=>{sfx.tap();PZ.open();};
+  }
+  KNOWLEDGE.loadBank().then(()=>{
+    const p=_hubEl&&_hubEl.querySelector('#quizHubProg span');
+    if(p&&KNOWLEDGE.bankSize())p.textContent='· '+KNOWLEDGE.bankSize().toLocaleString('ko-KR')+'문제';
+  });
 }
 function openGameMenu(){ closeModal(); setView('games'); }
 
@@ -6628,7 +6959,13 @@ const WORLD = (()=>{
     outfit_ayla:'assets/outfit/outfit_ayla_sit.png',
     outfit_stella:'assets/outfit/outfit_stella_sit.png',
     outfit_ben:'assets/outfit/outfit_ben_sit.png',
-    outfit_leo:'assets/outfit/outfit_leo_sit.png'
+    outfit_leo:'assets/outfit/outfit_leo_sit.png',
+    outfit_b_winter_cord:'assets/outfit/outfit_b_winter_cord_sit.png?v='+ART_VER,
+    outfit_b_winter_duffle:'assets/outfit/outfit_b_winter_duffle_sit.png?v='+ART_VER,
+    outfit_b_winter_quilt:'assets/outfit/outfit_b_winter_quilt_sit.png?v='+ART_VER,
+    outfit_g_winter_rosecoat:'assets/outfit/outfit_g_winter_rosecoat_sit.png?v='+ART_VER,
+    outfit_g_winter_icepuffer:'assets/outfit/outfit_g_winter_icepuffer_sit.png?v='+ART_VER,
+    outfit_g_winter_nordic:'assets/outfit/outfit_g_winter_nordic_sit.png?v='+ART_VER
   });
   const sitCache = new Map();
   const SIT_RETRY_MS = 30000;
@@ -6671,7 +7008,10 @@ const WORLD = (()=>{
     /* 앉은 모습 의상 그림이 없는 옷(새 의상 등)은 앉은 바디 위에 서 있는 의상을 그대로 입혀요.
        예전에는 아래 30%를 잘라 다리가 안 보였어요 */
     const sitOutfit = (outfitId && P[outfitId] && SIT_OUTFIT[outfitId]) ? SIT_OUTFIT[outfitId] : null;
-    return {body:SIT_BODY[body.id],outfit:sitOutfit,outfitId};
+    const winter=WINTER_OUTFIT_IDS.has(outfitId);
+    const shoeId=winter && lk.shoes && P[lk.shoes]?.category==='shoes' ? lk.shoes : null;
+    const shoe=shoeId ? 'assets/shoes/sit/'+shoeId+'.png?v='+ART_VER : null;
+    return {body:SIT_BODY[body.id],outfit:sitOutfit,outfitId,winter,shoe,shoeId};
   }
   function sitMatches(ce,node,dress,sceneAt,token,selection){
     if(scene!==sceneAt || !root || root.hidden || view!=='stage' ||
@@ -6680,18 +7020,20 @@ const WORLD = (()=>{
        ce.pose!=='sit' || !node.classList.contains('sit') ||
        !W().scenes[scene] || !W().scenes[scene].chars.includes(ce)) return false;
     const now=sitSelection(ce);
-    return !!now && now.body===selection.body && now.outfit===selection.outfit && now.outfitId===selection.outfitId;
+    return !!now && now.body===selection.body && now.outfit===selection.outfit && now.outfitId===selection.outfitId && now.shoeId===selection.shoeId;
   }
   function queueSit(ce,node){
     if(!node) return;
     const token=node._sitToken={};
-    node.classList.remove('sit-ready');
+    node.classList.remove('sit-ready','sit-winter-shoes','sit-exact-shoe');
     const dress=node.querySelector('.wDress');
     const selection=ce.pose==='sit' && node.classList.contains('sit') ? sitSelection(ce) : null;
     if(!dress || !selection) return;
     const sceneAt=scene;
     const urls=selection.outfit ? [selection.body,selection.outfit] : [selection.body];
-    Promise.all(urls.map(sitLoad)).then(results=>{
+    // A supplied seated shoe sprite is preferred; a legacy standing shoe is
+    // translated only after an anatomically correct body/outfit pair is active.
+    Promise.all([Promise.all(urls.map(sitLoad)), selection.shoe?sitLoad(selection.shoe):false]).then(([results,shoeOK])=>{
       if(!results.every(Boolean) || !sitMatches(ce,node,dress,sceneAt,token,selection)) return;
       const body=dress.querySelector('.wBody');
       const outfit=dress.querySelector('.wOutfit');
@@ -6710,13 +7052,17 @@ const WORLD = (()=>{
         nextOutfit.addEventListener('error',()=>onFail(selection.outfit),{once:true});
         nextOutfit.src=selection.outfit;
       }
+      const shoe=dress.querySelector('.wShoes');
+      const nextShoe=(shoe && shoeOK) ? shoe.cloneNode(false) : null;
+      if(nextShoe){ nextShoe.removeAttribute('data-fb'); nextShoe.src=selection.shoe; }
+      const shoeDecoded=nextShoe&&typeof nextShoe.decode==='function' ? nextShoe.decode().then(()=>true,()=>false) : Promise.resolve(!!nextShoe);
       const decodeTasks=[nextBody, nextOutfit].filter(Boolean).map(el=>{
         if(typeof el.decode==='function'){
           return el.decode().then(()=>true, ()=>false);
         }
         return Promise.resolve(true);
       });
-      Promise.all(decodeTasks).then(decoded=>{
+      Promise.all([Promise.all(decodeTasks),shoeDecoded]).then(([decoded,exactShoe])=>{
         if(!decoded.every(Boolean)){
           if(sitMatches(ce,node,dress,sceneAt,token,selection)){
             if(!decoded[0]) sitMarkBad(selection.body);
@@ -6728,6 +7074,12 @@ const WORLD = (()=>{
         if(!sitMatches(ce,node,dress,sceneAt,token,selection)) return;
         if(body.parentNode) body.parentNode.replaceChild(nextBody, body);
         if(nextOutfit && outfit && outfit.parentNode) outfit.parentNode.replaceChild(nextOutfit, outfit);
+        if(selection.winter && selection.outfit && shoe){
+          const boy=CHAR_GENDER[ce.id]==='boy';
+          node.style.setProperty('--winter-sit-shoe-dy',boy?'-12.239583%':'-12.369792%');
+          if(exactShoe && shoe.parentNode){ shoe.parentNode.replaceChild(nextShoe,shoe);node.classList.add('sit-exact-shoe'); }
+          node.classList.add('sit-winter-shoes');
+        }
         node.classList.add('sit-ready');
       });
     });
@@ -7740,13 +8092,9 @@ const WORLD = (()=>{
    🏠 메인(홈) 화면 — 꾸민 친구들이 정원을 걸어 다니며 노는 첫 화면
    ================================================================== */
 const HOME = (()=>{
-  const FACTS = ['문어는 심장이 3개래!','문어 피는 파란색이래!','꿀벌은 춤으로 꽃 있는 곳을 알려 준대!','달은 스스로 빛나지 않고 햇빛을 받아서 빛난대!','지구는 하루에 한 바퀴씩 빙글 돈대!','지구가 해를 한 바퀴 도는 데 1년이 걸린대!','무지개는 햇빛이 빗방울을 지나면서 생긴대!','하늘이 파란 건 파란빛이 공기에 많이 흩어져서래!','번개가 먼저 보이고 천둥이 늦게 들리는 건 빛이 소리보다 빨라서래!','기린은 목이 길어도 목뼈는 사람처럼 7개래!','펭귄은 날지 못하는 대신 헤엄을 아주 잘 친대!','박쥐는 소리를 내고 메아리를 들어서 길을 찾는대!','나비는 발로 맛을 본대!','고래는 물고기가 아니라 아기에게 젖을 먹이는 동물이래!','거미는 다리가 8개라서 곤충이 아니래!','곤충은 다리가 6개래!','개구리는 피부로도 숨을 쉰대!','식물은 햇빛을 받아서 스스로 양분을 만든대!','어른 몸에는 뼈가 200개 넘게 있대!','아기는 어른보다 뼈가 더 많대! 자라면서 붙는대','심장은 하루에 10만 번쯤 쿵쿵 뛴대!','얼음은 물보다 가벼워서 물에 둥둥 뜬대!','해는 아주 커서 지구가 100만 개도 넘게 들어간대!','태양계에서 제일 큰 행성은 목성이래!','토성에는 얼음과 돌로 된 고리가 있대!','금성은 태양계에서 제일 뜨거운 행성이래!','달에는 공기가 없어서 소리가 안 들린대!','상어는 이빨이 빠져도 새 이빨이 계속 난대!','코끼리는 코로 물을 빨아올려서 입에 넣는대!','낙타 혹에는 물이 아니라 지방이 들어 있대!','달팽이는 아주 작은 이빨이 수천 개나 있대!','고양이는 하루의 반 넘게 잠을 잔대!','자석은 같은 극끼리 서로 밀어낸대!','새는 공룡의 후손이래!','불가사리는 팔이 떨어져도 다시 자란대!','연필심은 납이 아니라 흑연으로 만든대!','밤하늘 별빛은 아주 먼 곳에서 오래오래 날아온 빛이래!','지구 표면의 70% 정도는 바다래!','벌새는 뒤로도 날 수 있대!','개미는 자기 몸보다 훨씬 무거운 것도 들 수 있대!','손톱은 머리카락처럼 계속 자란대!','바나나는 나무가 아니라 아주 큰 풀에서 열린대!','눈을 깜빡이면 눈물이 눈을 촉촉하게 해 준대!','소리는 공기가 떨리면서 귀까지 오는 거래!','북극곰 털은 사실 하얗지 않고 투명하대!'];
-  let factDeck=[], lastFact='';
-  /* 과학 상식: 섞어 둔 순서대로 하나씩 꺼내서 같은 말이 연달아 나오지 않아요 */
-  function nextFact(){
-    if(!factDeck.length){ factDeck=FACTS.slice().sort(()=>Math.random()-0.5); if(factDeck[0]===lastFact) factDeck.push(factDeck.shift()); }
-    lastFact=factDeck.shift(); return lastFact;
-  }
+  /* 레오만 상식을 이야기해요. 다른 친구의 인사와 사용자의 터치를 우선합니다. */
+  const KNOWLEDGE_FRIEND='leo';
+  let nextFactAt=0;
   const LINES = ['같이 놀자~!','오늘 날씨 최고야! ☀️','히히, 간지러워!','반짝반짝 ✨','정원 산책 좋아! 🌷','너를 기다렸어!','냠냠? 🍓','신난다! 🎵'];
   /* 발 위치(%) — #homeChars 영역 기준 (390×844).
      bg_home.jpg(832×1248, 2:3)는 390×844에서 높이에 맞춰(844px) 들어오고 좌우가 잘림(보임: 이미지 x 128~704).
@@ -7865,18 +8213,18 @@ const HOME = (()=>{
     setFaceSrc(st, p.src);
     st.faceT = 2.6 + Math.random()*3.4;
   }
-  function say(st, text, ms=1800){
+  function say(st, text, ms=1800, isFact=false){
     const b=st.node.querySelector('.wBubble'); if(!b) return;
-    if(FACTS.includes(text)){ /* 상식은 두세 줄로 접고, 화면 가장자리에서는 말풍선을 안쪽으로 붙여요 */
+    if(isFact){ /* 상식은 두세 줄로 접고, 화면 가장자리에서는 말풍선을 안쪽으로 붙여요 */
       b.textContent='💡 '+text; ms=Math.max(ms, 3600);
       b.className='wBubble show fact'+(st.x<32?' fl':st.x>68?' fr':'');
       clearTimeout(b._t); b._t=setTimeout(()=>{ b.className='wBubble'; }, ms); return;
     }
+    for(const other of list){const prior=other.node.querySelector('.wBubble.show.fact');if(prior){clearTimeout(prior._t);prior.className='wBubble';}}
     b.textContent=text; b.className='wBubble show';
     clearTimeout(b._t); b._t=setTimeout(()=>{ b.className='wBubble'; }, ms);
   }
   function lineFor(st){
-    if(Math.random()<0.25) return nextFact();
     const wc = WCH[st.id];
     if(wc && wc.line && Math.random()<0.55) return wc.line;
     return LINES[Math.floor(Math.random()*LINES.length)];
@@ -7928,9 +8276,9 @@ const HOME = (()=>{
   const GREET = ['안녕~! 💕','반가워!','같이 놀자!','오늘 예쁘다! ✨','히히 안녕!'];
   let greetGap = 3;
   function tryGreet(st){
-    if(greetGap>0 || st.greetT>0 || st.actT>0 || st.laughT>0) return false;
+    if(greetGap>0 || st.greetT>0 || st.actT>0 || st.laughT>0 || host.querySelector('.wBubble.show.fact')) return false;
     for(const o of list){
-      if(o===st || o.greetT>0 || o.actT>0 || o.laughT>0 || o.drag) continue;
+      if(o===st || o.greetT>0 || o.actT>0 || o.laughT>0 || o.drag || o.node.querySelector('.wBubble.show.fact')) continue;
       const dx=o.x-st.x, dy=o.y-st.y;
       if(Math.abs(dx) < GAPX+8 && Math.abs(dx) > GAPX-6 && Math.abs(dy) < GAPY+3){
         greet(st,o); return true;
@@ -8042,6 +8390,15 @@ const HOME = (()=>{
     if(!lastTs) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0, (ts-lastTs)/1000)); lastTs = ts;
     if(greetGap>0) greetGap -= dt;
+    if(ts>=nextFactAt){
+      const guide=list.find(st=>st.id===KNOWLEDGE_FRIEND);
+      if(guide&&!guide.drag&&guide.actT<=0&&guide.laughT<=0&&!document.hidden&&
+         !list.some(st=>st.node.querySelector('.wBubble.show'))){
+        const fact=KNOWLEDGE.nextFact();
+        say(guide,fact,Math.max(4200,Math.min(7500,fact.length*125)),true);
+        nextFactAt=ts+14000+Math.random()*7000;
+      }else nextFactAt=ts+1200;
+    }
     for(const st of list){
       if(st.drag && st.drag.moved) continue;
       st.faceT -= dt; if(st.faceT<=0) randomFace(st);
@@ -8057,7 +8414,7 @@ const HOME = (()=>{
           if(st.actT>0){ st.waiting = st.actT; continue; }
           if(st.nextDir){ setDir(st, st.nextDir); st.nextDir=0; }
           st.node.classList.add('walking');
-          if(Math.random()<0.3){ say(st, lineFor(st), 1500); randomFace(st); }
+          if(Math.random()<0.3&&!host.querySelector('.wBubble.show.fact')){ say(st, lineFor(st), 1500); randomFace(st); }
         }
         continue;
       }
@@ -8082,12 +8439,13 @@ const HOME = (()=>{
     refreshHomeBg();
     if(!ready) build();
     if(on || !host) return;
-    on = true; lastTs = 0;
+    on = true; lastTs = 0; nextFactAt=performance.now()+6000; KNOWLEDGE.loadBank();
     for(const st of list){ st.waiting = Math.random()*1.2; st.node.classList.toggle('walking', st.waiting<=0); }
     raf = requestAnimationFrame(tick);
   }
   function stop(){
     on = false; if(raf) cancelAnimationFrame(raf); raf = 0;
+    for(const st of list){const b=st.node.querySelector('.wBubble.fact');if(b){clearTimeout(b._t);b.className='wBubble';}}
     for(const st of list){ clearAct(st); st.node.querySelectorAll('.hFx').forEach(f=>f.remove()); st.v=0; st.node.classList.remove('walking','hop','held','drop'); st.node.style.transform=''; if(st.drag&&st.drag.raf) cancelAnimationFrame(st.drag.raf); st.drag=null; }
   }
   function refresh(){
@@ -8113,6 +8471,7 @@ function syncDock(name){
 }
 function setView(v, opts){
   if(!['home','dress','chars','games'].includes(v)) v='home';
+  if(v!=='games'&&KNOWLEDGE.isOpen())KNOWLEDGE.close();
   const prev = curView;
   if(v==='chars' && prev!=='chars') charsReturnView = prev;
   curView = v;
@@ -8135,7 +8494,7 @@ function openWorldFromApp(){
   WORLD.open('map', CHARS[S.cur] && CHARS[S.cur].id, ()=>{ setView(worldReturnView || 'home', {force:true}); });
 }
 
-window.__STARLIGHT__={LAYERS,PARTS,PRICE,MISSIONS,CHARS,FACE_FIX,faceFixFor,faceThumbHTML,toggleMoreSheet,PZ,MJ,TILE_ART,CANDY_ART,openGameMenu,awardGame,WORLD,HOME,setView,openCharPicker,renderCharsView,getView:()=>curView,scoreMission:(mIdx=S.mission)=>{const m=MISSIONS[mIdx],tags=currentTags(),hit=m.tags.filter(t=>tags.has(t));return{hit:hit.length,stars:hit.length/m.tags.length>=.99?3:hit.length/m.tags.length>=.5?2:hit.length?1:0};},getState:()=>S};
+window.__STARLIGHT__={KNOWLEDGE,starKoreaWeekend,LAYERS,PARTS,PRICE,MISSIONS,CHARS,FACE_FIX,faceFixFor,faceThumbHTML,toggleMoreSheet,PZ,MJ,TILE_ART,CANDY_ART,openGameMenu,awardGame,WORLD,HOME,setView,openCharPicker,renderCharsView,getView:()=>curView,scoreMission:(mIdx=S.mission)=>{const m=MISSIONS[mIdx],tags=currentTags(),hit=m.tags.filter(t=>tags.has(t));return{hit:hit.length,stars:hit.length/m.tags.length>=.99?3:hit.length/m.tags.length>=.5?2:hit.length?1:0};},getState:()=>S};
 hydrateStaticIcons();initTwinkles();applyFx();renderAll();setView('home',{force:true});
 </script>
 
