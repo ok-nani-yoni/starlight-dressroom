@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native9'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native10'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -1638,6 +1638,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 #startSplash .startInner{width:min(92vw,1000px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 #startSplash .startLogo{display:block;width:auto;height:auto;max-width:min(73vw,800px);max-height:51vh;object-fit:contain;filter:drop-shadow(0 6px 7px #5a42623b);pointer-events:none;user-select:none}
 #startSplash .startButton{appearance:none;border:2px solid #ffead1;border-radius:999px;background:#70528f;color:#fffaf0;min-width:clamp(150px,20vw,267px);height:clamp(46px,9vh,84px);font-family:inherit;font-size:clamp(19px,3vh,34px);font-weight:900;box-shadow:0 8px 15px #38244945;cursor:pointer;touch-action:manipulation}
+#startSplash .startCredit{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(8px,2.2vh,22px));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;padding:6px 13px;border:1px solid #fff4e2;border-radius:999px;background:rgba(255,246,239,.9);color:#6e507d;box-shadow:0 2px 8px #38244925;font-weight:800;font-size:clamp(12px,1.8vh,17px);line-height:1.2;pointer-events:none}#startSplash .startCredit span+span{border-left:1px solid #c7a4c5;padding-left:10px}
 #startSplash .startButton:active{transform:scale(.98)}
 #startSplash .startButton:focus-visible{outline:3px solid #fff4c8;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){#startSplash{transition:none}}
@@ -1765,6 +1766,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.10</span></footer>
 </div>
 
 <div id="app">
