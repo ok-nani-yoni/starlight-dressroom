@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native11'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native12'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -928,26 +928,25 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wChar .wZzz i:nth-child(3){left:calc(var(--k,1)*24px);top:calc(var(--k,1)*-28px);font-size:calc(var(--k,1)*19px);animation-delay:1s}
 @keyframes zzz{0%,100%{transform:translate(0,0) scale(.8);opacity:.2}50%{transform:translate(4px,-6px) scale(1.12);opacity:1}}
 
-.wChar.sit .wCharIn{clip-path:inset(0 0 30% 0);transform:translateY(28%) scale(.94)}
-/* 실제 앉은 에셋이 준비된 경우에만 기존 하단 잘라내기를 해제 */
-.wChar.sit.sit-ready .wCharIn{clip-path:none}
-/* 앉으면 다리 자리가 바뀌어서 서 있는 자세용 신발은 잠시 숨겨요 */
-.wChar.sit .wShoes{display:none}
-.wChar.sit.sit-ready.sit-winter-shoes .wShoes{display:block;transform:translateY(var(--winter-sit-shoe-dy,-12.24%))}
-.wChar.sit.sit-ready.sit-winter-shoes.sit-exact-shoe .wShoes{transform:none}
-.wChar.sit .wBubble{bottom:calc(100% - 26%)}
-.wChar.lie .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
-.wChar.lie .wBubble{bottom:calc(100% + 2%)}
+/* Display only a fully decoded pose. No transitional 30% clipping. */
+.wChar[data-render-pose="pending"] .wCharIn{visibility:hidden}
+.wChar[data-render-pose="sit"] .wCharIn{clip-path:none;transform:translateY(28%) scale(.94)}
+.wChar[data-render-pose="sit"] .wShoes{display:none}
+.wChar[data-render-pose="sit"].sit-ready.sit-winter-shoes .wShoes{display:block;transform:translateY(var(--winter-sit-shoe-dy,-12.24%))}
+.wChar[data-render-pose="sit"].sit-ready.sit-winter-shoes.sit-exact-shoe .wShoes{transform:none}
+.wChar[data-render-pose="sit"] .wBubble{bottom:calc(100% - 26%)}
+.wChar[data-render-pose="lie"] .wCharIn{transform:translate(0%,10%) rotate(-43deg) scale(.9);transform-origin:50% 50%;transition:transform .25s ease}
+.wChar[data-render-pose="lie"] .wBubble{bottom:calc(100% + 2%)}
 .wQuilt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 .wQuilt.fresh{animation:quiltIn .35s ease-out}
 @keyframes quiltIn{from{opacity:0;transform:translateY(-1.2%)}to{opacity:1;transform:none}}
 .wChar.hop .wCharIn{animation:charHop .42s ease-out}
 @keyframes charHop{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-9%) scale(.96,1.06)}70%{transform:translateY(0) scale(1.04,.95)}100%{transform:translateY(0) scale(1,1)}}
-.wChar.sit.hop .wCharIn{animation:charHopSit .42s ease-out}
+.wChar[data-render-pose="sit"].hop .wCharIn{animation:charHopSit .42s ease-out}
 @keyframes charHopSit{0%{transform:translateY(28%) scale(.94)}50%{transform:translateY(22%) scale(.94,1)}100%{transform:translateY(28%) scale(.94)}}
 .wChar.munch .wCharIn{animation:charMunch .32s ease-in-out 3}
 @keyframes charMunch{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(2%) scale(1.05,.94)}}
-.wChar.sit.munch .wCharIn{animation:charMunchSit .32s ease-in-out 3}
+.wChar[data-render-pose="sit"].munch .wCharIn{animation:charMunchSit .32s ease-in-out 3}
 @keyframes charMunchSit{0%,100%{transform:translateY(28%) scale(.94)}50%{transform:translateY(28%) scale(.99,.89)}}
 
 /* 소품 */
@@ -1513,7 +1512,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
   #wStageView .wStage[data-wide-grid="1"] .wQuilt[data-land-wide="1"]{left:-83.333333%;right:auto;width:266.666667%;height:100%}
   #wStageView .wStage[data-wide-grid="1"] .wQuilt:not([data-land-wide="1"]){left:0;width:100%;height:100%}
   #wStageView .wStage[data-wide-grid="1"] .wGiftFly{width:11.25%}
-  #wStageView .wStage .wChar.lie .wCharIn{transform:translate(0%,10%) rotate(var(--lie-angle,-43deg)) scale(var(--lie-scale,.9))}
+  #wStageView .wStage .wChar[data-render-pose="lie"] .wCharIn{transform:translate(0%,10%) rotate(var(--lie-angle,-43deg)) scale(var(--lie-scale,.9))}
   #wStageView .wDock:not([hidden]){display:flex;flex-direction:column;width:min(480px,55%);overflow:hidden;padding:10px;gap:5px}
   .wDock .wTray:not([hidden]){display:grid;flex:1 1 auto;min-height:0;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));grid-auto-rows:max-content;align-content:start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:7px}
   .wDock .wTray .wChip,.wDock .wTray .wPchip{width:100%;min-width:0}
@@ -1776,7 +1775,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.11</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.12</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -7081,9 +7080,6 @@ const WORLD = (()=>{
     sitCache.set(url,entry);
     return entry.promise;
   }
-  function sitMarkBad(url){
-    if(url) sitCache.set(url,{state:'bad',when:Date.now(),promise:Promise.resolve(false)});
-  }
   function sitSelection(ce){
     const lk=lookForWorld(ce.id)||{};
     const c=CHARS.find(x=>x.id===ce.id)||CHARS[0];
@@ -7098,77 +7094,117 @@ const WORLD = (()=>{
     const shoe=shoeId ? 'assets/shoes/sit/'+shoeId+'.png?v=cartoon6' : null;
     return {body:SIT_BODY[body.id],outfit:sitOutfit,outfitId,winter,shoe,shoeId};
   }
-  function sitMatches(ce,node,dress,sceneAt,token,selection){
-    if(scene!==sceneAt || !root || root.hidden || view!=='stage' ||
-       !node.isConnected || !dress.isConnected || node._sitToken!==token ||
-       charNode(ce.uid)!==node || node.querySelector('.wDress')!==dress ||
-       ce.pose!=='sit' || !node.classList.contains('sit') ||
-       !W().scenes[scene] || !W().scenes[scene].chars.includes(ce)) return false;
-    const now=sitSelection(ce);
-    return !!now && now.body===selection.body && now.outfit===selection.outfit && now.outfitId===selection.outfitId && now.shoeId===selection.shoeId;
+  /* STAR POSE ATOMIC V1: desired logical pose and displayed, fully decoded pose are independent.
+     Keep the previous complete doll visible while loading every layer of the next pose. */
+  function poseCacheKey(ce){
+    const target=ce.pose==='sit'?'sit':ce.pose==='lie'?'lie':'stand';
+    const selection=target==='sit'?sitSelection(ce):null;
+    const html=dressHTML(ce);
+    return {target,selection,html,key:target+'|'+html+'|'+JSON.stringify(selection)};
   }
-  function queueSit(ce,node){
-    if(!node) return;
-    const token=node._sitToken={};
-    node.classList.remove('sit-ready','sit-winter-shoes','sit-exact-shoe');
-    const dress=node.querySelector('.wDress');
-    const selection=ce.pose==='sit' && node.classList.contains('sit') ? sitSelection(ce) : null;
-    if(!dress || !selection) return;
-    const sceneAt=scene;
-    const urls=selection.outfit ? [selection.body,selection.outfit] : [selection.body];
-    // A supplied seated shoe sprite is preferred; a legacy standing shoe is
-    // translated only after an anatomically correct body/outfit pair is active.
-    Promise.all([Promise.all(urls.map(sitLoad)), selection.shoe?sitLoad(selection.shoe):false]).then(([results,shoeOK])=>{
-      if(!results.every(Boolean) || !sitMatches(ce,node,dress,sceneAt,token,selection)) return;
-      const body=dress.querySelector('.wBody');
-      const outfit=dress.querySelector('.wOutfit');
-      if(!body || (selection.outfit && !outfit)) return;
-      const onFail=url=>{
-        if(!sitMatches(ce,node,dress,sceneAt,token,selection)) return;
-        sitMarkBad(url);
-        refreshDress(ce);
-      };
-      // Pre-stage cloned <img> elements and decode off-DOM so body & outfit swap atomically with zero flash
-      const nextBody=body.cloneNode(false);
-      nextBody.addEventListener('error',()=>onFail(selection.body),{once:true});
-      nextBody.src=selection.body;
-      const nextOutfit=(outfit && selection.outfit) ? outfit.cloneNode(false) : null;
-      if(nextOutfit){
-        nextOutfit.addEventListener('error',()=>onFail(selection.outfit),{once:true});
-        nextOutfit.src=selection.outfit;
-      }
-      const shoe=dress.querySelector('.wShoes');
-      const nextShoe=(shoe && shoeOK) ? shoe.cloneNode(false) : null;
-      if(nextShoe){ nextShoe.removeAttribute('data-fb'); nextShoe.src=selection.shoe; }
-      const shoeDecoded=nextShoe&&typeof nextShoe.decode==='function' ? nextShoe.decode().then(()=>true,()=>false) : Promise.resolve(!!nextShoe);
-      const decodeTasks=[nextBody, nextOutfit].filter(Boolean).map(el=>{
-        if(typeof el.decode==='function'){
-          return el.decode().then(()=>true, ()=>false);
-        }
-        return Promise.resolve(true);
-      });
-      Promise.all([Promise.all(decodeTasks),shoeDecoded]).then(([decoded,exactShoe])=>{
-        if(!decoded.every(Boolean)){
-          if(sitMatches(ce,node,dress,sceneAt,token,selection)){
-            if(!decoded[0]) sitMarkBad(selection.body);
-            else if(nextOutfit && !decoded[1]) sitMarkBad(selection.outfit);
-            refreshDress(ce);
-          }
-          return;
-        }
-        if(!sitMatches(ce,node,dress,sceneAt,token,selection)) return;
-        if(body.parentNode) body.parentNode.replaceChild(nextBody, body);
-        if(nextOutfit && outfit && outfit.parentNode) outfit.parentNode.replaceChild(nextOutfit, outfit);
-        if(selection.winter && selection.outfit && shoe){
-          const boy=CHAR_GENDER[ce.id]==='boy';
-          node.style.setProperty('--winter-sit-shoe-dy',boy?'-12.239583%':'-12.369792%');
-          if(exactShoe && shoe.parentNode){ shoe.parentNode.replaceChild(nextShoe,shoe);node.classList.add('sit-exact-shoe'); }
-          node.classList.add('sit-winter-shoes');
-        }
-        node.classList.add('sit-ready');
-      });
+  function poseStillMatches(ce,node,token,sceneAt){
+    return !!root&&!root.hidden&&view==='stage'&&scene===sceneAt&&node.isConnected&&
+      charNode(ce.uid)===node&&node._poseToken===token&&W().scenes[scene]?.chars.includes(ce);
+  }
+  function decodePoseImage(im,strict=false){
+    if(!im)return Promise.resolve(false);
+    if(!im.getAttribute('src'))return Promise.resolve(false);
+    const verify=()=>!!im.naturalWidth&&!!im.naturalHeight&&(!strict||(im.naturalWidth===1024&&im.naturalHeight===1536));
+    return new Promise(resolve=>{
+      let done=false,timeout=setTimeout(()=>finish(false),15000);
+      const finish=ok=>{if(done)return;done=true;clearTimeout(timeout);resolve(!!ok);};
+      if(typeof im.decode==='function'){
+        im.decode().then(()=>finish(verify()),()=>finish(false));
+      }else if(im.complete){finish(verify());}
+      else{im.addEventListener('load',()=>finish(verify()),{once:true});im.addEventListener('error',()=>finish(false),{once:true});}
     });
   }
+  async function decodeLayer(im,strict=false,allowFallback=true){
+    if(await decodePoseImage(im,strict))return true;
+    const fb=allowFallback?im.dataset.fb:'';
+    if(fb&&im.getAttribute('src')!==fb){im.src=fb;return decodePoseImage(im,false);}
+    return false;
+  }
+  function freshDress(html){
+    const temp=document.createElement('div');temp.innerHTML=html;
+    return temp.firstElementChild;
+  }
+  async function preparePose(request,ce){
+    const next=freshDress(request.html);if(!next)return null;
+    const sel=request.selection,body=next.querySelector('.wBody'),outfit=next.querySelector('.wOutfit'),shoe=next.querySelector('.wShoes');
+    let exactShoe=false,showSitShoe=false;
+    if(request.target==='sit'){
+      if(!sel||!body||(sel.outfit&&!outfit))return null;
+      body.src=sel.body;body.removeAttribute('data-fb');
+      if(sel.outfit){outfit.src=sel.outfit;outfit.removeAttribute('data-fb');}
+      // Preserve the existing winter-fitted shoe policy. Other seated outfits intentionally
+      // use the original seated bare feet; only winter cases had a fitted footwear layer.
+      showSitShoe=!!(sel.winter&&sel.outfit&&shoe);
+      if(showSitShoe&&sel.shoe){
+        const original=shoe.getAttribute('src'),fb=shoe.dataset.fb||'';
+        shoe.removeAttribute('data-fb');shoe.src=sel.shoe;
+        exactShoe=await decodePoseImage(shoe,true);
+        if(!exactShoe){shoe.src=original;if(fb)shoe.dataset.fb=fb;}
+      }
+    }
+    const images=[...next.querySelectorAll('.wLayer')];
+    const outcomes=await Promise.all(images.map(async im=>{
+      const critical=im.matches('.wBody,.wOutfit,.wPoseProp,.wArmF')||
+        (im.matches('.wShoes')&&(request.target!=='sit'||showSitShoe));
+      const strict=request.target==='sit'&&(im===body||(im===outfit&&!!sel?.outfit)||(im===shoe&&exactShoe));
+      const ok=await decodeLayer(im,strict,!strict);
+      if(!ok&&!critical)im.style.visibility='hidden'; // existing noncritical accessory failure never hides feet
+      return !critical||ok;
+    }));
+    if(!outcomes.every(Boolean))return null;
+    return {dress:next,pose:request.target,showSitShoe,exactShoe};
+  }
+  function commitPose(node,result,ce){
+    const inner=node.querySelector('.wCharIn');if(!inner||!result)return;
+    const old=inner.querySelector('.wDress');
+    if(old)old.replaceWith(result.dress);else inner.appendChild(result.dress);
+    // All src, pose transforms and shoe visibility become active in the same synchronous task.
+    node.dataset.renderPose=result.pose;
+    node.classList.toggle('sit-ready',result.pose==='sit');
+    node.classList.toggle('sit-winter-shoes',result.pose==='sit'&&result.showSitShoe);
+    node.classList.toggle('sit-exact-shoe',result.pose==='sit'&&result.exactShoe);
+    if(result.showSitShoe)node.style.setProperty('--winter-sit-shoe-dy',CHAR_GENDER[ce.id]==='boy'?'-12.239583%':'-12.369792%');
+    else node.style.removeProperty('--winter-sit-shoe-dy');
+    syncPosed(node);applyRides();
+  }
+  function warmSit(ce){
+    const sel=sitSelection(ce);if(!sel)return;
+    // Low-priority warm-up only after a complete standing doll is on screen.
+    const prefetch=()=>{sitLoad(sel.body);if(sel.outfit)sitLoad(sel.outfit);if(sel.shoe)sitLoad(sel.shoe);};
+    if(window.requestIdleCallback)requestIdleCallback(prefetch,{timeout:1200});else setTimeout(prefetch,250);
+  }
+  function queueSit(ce,node){
+    if(!node)return;
+    const req=poseCacheKey(ce);
+    if(node._poseCommitted===req.key&&node.querySelector('.wDress')&&!node._posePending)return;
+    if(node._posePending===req.key)return;
+    const token=node._poseToken={};node._posePending=req.key;
+    const sceneAt=scene;
+    preparePose(req,ce).then(async result=>{
+      if(!poseStillMatches(ce,node,token,sceneAt))return;
+      const latest=poseCacheKey(ce);
+      if(latest.key!==req.key){node._posePending=null;queueSit(ce,node);return;}
+      if(!result){
+        // A missing seated file cannot crop or remove a previously complete doll.
+        // If this is its first appearance, display a decoded full standing fallback only.
+        if(!node.querySelector('.wDress')&&req.target==='sit'){
+          const standing={...req,target:'stand',selection:null};
+          result=await preparePose(standing,ce);
+          if(!poseStillMatches(ce,node,token,sceneAt)||poseCacheKey(ce).key!==req.key)return;
+        }
+        if(!result){node._posePending=null;return;}
+      }
+      commitPose(node,result,ce);node._posePending=null;
+      node._poseCommitted=result.pose===req.target?req.key:null;
+      if(result.pose==='stand'&&req.target==='stand')warmSit(ce);
+    }).catch(()=>{if(node._poseToken===token)node._posePending=null;});
+  }
+
   function dressHTMLFor(cid, face, held){
     const lk=lookForWorld(cid)||{};
     const findC=CHARS.find(x=>x.id===cid)||CHARS[0];
@@ -7231,7 +7267,7 @@ const WORLD = (()=>{
     n.dataset.uid=ce.uid; n.dataset.kind=wc.kind; n.dataset.wc=wc.id;
     n.style.left=ce.x+'%'; n.style.top=ce.y+'%'; n.style.zIndex=ce.z||10; n.style.width=(wc.w||26)+'%';
     const inner=document.createElement('div'); inner.className='wCharIn';
-    inner.innerHTML=dressHTML(ce);
+    n.dataset.renderPose='pending';
     n.appendChild(inner); syncPosed(n); bedStyle(ce,n);
     const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
     if(ce.pose==='lie') n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
@@ -7241,16 +7277,14 @@ const WORLD = (()=>{
   }
   function updateCharLook(ce, node){
     if(!node) return;
-    const fi=node.querySelector('.wFace'); if(!fi) return;
+    if(node._posePending||node.dataset.renderPose!==(ce.pose==='sit'?'sit':ce.pose==='lie'?'lie':'stand')){queueSit(ce,node);return;}
+    const fi=node.querySelector('.wFace'); if(!fi) {queueSit(ce,node);return;}
     const fp=dressFacePart(ce.id, ce.face); const s=fp?srcOf(fp):'';
     if(fp){ fi.style.display=''; if(fi.getAttribute('src')!==s){ fi.dataset.fb=fp._ph||''; fi.src=s; } }
     else fi.style.display='none';
   }
   function refreshDress(ce){
     const node=charNode(ce.uid); if(!node) return;
-    const d=node.querySelector('.wDress');
-    if(d) d.outerHTML=dressHTML(ce); else updateCharLook(ce,node);
-    syncPosed(node);
     queueSit(ce,node);
   }
   function renderChars(){
@@ -7944,7 +7978,7 @@ const WORLD = (()=>{
   }
   function applyRides(){
     const sc=W().scenes[scene]; if(!sc) return;
-    const rides=sc.chars.map(c=>[c, rideOf(c)]);
+    const rides=sc.chars.map(c=>[c,charNode(c.uid)?.dataset.renderPose==='sit'?rideOf(c):null]);
     const both = rides.some(r=>r[1]==='seesawL') && rides.some(r=>r[1]==='seesawR');
     for(const [c,rd] of rides){
       const n=charNode(c.uid); if(!n) continue;
