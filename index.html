@@ -23,7 +23,7 @@
 (function(){
   if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
   window.__STAR_SHELL__=true;
-  var BUILD='native2'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
+  var BUILD='native3'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
   var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
@@ -1592,6 +1592,36 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 }
 @media(orientation:landscape) and (max-height:330px){
  #wStageView #wHintBar:not([hidden]){top:calc(var(--safe-t) + 45px)}
+}
+
+</style>
+<style id="simonUiRightCSS">
+/* SIMON_UI_RIGHT_V3 — right rail, clean home, centered dress preview. */
+#home .homeLogo{display:none}
+#home .homeTop{justify-content:flex-end}
+@media (orientation:landscape){
+ /* All main-view offsets mirror the rail; mini-games already own the full screen and hide the nav. */
+ #app{padding-left:var(--safe-l);padding-right:calc(var(--rail) + var(--safe-r))}
+ #dock{left:auto;right:calc(4px + var(--safe-r));top:calc(4px + var(--safe-t));bottom:calc(4px + var(--safe-b))}
+ #home,#charsView,#gameHub{left:var(--safe-l);right:calc(var(--rail) + var(--safe-r))}
+ body.worldOpen #world{padding-left:var(--safe-l);padding-right:calc(var(--rail) + var(--safe-r))}
+ #moreSheet{left:auto;right:calc(var(--rail) + var(--safe-r) + 8px);margin:0}
+ /* Keep both the whole 2:3 doll canvas and garment picker visible; never stretch the doll to a wide aspect. */
+ #stageWrap{flex:0 0 auto;width:42%;height:100%;min-width:0}
+ #stageWrap .topbar{left:8px;right:8px;top:calc(var(--safe-t) + 5px);gap:5px}
+ #stageWrap .pill,#stageWrap .charSwitch{max-width:100%}
+ #stageWrap #scene{position:absolute;left:50%;top:calc(50% + 20px + (var(--safe-t) - var(--safe-b)) / 2);
+  transform:translate(-50%,-50%);width:min(calc(100% - 14px),calc((100dvh - 50px - var(--safe-t) - var(--safe-b))*2/3));
+  height:auto;max-width:calc(100% - 14px);aspect-ratio:2/3;box-sizing:border-box}
+ #panel{margin-left:0;border-radius:22px 0 0 22px;min-width:0}
+}
+@media (orientation:landscape) and (max-width:720px){
+ #stageWrap{width:41%}
+ #stageWrap .topbar{left:5px;right:5px;gap:3px}
+ #stageWrap .pill{padding:0 7px;gap:3px;font-size:11.5px}
+ #stageWrap .charSwitch{padding:0 2px;gap:1px}
+ #stageWrap .charSwitch button{width:24px}
+ #stageWrap .charLabel{font-size:11.5px;padding:0 2px}
 }
 
 </style>
