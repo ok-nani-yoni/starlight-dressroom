@@ -6061,9 +6061,9 @@ const WORLD = (()=>{
       if(fp0) ph+=`<img class="wLayer wFace" src="${srcOf(fp0)}" data-fb="${fp0._ph||''}" alt="" draggable="false">`;
       addP('wShoes', shoes, shoes&&srcOf(shoes));
       ph+=`<img class="wLayer wOutfit" src="${poseOutfit}" alt="" draggable="false">`;
+      addP('wHairF', hair, hair&&srcOf(hair));
       ph+=`<img class="wLayer wPoseProp" src="${pp.poseSrc}"${pshift} alt="" draggable="false">`;
       ph+=`<img class="wLayer wArmF" src="${poseArm}" alt="" draggable="false">`;
-      addP('wHairF', hair, hair&&srcOf(hair));
       return `<div class="wDress" data-pose="${pose}">${ph}</div>`;
     }
     let h='';
