@@ -1,0 +1,14 @@
+{
+  "name": "별빛 드레스룸",
+  "short_name": "별빛 드레스룸",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#ffe9f3",
+  "theme_color": "#ffe9f3",
+  "icons": [
+    {"src": "assets/apple-touch-icon.png?v=ayla", "sizes": "180x180", "type": "image/png"},
+    {"src": "assets/icon-512.png?v=ayla", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
