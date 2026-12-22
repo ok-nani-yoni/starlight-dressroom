@@ -6227,7 +6227,7 @@ const MJ = (() => {
    ================================================================== */
 /* === SIMON KNOWLEDGE V3 ===
    Weekends use Korea's civil time, never the user's local timezone.
-   A first correct answer for any distinct stable bank ID earns exactly one coin. */
+   Every correct answer earns exactly one coin; distinct stable bank IDs are still recorded in rewarded for mastery. */
 function starKoreaWeekend(now=new Date()){
   try{const day=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Seoul'}).format(now);return day==='Sat'||day==='Sun';}
   catch(_){const day=new Date(now.getTime()+9*3600000).getUTCDay();return day===0||day===6;}
@@ -6362,7 +6362,7 @@ const KNOWLEDGE = (()=>{
     </article><article class="qAnswerPane">
       <div id="qChoices" class="qChoices" aria-label="답 보기"></div>
       <div class="qFeedback" id="qFeedback" role="status" aria-live="polite">하나씩 생각하며 맞혀 볼까요?</div>
-      <div class="qActions"><span id="qReward" class="qReward">처음 맞힌 문제마다 코인 1개!</span><button id="qNext" class="qNext" type="button" disabled>다음 문제 ›</button></div>
+      <div class="qActions"><span id="qReward" class="qReward">문제 맞히면 코인 1개!</span><button id="qNext" class="qNext" type="button" disabled>다음 문제 ›</button></div>
     </article></div>
     <div id="qGrade" class="qGrade" aria-hidden="true"><svg viewBox="0 0 240 240" focusable="false">
       <defs><filter id="qBrush" x="-15%" y="-15%" width="130%" height="130%">
@@ -6420,7 +6420,7 @@ const KNOWLEDGE = (()=>{
   qel('qHint').textContent='네 가지 보기 중 알맞은 답을 골라 보세요.';
   qel('qFeedback').className='qFeedback';
   qel('qFeedback').textContent='천천히 생각해도 괜찮아요. 하나씩 골라 보세요!';
-  qel('qReward').textContent=offline?'오프라인 연습 · 코인 보상 없음':'처음 맞힌 문제마다 코인 1개!';
+  qel('qReward').textContent=offline?'오프라인 연습 · 코인 보상 없음':'문제 맞히면 코인 1개!';
   qel('qNext').disabled=true;
   qel('qChoices').replaceChildren();
   shownOptions.forEach((opt,i)=>{
@@ -6439,7 +6439,7 @@ const KNOWLEDGE = (()=>{
   selected=i;const correct=shownOptions[i].correct;
   const p=progress();p.answered++;sessionAnswered++;
   let earned=false;
-  if(correct){p.correct++;sessionCorrect++;if(!offline&&!p.rewarded.includes(current.id)){p.rewarded.push(current.id);earned=true;}}
+  if(correct){p.correct++;sessionCorrect++;if(!offline){earned=true;if(!p.rewarded.includes(current.id))p.rewarded.push(current.id);}}
   if(earned)awardGame(1);else save(); // atomic state + wallet write includes rewarded ID.
   if(correct) sfx.quizOk(); else sfx.quizNo();
   gradeMark(correct?'o':'x');
@@ -6452,8 +6452,8 @@ const KNOWLEDGE = (()=>{
   const title=document.createElement('strong');
   title.textContent=correct?(earned?'정답이에요! 코인 +1 ✨':'정답이에요! ✨'):'아쉬워요. 정답은 '+current.options[current.correctIndex]+'!';
   feedback.append(title,document.createTextNode(current.explanation));
-  qel('qHint').textContent=correct?'잘했어요! 새로운 상식을 하나 알게 됐네요.':'괜찮아요. 해설을 읽고 다음 문제에 도전해 보세요.';
-  qel('qReward').textContent=earned?'코인 1개를 받았어요.':(correct&&!offline?'이미 보상을 받은 문제예요.':offline?'오프라인 연습 · 코인 보상 없음':'다음 문제에서 다시 도전해요.');
+  qel('qHint').textContent=correct?'잘했어요! 오늘도 상식 하나 더 챙겼어요.':'괜찮아요. 해설을 읽고 다음 문제에 도전해 보세요.';
+  qel('qReward').textContent=earned?'코인 1개를 받았어요.':offline?'오프라인 연습 · 코인 보상 없음':'다음 문제에서 다시 도전해요.';
   qel('qNext').disabled=false;metrics();
  }
  async function open(){
@@ -6542,7 +6542,7 @@ function renderGameHub(){
         <span class="hubArt" aria-hidden="true"><span class="quizArtFallback">✦</span><img alt="" src="assets/ui/gamehub/quiz.webp" decoding="async"></span>
         <span class="hubMeta"><span class="hubKind">매일 열려요 · 과학·일반상식</span>
           <strong class="hubName">별빛 상식 퀴즈</strong>
-          <span class="hubDesc">새로운 사실을 배우고 처음 맞힌 문제마다 코인을 받아요.</span>
+          <span class="hubDesc">새로운 사실을 배우고 맞힌 문제마다 코인을 받아요.</span>
           <span class="hubProg" id="quizHubProg"><b>${ico('star')} ${KNOWLEDGE.progress().rewarded.length.toLocaleString('ko-KR')}개 배움</b><span>· 매일 도전!</span></span>
           <span class="hubPlay" aria-hidden="true">시작하기 ${arrow}</span></span>
       </button>
