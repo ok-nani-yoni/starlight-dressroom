@@ -1888,7 +1888,20 @@ const WPROPS = [
   {id:'p_picnic_basket', name:'피크닉 바구니', kind:'toy', pose:'hold', emoji:'🧺', price:20, src:'assets/world/props/p_picnic_basket.png', poseSrc:'assets/hand/hand_picnic_basket_hd.png', say:'피크닉 바구니 들었어!'},
   {id:'p_heart_bag', name:'하트 핸드백', kind:'toy', pose:'hold', emoji:'👜', price:20, src:'assets/world/props/p_heart_bag.png', poseSrc:'assets/hand/hand_heart_bag_hd.png', say:'하트 핸드백 들었어!'},
   {id:'p_watering_can', name:'민트 물뿌리개', kind:'toy', pose:'hold', emoji:'🪴', price:20, src:'assets/world/props/p_watering_can.png', poseSrc:'assets/hand/hand_watering_can_hd.png', say:'민트 물뿌리개 들었어!'},
-  {id:'p_lunchbox', name:'별빛 도시락', kind:'toy', pose:'hold', emoji:'🍱', price:20, src:'assets/world/props/p_lunchbox.png', poseSrc:'assets/hand/hand_lunchbox_hd.png', say:'별빛 도시락 들었어!'}
+  {id:'p_lunchbox', name:'별빛 도시락', kind:'toy', pose:'hold', emoji:'🍱', price:20, src:'assets/world/props/p_lunchbox.png', poseSrc:'assets/hand/hand_lunchbox_hd.png', say:'별빛 도시락 들었어!'},
+  /* New food, drinks, and held sport props */
+  {id:"p_star_cookie", name:"별빛 쿠키", kind:"food", pose:"hold", emoji:"🍪", price:8, src:"assets/world/props/p_star_cookie.png", poseSrc:"assets/hand/hand_star_cookie_hd.png", say:"별처럼 반짝이는 쿠키, 냠!"},
+  {id:"p_strawberry_roll", name:"딸기 롤케이크", kind:"food", pose:"hold", emoji:"🍰", price:12, src:"assets/world/props/p_strawberry_roll.png", poseSrc:"assets/hand/hand_strawberry_roll_hd.png", say:"딸기 크림이 포근해!"},
+  {id:"p_berry_milk", name:"딸기 우유", kind:"drink", pose:"hold", emoji:"🥛", price:9, src:"assets/world/props/p_berry_milk.png", poseSrc:"assets/hand/hand_berry_milk_hd.png", say:"딸기 우유 꿀꺽!"},
+  {id:"p_blueberry_cupcake", name:"블루베리 컵케이크", kind:"food", pose:"hold", emoji:"🧁", price:11, src:"assets/world/props/p_blueberry_cupcake.png", poseSrc:"assets/hand/hand_blueberry_cupcake_hd.png", say:"블루베리가 톡톡!"},
+  {id:"p_peach_soda", name:"복숭아 소다", kind:"drink", pose:"hold", emoji:"🍑", price:10, src:"assets/world/props/p_peach_soda.png", poseSrc:"assets/hand/hand_peach_soda_hd.png", say:"복숭아 거품이 톡톡!"},
+  {id:"p_fruit_sando", name:"과일 샌드위치", kind:"food", pose:"hold", emoji:"🥪", price:12, src:"assets/world/props/p_fruit_sando.png", poseSrc:"assets/hand/hand_fruit_sando_hd.png", say:"과일 샌드위치 냠냠!"},
+  {id:"p_tennis_racket", name:"테니스 라켓", kind:"toy", pose:"hold", emoji:"🎾", price:20, src:"assets/world/props/p_tennis_racket.png", poseSrc:"assets/hand/hand_tennis_racket_hd.png", say:"테니스 치러 가자!"},
+  {id:"p_badminton_racket", name:"배드민턴 라켓", kind:"toy", pose:"hold", emoji:"🏸", price:20, src:"assets/world/props/p_badminton_racket.png", poseSrc:"assets/hand/hand_badminton_racket_hd.png", say:"셔틀콕 받아라!"},
+  {id:"p_table_tennis_paddle", name:"탁구채", kind:"toy", pose:"hold", emoji:"🏓", price:17, src:"assets/world/props/p_table_tennis_paddle.png", poseSrc:"assets/hand/hand_table_tennis_paddle_hd.png", say:"탁구 한 판 어때?"},
+  {id:"p_lacrosse_stick", name:"라크로스 스틱", kind:"toy", pose:"hold", emoji:"🥍", price:20, src:"assets/world/props/p_lacrosse_stick.png", poseSrc:"assets/hand/hand_lacrosse_stick_hd.png", say:"라크로스 연습 중!"},
+  {id:"p_foam_baseball_bat", name:"야구 연습 배트", kind:"toy", pose:"hold", emoji:"⚾", price:17, src:"assets/world/props/p_foam_baseball_bat.png", poseSrc:"assets/hand/hand_foam_baseball_bat_hd.png", say:"홈런 연습해볼까?"},
+  {id:"p_floor_hockey_stick", name:"플로어볼 스틱", kind:"toy", pose:"hold", emoji:"🏑", price:20, src:"assets/world/props/p_floor_hockey_stick.png", poseSrc:"assets/hand/hand_floor_hockey_stick_hd.png", say:"슛! 골이에요!"}
 ];
 const GIFT_PROPS = false; /* 선물 상자에서는 소품이 나오지 않아요(코인·열쇠만) */
 const WPROP = Object.fromEntries(WPROPS.map(p=>[p.id,p]));
