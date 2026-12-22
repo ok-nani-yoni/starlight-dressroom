@@ -25,7 +25,7 @@
   if(window.top!==window){document.documentElement.setAttribute('data-star-embedded','1');return;}
   if(/[?&]frame=1/.test(location.search))return;
   window.__STAR_SHELL__=true;
-  var BUILD='native13';
+  var BUILD='native14';
   var url=new URL(location.href);url.searchParams.set('frame','1');url.searchParams.set('b',BUILD);
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;visibility:hidden;background:#28223c;transform-origin:0 0;will-change:transform}'
@@ -1838,7 +1838,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.13</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.14</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -6720,6 +6720,7 @@ const WORLD = (()=>{
     const w=S.world, d=freshWorld();
     for(const key in d) if(w[key]===undefined) w[key]=d[key];
     if(!w.scenes || typeof w.scenes!=='object') w.scenes=d.scenes;
+    let invalidSpawnRepaired=false;
     for(const sn of Object.keys(WSCENE)){
       if(!w.scenes[sn]) w.scenes[sn]={chars:[],props:[]};
       if(!Array.isArray(w.scenes[sn].chars)) w.scenes[sn].chars=[];
@@ -6736,6 +6737,13 @@ const WORLD = (()=>{
         else { c.pose='stand'; }
       });
       w.scenes[sn].props.forEach(p=>{ if(!p.uid) p.uid=uid(); if(p.z===undefined) p.z=nextZ(); });
+      // Old native single-point spawn data could persist NaN as null.
+      w.scenes[sn].chars.forEach(c=>{
+        if(!Number.isFinite(c.x)||!Number.isFinite(c.y)){
+          const spot=chooseSpawn(sn,w.scenes[sn],c.id,false,c);
+          c.x=spot[0]; c.y=spot[1]; c.pose='stand'; c.face='smile'; invalidSpawnRepaired=true;
+        }
+      });
       relocateScene(sn,w);
       /* 예전에 벽·선반 같은 곳에 서 있던 친구는 바닥(또는 책상 위)으로 내려와요 */
       w.scenes[sn].chars.forEach(c=>{
@@ -6749,6 +6757,7 @@ const WORLD = (()=>{
       { let lay=false; w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='lie') return; if(!lay){ lay=true; return; } c.pose='stand'; c.face='smile'; c.x=48; const st=standFix(sn, c.x, 88); c.y=+st.y.toFixed(1); }); }
       if(seatsFor(sn).length){ const used=new Set(); w.scenes[sn].chars.forEach(c=>{ if(c.pose!=='sit') return; const key=c.x.toFixed(1)+','+c.y.toFixed(1); if(used.has(key)){ c.pose='stand'; c.x=clamp(c.x+11, WCHAR_X[0], WCHAR_X[1]); const st=standFix(sn, c.x, c.y); c.y=+st.y.toFixed(1); } else used.add(key); }); }
     }
+    if(invalidSpawnRepaired)save();
     if(!Array.isArray(w.owned)) w.owned=d.owned;
     WPROPS.forEach(p=>{ if(!p.price && !w.owned.includes(p.id)) w.owned.push(p.id); });
     if(!w.propsGone){
@@ -6846,6 +6855,7 @@ const WORLD = (()=>{
         if(view==='stage'){
           if((changed || isWide) && drag) cancelWideDrag();
           fitStage();
+          repairSceneVisibility(true);
           if(changed) applyRoomLook(false);
         }else{
           syncMapArt();placeHouses();
@@ -6973,6 +6983,8 @@ const WORLD = (()=>{
     $w('wHintDetail').textContent=WHINTS[id]||'';$w('wHintDetail').hidden=true;$w('wHintTxt').textContent='놀이 안내 ▾';$w('wHintTxt').setAttribute('aria-expanded','false');
     hintHidden=false; $w('wHintBar').hidden=false;
     updateCoins();
+    fitStage();
+    repairSceneVisibility(false);
     applyRoomLook(false);
     renderHotspots(); renderFurn(); renderProps();
     placePropsOnce(id);
@@ -7783,17 +7795,60 @@ const WORLD = (()=>{
       }).join('');
     }
   }
-  function freeSlotFor(sc, id){
-    const oldSlots = scene==='cafe' ? [[20,96],[56,95],[74,97],[50,85]] : scene==='post' ? [[18,95],[48,94],[82,95],[62,97]] : scene==='shop' ? [[38,95],[58,96],[84,93],[20,93]] : [[44,95],[82,90],[60,92],[26,90]];
-    const g=geo(scene);const slots=g&&Array.isArray(g.spawn)&&g.spawn.length?g.spawn.map(NATIVE_POINT):g?[[22,92],[45,94],[67,94],[84,92]].map(NATIVE_POINT).map(([x,y])=>[x,Math.max(y,floorYAt(scene,x))]):oldSlots;
-    let spot=slots[0], best=-1;
-    const here=id ? sc.chars.find(c=>c.id===id || WCHALIAS[c.id]===id) : null;
-    for(const s of slots){
-      const others=sc.chars.filter(c=>c!==here);
-      const d=others.length ? Math.min(...others.map(c=>Math.hypot(c.x-s[0], c.y-s[1]))) : (s===slots[0]?99:0);
-      if(d>best){ best=d; spot=s; }
+  // All spawn points use the same logical-coordinate system as the character layer.
+  // Native art manifests may specify a single [x,y] pair, not an array of pairs.
+  function visibleSpawnBounds(id, measured){
+    const margin=(wchOf(id).w||27)*.54+1.5;
+    let lo=WCHAR_X[0], hi=WCHAR_X[1], bottom=97;
+    if(measured){
+      const rr=logicalRect(), el=$w('wStageOuter'), ob=el&&el.getBoundingClientRect();
+      if(rr&&ob&&rr.width>0&&rr.height>0&&ob.width>0&&ob.height>0){
+        lo=Math.max(lo,(ob.left-rr.left)/rr.width*100+margin);
+        hi=Math.min(hi,(ob.right-rr.left)/rr.width*100-margin);
+        bottom=Math.min(bottom,(Math.min(rr.bottom,ob.bottom)-rr.top)/rr.height*100-1.5);
+      }
     }
-    return [clamp(spot[0]+(Math.random()*6-3),WCHAR_X[0],WCHAR_X[1]), spot[1]];
+    if(lo>hi) lo=hi=(lo+hi)/2;
+    return {lo,hi,bottom:clamp(bottom,45,97)};
+  }
+  function chooseSpawn(sn,sc,id,measured=false,exclude=null){
+    const oldSlots=sn==='cafe'?[[20,96],[56,95],[74,97],[50,85]]:sn==='post'?[[18,95],[48,94],[82,95],[62,97]]:sn==='shop'?[[38,95],[58,96],[84,93],[20,93]]:[[44,95],[82,90],[60,92],[26,90]];
+    const g=geo(sn), raw=g&&g.spawn;
+    const isPair=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1]);
+    const authored=isPair(raw)?[raw]:Array.isArray(raw)?raw.filter(isPair):[];
+    const slots=g?[...authored, [22,92],[45,94],[67,94],[84,92]].map(NATIVE_POINT):oldSlots;
+    const {lo,hi,bottom}=visibleSpawnBounds(id,measured);
+    const safe=slots.filter(isPair).map(([x,y])=>{
+      x=clamp(x,lo,hi);
+      return [x,clamp(Math.max(y,floorYAt(sn,x)),38,bottom)];
+    });
+    const others=sc.chars.filter(c=>c!==exclude&&Number.isFinite(c.x)&&Number.isFinite(c.y));
+    let spot=safe[0]||[(lo+hi)/2,bottom], best=-1;
+    for(const p of safe){
+      const d=others.length?Math.min(...others.map(c=>Math.hypot(c.x-p[0],c.y-p[1]))):0;
+      if(d>best){best=d;spot=p;}
+    }
+    return [+(spot[0]).toFixed(2),+(spot[1]).toFixed(2)];
+  }
+  function freeSlotFor(sc,id){return chooseSpawn(scene,sc,id,true);}
+  function repairSceneVisibility(updateDOM){
+    const sc=W().scenes[scene];let changed=false;
+    for(const c of sc.chars){
+      if(c.pose==='sit'||c.pose==='lie')continue;
+      const b=visibleSpawnBounds(c.id,true);
+      let x=c.x,y=c.y;
+      if(!Number.isFinite(x)||!Number.isFinite(y)){
+        [x,y]=chooseSpawn(scene,sc,c.id,true,c);
+      }else{
+        x=clamp(x,b.lo,b.hi);
+        y=clamp(standFix(scene,x,y).y,38,b.bottom);
+      }
+      if(Math.abs(x-c.x)>0.01||Math.abs(y-c.y)>0.01||!Number.isFinite(c.x)||!Number.isFinite(c.y)){
+        c.x=+x.toFixed(2);c.y=+y.toFixed(2);changed=true;
+        if(updateDOM){const n=charNode(c.uid);if(n){n.style.left=c.x+'%';n.style.top=c.y+'%';}}
+      }
+    }
+    if(changed)save();
   }
   function onTrayChar(id){
     const wc=WCH[id]||WCH[WCHALIAS[id]]; if(!wc) return;
@@ -7810,6 +7865,7 @@ const WORLD = (()=>{
       return;
     }
     if(sc.chars.length>=4){ toast('무대에는 친구가 4명까지 놀 수 있어요'); sfx.no(); return; }
+    fitStage();
     const spot=freeSlotFor(sc, id);
     const ce={uid:uid(), id:wc.id, x:spot[0], y:spot[1], z:nextZ(), face:'smile', pose:'stand'};
     sc.chars.push(ce); save();
