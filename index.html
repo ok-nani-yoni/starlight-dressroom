@@ -988,7 +988,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 
 /* Display only a fully decoded pose. No transitional 30% clipping. */
 .wChar[data-render-pose="pending"] .wCharIn{visibility:hidden}
-.wChar[data-render-pose="sit"] .wCharIn{clip-path:none;transform:translateY(28%) scale(.94)}
+.wChar[data-render-pose="sit"] .wCharIn{clip-path:none;transform:translateY(28%) scale(1)}
 .wChar[data-render-pose="sit"] .wShoes{display:none}
 .wChar[data-render-pose="sit"].sit-ready.sit-winter-shoes .wShoes{display:block;transform:translateY(var(--winter-sit-shoe-dy,-12.24%))}
 .wChar[data-render-pose="sit"].sit-ready.sit-winter-shoes.sit-exact-shoe .wShoes{transform:none}
@@ -1001,11 +1001,11 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wChar.hop .wCharIn{animation:charHop .42s ease-out}
 @keyframes charHop{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-9%) scale(.96,1.06)}70%{transform:translateY(0) scale(1.04,.95)}100%{transform:translateY(0) scale(1,1)}}
 .wChar[data-render-pose="sit"].hop .wCharIn{animation:charHopSit .42s ease-out}
-@keyframes charHopSit{0%{transform:translateY(28%) scale(.94)}50%{transform:translateY(22%) scale(.94,1)}100%{transform:translateY(28%) scale(.94)}}
+@keyframes charHopSit{0%{transform:translateY(28%) scale(1)}50%{transform:translateY(22%) scale(1,1.06)}100%{transform:translateY(28%) scale(1)}}
 .wChar.munch .wCharIn{animation:charMunch .32s ease-in-out 3}
 @keyframes charMunch{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(2%) scale(1.05,.94)}}
 .wChar[data-render-pose="sit"].munch .wCharIn{animation:charMunchSit .32s ease-in-out 3}
-@keyframes charMunchSit{0%,100%{transform:translateY(28%) scale(.94)}50%{transform:translateY(28%) scale(.99,.89)}}
+@keyframes charMunchSit{0%,100%{transform:translateY(28%) scale(1)}50%{transform:translateY(28%) scale(1.05,.95)}}
 
 /* 소품 */
 .wProp{position:absolute;width:17%;transform:translate(-50%,-100%);touch-action:none;cursor:grab;-webkit-user-drag:none;user-select:none;z-index:14;pointer-events:auto}
