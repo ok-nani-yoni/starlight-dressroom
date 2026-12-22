@@ -17,37 +17,95 @@
 <title>별빛 드레스룸</title>
 <meta name="claude:search" content="아일라, 스텔라, 밴, 레오 네 친구에게 옷을 입히는 인형 꾸미기 게임이에요. 배경, 헤어, 표정, 의상을 골라 층층이 입히고 사진으로 저장해요. 테마 미션으로 별점과 코인을 모아 보물상자에서 희귀 아이템을 열어요. 2D 카툰풍 종이인형, 드레스업 게임.">
 <script>
-/* 가로 전용: 맨 바깥 페이지는 게임을 가로 크기 틀(iframe)에 넣어 보여 줘요.
-   휴대폰을 세로로 들고 있으면 틀을 90도 돌려서 처음부터 가로로 보이고, 가로로 들면 그대로 보여요.
-   틀 안의 게임은 언제나 가로 화면이라고 느끼기 때문에 손가락 좌표·스크롤·크기 계산이 그대로 맞아요. */
+/* STAR_VIEWPORT_STABLE_V1 — visual viewport fit without iframe reload or portrait fallback. */
 (function(){
-  if(window.top!==window || /[?&]frame=1/.test(location.search)) return;
+  // iOS can ignore user-scalable=no for multitouch. Block accidental game zoom while preserving ordinary one-finger gestures.
+  function cancelZoom(e){if(e.type==='gesturestart'||e.type==='gesturechange'||e.type==='gestureend'||(e.touches&&e.touches.length>1))e.preventDefault();}
+  ['gesturestart','gesturechange','gestureend','touchmove'].forEach(function(k){document.addEventListener(k,cancelZoom,{passive:false});});
+  if(window.top!==window){document.documentElement.setAttribute('data-star-embedded','1');return;}
+  if(/[?&]frame=1/.test(location.search))return;
   window.__STAR_SHELL__=true;
-  var BUILD='native12'; /* 게임을 고칠 때마다 바꿔서, 틀 안 게임도 새 버전으로 불러와요 */
-  var src=location.pathname+'?frame=1&b='+BUILD+(location.search?'&'+location.search.slice(1):'')+location.hash;
+  var BUILD='native13';
+  var url=new URL(location.href);url.searchParams.set('frame','1');url.searchParams.set('b',BUILD);
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
-    +'#starFrame{position:fixed;left:0;top:0;border:0;display:block;background:#28223c;transform-origin:0 0}'
+    +'#starFrame{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;visibility:hidden;background:#28223c;transform-origin:0 0;will-change:transform}'
     +'#starSafe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style>'
-    +'<div id="starSafe"></div><iframe id="starFrame" title="별빛 드레스룸" allow="autoplay; fullscreen" src="'+src+'"></iframe>');
-  function px(v){ return parseFloat(v)||0; }
-  function fit(){
-    var f=document.getElementById('starFrame'), sp=document.getElementById('starSafe'); if(!f||!sp) return;
-    var cs=getComputedStyle(sp), st=px(cs.paddingTop), sr=px(cs.paddingRight), sb=px(cs.paddingBottom), sl=px(cs.paddingLeft);
-    var vv=window.visualViewport, W=Math.round(vv?vv.width:innerWidth), H=Math.round(vv?vv.height:innerHeight);
-    if(H>W){ /* 세로: 돌려서 가로로. 노치(위)는 게임의 왼쪽, 홈 바(아래)는 오른쪽 */
-      var gw=H-st-sb, gh=W-sl-sr;
-      f.style.width=gw+'px'; f.style.height=gh+'px';
-      f.style.transform='translate('+(W-sr)+'px,'+st+'px) rotate(90deg)';
-    } else {
-      f.style.width=(W-sl-sr)+'px'; f.style.height=(H-st-sb)+'px';
-      f.style.transform='translate('+sl+'px,'+st+'px)';
-    }
+    +'<div id="starSafe"></div><iframe id="starFrame" title="별빛 드레스룸" allow="autoplay; fullscreen"></iframe>');
+  var f=document.getElementById('starFrame'),sp=document.getElementById('starSafe');
+  var raf=0,last=null,pending=null,streak=0,pendingSince=0,invalidSince=0,timers=[];
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function number(v,d){return Number.isFinite(v)?v:d;}
+  function px(v){return parseFloat(v)||0;}
+  function measure(){
+    var de=document.documentElement, lw=number(de.clientWidth,0)||innerWidth, lh=number(de.clientHeight,0)||innerHeight;
+    if(lw<180||lh<180)return null;
+    var vv=window.visualViewport,scale=vv?number(vv.scale,1):1;
+    if(scale<.5||scale>5)return null;
+    var vw=vv?number(vv.width,0):lw,vh=vv?number(vv.height,0):lh;
+    var w=vw*scale,h=vh*scale,ox=vv?number(vv.offsetLeft,0):0,oy=vv?number(vv.offsetTop,0):0;
+    // During iOS rotation visualViewport can still report the old orientation or zero/oversized samples.
+    // Ignore that inconsistent sample rather than resizing the game into portrait mode or applying a giant scale.
+    var mismatch=Math.abs(lw-lh)>25&&Math.abs(w-h)>25&&((lw>lh)!==(w>h));
+    if(vw<=0||vh<=0||w<180||h<180||w>lw*1.25+12||h>lh*1.25+12||mismatch)return null;
+    // Visual viewport offsets live in layout-viewport CSS pixels; clamp rubber-band overscroll.
+    ox=clamp(ox,0,Math.max(0,lw-vw));oy=clamp(oy,0,Math.max(0,lh-vh));
+    return rect(w,h,scale,ox,oy);
   }
-  window.addEventListener('resize',fit); window.addEventListener('orientationchange',function(){ setTimeout(fit,60); setTimeout(fit,400); });
-  if(window.visualViewport) visualViewport.addEventListener('resize',fit);
-  document.addEventListener('DOMContentLoaded',fit); setTimeout(fit,0); setTimeout(fit,300);
-  document.addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false});
-  /* 나머지 페이지(게임 본문)는 틀 안에서만 돌아가요: 여기서는 읽지 않고 멈춰요 */
+  function rect(w,h,scale,ox,oy){
+    var cs=getComputedStyle(sp),st=clamp(px(cs.paddingTop),0,h/4),sr=clamp(px(cs.paddingRight),0,w/4),sb=clamp(px(cs.paddingBottom),0,h/4),sl=clamp(px(cs.paddingLeft),0,w/4);
+    var dw=Math.floor(w-sl-sr),dh=Math.floor(h-st-sb),rot=dh>dw;
+    if(dw<160||dh<160)return null;
+    var gw=rot?dh:dw,gh=rot?dw:dh;
+    // A square iframe matches portrait CSS; maintain an unambiguously landscape child.
+    if(gw<=gh)gh=gw-1;
+    var tw=rot?gh:gw,th=rot?gw:gh,dx=(dw-tw)/2,dy=(dh-th)/2;
+    var x=ox+(sl+dx+(rot?tw:0))/scale,y=oy+(st+dy)/scale;
+    var q=function(a){return Math.round(a*1000)/1000;};
+    return {width:gw,height:gh,x:q(x),y:q(y),inverse:q(1/scale),rot:rot};
+  }
+  function key(m){return [m.width,m.height,m.x,m.y,m.inverse,+m.rot].join('/');}
+  function apply(m){
+    var k=key(m);if(last&&last.key===k)return;
+    // CSS writes share one frame; no independent transforms or source URL changes during resize.
+    f.style.width=m.width+'px';f.style.height=m.height+'px';
+    f.style.transform='translate('+m.x+'px,'+m.y+'px) scale('+m.inverse+')'+(m.rot?' rotate(90deg)':'');
+    f.style.visibility='visible';last={key:k,rot:m.rot};
+  }
+  function tick(){
+    raf=0;var m=measure(),now=performance.now();
+    if(!m){
+      if(!invalidSince)invalidSince=now;
+      if(now-invalidSince<260){pending=null;streak=0;schedule();return;}
+      var de=document.documentElement,lw=de.clientWidth||innerWidth,lh=de.clientHeight||innerHeight;
+      if(lw<180||lh<180){pending=null;streak=0;return;}
+      m=rect(lw,lh,1,0,0);if(!m)return;
+    }else invalidSince=0;
+    var k=key(m);if(last&&last.key===k){pending=null;streak=0;return;}
+    if(pending!==k){pending=k;streak=1;pendingSince=now;}else streak++;
+    // Allow toolbar animation to settle without resize storms; orientation flips get a slightly longer settling window.
+    var need=last&&last.rot!==m.rot?80:16;
+    if(streak>=2&&now-pendingSince>=need){apply(m);pending=null;streak=0;}else schedule();
+  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(tick);}
+  function settle(){
+    schedule();timers.forEach(clearTimeout);
+    timers=[50,120,260,500,900].map(function(ms){return setTimeout(schedule,ms);});
+  }
+  window.addEventListener('resize',settle,{passive:true});
+  window.addEventListener('orientationchange',settle,{passive:true});
+  window.addEventListener('pageshow',settle,{passive:true});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)settle();});
+  if(screen.orientation)screen.orientation.addEventListener('change',settle);
+  if(window.visualViewport){visualViewport.addEventListener('resize',settle,{passive:true});visualViewport.addEventListener('scroll',settle,{passive:true});}
+  document.addEventListener('DOMContentLoaded',settle,{once:true});
+  document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+  // Set the initial dimensions before the document inside starts laying out.
+  var first=measure();
+  if(!first){
+    // Extremely early Safari startup: establish safe layout-based geometry until real viewport readings settle.
+    first=rect(Math.max(180,innerWidth),Math.max(180,innerHeight),1,0,0);
+  }
+  apply(first);f.src=url.href;settle();
   document.write('<plaintext style="display:none">');
 })();
 </script>
@@ -1362,6 +1420,11 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
   #moreSheet{left:calc(var(--rail) + var(--safe-l) + 8px);right:auto;bottom:calc(8px + var(--safe-b));width:min(420px, 70vw);margin:0}
 }
 
+/* Embedded frame owns the safe areas: the outer shell already reserved them. */
+html[data-star-embedded]{width:100%;height:100%;overflow:hidden}
+html[data-star-embedded] body{width:100%;height:100%;overflow:hidden}
+html[data-star-embedded] #app{width:100%;height:100%;max-height:100%}
+html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 </style>
 <style id="gameHubRedesignCSS">
 /* Starlight game lobby: all styles scoped to the game-selection surface */
@@ -1775,7 +1838,7 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.12</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.13</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
