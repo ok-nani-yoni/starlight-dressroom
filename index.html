@@ -1734,7 +1734,7 @@ function buildPlaceholders(){
 }
 buildPlaceholders();
 /* 헤어·표정 그림을 고칠 때마다 폰에 저장된 예전 그림 대신 새 그림을 받도록 버전 표시를 붙여요 */
-const ART_VER='20261222b';
+const ART_VER='20261222c';
 for(const p of PARTS){ if((p.category==='hair'||p.category==='face') && p.src && !p.src.includes('?')){ p.src+='?v='+ART_VER; if(p.srcBack) p.srcBack+='?v='+ART_VER; } }
 const P = Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const srcOf = (p,back=false)=> back ? (p.srcBack||p._phBack||'') : (p.src||p._ph);
