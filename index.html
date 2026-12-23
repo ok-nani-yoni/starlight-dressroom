@@ -1867,7 +1867,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.17</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.18</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -3035,53 +3035,209 @@ const AUDIO=(()=>{
     if(s===0||s===4) noise(bgmBus,{t,dur:.035,gain:.012,type:'bandpass',f0:1100,q:1.6,attack:.008});
   }
   const SONG={
-    dress:{step:60/72/2,len:32,gain:.46,play:playDress},
-    game:{step:60/112/2,len:64,gain:.56,play:playGame}
+    dress:{step:60/72/2,len:32,cycles:4,gain:.46,music:.48,play:playDress},
+    game:{step:60/112/2,len:64,cycles:3,gain:.56,music:.56,play:playGame}
   };
+  /* 트랙 풀: 모드마다 기존 Web Audio 합성곡 1곡 + 새로 만든 .m4a 인스트루멘털 3곡 = 4곡.
+     모드가 시작되거나 한 곡이 끝나면 직전 곡과 겹치지 않게 무작위로 골라 이어요. */
+  const TRACKS={
+    dress:[
+      {id:'synth-dress',kind:'synth',title:'오르골 왈츠 (기존 합성)'},
+      {id:'dress_01',kind:'file',src:'assets/music/dress_01.m4a',title:'햇살 왈츠'},
+      {id:'dress_02',kind:'file',src:'assets/music/dress_02.m4a',title:'포근한 산책'},
+      {id:'dress_03',kind:'file',src:'assets/music/dress_03.m4a',title:'카페 오후'}
+    ],
+    game:[
+      {id:'synth-game',kind:'synth',title:'마림바 퍼즐 (기존 합성)'},
+      {id:'game_01',kind:'file',src:'assets/music/game_01.m4a',title:'톡톡 퍼즐'},
+      {id:'game_02',kind:'file',src:'assets/music/game_02.m4a',title:'산들바람'},
+      {id:'game_03',kind:'file',src:'assets/music/game_03.m4a',title:'별빛 모험'}
+    ]
+  };
+  let musicBus=null, mediaEl=null, mediaSrc=null, curTrack=null, synthLeft=0, seqId=0, mediaFor='';
+  const lastPick={dress:null,game:null}, failedFiles={};
+
+  function ensureMusic(){
+    if(!ctx) return null;
+    if(musicBus) return musicBus;
+    try{ musicBus=ctx.createGain(); musicBus.gain.value=.0001; musicBus.connect(master); }catch(e){ musicBus=null; }
+    return musicBus;
+  }
+  function ensureMedia(){
+    if(mediaEl) return mediaEl;
+    if(!ctx||!ensureMusic()||typeof ctx.createMediaElementSource!=='function') return null;
+    try{
+      const a=new Audio();
+      a.preload='auto'; a.playsInline=true; a.setAttribute('playsinline',''); a.loop=false;
+      mediaSrc=ctx.createMediaElementSource(a); mediaSrc.connect(musicBus);
+      a.addEventListener('ended',()=>{ if(curTrack&&curTrack.kind==='file'&&mediaFor===curTrack.id) advanceTrack(); });
+      a.addEventListener('error',()=>{ if(curTrack&&curTrack.kind==='file'&&mediaFor===curTrack.id) fallbackSynth(); });
+      mediaEl=a;
+    }catch(e){ mediaEl=null; mediaSrc=null; }
+    return mediaEl;
+  }
+  function fadeGain(node,to,sec){
+    if(!ctx||!node) return;
+    const n=ctx.currentTime, g=node.gain;
+    try{
+      g.cancelScheduledValues(n);
+      g.setValueAtTime(Math.max(.0001,g.value),n);
+      if(to<=0) g.exponentialRampToValueAtTime(.0001,n+Math.max(.02,sec));
+      else g.linearRampToValueAtTime(Math.max(.0001,to),n+Math.max(.02,sec));
+    }catch(e){}
+  }
+  const fadeSynth=(to,sec)=>fadeGain(bgmBus,to,sec);
+  const fadeMusic=(to,sec)=>fadeGain(musicBus,to,sec);
+
+  function pickTrack(mode){
+    const pool=TRACKS[mode]||[]; if(!pool.length) return null;
+    const avail=pool.filter(t=>t.kind!=='file'||!failedFiles[t.id]);
+    let list=avail.length?avail:pool.filter(t=>t.kind==='synth');
+    if(!list.length) list=pool;
+    let cand=list.filter(t=>t.id!==lastPick[mode]);
+    if(!cand.length) cand=list;
+    const tr=cand[Math.floor(Math.random()*cand.length)];
+    lastPick[mode]=tr.id;
+    return tr;
+  }
 
   function tick(){
-    if(!ctx||!loopOn||!curBgm) return;
+    if(!ctx||!loopOn||!curBgm||!curTrack||curTrack.kind!=='synth') return;
     if(ctx.state!=='running') return;
     const song=SONG[curBgm]; if(!song) return;
     const now=ctx.currentTime, ahead=now+LOOK;
     if(nextT<now-.05) nextT=now+.03;
     let guard=0;
-    while(nextT<ahead && guard++<16){
+    while(nextT<ahead && guard++<16 && synthLeft>0){
       song.play(step,nextT);
       step=(step+1)%song.len;
+      synthLeft--;
       nextT+=song.step;
     }
+    if(synthLeft<=0) endSynth();
   }
   function stopScheduler(){ if(timer){ clearInterval(timer); timer=0; } loopOn=false; }
+
+  function startSynth(mode,tr,song,my){
+    if(!ctx||(my!==undefined&&my!==seqId)) return;
+    step=0; synthLeft=Math.max(1,song.len*(song.cycles||3)); nextT=ctx.currentTime+.06;
+    curBgm=mode; curTrack=tr; loopOn=true;
+    if(timer) clearInterval(timer);
+    timer=setInterval(tick,TICK);
+    fadeSynth(song.gain,.35); fadeMusic(0,.1);
+    tick();
+  }
+  function endSynth(){
+    /* 합성곡이 정해진 사이클(약 50초)을 마치면 마지막 음이 울리는 동안 부드럽게 페이드아웃하고 다음 랜덤 곡으로 */
+    loopOn=false; if(timer){ clearInterval(timer); timer=0; }
+    const my=seqId, tr=curTrack, mode=curBgm;
+    fadeSynth(0,.9);
+    setTimeout(()=>{
+      if(my!==seqId||curTrack!==tr||curBgm!==mode) return;
+      if(!(S.sound&&unlocked&&!pageHidden)) return;
+      advanceTrack();
+    }, 900);
+  }
+  function advanceTrack(){
+    /* 한 곡이 끝났을 때: 같은 모드에서 직전 곡과 다른 곡을 무작위로 골라 이어요 */
+    if(!ctx||!curBgm) return;
+    const mode=curBgm, song=SONG[mode], tr=pickTrack(mode); if(!tr) return;
+    const my=++seqId, token=switchToken;
+    if(timer){ clearInterval(timer); timer=0; } loopOn=false; synthLeft=0;
+    fadeSynth(0,.3); fadeMusic(0,.12);
+    if(mediaEl&&!mediaEl.paused){ try{ mediaEl.pause(); }catch(e){} }
+    curTrack=tr;
+    setTimeout(()=>{
+      if(my!==seqId||token!==switchToken||curBgm!==mode||curTrack!==tr) return;
+      if(!(S.sound&&unlocked&&!pageHidden)) return;
+      if(tr.kind==='synth') startSynth(mode,tr,song,my); else startFile(mode,tr,song,my);
+    }, 120);
+  }
+  function startFile(mode,tr,song,my){
+    if(!ctx||(my!==undefined&&my!==seqId)) return;
+    curBgm=mode; curTrack=tr;
+    const a=ensureMedia();
+    if(!a){
+      failedFiles[tr.id]=1;
+      const synth=TRACKS[mode].find(t=>t.kind==='synth')||TRACKS[mode][0];
+      curTrack=synth; startSynth(mode,synth,song,my); return;
+    }
+    mediaFor=tr.id;
+    try{ a.pause(); }catch(e){}
+    try{ a.src=tr.src; }catch(e){}
+    fadeMusic(0,.02);
+    let pending=true;
+    const fail=()=>{ if(!pending) return; pending=false; if(my!==seqId||curTrack!==tr||curBgm!==mode) return; fallbackSynth(); };
+    let p;
+    try{ p=a.play(); }catch(e){ pending=false; fail(); return; }
+    if(p&&typeof p.then==='function'){
+      p.then(()=>{
+        pending=false;
+        if(my!==seqId||curTrack!==tr||curBgm!==mode) return;
+        if(!(S.sound&&unlocked&&!pageHidden)) return;
+        fadeMusic(song.music,.55);
+      }).catch(fail);
+    } else if(pending){ pending=false; fadeMusic(song.music,.55); }
+  }
+  function fallbackSynth(){
+    /* .m4a 재생 실패·오프라인: 에러 없이 같은 모드의 기존 합성음으로 폴백 */
+    if(!ctx||!curBgm||!curTrack||curTrack.kind!=='file') return;
+    const mode=curBgm, tr=curTrack, song=SONG[mode], my=++seqId;
+    failedFiles[tr.id]=1;
+    try{ if(mediaEl) mediaEl.pause(); }catch(e){}
+    fadeMusic(0,.05);
+    const synth=TRACKS[mode].find(t=>t.kind==='synth')||TRACKS[mode][0];
+    curTrack=synth;
+    if(S.sound&&unlocked&&!pageHidden) startSynth(mode,synth,song,my);
+  }
+
+  function startModePlayback(mode,token){
+    if(token!==switchToken||!ctx) return;
+    if(!(S.sound&&unlocked&&!pageHidden&&wantBgm)) return;
+    const song=SONG[mode]; if(!song) return;
+    const tr=pickTrack(mode); if(!tr) return;
+    const my=++seqId;
+    if(tr.kind==='synth') startSynth(mode,tr,song,my); else startFile(mode,tr,song,my);
+  }
   function applyBgm(){
     if(!ctx) return;
     const n=ctx.currentTime;
     const should=!!(S.sound && unlocked && !pageHidden && wantBgm);
     const token=++switchToken;
     if(!should){
+      seqId++;
+      stopScheduler(); synthLeft=0;
       try{ const g=bgmBus.gain; g.cancelScheduledValues(n); g.setValueAtTime(Math.max(.0001,g.value),n); g.exponentialRampToValueAtTime(.0001,n+.2); }catch(e){}
-      stopScheduler(); curBgm=null;
+      fadeMusic(0,.2);
+      const a=mediaEl;
+      if(a&&!a.paused){
+        if(pageHidden){ try{ a.pause(); }catch(e){} }
+        else setTimeout(()=>{ if(token===switchToken){ try{ a.pause(); }catch(e){} } },220);
+      }
+      curBgm=null; curTrack=null;
       return;
     }
-    if(loopOn && curBgm===wantBgm){
-      try{ const g=bgmBus.gain; g.cancelScheduledValues(n); g.setValueAtTime(Math.max(.0001,g.value),n); g.linearRampToValueAtTime(SONG[wantBgm].gain,n+.4); }catch(e){}
+    if(curBgm===wantBgm && curTrack){
+      const song=SONG[wantBgm];
+      if(curTrack.kind==='synth'){
+        try{ const g=bgmBus.gain; g.cancelScheduledValues(n); g.setValueAtTime(Math.max(.0001,g.value),n); g.linearRampToValueAtTime(song.gain,n+.4); }catch(e){}
+      } else fadeMusic(song.music,.4);
       return;
     }
-    const had=loopOn && curBgm;
-    stopScheduler(); curBgm=null;
-    const startNow=()=>{
-      if(token!==switchToken || !ctx) return;
-      if(!(S.sound && unlocked && !pageHidden && wantBgm)) return;
-      const song=SONG[wantBgm]; if(!song) return;
-      curBgm=wantBgm; step=0; nextT=ctx.currentTime+.06; loopOn=true;
-      if(timer) clearInterval(timer);
-      timer=setInterval(tick, TICK); tick();
-      try{ const g=bgmBus.gain, n2=ctx.currentTime; g.cancelScheduledValues(n2); g.setValueAtTime(.0001,n2); g.linearRampToValueAtTime(song.gain,n2+.4); }catch(e){}
-    };
+    const had=!!(curBgm&&curTrack);
     if(had){
-      try{ const g=bgmBus.gain; g.cancelScheduledValues(n); g.setValueAtTime(Math.max(.0001,g.value),n); g.exponentialRampToValueAtTime(.0001,n+.18); }catch(e){}
-      setTimeout(startNow, 180);
-    } else startNow();
+      /* 모드 전환: 지금 곡을 짧게 페이드아웃한 뒤 새 모드의 랜덤 곡을 페이드인 */
+      seqId++;
+      stopScheduler(); synthLeft=0;
+      try{ const g=bgmBus.gain; g.cancelScheduledValues(n); g.setValueAtTime(Math.max(.0001,g.value),n); g.exponentialRampToValueAtTime(.0001,n+.28); }catch(e){}
+      fadeMusic(0,.28);
+      const a=mediaEl;
+      if(a&&!a.paused) setTimeout(()=>{ if(token===switchToken){ try{ a.pause(); }catch(e){} } },280);
+      curBgm=null; curTrack=null;
+      setTimeout(()=>{ if(token===switchToken) startModePlayback(wantBgm,token); },280);
+      return;
+    }
+    startModePlayback(wantBgm,token);
   }
   function unlock(){
     const c=ensure(); if(!c) return;
@@ -3105,10 +3261,19 @@ const AUDIO=(()=>{
     const lp=Math.min(2200, Math.max(600, f*3));
     voice(sfxBus,{freq:f,t,dur:Math.max(.06,d)+.05,type:type,gain:v,attack:.012,release:Math.max(.05,d),lp,harm:[1,.16,.04],slideTo:(f<300&&type==='sine')?f*.78:0});
   }
-  function _state(){ return {hasCtx:!!ctx, state:ctx?ctx.state:'none', unlocked, sound:!!S.sound, wantBgm, curBgm, loopOn, hidden:pageHidden, gain:bgmBus?+bgmBus.gain.value.toFixed(3):0}; }
-  ['pointerdown','click','keydown','touchstart'].forEach(ev=>window.addEventListener(ev, unlock, {capture:true, passive:true}));
+  function _state(){
+    const pool=(TRACKS[wantBgm]||[]).map(t=>({id:t.id,kind:t.kind}));
+    const a=mediaEl;
+    return {hasCtx:!!ctx, state:ctx?ctx.state:'none', unlocked, sound:!!S.sound, wantBgm, curBgm, loopOn, hidden:pageHidden,
+      gain:bgmBus?+bgmBus.gain.value.toFixed(3):0, musicGain:musicBus?+musicBus.gain.value.toFixed(3):0,
+      track:curTrack?curTrack.id:null, kind:curTrack?curTrack.kind:null, pool, last:Object.assign({},lastPick),
+      audio:a?{paused:a.paused, t:+a.currentTime.toFixed(2), ready:a.readyState, src:a.getAttribute('src')||'', err:!!a.error}:null,
+      failed:Object.keys(failedFiles)};
+  }
+  [ 'pointerdown','click','keydown','touchstart' ].forEach(ev=>window.addEventListener(ev, unlock, {capture:true, passive:true}));
   document.addEventListener('visibilitychange', handleVis);
-  return {unlock, setBgm, setEnabled, tone, _state, _mjLog:mjLog, SFX};
+  return {unlock, setBgm, setEnabled, tone, _state, _mjLog:mjLog, SFX,
+    _test:{ advance:()=>advanceTrack(), get media(){ return mediaEl; }, tracks:TRACKS }};
 })();
 function tone(f,d=.09,type='sine',v=.08,delay=0){ AUDIO.tone(f,d,type,v,delay); }
 const sfx = {
