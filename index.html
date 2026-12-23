@@ -1867,7 +1867,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.19</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.20</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -2209,6 +2209,7 @@ const PARTS = [
   {id:'hair_stella', category:'hair', name:'금발 트윈테일',   rarity:'일반', src:'assets/hair_front/hair_stella.png', srcBack:'assets/hair_back/hair_stella.png', thumb:'assets/thumbs/hair_stella.png', unlocked:true, tags:['귀여움','반짝']},
   {id:'hair_ben',    category:'hair', name:'다크브라운 숏컷', rarity:'일반', src:'assets/hair_front/hair_ben.png',    thumb:'assets/thumbs/hair_ben.png',    unlocked:true, tags:['단정','야외']},
   {id:'hair_leo',    category:'hair', name:'네이비 숏컷',     rarity:'일반', src:'assets/hair_front/hair_leo.png',    thumb:'assets/thumbs/hair_leo.png',    unlocked:true, tags:['단정','야외']},
+  {id:'hair_ayla_jokduri', category:'hair', name:'아일라 족두리·댕기 머리', rarity:'일반', price:HAIR_PRICE, gender:'girl', src:'hanbok20_hair_front.png', srcBack:'hanbok20_hair_back.png', thumb:'hanbok20_hair_thumb.png', unlocked:false, tags:['한복','전통']},
   /* 새 헤어 20종 (남아 10·여아 10) — 코인 HAIR_PRICE개로 사요 */
   {id:'hair_soft_chestnut', category:'hair', name:'밤색 내추럴', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_soft_chestnut.png', thumb:'assets/thumbs/hair_soft_chestnut.png', unlocked:false, tags:['귀여움']},
   {id:'hair_comma_black', category:'hair', name:'블랙 쉼표', rarity:'일반', price:HAIR_PRICE, gender:'boy', src:'assets/hair_front/hair_comma_black.png', thumb:'assets/thumbs/hair_comma_black.png', unlocked:false, tags:['귀여움']},
@@ -2273,7 +2274,9 @@ const PARTS = [
   {id:'shoe_snow_bunny', category:'shoes', name:'오트밀 퀼팅 부츠', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_snow_bunny.png?v=cartoon6', unlocked:false, tags:['귀여움']},
   {id:'shoe_cherry_heart', category:'shoes', name:'체리 T바 구두', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_cherry_heart.png?v=cartoon6', unlocked:false, tags:['귀여움']},
   {id:'shoe_school_ribbon', category:'shoes', name:'이브닝 리본 로퍼', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'assets/shoes/shoe_school_ribbon.png?v=cartoon6', unlocked:false, tags:['학교']},
+  {id:'shoe_ayla_beoseon', category:'shoes', name:'하얀 버선', rarity:'일반', price:SHOE_PRICE, gender:'girl', src:'hanbok20_beoseon.png', thumb:'hanbok20_shoe_thumb.png', srcSit:'hanbok20_beoseon_sit.png', unlocked:false, tags:['한복','전통']},
   // 의상 (v3 기본 의상 4종, 모두 무료 해금) → assets/outfit/<id>.png
+  {id:'outfit_ayla_dangui',category:'outfit',name:'아일라 궁중무용 한복',rarity:'일반',price:OUTFIT_PRICE,gender:'girl',src:'hanbok20_outfit.png',thumb:'hanbok20_outfit_thumb.png',srcSit:'hanbok20_outfit_sit.png',srcHug:'hanbok20_outfit_hug.png',srcHold:'hanbok20_outfit_hold.png',armHug:{ayla:'hanbok20_arm_ayla_hug.png',stella:'hanbok20_arm_stella_hug.png'},armHold:{ayla:'hanbok20_arm_ayla_hold.png',stella:'hanbok20_arm_stella_hold.png'},unlocked:false,tags:['한복','전통']},
   {id:'outfit_ayla',   category:'outfit', name:'파스텔 핑크 원피스',      rarity:'일반', src:'assets/outfit/outfit_ayla.png', srcHug:'assets/outfit/outfit_ayla_hug.png', armHug:{ayla:'assets/arm/arm_ayla_outfit_ayla_hug_front.png', stella:'assets/arm/arm_stella_outfit_ayla_hug_front.png'},   thumb:'assets/thumbs/outfit_ayla.png',   unlocked:true, tags:['귀여움','피크닉','드레스']},
   {id:'outfit_stella', category:'outfit', name:'라벤더 프릴 원피스',      rarity:'일반', src:'assets/outfit/outfit_stella.png', srcHug:'assets/outfit/outfit_stella_hug.png', armHug:{ayla:'assets/arm/arm_ayla_outfit_stella_hug_front.png', stella:'assets/arm/arm_stella_outfit_stella_hug_front.png'}, thumb:'assets/thumbs/outfit_stella.png', unlocked:true, tags:['공주','무도회','드레스','반짝']},
   {id:'outfit_ben',    category:'outfit', name:'옐로 티 + 데님 반바지',   rarity:'일반', src:'assets/outfit/outfit_ben.png',    thumb:'assets/thumbs/outfit_ben.png',    unlocked:true, tags:['야외','귀여움','캐주얼']},
@@ -7542,10 +7545,10 @@ const WORLD = (()=>{
     const outfitId=lk.outfit||null;
     if(!body || !SIT_BODY[body.id]) return null;
     /* 현재 배포한 의상은 모두 별도 앉은 자세 레이어가 있어요. 미래의 신규 의상은 기존 안전한 폴백을 사용해요. */
-    const sitOutfit = (outfitId && P[outfitId] && SIT_OUTFIT[outfitId]) ? SIT_OUTFIT[outfitId] : null;
+    const sitOutfit = (outfitId && P[outfitId]) ? (P[outfitId].srcSit || SIT_OUTFIT[outfitId] || null) : null;
     const winter=WINTER_OUTFIT_IDS.has(outfitId);
     const shoeId=lk.shoes && P[lk.shoes]?.category==='shoes' ? lk.shoes : null;
-    const shoe=shoeId ? 'assets/shoes/sit_v2/'+shoeId+'.png' : null;
+    const shoe=shoeId ? (P[shoeId].srcSit || 'assets/shoes/sit_v2/'+shoeId+'.png') : null;
     return {body:SIT_BODY[body.id],outfit:sitOutfit,outfitId,winter,shoe,shoeId};
   }
   /* STAR POSE ATOMIC V1: desired logical pose and displayed, fully decoded pose are independent.
