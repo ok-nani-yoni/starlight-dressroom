@@ -1867,7 +1867,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.16</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.17</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -6254,6 +6254,7 @@ function starWeekendAccess(el,close){
   return false;
 }
 const QUIZ_BANK_PATH='assets/data/quiz_bank.json';
+const QUIZ_COIN_REWARD=2;
 const QUIZ_FALLBACK=[
  {id:'offline-oxygen',category:'과학 · 물질',difficulty:1,question:'산소 기체의 화학식은 무엇일까요?',options:['O₂','CO₂','H₂O','N₂'],correctIndex:0,explanation:'O₂는 산소, CO₂는 이산화탄소의 화학식이에요.',fact:'산소 기체의 화학식은 O₂래!'},
  {id:'offline-moon',category:'과학 · 우주',difficulty:1,question:'달이 밝게 보이는 까닭은 무엇일까요?',options:['달이 스스로 빛을 내서','햇빛을 반사해서','지구가 빛을 비춰서','별빛을 모아서'],correctIndex:1,explanation:'달은 태양빛을 반사해 밝게 보여요.',fact:'달은 햇빛을 반사해서 빛난대!'},
@@ -6376,7 +6377,7 @@ const KNOWLEDGE = (()=>{
     </article><article class="qAnswerPane">
       <div id="qChoices" class="qChoices" aria-label="답 보기"></div>
       <div class="qFeedback" id="qFeedback" role="status" aria-live="polite">하나씩 생각하며 맞혀 볼까요?</div>
-      <div class="qActions"><span id="qReward" class="qReward">문제 맞히면 코인 1개!</span><button id="qNext" class="qNext" type="button" disabled>다음 문제 ›</button></div>
+      <div class="qActions"><span id="qReward" class="qReward">문제 맞히면 코인 2개!</span><button id="qNext" class="qNext" type="button" disabled>다음 문제 ›</button></div>
     </article></div>
     <div id="qGrade" class="qGrade" aria-hidden="true"><svg viewBox="0 0 240 240" focusable="false">
       <defs><filter id="qBrush" x="-15%" y="-15%" width="130%" height="130%">
@@ -6434,7 +6435,7 @@ const KNOWLEDGE = (()=>{
   qel('qHint').textContent='네 가지 보기 중 알맞은 답을 골라 보세요.';
   qel('qFeedback').className='qFeedback';
   qel('qFeedback').textContent='천천히 생각해도 괜찮아요. 하나씩 골라 보세요!';
-  qel('qReward').textContent=offline?'오프라인 연습 · 코인 보상 없음':'문제 맞히면 코인 1개!';
+  qel('qReward').textContent=offline?'오프라인 연습 · 코인 보상 없음':'문제 맞히면 코인 2개!';
   qel('qNext').disabled=true;
   qel('qChoices').replaceChildren();
   shownOptions.forEach((opt,i)=>{
@@ -6455,7 +6456,7 @@ const KNOWLEDGE = (()=>{
   const p=progress();p.answered++;sessionAnswered++;
   let earned=false;
   if(correct){p.correct++;sessionCorrect++;if(!offline){earned=true;if(!p.rewarded.includes(current.id))p.rewarded.push(current.id);}}
-  if(earned)awardGame(1);else save(); // atomic state + wallet write includes rewarded ID.
+  if(earned)awardGame(QUIZ_COIN_REWARD);else save(); // atomic state + wallet write includes rewarded ID.
   if(correct) sfx.quizOk(); else sfx.quizNo();
   gradeMark(correct?'o':'x');
   const choices=[...qel('qChoices').children];
@@ -6465,11 +6466,11 @@ const KNOWLEDGE = (()=>{
   });
   const feedback=qel('qFeedback');feedback.className='qFeedback '+(correct?'good':'retry');feedback.replaceChildren();
   const title=document.createElement('strong');
-  title.textContent=correct?(earned?'정답이에요! 코인 +1 ✨':'정답이에요! ✨'):'아쉬워요. 정답은 '+current.options[current.correctIndex]+'!';
+  title.textContent=correct?(earned?'정답이에요! 코인 +2 ✨':'정답이에요! ✨'):'아쉬워요. 정답은 '+current.options[current.correctIndex]+'!';
   const explain=document.createElement('span');explain.className='qExplain';explain.textContent=current.explanation;
   feedback.append(title,explain);
   qel('qHint').textContent=correct?'잘했어요! 오늘도 상식 하나 더 챙겼어요.':'괜찮아요. 해설을 읽고 다음 문제에 도전해 보세요.';
-  qel('qReward').textContent=earned?'코인 1개를 받았어요.':offline?'오프라인 연습 · 코인 보상 없음':'다음 문제에서 다시 도전해요.';
+  qel('qReward').textContent=earned?'코인 2개를 받았어요.':offline?'오프라인 연습 · 코인 보상 없음':'다음 문제에서 다시 도전해요.';
   qel('qNext').disabled=false;metrics();
  }
  async function open(){
@@ -6558,7 +6559,7 @@ function renderGameHub(){
         <span class="hubArt" aria-hidden="true"><span class="quizArtFallback">✦</span><img alt="" src="assets/ui/gamehub/quiz.webp" decoding="async"></span>
         <span class="hubMeta"><span class="hubKind">매일 열려요 · 과학·일반상식</span>
           <strong class="hubName">별빛 상식 퀴즈</strong>
-          <span class="hubDesc">새로운 사실을 배우고 맞힌 문제마다 코인을 받아요.</span>
+          <span class="hubDesc">새로운 사실을 배우고 맞힌 문제마다 코인 2개를 받아요.</span>
           <span class="hubProg" id="quizHubProg"><b>${ico('star')} ${KNOWLEDGE.progress().rewarded.length.toLocaleString('ko-KR')}개 배움</b><span>· 매일 도전!</span></span>
           <span class="hubPlay" aria-hidden="true">시작하기 ${arrow}</span></span>
       </button>
@@ -7609,7 +7610,7 @@ const WORLD = (()=>{
     const w=W(); const host=$w('wHotspots');
     host.innerHTML=hotList(scene).map(h=>{
       const found=h.daily && w.secrets[scene+':'+h.k];
-      return `<button class="wHot${h.main?' main':''}${found?' found':''}" data-hot="${h.k}" style="left:${h.x+h.w/2}%;top:${h.y+h.h/2}%;width:${h.w}%;height:${h.h}%" aria-label="${h.label}">
+      return `<button class="wHot${h.main?' main':''}${found?' found':''}" data-hot="${h.k}" style="left:${h.x+h.w/2}%;top:${h.y+h.h/2}%;width:${h.w}%;height:${h.h}%" aria-label="${h.label}${scene==='post'&&h.k==='giftbox'?' · 오늘 '+giftRemaining(w)+'회 남음':''}">
         <span class="wHotDot">${h.main?`🎁 <span>${h.label}</span>`:h.ico}</span><span class="wHotLbl">${h.label}</span></button>`;
     }).join('');
   }
@@ -7773,6 +7774,31 @@ const WORLD = (()=>{
   }
 
   /* ---------------- 선물 우체국 ---------------- */
+  const GIFT_DAILY_LIMIT=3;
+  const giftDay=ms=>Math.floor((ms+9*3600000)/86400000); // 한국 시간 자정
+  function dailyGiftState(w,now=Date.now()){
+    const today=giftDay(now);
+    const prior=w.giftDaily;
+    // Migrate today's prior claims from the timestamped gift log without touching balances or history.
+    const fromLog=(Array.isArray(w.giftLog)?w.giftLog:[]).filter(g=>g&&Number.isFinite(g.at)&&giftDay(g.at)===today).length;
+    const keep=prior&&Number.isInteger(prior.day)&&prior.day>=today&&Number.isInteger(prior.count)
+      ? Math.max(0,Math.min(GIFT_DAILY_LIMIT,prior.count)):0;
+    const day=prior&&Number.isInteger(prior.day)?Math.max(today,prior.day):today;
+    return {day,count:Math.min(GIFT_DAILY_LIMIT,Math.max(fromLog,keep))};
+  }
+  function giftRemaining(w){return GIFT_DAILY_LIMIT-dailyGiftState(w).count;}
+  function claimGift(w,now=Date.now()){
+    const daily=dailyGiftState(w,now);
+    if(daily.count>=GIFT_DAILY_LIMIT)return null;
+    const r=rollGift();
+    w.giftDaily={day:daily.day,count:daily.count+1};
+    w.gifts=(w.gifts||0)+1;
+    if(!Array.isArray(w.giftLog))w.giftLog=[];
+    w.giftLog.push({k:r.type+':'+(r.id||r.type), name:r.name, emoji:r.emoji, src:r.src||'', n:r.n||1, at:now});
+    if(w.giftLog.length>60)w.giftLog.splice(0,w.giftLog.length-60);
+    save(); // reward, count and history are persisted together before any animation
+    return r;
+  }
   function rollGift(){
     const w=W(); const r=Math.random();
     if(GIFT_PROPS && WPROPS.length && r<0.58){
@@ -7788,16 +7814,20 @@ const WORLD = (()=>{
     S.coins+=15; return {type:'coin', n:15, name:'코인 15개 잭팟!', emoji:'🪙', jackpot:true};
   }
   function openGift(btn){
-    if(giftBusy) return; giftBusy=true;
-    const w=W(); const fly=$w('wGiftFly');const gp=hotFxPos(btn,'giftOrigin',50,63);fly.style.left=(STAR_WIDE.on()?FULL_X(gp[0]):gp[0])+'%';fly.style.top=gp[1]+'%';fly.hidden=false; fly.className='wGiftFly';
+    if(giftBusy)return;
+    const w=W(),fly=$w('wGiftFly'),gp=hotFxPos(btn,'giftOrigin',50,63);
+    if(giftRemaining(w)<=0){fxBubble('오늘 선물 3개를 모두 받았어요! 내일 또 만나요 🎁',gp[0],gp[1]-11,2300);return;}
+    if(!fly)return;
+    giftBusy=true;
+    const r=claimGift(w);
+    if(!r){giftBusy=false;return;}
+    updateCoins();renderWallet();renderTray();
+    btn.setAttribute('aria-label','선물 열기 · 오늘 '+giftRemaining(w)+'회 남음');
+    fly.style.left=(STAR_WIDE.on()?FULL_X(gp[0]):gp[0])+'%';fly.style.top=gp[1]+'%';fly.hidden=false; fly.className='wGiftFly';
     sfx.open(); fxBubble('두근두근… 🎁',gp[0],gp[1]-11,1400);
     setTimeout(()=>{
       fly.classList.add('open');
-      w.gifts=(w.gifts||0)+1;
-      const r=rollGift();
-      w.giftLog.push({k:r.type+':'+(r.id||r.type), name:r.name, emoji:r.emoji, src:r.src||'', n:r.n||1, at:Date.now()});
-      if(w.giftLog.length>60) w.giftLog.splice(0, w.giftLog.length-60);
-      save(); updateCoins(); renderWallet(); renderTray();
+      // Reward and daily count were saved already; this timeout is visual only.
       sGift(); const fp=fxAt('giftConfetti',gp[0],gp[1]-5);fxConfetti(fp[0],fp[1],34);
       const fx=$w('wFx'); const card=document.createElement('div'); card.className='wReward';
       card.innerHTML = (r.type==='prop' ? `<img class="rImg" src="${r.src}" alt="">` : `<div class="rIco">${r.emoji}</div>`)
@@ -7807,8 +7837,7 @@ const WORLD = (()=>{
       if(r.type==='prop') setTimeout(()=>{ spawnProp(r.id, 40+Math.random()*20, 78+Math.random()*8); }, 350);
       if(r.type==='coin'||r.type==='key') fxFloat(`+${r.n} ${r.emoji}`, 50, 36, '');
       setTimeout(()=>{ card.classList.add('out'); setTimeout(()=>card.remove(), 380); }, 2400);
-      setTimeout(()=>{ fly.hidden=true; fly.className='wGiftFly'; }, 620);
-      giftBusy=false;
+      setTimeout(()=>{ fly.hidden=true; fly.className='wGiftFly'; giftBusy=false; }, 620);
     }, 720);
   }
   function openGiftShelf(){
@@ -7818,7 +7847,7 @@ const WORLD = (()=>{
     const grid = list.length
       ? `<div class="wShelfGrid">${list.map(x=>`<div class="wShelfIt">${x.src?`<span class="sI"><img src="${x.src}" alt=""></span>`:`<span class="sI">${x.emoji}</span>`}<span class="sN">${x.name}</span><span class="sC">×${x.n}</span></div>`).join('')}</div>`
       : `<p>아직 받은 선물이 없어요.<br>큰 선물 상자를 눌러 깜짝 선물을 열어 봐!</p>`;
-    modal(`<h2>🧺 선물 보관 선반</h2><p>지금까지 <b>${w.gifts||0}</b>개의 선물 상자를 열었어요!</p>${grid}
+    modal(`<h2>🧺 선물 보관 선반</h2><p>지금까지 <b>${w.gifts||0}</b>개의 선물 상자를 열었어요!</p><p>오늘 남은 선물: <b>${giftRemaining(w)} / ${GIFT_DAILY_LIMIT}</b>회 · 매일 자정에 다시 열려요.</p>${grid}
 `, [{label:'닫기'}]);
   }
 
