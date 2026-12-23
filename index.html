@@ -3035,8 +3035,9 @@ const AUDIO=(()=>{
     if(s===0||s===4) noise(bgmBus,{t,dur:.035,gain:.012,type:'bandpass',f0:1100,q:1.6,attack:.008});
   }
   const SONG={
-    dress:{step:60/72/2,len:32,cycles:4,gain:.46,music:.48,play:playDress},
-    game:{step:60/112/2,len:64,cycles:3,gain:.56,music:.56,play:playGame}
+    /* music: .m4a 재생 음량 — 기존 합성곡과 같은 체감 음량(RMS 약 -33dB)에 맞춰 둔 값 */
+    dress:{step:60/72/2,len:32,cycles:4,gain:.46,music:.18,play:playDress},
+    game:{step:60/112/2,len:64,cycles:3,gain:.56,music:.175,play:playGame}
   };
   /* 트랙 풀: 모드마다 기존 Web Audio 합성곡 1곡 + 새로 만든 .m4a 인스트루멘털 3곡 = 4곡.
      모드가 시작되거나 한 곡이 끝나면 직전 곡과 겹치지 않게 무작위로 골라 이어요. */
