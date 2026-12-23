@@ -1867,7 +1867,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.18</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.19</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -3306,6 +3306,64 @@ function setLayer(layer,src,fb,anim){
 }
 const DRESS_FULL_HAIR_FRONT = new Set(["hair_auburn_braid", "hair_chestnut_bob", "hair_cocoa_french_bob", "hair_honey_twintails", "hair_lavender_braids", "hair_midnight_buns", "hair_peach_crown", "hair_platinum_waves", "hair_rose_halfup", "hair_silky_black", "hair_wine_wolf"]);
 const WINTER_OUTFIT_IDS = new Set(["outfit_b_winter_cord", "outfit_b_winter_duffle", "outfit_b_winter_quilt", "outfit_g_winter_rosecoat", "outfit_g_winter_icepuffer", "outfit_g_winter_nordic"]);
+/* WRIST_FIT_V18 — render the hand through the opening, not beneath a painted empty cuff.
+   Keep original artwork, body coordinates, hair, props and all save data unchanged. */
+const WINTER_CUFFS=Object.freeze({"outfit_b_winter_cord":[[[227,901],[245,906],[252,910],[258,919],[263,929],[267,939],[269,945],[258,954],[227,965]],[[797,900],[779,905],[772,909],[766,918],[761,929],[757,939],[755,945],[766,954],[797,965]]],"outfit_b_winter_duffle":[[[227,899],[246,904],[253,911],[258,921],[262,932],[267,943],[265,948],[253,956],[227,963]],[[797,899],[778,904],[772,911],[768,921],[763,932],[758,942],[756,949],[768,956],[797,963]]],"outfit_b_winter_quilt":[[[228,903],[245,907],[252,913],[257,924],[260,933],[263,943],[260,948],[251,957],[228,963]],[[797,900],[780,906],[773,911],[767,921],[764,932],[760,940],[758,945],[769,956],[797,963]]],"outfit_g_winter_rosecoat":[[[227,898],[245,905],[253,912],[263,923],[273,933],[279,939],[280,944],[268,951],[227,968]],[[797,899],[769,904],[761,912],[751,922],[741,932],[734,939],[732,945],[750,954],[797,968]]],"outfit_g_winter_icepuffer":[[[227,909],[245,913],[253,919],[262,929],[273,939],[280,945],[281,950],[267,958],[227,967]],[[797,909],[780,913],[773,919],[765,930],[754,940],[747,945],[745,950],[758,958],[797,967]]],"outfit_g_winter_nordic":[[[227,907],[245,911],[252,917],[260,927],[266,938],[271,947],[270,951],[256,958],[227,969]],[[797,906],[774,911],[766,918],[759,928],[754,938],[747,947],[746,951],[765,959],[797,969]]]});
+const winterCuffPolys=(id,pose='stand')=>pose==='hug'?[]:(WINTER_CUFFS[id]||[]).slice(0,pose==='hold'?1:2);
+// The original distal sleeve is re-rendered 21% shorter along its own arm axis.
+// Split at a fixed seam, overlap by 3 px; no texture or original PNG is overwritten.
+const WRIST_SLEEVE_L=[[230,831],[332,908],[314,950],[295,967],[200,967],[200,831]];
+const WRIST_SLEEVE_R=WRIST_SLEEVE_L.map(([x,y])=>[1024-x,y]);
+const winterSleeves=(id,pose)=>winterCuffPolys(id,pose).map((hole,i)=>({part:i?WRIST_SLEEVE_R:WRIST_SLEEVE_L,hole}));
+function cuffMatrix(p){
+  const [q,r]=p,dX=-(r[1]-q[1]),dY=r[0]-q[0],len=Math.hypot(dX,dY),u=dX/len,v=dY/len,f=.79;
+  const a=1+(f-1)*u*u,b=(f-1)*u*v,c=b,d=1+(f-1)*v*v;
+  return [a,b,c,d,q[0]-a*q[0]-c*q[1],q[1]-b*q[0]-d*q[1]];
+}
+function cuffOverlap(p){
+  const d=[p[1][0]-p[0][0],p[1][1]-p[0][1]],len=Math.hypot(...d);
+  let n=[-d[1]/len,d[0]/len];if(n[1]<0)n=n.map(x=>-x);
+  return p.map(([x,y],i)=>i<2?[x-n[0]*3,y-n[1]*3]:[x,y]);
+}
+const cuffPath=p=>'M'+p.map(([x,y])=>x+' '+y).join('L')+'Z';
+const cuffMaskCache=new Map();
+function cuffSvgMask(id,pose,side=-1){
+  const sleeves=winterSleeves(id,pose);if(!sleeves.length||side>=sleeves.length)return '';
+  const key=id+'|'+pose+'|'+side;
+  if(cuffMaskCache.has(key))return cuffMaskCache.get(key);
+  const whole='M0 0H1024V1536H0Z ';
+  const path=side<0?whole+sleeves.map(v=>cuffPath(v.part)).join(' '):cuffPath(cuffOverlap(sleeves[side].part))+' '+cuffPath(sleeves[side].hole);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536"><path fill="white" fill-rule="evenodd" d="'+path+'"/></svg>';
+  const url="url('data:image/svg+xml,"+encodeURIComponent(svg)+"')";cuffMaskCache.set(key,url);return url;
+}
+function cuffMaskCSS(mask){return mask?'mask-image:'+mask+';-webkit-mask-image:'+mask+';mask-size:contain;-webkit-mask-size:contain;mask-position:center;-webkit-mask-position:center;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;':'';}
+function winterCuffStyle(id,pose){const mask=cuffSvgMask(id,pose);return mask?' style="'+cuffMaskCSS(mask)+'"':'';}
+function winterCuffLayers(id,pose,src,cls='wLayer wCuff'){
+  if(!src)return '';
+  return winterSleeves(id,pose).map((s,i)=>{
+    const [a,b,c,d,e,f]=cuffMatrix(s.part);
+    const transform='translate('+(e/1024*100)+'%,'+(f/1536*100)+'%) matrix('+[a,b,c,d,0,0].join(',')+')';
+    return '<img class="'+cls+'" src="'+src+'" alt="" draggable="false" style="'+cuffMaskCSS(cuffSvgMask(id,pose,i))+'transform-origin:0 0;transform:'+transform+'">';
+  }).join('');
+}
+function fitWinterCuffs(el,id,pose){
+  const mask=cuffSvgMask(id,pose),src=el.getAttribute('src')||'',key=id+'|'+pose+'|'+src;
+  if(el._cuffKey===key)return;el._cuffKey=key;
+  for(const n of el.parentNode.querySelectorAll('.dressCuff'))n.remove();
+  el.style.maskImage=mask;el.style.webkitMaskImage=mask;
+  el.style.maskSize=el.style.webkitMaskSize=mask?'contain':'';
+  el.style.maskPosition=el.style.webkitMaskPosition=mask?'center':'';
+  el.style.maskRepeat=el.style.webkitMaskRepeat=mask?'no-repeat':'';
+  if(mask&&src)el.insertAdjacentHTML('afterend',winterCuffLayers(id,pose,src,'layer dressCuff'));
+}
+function renderFittedSleeves(ctx,im,id,pose){
+  const sleeves=winterSleeves(id,pose);if(!sleeves.length)return false;
+  const path=p=>{p.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x,y));ctx.closePath();};
+  ctx.save();ctx.beginPath();ctx.rect(0,0,CW,CH);
+  sleeves.forEach(s=>path(s.part));ctx.clip('evenodd');ctx.drawImage(im,0,0,CW,CH);ctx.restore();
+  for(const s of sleeves){ctx.save();ctx.transform(...cuffMatrix(s.part));ctx.beginPath();path(cuffOverlap(s.part));path(s.hole);ctx.clip('evenodd');ctx.drawImage(im,0,0,CW,CH);ctx.restore();}
+  return true;
+}
 /* simon-winter-sit-v3 */
 // Long trouser/tights hems occlude the upper shoe shaft; the foot remains underneath.
 const winterShoesOnTop = () => false;
@@ -3337,7 +3395,8 @@ function renderStage(changedCat){
   { const sh=pick('shoes'); setLayer('shoes', sh&&srcOf(sh), sh&&fbOf(sh), a('shoes')); }
   for(const c of ['face','outfit']){
     const p=pick(c);
-    setLayer(c,p&&layerSrc(p,hug),p&&fbOf(p),a(c));
+    setLayer(c,p&&layerSrc(p,hug),p&&fbOf(p),a(c)&&!(c==='outfit'&&WINTER_CUFFS[L.outfit]));
+    if(c==='outfit')fitWinterCuffs(LEL.outfit,L.outfit,'stand');
     if(c==='face'){
       const fx=faceFixFor(p), el=LEL.face;
       el.style.transform = fx ? `translate(${fx.tx}%,${fx.ty}%) scale(${fx.s})` : '';
@@ -3584,6 +3643,7 @@ async function composePhoto(){
         continue;
       }
     }
+    if(l==='outfit'&&renderFittedSleeves(ctx,im,look().outfit,'stand'))continue;
     ctx.drawImage(im,0,0,CW,CH);}
   // 기념 포토카드 프레임 (더블 파스텔 테두리 + 모서리 별빛 + 친구 이름·날짜 배지)
   ctx.save();
@@ -7530,7 +7590,7 @@ const WORLD = (()=>{
     if(request.target==='sit'){
       if(!sel||!body||(sel.outfit&&!outfit))return null;
       body.src=sel.body;body.removeAttribute('data-fb');
-      if(sel.outfit){outfit.src=sel.outfit;outfit.removeAttribute('data-fb');}
+      if(sel.outfit){outfit.src=sel.outfit;outfit.removeAttribute('data-fb');for(const cuff of next.querySelectorAll('.wCuff'))cuff.src=sel.outfit;}
       // Every fitted shoe moves with the ankle. Never flash the standing shoe at the wrong height.
       showSitShoe=!!(shoe&&sel.shoe);
       if(showSitShoe&&sel.shoe){
@@ -7542,9 +7602,9 @@ const WORLD = (()=>{
     }
     const images=[...next.querySelectorAll('.wLayer')];
     const outcomes=await Promise.all(images.map(async im=>{
-      const critical=im.matches('.wBody,.wOutfit,.wPoseProp,.wArmF')||
+      const critical=im.matches('.wBody,.wOutfit,.wPoseProp,.wArmF,.wCuff')||
         (im.matches('.wShoes')&&(request.target!=='sit'||showSitShoe));
-      const strict=request.target==='sit'&&(im===body||(im===outfit&&!!sel?.outfit)||(im===shoe&&exactShoe));
+      const strict=request.target==='sit'&&(im===body||(im===outfit&&!!sel?.outfit)||(im.matches('.wCuff')&&!!sel?.outfit)||(im===shoe&&exactShoe));
       const ok=await decodeLayer(im,strict,!strict);
       if(!ok&&!critical)im.style.visibility='hidden'; // existing noncritical accessory failure never hides feet
       return !critical||ok;
@@ -7622,7 +7682,8 @@ const WORLD = (()=>{
       const fp0=dressFacePart(cid, face);
       if(fp0) ph+=`<img class="wLayer wFace" src="${srcOf(fp0)}" data-fb="${fp0._ph||''}" alt="" draggable="false">`;
       if(!winterShoesOnTop(lk.outfit)) addP('wShoes', shoes, shoes&&srcOf(shoes));
-      ph+=`<img class="wLayer wOutfit" src="${poseOutfit}" alt="" draggable="false">`;
+      ph+=`<img class="wLayer wOutfit" src="${poseOutfit}"${winterCuffStyle(lk.outfit,pose)} alt="" draggable="false">`;
+      ph+=winterCuffLayers(lk.outfit,pose,poseOutfit);
       if(winterShoesOnTop(lk.outfit)) addP('wShoes', shoes, shoes&&srcOf(shoes));
       addP('wHairF', hair, hair&&srcOf(hair));
       ph+=`<img class="wLayer wPoseProp" src="${pp.poseSrc}"${pshift} alt="" draggable="false">`;
@@ -7636,7 +7697,8 @@ const WORLD = (()=>{
     const fp=dressFacePart(cid, face);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
     if(!winterShoesOnTop(lk.outfit)) add('wShoes', shoes, shoes&&srcOf(shoes));
-    add('wOutfit', outfit, outfit&&srcOf(outfit));
+    if(outfit&&srcOf(outfit))h+=`<img class="wLayer wOutfit" src="${srcOf(outfit)}" data-fb="${outfit._ph||''}"${winterCuffStyle(lk.outfit,'stand')} alt="" draggable="false">`;
+    if(outfit)h+=winterCuffLayers(lk.outfit,'stand',srcOf(outfit));
     if(winterShoesOnTop(lk.outfit)) add('wShoes', shoes, shoes&&srcOf(shoes));
     add('wHairF', hair, hair&&srcOf(hair));
     return `<div class="wDress">${h}</div>`;
