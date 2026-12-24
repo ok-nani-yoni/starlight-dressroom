@@ -139,6 +139,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #faceL{transform-origin:50% 27.3%}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .layer[hidden]{display:none}
+/* STAR_HAIR_BEHIND_ARMS_V2: split the exact original full-size painted hair at neck level.
+   Lower strands are behind skin, outfits and pose arms. No PNG is transformed or rescaled. */
+#hair_underfrontL,.wHairUnderF,#hair_backL.starHairLower{clip-path:inset(39.7135416667% 0 0 0);-webkit-clip-path:inset(39.7135416667% 0 0 0)}
+#hair_frontL,#hair_upperbackL,.wHairF{clip-path:inset(0 0 60.2864583333% 0);-webkit-clip-path:inset(0 0 60.2864583333% 0)}
 #bgL{object-fit:cover}
 #doll{position:absolute;inset:0;transform-origin:50% 93%;animation:breathe 3.6s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-.5%) scale(1.004,1.012)}}
@@ -1939,7 +1943,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.24</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.25</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -1957,10 +1961,12 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
       <img class="layer" id="bgL" alt="">
       <div id="doll">
         <img class="layer" id="hair_backL" alt="">
+        <img class="layer" id="hair_underfrontL" alt="" hidden>
         <img class="layer" id="bodyL" alt="">
         <img class="layer" id="faceL" alt="">
         <img class="layer" id="shoesL" alt="">
         <img class="layer" id="outfitL" alt="">
+        <img class="layer" id="hair_upperbackL" alt="" hidden>
         <img class="layer" id="hair_frontL" alt="">
         <img class="layer" id="hatL" alt="" hidden>
       </div>
@@ -2033,7 +2039,8 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
    ===================================================================== */
 const ASSET_AUTO = false;
 const CW = 1024, CH = 1536;
-const LAYERS = ['bg','hair_back','body','face','shoes','outfit','hair_front','hat'];
+const HAIR_NECK_SPLIT_Y=610;
+const LAYERS = ['bg','hair_back','hair_underfront','body','face','shoes','hair_upperback','hair_front','outfit','hat'];
 // 안는 소품(pose:'hug')을 들면 body·outfit 은 srcHug(원래 오른손을 지운 그림)로 바뀌어요.
 
 /* ---------------- 임시 그림(SVG) 도우미 ---------------- */
@@ -2424,6 +2431,14 @@ buildPlaceholders();
 /* 헤어·표정 그림을 고칠 때마다 폰에 저장된 예전 그림 대신 새 그림을 받도록 버전 표시를 붙여요 */
 const ART_VER='20261222d';
 for(const p of PARTS){ if((p.category==='hair'||p.category==='face') && p.src && !p.src.includes('?')){ p.src+='?v='+ART_VER; if(p.srcBack) p.srcBack+='?v='+ART_VER; } }
+/* STAR_FIVE_HAIR_FIT_V1 */
+for(const p of PARTS){
+ if(['hair_platinum_waves','hair_auburn_braid','hair_chestnut_bob','hair_silky_black','hair_rose_halfup'].includes(p.id)){
+  p.srcBack=p.srcBack.split('?')[0]+'?v=20261224hairfit25r2';
+  if(['hair_platinum_waves','hair_auburn_braid'].includes(p.id))p.src=p.src.split('?')[0]+'?v=20261224hairfit25r2';
+ }
+}
+
 const P = Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const srcOf = (p,back=false)=> back ? (p.srcBack||p._phBack||'') : (p.src||p._ph);
 const fbOf  = (p,back=false)=> back ? (p._phBack||'') : p._ph;
@@ -3624,10 +3639,8 @@ function renderFittedSleeves(ctx,im,id,pose){
 // Long trouser/tights hems occlude the upper shoe shaft; the foot remains underneath.
 const winterShoesOnTop = () => false;
 const dressLayerOrder = (hairId, outfitId=look().outfit) => {
-  const order = DRESS_FULL_HAIR_FRONT.has(hairId) ? ['bg','body','face','shoes','outfit','hair_back','hair_front','hat'] : [...LAYERS];
-  /* STAR_HAIR_CLOTHING_LAYER_V1 — retain the face/front hair order, paint the clothing above overlapping strands. */
-  order.splice(order.indexOf('outfit'),1);
-  order.splice(order.indexOf('hair_front')+1,0,'outfit');
+  // Upper-half layering for legacy whole-front hairstyles stays exactly as before; only their lower half moves.
+  const order = [...LAYERS];
   if(winterShoesOnTop(outfitId)){const i=order.indexOf('shoes');order.splice(i,1);order.splice(order.indexOf('outfit')+1,0,'shoes');}
   return order;
 };
@@ -3640,7 +3653,12 @@ function renderStage(changedCat){
   const hug=isHugging(), body=P[char().body];
   const useHold=false;
   setLayer('body', bodySrcFor(body, L.outfit, hug, useHold), fbOf(body));
-  const hair=pick('hair'); setLayer('hair_back',hair&&srcOf(hair,true),hair&&fbOf(hair,true),a('hair')); setLayer('hair_front',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
+  const hair=pick('hair'), legacyFullFront=!!hair&&DRESS_FULL_HAIR_FRONT.has(hair.id);
+  setLayer('hair_back',hair&&srcOf(hair,true),hair&&fbOf(hair,true),a('hair'));
+  LEL.hair_back.classList.toggle('starHairLower',legacyFullFront);
+  setLayer('hair_underfront',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
+  setLayer('hair_upperback',legacyFullFront&&srcOf(hair,true),legacyFullFront&&fbOf(hair,true),a('hair'));
+  setLayer('hair_front',hair&&srcOf(hair),hair&&fbOf(hair),a('hair'));
   const hat=pick('hat');setLayer('hat',hat&&(!santaPart(hat)||santaDecemberKST())&&srcOf(hat),hat&&fbOf(hat),a('hat'));
   { const sh=pick('shoes'); setLayer('shoes', sh&&srcOf(sh), sh&&fbOf(sh), a('shoes')); }
   for(const c of ['face','outfit']){
@@ -3902,6 +3920,10 @@ async function composePhoto(){
         continue;
       }
     }
+    // CSS clip paths do not affect a Canvas export. Repeat the exact source-pixel seam in photos.
+    const lowerHair=l==='hair_underfront'||(l==='hair_back'&&DRESS_FULL_HAIR_FRONT.has(look().hair));
+    const upperHair=l==='hair_front'||l==='hair_upperback';
+    if(lowerHair||upperHair){ctx.save();ctx.beginPath();ctx.rect(0,lowerHair?HAIR_NECK_SPLIT_Y:0,CW,lowerHair?CH-HAIR_NECK_SPLIT_Y:HAIR_NECK_SPLIT_Y);ctx.clip();ctx.drawImage(im,0,0,CW,CH);ctx.restore();continue;}
     if(l==='outfit'&&renderFittedSleeves(ctx,im,look().outfit,'stand'))continue;
     ctx.drawImage(im,0,0,CW,CH);}
   // 기념 포토카드 프레임 (더블 파스텔 테두리 + 모서리 별빛 + 친구 이름·날짜 배지)
@@ -8124,6 +8146,7 @@ const WORLD = (()=>{
       let ph='';
       const addP=(cls,p,src)=>{ if(p&&src) ph+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
       addP('wHairB', hair, hair&&srcOf(hair,true));
+      addP('wHairUnderF',hair,hair&&srcOf(hair));
       ph+=`<img class="wLayer wBody" src="${poseBody}" alt="" draggable="false">`;
       const fp0=dressFacePart(cid, face,scope);
       if(fp0) ph+=`<img class="wLayer wFace" src="${srcOf(fp0)}" data-fb="${fp0._ph||''}" alt="" draggable="false">`;
@@ -8140,6 +8163,7 @@ const WORLD = (()=>{
     let h='';
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
     add('wHairB', hair, hair&&srcOf(hair,true));
+    add('wHairUnderF',hair,hair&&srcOf(hair));
     if(body) h+=`<img class="wLayer wBody" src="${bodySrcFor(body, lk.outfit, hug, useHold)}" data-fb="${body._ph||''}" alt="" draggable="false">`;
     const fp=dressFacePart(cid, face,scope);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
