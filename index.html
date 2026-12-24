@@ -147,7 +147,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #doll{position:absolute;inset:0;transform-origin:50% 93%;animation:breathe 3.6s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-.5%) scale(1.004,1.012)}}
 .pop{animation:pop .42s ease-out}
-@keyframes pop{0%{opacity:.25;transform:scale(.97)}60%{opacity:1;transform:scale(1.015)}100%{transform:scale(1)}}
+@keyframes pop{0%{opacity:1;transform:scale(.985)}60%{opacity:1;transform:scale(1.01)}100%{opacity:1;transform:scale(1)}}
+.layer.pop{animation:none}
 #sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tw{position:absolute;color:#fff;text-shadow:0 0 8px rgba(255,220,120,.9);font-size:16px;opacity:0;animation:twinkle 3.2s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(45deg)}}
@@ -1919,19 +1920,16 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 </style>
 <style id="spa-play-style">
 /* STAR_SPA_WRAP_V1 — scoped to hot spring only. */
-#wStageView .wSpaActions[hidden]{display:none!important}
-#wStageView .wSpaActions{position:absolute;left:50%;bottom:calc(12px + var(--safe-b,0px));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:calc(100% - 150px);padding:5px;border-radius:20px;background:#fff5f2e8;box-shadow:0 4px 14px #79563b50}
-.wSpaActions button{font-family:inherit;font-weight:800;font-size:clamp(11px,1.8vw,14px);line-height:1.25;border:1.5px solid #fff0fa;border-radius:14px;background:linear-gradient(#fff,#f9dfed);color:#6b406f;min-height:40px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 4px #b596aa50}
-.wSpaActions button[data-spa="enter"]{background:linear-gradient(#d3fcf8,#a6e7e5);color:#2d6b6e}
-.wSpaActions button[data-spa="exit"]{background:linear-gradient(#fff,#eadcfb)}
-.wSpaActions button[disabled]{opacity:.45;cursor:default}
-.wSpaActions button:focus-visible{outline:3px solid #7eacd8}
+/* STAR_SPA_DRAG_V2 — only the visible immersed head/shoulders is interactive. */
+.wChar.wSpaBath .wSpaGrip{position:absolute;left:12%;right:12%;top:0;height:42%;padding:0;margin:0;background:transparent;border:0;box-shadow:none;outline:none;pointer-events:auto;cursor:grab;touch-action:none;z-index:5}
+.wChar:not(.wSpaBath) .wSpaGrip{display:none}
+.wChar.wSpaBath .wSpaGrip:focus-visible{outline:2px solid #d4fff3;border-radius:45%}
 .wChar.wSpaBath{pointer-events:none;cursor:default}
 .wChar.wSpaBath .wCharIn{clip-path:inset(-7% -2% 59% -2%);-webkit-clip-path:inset(-7% -2% 59% -2%);transform:none!important;animation:none!important;filter:none}
 .wChar.wSpaBath .wDress{transform:scale(1.08)!important;transform-origin:50% 100%!important}
 .wChar.wSpaBath .wProp.held,.wChar.wSpaBath .wZzz{display:none!important}
 .wChar.wSpaBath::after{content:"";position:absolute;left:19%;right:19%;top:calc(41% - 5px);height:11px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at center,#dbfbfa 0%,#b9f3ef 27%,#75d3d692 57%,#c8fbf80b 73%);box-shadow:0 1px 2px #fff6}
-@media(max-width:680px){#wStageView .wSpaActions{gap:3px;padding:3px;max-width:calc(100% - 92px);left:46%} .wSpaActions button{min-height:34px;padding:4px 6px;font-size:11px}}
+
 
 </style>
 </head>
@@ -1943,7 +1941,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.25</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.26</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -3568,11 +3566,36 @@ $('scopeCopy').addEventListener('click',()=>{
 });
 $('scopeReturn').addEventListener('click',()=>{const sc=dressReturnScene;if(!sc)return;dressReturnScene=null;dressScope='default';HOME.stop();WORLD.open(sc,null,()=>setView(worldReturnView||'home',{force:true,scope:'default'}));});
 
+/* STAR_FLICKER_ATOMIC_V1 — keep the old complete render until the new files decode. */
+const starImageLoads=new Map();
+function starDecodedImage(src){
+  if(!src)return Promise.resolve(null);
+  if(starImageLoads.has(src))return starImageLoads.get(src);
+  const promise=new Promise(resolve=>{
+    const im=new Image();let done=false,timer=setTimeout(()=>finish(false),10000);
+    function finish(ok){if(done)return;done=true;clearTimeout(timer);resolve(ok&&im.naturalWidth>0?im:null);}
+    im.onload=()=>{if(typeof im.decode==='function')im.decode().then(()=>finish(true),()=>finish(false));else finish(true);};
+    im.onerror=()=>finish(false);im.src=src;
+  });
+  starImageLoads.set(src,promise);promise.finally(()=>{if(starImageLoads.get(src)===promise)starImageLoads.delete(src);});return promise;
+}
+async function starReadyImage(src,fb=''){return await starDecodedImage(src)||(fb&&fb!==src?await starDecodedImage(fb):null);}
+async function starReadyDress(node){
+  const imgs=[...node.querySelectorAll('.wLayer')];
+  const results=await Promise.all(imgs.map(async im=>{
+    let ok=false;try{if(im.decode)await im.decode();else await starDecodedImage(im.getAttribute('src'));ok=im.naturalWidth>0;}catch(_){}
+    if(!ok){const fb=im.dataset.fb;if(fb&&fb!==im.getAttribute('src')){const r=await starReadyImage(fb);if(r){im.src=fb;try{if(im.decode)await im.decode();ok=im.naturalWidth>0;}catch(_){}}}}
+    if(!ok){if(im.matches('.wBody,.wOutfit,.wFace'))return false;im.style.visibility='hidden';}
+    return true;
+  }));return results.every(Boolean);
+}
+let stageToken=0,stagePending=null,stageResolved=null;
 function setLayer(layer,src,fb,anim){
+  if(src&&stageResolved?.has(src))src=stageResolved.get(src);
   const el=LEL[layer];
   if(!src){el.hidden=true;el.removeAttribute('src');return;}
   el.dataset.fb=fb||'';
-  if(el.getAttribute('src')!==src){el.src=src;if(anim){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}}
+  if(el.getAttribute('src')!==src)el.src=src;el.classList.remove('pop');
   el.hidden=false;
 }
 const DRESS_FULL_HAIR_FRONT = new Set(["hair_auburn_braid", "hair_chestnut_bob", "hair_cocoa_french_bob", "hair_honey_twintails", "hair_lavender_braids", "hair_midnight_buns", "hair_peach_crown", "hair_platinum_waves", "hair_rose_halfup", "hair_silky_black", "hair_wine_wolf"]);
@@ -3644,12 +3667,32 @@ const dressLayerOrder = (hairId, outfitId=look().outfit) => {
   if(winterShoesOnTop(outfitId)){const i=order.indexOf('shoes');order.splice(i,1);order.splice(order.indexOf('outfit')+1,0,'shoes');}
   return order;
 };
+function stageWants(){
+  const L=look(),pick=c=>L[c]?P[L[c]]:null,hug=isHugging(),body=P[char().body],hair=pick('hair'),hat=pick('hat');
+  const parts=['face','outfit'].map(c=>{const p=pick(c);return [p&&layerSrc(p,hug),p&&fbOf(p)];});
+  for(const c of ['bg','shoes']){const p=pick(c);parts.push([p&&srcOf(p),p&&fbOf(p)]);}
+  parts.push([bodySrcFor(body,L.outfit,hug,false),fbOf(body)],[hair&&srcOf(hair),hair&&fbOf(hair)],[hair&&srcOf(hair,true),hair&&fbOf(hair,true)]);
+  if(hat&&(!santaPart(hat)||santaDecemberKST()))parts.push([srcOf(hat),fbOf(hat)]);
+  return parts.filter(x=>x[0]);
+}
 function renderStage(changedCat){
+  const tok=++stageToken,requests=stageWants();
+  const shown=new Set(Object.values(LEL).filter(el=>!el.hidden&&el.complete&&el.naturalWidth).map(el=>el.getAttribute('src')));
+  if(requests.every(([src])=>shown.has(src))){stagePending=null;renderStageNow(changedCat);return;}
+  const task=Promise.all(requests.map(async ([src,fb])=>[src,await starReadyImage(src,fb||'')])).then(results=>{
+    if(tok!==stageToken)return;
+    if(shown.size&&results.some(([,im])=>!im))return;
+    stageResolved=new Map(results.filter(([,im])=>im).map(([src,im])=>[src,im.getAttribute('src')]));
+    renderStageNow(changedCat);stageResolved=null;
+  }).finally(()=>{if(stagePending===task)stagePending=null;});
+  stagePending=task;
+}
+function renderStageNow(changedCat){
   const L=look(), a=c=>changedCat===c;
   const pick=c=>L[c]?P[L[c]]:null;
   const bg=pick('bg'); setLayer('bg',bg&&srcOf(bg),bg&&fbOf(bg),a('bg'));
   $('scene').classList.toggle('nobg',!bg);
-  const blur=$('stageBlur'); if(bg){if(blur.getAttribute('src')!==srcOf(bg))blur.src=srcOf(bg);blur.hidden=false;} else blur.hidden=true;
+  const blur=$('stageBlur'); if(bg){const bsrc=stageResolved?.get(srcOf(bg))||srcOf(bg);if(blur.getAttribute('src')!==bsrc)blur.src=bsrc;blur.hidden=false;} else blur.hidden=true;
   const hug=isHugging(), body=P[char().body];
   const useHold=false;
   setLayer('body', bodySrcFor(body, L.outfit, hug, useHold), fbOf(body));
@@ -3895,6 +3938,7 @@ $('charsGrid').addEventListener('click', onCharsGridClick);
 /* 사진 저장: 배경 + 인형 레이어를 한 장으로 합치기 */
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});}
 async function composePhoto(){
+  while(stagePending)await stagePending;
   try{if(document.fonts&&document.fonts.load)await document.fonts.load('40px Jua');}catch(e){}
   const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const ctx=cv.getContext('2d');
   if(look().bg){ctx.fillStyle='#fff';}else{const g=ctx.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#fdf8ff');g.addColorStop(.55,'#f4eaff');g.addColorStop(1,'#eaf4ff');ctx.fillStyle=g;}
@@ -7186,6 +7230,8 @@ const WORLD = (()=>{
      ordinary opaque full-coverage garment; a waterline clips the complete doll. */
   const SPA_SLOTS=Object.freeze([[30.5,55.2],[42.7,55.8],[55,55.6],[67,55.1]]);
   const spaCid=cid=>WCHALIAS[cid]||cid;
+  let spaFocusUid=null; // ephemeral selection; does not alter saved clothing
+  const SPA_WATER=[[22,54],[27,51],[35,49.5],[65,49.5],[72,52],[76,55],[68,59.3],[58,60.5],[43,61],[29,59.4],[22,57]];
   function spaState(sc){
     // Scope state is never written to the global outfit or other places.
     if(!sc.spaBaths||typeof sc.spaBaths!=='object'||Array.isArray(sc.spaBaths))sc.spaBaths={};
@@ -7204,22 +7250,30 @@ const WORLD = (()=>{
   }
   function isSpaBath(ce){return scene==='spa'&&spaBathSlot(ce)!==null;}
   function spaTowelFor(cid,sc=W().scenes.spa){return sc?.spaTowels?.[spaCid(cid)]===true;}
-  function spaEnter(sc,ce){
+  function spaEnter(sc,ce,preferredX=50){
     spaState(sc);
     if(!ce||!sc.chars.includes(ce))return false;
-    if(spaBathSlot(ce,sc)!==null)return true;
-    const used=Object.values(sc.spaBaths),slot=SPA_SLOTS.findIndex((s,i)=>!used.includes(i));
-    if(slot<0)return false;
+    const used=new Set(Object.entries(sc.spaBaths).filter(([id])=>id!==ce.uid).map(([,n])=>n));
+    const open=SPA_SLOTS.map((p,i)=>({i,d:Math.abs(p[0]-preferredX)})).filter(v=>!used.has(v.i)).sort((a,b)=>a.d-b.d);
+    if(!open.length)return false;
     sc.spaTowels[spaCid(ce.id)]=true;
-    sc.spaBaths[ce.uid]=slot;return true;
+    sc.spaBaths[ce.uid]=open[0].i;return true;
   }
   function spaExit(sc,ce){
     spaState(sc);if(ce)delete sc.spaBaths[ce.uid];else sc.spaBaths={};
   }
-  function spaWardrobe(sc,on){
-    spaState(sc);if(!on&&Object.keys(sc.spaBaths).length)return false;
-    for(const c of CHARS){if(on)sc.spaTowels[c.id]=true;else delete sc.spaTowels[c.id];}
-    return true;
+  function spaFocused(sc){return sc.chars.find(c=>c.uid===spaFocusUid)||sc.chars.find(c=>spaCid(c.id)===CHARS[S.cur]?.id)||sc.chars[0]||null;}
+  function setSpaFocus(ce){if(scene==='spa'&&ce){spaFocusUid=ce.uid;spaActions();}}
+  function spaWardrobe(sc){
+    spaState(sc);const ce=spaFocused(sc);
+    if(!ce){openPop('chars');return;}
+    if(spaBathSlot(ce,sc)!==null){toast('친구를 물 밖으로 끌어낸 뒤 옷장을 눌러 주세요.');return;}
+    const cid=spaCid(ce.id),on=!spaTowelFor(cid,sc);
+    if(on)sc.spaTowels[cid]=true;else delete sc.spaTowels[cid];
+    // No ownership, lookScope or global outfit is changed. Normal clothing is obtained from the existing saved spa look.
+    const name=wchOf(ce.id)?.name||'친구';
+    toast(name+(on?' 온천 타월을 입었어요!':' 원래 옷으로 갈아입었어요.'));
+    sfx.tap();save();refreshDress(ce);spaActions();
   }
   const spaTowelCache=new Map();
   function spaTowelSrc(cid,sit=false){
@@ -7237,22 +7291,9 @@ const WORLD = (()=>{
     spaTowelCache.set(key,src);return src;
   }
   function spaActions(){
-    const p=$w('wSpaActions');if(!p)return;
-    p.hidden=scene!=='spa'||view!=='stage';if(p.hidden)return;
-    const sc=spaState(W().scenes.spa),n=Object.keys(sc.spaBaths).length;
-    p.querySelector('[data-spa="enter"]').disabled=!sc.chars.some(c=>spaBathSlot(c,sc)===null);
-    p.querySelector('[data-spa="exit"]').disabled=!n;
-    p.querySelector('[data-spa="restore"]').disabled=!!n||!Object.values(sc.spaTowels).some(Boolean);
-  }
-  function spaCommand(action){
     if(scene!=='spa'||view!=='stage')return;
-    const sc=spaState(W().scenes.spa);
-    if(action==='enter'){if(!sc.chars.length){openPop('chars');return;}for(const ce of sc.chars)spaEnter(sc,ce);}
-    else if(action==='exit')spaExit(sc);
-    else if(action==='towel') {spaWardrobe(sc,true);toast('온천 타월을 입었어요!');}
-    else if(action==='restore'){if(!spaWardrobe(sc,false))return;toast('온천 코디로 갈아입었어요.');}
-    else return;
-    sfx.tap();save();renderChars();spaActions();
+    const sc=spaState(W().scenes.spa),ce=spaFocused(sc),hot=$w('wHotspots')?.querySelector('[data-hot="spaWardrobe"]');
+    if(hot)hot.setAttribute('aria-label',ce?((wchOf(ce.id)?.name||'친구')+' 옷장 · '+(spaTowelFor(ce.id,sc)?'원래 옷':'타월 입기')):'온천 옷장');
   }
   function spaPosition(ce,n){
     if(!isSpaBath(ce))return;
@@ -7261,11 +7302,14 @@ const WORLD = (()=>{
     // Cut 41% from upper edge at the true waterline: never scale/crop the body asset itself.
     n.style.left=NATIVE_X(x)+'%';n.style.top=(y+.59*w)+'%';n.style.zIndex=8;
   }
-  function spaDropTarget(d,e){
-    if(scene!=='spa'||!geo(scene))return false;
-    // The dragged pointer, rather than the foot, hits the open pool water.
-    const r=d.rect,fx=FULL_X((e.clientX-r.left)/r.width*100),fy=(e.clientY-r.top)/r.height*100;
-    return fx>=26&&fx<=72&&fy>=49&&fy<=59;
+  function spaDropPoint(d,e){
+    if(scene!=='spa'||!geo(scene))return null;
+    const r=d.rect,x=FULL_X((e.clientX-r.left)/r.width*100),y=(e.clientY-r.top)/r.height*100;
+    // Use the visible painted water polygon, not the doll's hidden feet or the surrounding stones.
+    let hit=false;for(let i=0,j=SPA_WATER.length-1;i<SPA_WATER.length;j=i++){
+      const [a,b]=SPA_WATER[i],[c,f]=SPA_WATER[j];if((b>y)!==(f>y)&&x<(c-a)*(y-b)/(f-b)+a)hit=!hit;
+    }
+    return hit?{x,y}:null;
   }
 
   const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -7389,7 +7433,7 @@ const WORLD = (()=>{
     dance:'친구를 불러 넓은 무용실에서 함께 놀아요. 피아노 의자에 앉힐 수 있어요.',
     store:'친구와 편의점을 구경하고 넓은 바닥에서 함께 놀아요.',
     station:'안전한 승강장 바닥에서 친구와 놀아요. 벤치에 앉힐 수 있어요.',
-    spa:'온천 옷장에 있는 타월을 입어 보세요. 친구를 물 위에 놓거나 온천 들어가기 버튼을 눌러요.'
+    spa:'친구를 물 위로 끌면 온천에 들어가요. 머리를 잡아 밖으로 끌면 나와요. 친구를 콕 누른 다음 옆 옷장을 누르면 타월과 원래 옷을 번갈아 입어요.'
   };
 
 
@@ -7645,7 +7689,6 @@ const WORLD = (()=>{
           <div class="wFx" id="wFx"></div>
           <div class="wGiftFly" id="wGiftFly" hidden><img src="assets/world/props/gift.png" alt="" draggable="false"></div>
         </div></div>
-        <div class="wSpaActions" id="wSpaActions" hidden aria-label="온천 놀이 조작"><button type="button" data-spa="towel">옷장·타월</button><button type="button" data-spa="enter">온천 들어가기</button><button type="button" data-spa="exit">온천 나오기</button><button type="button" data-spa="restore">원래 옷</button></div>
         <div class="wFabs" id="wFabs">
           <button class="wFab" data-wopen="chars" aria-label="친구·소품 고르기"><img class="wUiImg" src="assets/ui/world/main.png?v=A" alt=""><span>친구·소품</span></button>
         </div>
@@ -7704,7 +7747,6 @@ const WORLD = (()=>{
   }
 
   function onRootClick(e){
-    const spa=e.target.closest('[data-spa]');if(spa){spaCommand(spa.dataset.spa);return;}
     const go=e.target.closest('[data-go]');
     if(go){ const id=go.dataset.go; sfx.tap(); enterScene(id); return; }
     const wo=e.target.closest('[data-wopen]');
@@ -8198,6 +8240,7 @@ const WORLD = (()=>{
     const inner=document.createElement('div'); inner.className='wCharIn';
     n.dataset.renderPose='pending';
     n.appendChild(inner); syncPosed(n); bedStyle(ce,n);
+    if(isSpaBath(ce)){const grip=document.createElement('button');grip.type='button';grip.className='wSpaGrip';grip.setAttribute('aria-label',(wc.name||'친구')+' 온천에서 드래그하여 나오기');n.appendChild(grip);}
     const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
     if(ce.pose==='lie'&&!isSpaBath(ce)) n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
     $w('wChars').appendChild(n);
@@ -8205,21 +8248,28 @@ const WORLD = (()=>{
     return n;
   }
   function updateCharLook(ce, node){
-    if(!node) return;
-    if(node._posePending||node.dataset.renderPose!==(isSpaBath(ce)?'stand':ce.pose==='sit'?'sit':ce.pose==='lie'?'lie':'stand')){queueSit(ce,node);return;}
-    const fi=node.querySelector('.wFace'); if(!fi) {queueSit(ce,node);return;}
-    const fp=dressFacePart(ce.id, ce.face); const s=fp?srcOf(fp):'';
-    if(fp){ fi.style.display=''; if(fi.getAttribute('src')!==s){ fi.dataset.fb=fp._ph||''; fi.src=s; } }
-    else fi.style.display='none';
+    if(node)queueSit(ce,node);
   }
   function refreshDress(ce){
     const node=charNode(ce.uid); if(!node) return;
     queueSit(ce,node);
   }
+  let renderedCharScene='';
   function renderChars(){
-    $w('wChars').innerHTML='';
-    const sc=W().scenes[scene];
-    for(const ce of sc.chars) renderCharOne(ce);
+    const host=$w('wChars'),sc=W().scenes[scene];
+    if(renderedCharScene!==scene){host.replaceChildren();renderedCharScene=scene;}
+    const wanted=new Set(sc.chars.map(ce=>ce.uid));
+    for(const node of host.querySelectorAll(':scope > .wChar'))if(!wanted.has(node.dataset.uid))node.remove();
+    for(const ce of sc.chars){
+      let n=charNode(ce.uid);
+      if(!n||n.dataset.wc!==wchOf(ce.id).id){if(n)n.remove();renderCharOne(ce);continue;}
+      n.style.left=ce.x+'%';n.style.top=ce.y+'%';n.style.zIndex=ce.z||10;n.style.width=(wchOf(ce.id).w||32.5)+'%';
+      const bath=isSpaBath(ce);n.classList.toggle('wSpaBath',bath);n.classList.toggle('sit',!bath&&ce.pose==='sit');n.classList.toggle('lie',!bath&&ce.pose==='lie');n.classList.remove('dragging');
+      spaPosition(ce,n);bedStyle(ce,n);
+      const grip=n.querySelector('.wSpaGrip');if(bath&&!grip){const g=document.createElement('button');g.type='button';g.className='wSpaGrip';g.setAttribute('aria-label',(wchOf(ce.id).name||'친구')+' 온천에서 드래그하여 나오기');n.appendChild(g);}else if(!bath&&grip)grip.remove();
+      const zz=n.querySelector('.wZzz');if(ce.pose==='lie'&&!bath){if(!zz)n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');}else if(zz)zz.remove();
+      queueSit(ce,n);
+    }
     for(const pe of sc.props) if(pe.heldBy) attachHeld(pe);
     updateQuilt();spaActions();
   }
@@ -8270,10 +8320,11 @@ const WORLD = (()=>{
     if(!ce){ pe.heldBy=null; return; }
     const cn=charNode(ce.uid), pn=propNode(pe.uid); if(!cn||!pn) return;
     const pr=WPROP[pe.id];
-    pn.className='wProp held k-'+(pr?pr.kind:'toy'); pn.style.cssText=''; (cn.querySelector('.wCharIn')||cn).appendChild(pn);
+    pn.className='wProp held k-'+(pr?pr.kind:'toy'); pn.style.cssText=''; const parent=cn.querySelector('.wCharIn')||cn;if(pn.parentNode!==parent)parent.appendChild(pn);
     refreshDress(ce); syncPosed(cn);
   }
   function renderProps(){
+    for(const n of $w('wChars').querySelectorAll('.wProp.held'))n.remove();
     $w('wProps').innerHTML='';
     for(const pe of W().scenes[scene].props) renderPropOne(pe);
     for(const pe of W().scenes[scene].props) if(pe.heldBy) attachHeld(pe);
@@ -8334,7 +8385,7 @@ const WORLD = (()=>{
   }
 
   function onHot(kkey, btn){
-    if(scene==='spa'&&kkey==='spaWardrobe'){spaCommand('towel');return;}
+    if(scene==='spa'&&kkey==='spaWardrobe'){spaWardrobe(W().scenes.spa);return;}
     const w=W(); const key=scene+':'+kkey;
     const bub=(txt,ms=1900)=>fxBubble(txt, parseFloat(btn.style.left), parseFloat(btn.style.top)-6, ms);
     const shake=()=>{ btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); };
@@ -8789,7 +8840,8 @@ const WORLD = (()=>{
     const uid_=t.dataset.uid;
     const item = type==='char' ? sc.chars.find(c=>c.uid===uid_) : type==='prop' ? sc.props.find(p=>p.uid===uid_) : W().furn.find(f=>f.uid===uid_);
     if(!item) return;
-    if(type==='char'&&isSpaBath(item))return;
+    const wasSpaBath=type==='char'&&isSpaBath(item);
+    if(type==='char'&&scene==='spa')setSpaFocus(item);
     e.preventDefault();
     const wideDragStart={x:item.x,y:item.y,pose:item.pose,face:item.face,z:item.z,heldBy:item.heldBy};
     if(type==='prop' && item.heldBy){
@@ -8803,9 +8855,11 @@ const WORLD = (()=>{
     const rr=logicalRect(), ob=$w('wStageOuter').getBoundingClientRect();
     /* 화면 밖으로 잘린 부분이 있어도, 보이는 화면 아래로 끌어 내리면 정리돼요 */
     const rect={left:rr.left, top:rr.top, width:rr.width, height:rr.height, right:rr.right, bottom:ob.height>0?Math.min(rr.bottom, ob.bottom):rr.bottom};
-    drag={type, uid:uid_, el:t, item, start:wideDragStart, sx:e.clientX, sy:e.clientY, rect, moved:false, pid:e.pointerId,
-      dx:(e.clientX-(rect.left+item.x/100*rect.width))/rect.width*100,
-      dy:(e.clientY-(rect.top+item.y/100*rect.height))/rect.height*100};
+    // Bath dolls retain their prior deck coordinates in saves; drag from their actual displayed anchor instead.
+    const anchorX=wasSpaBath?parseFloat(t.style.left):item.x,anchorY=wasSpaBath?parseFloat(t.style.top):item.y;
+    drag={type, uid:uid_, el:t, item, start:wideDragStart, sx:e.clientX, sy:e.clientY, rect, moved:false, pid:e.pointerId,wasSpaBath,
+      dx:(e.clientX-(rect.left+anchorX/100*rect.width))/rect.width*100,
+      dy:(e.clientY-(rect.top+anchorY/100*rect.height))/rect.height*100};
     window.addEventListener('pointermove', stageMove, {passive:false});
     window.addEventListener('pointerup', stageUp);
     window.addEventListener('pointercancel', stageUp);
@@ -8815,6 +8869,7 @@ const WORLD = (()=>{
     const ddx=e.clientX-drag.sx, ddy=e.clientY-drag.sy;
     if(!drag.moved && Math.hypot(ddx,ddy)>6){
       drag.moved=true; drag.el.classList.add('dragging');
+      if(drag.wasSpaBath)drag.el.classList.remove('wSpaBath'); // show the complete towel-clad doll while lifting out
       if(drag.type==='char' && drag.item.pose!=='stand'){
         drag.item.pose='stand'; drag.el.classList.remove('sit','lie'); updateQuilt();
         const z=drag.el.querySelector('.wZzz'); if(z) z.remove();
@@ -8855,9 +8910,10 @@ const WORLD = (()=>{
     window.removeEventListener('pointercancel', stageUp);
     const d=drag; drag=null;
     if(d.raf){ cancelAnimationFrame(d.raf); d.raf=0; }
+    if(e.type==='pointercancel'&&scene==='spa'&&d.type==='char'){Object.assign(d.item,d.start);renderChars();return;}
     d.el.style.left=d.item.x+'%'; d.el.style.top=d.item.y+'%';
     d.el.classList.remove('dragging');
-    if(!d.moved){ tapItem(d); return; }
+    if(!d.moved){if(d.wasSpaBath)spaPosition(d.item,d.el);tapItem(d);return;}
     if(d.type==='char') dropChar(d, e);
     else if(d.type==='prop') dropProp(d, e);
     else dropFurn(d, e);
@@ -8902,7 +8958,15 @@ const WORLD = (()=>{
   }
   function dropChar(d, e){
     const sc=W().scenes[scene]; const ce=d.item; const node=d.el; const r=d.rect;
-    if(spaDropTarget(d,e)){Object.assign(ce,d.start);if(spaEnter(sc,ce)){save();renderChars();return;}}
+    const pool=spaDropPoint(d,e);
+    if(pool){Object.assign(ce,d.start);if(spaEnter(sc,ce,pool.x)){setSpaFocus(ce);save();renderChars();return;}}
+    if(d.wasSpaBath){
+      // The bath is not a deletion target. A drop outside its water returns the friend to safe deck space, still in the towel.
+      spaExit(sc,ce);ce.pose='stand';node.classList.remove('wSpaBath');
+      const b=visibleSpawnBounds(ce.id,true);ce.x=clamp(ce.x,b.lo,b.hi);ce.y=clamp(standFix(scene,ce.x,ce.y).y,38,b.bottom);
+      if(e.clientY>r.bottom+4){[ce.x,ce.y]=chooseSpawn(scene,sc,ce.id,true,ce);}
+      setSpaFocus(ce);renderChars();save();return;
+    }
     if(e.clientY > r.bottom + 4){ removeChar(ce.uid); toast(`${(wchOf(ce.id)||{}).name||'친구'}가 잠시 쉬러 갔어요`); return; }
     let pose='stand', snapped=false, snappedBy=null, seatTaken=null;
     /* 의자·스툴에 다른 친구가 먼저 앉아 있으면 그 자리는 못 앉아요 */
@@ -9291,7 +9355,7 @@ const HOME = (()=>{
       const n=document.createElement('div');
       n.className='wChar hChar'; n.dataset.cid=c.id; n.setAttribute('role','button'); n.setAttribute('aria-label',c.name);
       const inner=document.createElement('div'); inner.className='wCharIn';
-      inner.innerHTML=WORLD.dressFor(c.id,'smile','home');
+      const firstHTML=WORLD.dressFor(c.id,'smile','home');
       n.appendChild(inner);
       const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
       const width = 24 + (i%2)*1.5;
@@ -9303,6 +9367,7 @@ const HOME = (()=>{
       n.style.setProperty('--wd', (6.6/st.speed).toFixed(2)+'s');
       n.style.setProperty('--ph', (-Math.random()*2.8).toFixed(2)+'s');
       place(st);
+      prepareHomeDress(st,inner,firstHTML);
       n.addEventListener('pointerdown', e=>grab(st,e));
       n.addEventListener('pointermove', e=>drag(st,e));
       n.addEventListener('pointerup', e=>release(st,e));
@@ -9314,16 +9379,28 @@ const HOME = (()=>{
     ready = true;normalizeLayout();
   }
 
+  function prepareHomeDress(st,inner,html){
+    if(st._dressKey===html){st._dressToken={};st._dressPending=null;return;}if(st._dressPending===html)return;
+    const tok=st._dressToken={};st._dressPending=html;
+    const temp=document.createElement('div');temp.innerHTML=html;const next=temp.firstElementChild;if(!next)return;
+    starReadyDress(next).then(ok=>{
+      if(st._dressToken!==tok||!st.node.isConnected)return;
+      st._dressPending=null;if(!ok)return;
+      const old=inner.querySelector('.wDress');if(old)old.replaceWith(next);else inner.appendChild(next);
+      st._dressKey=html;
+    });
+  }
   function setFaceSrc(st, s){
-    let fi = st.node.querySelector('.wFace');
-    if(!fi){
-      if(!s) return;
-      const body = st.node.querySelector('.wBody'); if(!body) return;
-      fi = document.createElement('img'); fi.className='wLayer wFace'; fi.alt=''; fi.draggable=false;
-      body.after(fi);
-    }
-    if(!s){ fi.style.display='none'; return; }
-    fi.style.display=''; if(fi.getAttribute('src')!==s) fi.src=s;
+    const old=st.node.querySelector('.wFace');const body=st.node.querySelector('.wBody');if(!body)return;
+    if(!s){st._faceToken={};if(old)old.style.display='none';return;}
+    if(old?.getAttribute('src')===s&&old.complete&&old.naturalWidth){st._faceToken={};old.style.display='';return;}
+    const tok=st._faceToken={};
+    starReadyImage(s).then(async ready=>{
+      if(!ready)return;const im=ready.cloneNode(false);try{if(im.decode)await im.decode();}catch(_){return;}
+      if(!im.naturalWidth||st._faceToken!==tok||!st.node.isConnected||st.node.querySelector('.wBody')!==body||st.node.querySelector('.wFace')!==old)return;
+      im.className=old?.className||'wLayer wFace';im.alt='';im.draggable=false;
+      if(old){im.style.cssText=old.style.cssText;im.style.display='';old.replaceWith(im);}else body.after(im);
+    });
   }
   function face(st, expr){ setFaceSrc(st, WORLD.faceImgFor(st.id, expr,'home')); }
   /* 홈 화면에서는 그 친구에게 맞는 표정 중 하나를 무작위로 보여 줘요 (꾸미기에서 입힌 표정은 그대로) */
@@ -9705,9 +9782,8 @@ const HOME = (()=>{
     if(!ready) return;
     for(const st of list){
       const inner = st.node.querySelector('.wCharIn'); if(!inner) continue;
-      const old = inner.querySelector('.wDress');
       const html = WORLD.dressFor(st.id, 'smile','home');
-      if(old) old.outerHTML = html; else inner.innerHTML = html;
+      prepareHomeDress(st,inner,html);
     }
   }
   return { start, stop, refresh, build, poke, _list:()=>list, _isOn:()=>on };
