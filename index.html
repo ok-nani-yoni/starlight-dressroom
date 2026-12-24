@@ -1887,6 +1887,23 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 #homeChars .hChar.held .wCharIn{transform:translateY(-2%) scale(1.025) rotate(-2deg);transition:none}
 
 </style>
+<style id="spa-play-style">
+/* STAR_SPA_WRAP_V1 — scoped to hot spring only. */
+#wStageView .wSpaActions[hidden]{display:none!important}
+#wStageView .wSpaActions{position:absolute;left:50%;bottom:calc(12px + var(--safe-b,0px));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:calc(100% - 150px);padding:5px;border-radius:20px;background:#fff5f2e8;box-shadow:0 4px 14px #79563b50}
+.wSpaActions button{font-family:inherit;font-weight:800;font-size:clamp(11px,1.8vw,14px);line-height:1.25;border:1.5px solid #fff0fa;border-radius:14px;background:linear-gradient(#fff,#f9dfed);color:#6b406f;min-height:40px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 4px #b596aa50}
+.wSpaActions button[data-spa="enter"]{background:linear-gradient(#d3fcf8,#a6e7e5);color:#2d6b6e}
+.wSpaActions button[data-spa="exit"]{background:linear-gradient(#fff,#eadcfb)}
+.wSpaActions button[disabled]{opacity:.45;cursor:default}
+.wSpaActions button:focus-visible{outline:3px solid #7eacd8}
+.wChar.wSpaBath{pointer-events:none;cursor:default}
+.wChar.wSpaBath .wCharIn{clip-path:inset(-7% -2% 59% -2%);-webkit-clip-path:inset(-7% -2% 59% -2%);transform:none!important;animation:none!important;filter:none}
+.wChar.wSpaBath .wDress{transform:scale(1.08)!important;transform-origin:50% 100%!important}
+.wChar.wSpaBath .wProp.held,.wChar.wSpaBath .wZzz{display:none!important}
+.wChar.wSpaBath::after{content:"";position:absolute;left:19%;right:19%;top:calc(41% - 5px);height:11px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at center,#dbfbfa 0%,#b9f3ef 27%,#75d3d692 57%,#c8fbf80b 73%);box-shadow:0 1px 2px #fff6}
+@media(max-width:680px){#wStageView .wSpaActions{gap:3px;padding:3px;max-width:calc(100% - 92px);left:46%} .wSpaActions button{min-height:34px;padding:4px 6px;font-size:11px}}
+
+</style>
 </head>
 <body>
 <div id="startSplash" role="dialog" aria-modal="true" aria-label="별빛 드레스룸 시작">
@@ -1896,7 +1913,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.22</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.23</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -7017,6 +7034,92 @@ const STAR_XMAS_2026=(()=>{
 const WORLD = (()=>{
   const $w = id => document.getElementById(id);
   const W = ()=>S.world;
+  /* STAR_SPA_WRAP_V1: preserve the actual body, face and haircut. The towel is an
+     ordinary opaque full-coverage garment; a waterline clips the complete doll. */
+  const SPA_SLOTS=Object.freeze([[30.5,55.2],[42.7,55.8],[55,55.6],[67,55.1]]);
+  const spaCid=cid=>WCHALIAS[cid]||cid;
+  function spaState(sc){
+    // Scope state is never written to the global outfit or other places.
+    if(!sc.spaBaths||typeof sc.spaBaths!=='object'||Array.isArray(sc.spaBaths))sc.spaBaths={};
+    if(!sc.spaTowels||typeof sc.spaTowels!=='object'||Array.isArray(sc.spaTowels))sc.spaTowels={};
+    const uids=new Set((sc.chars||[]).map(c=>c.uid)),used=new Set();
+    for(const key of Object.keys(sc.spaBaths)){
+      const i=sc.spaBaths[key];
+      if(!uids.has(key)||!Number.isInteger(i)||i<0||i>=SPA_SLOTS.length||used.has(i))delete sc.spaBaths[key];
+      else used.add(i);
+    }
+    return sc;
+  }
+  function spaBathSlot(ce,sc=W().scenes.spa){
+    if(!ce||!sc||!sc.spaBaths)return null;
+    const n=sc.spaBaths[ce.uid];return Number.isInteger(n)&&n>=0&&n<SPA_SLOTS.length?n:null;
+  }
+  function isSpaBath(ce){return scene==='spa'&&spaBathSlot(ce)!==null;}
+  function spaTowelFor(cid,sc=W().scenes.spa){return sc?.spaTowels?.[spaCid(cid)]===true;}
+  function spaEnter(sc,ce){
+    spaState(sc);
+    if(!ce||!sc.chars.includes(ce))return false;
+    if(spaBathSlot(ce,sc)!==null)return true;
+    const used=Object.values(sc.spaBaths),slot=SPA_SLOTS.findIndex((s,i)=>!used.includes(i));
+    if(slot<0)return false;
+    sc.spaTowels[spaCid(ce.id)]=true;
+    sc.spaBaths[ce.uid]=slot;return true;
+  }
+  function spaExit(sc,ce){
+    spaState(sc);if(ce)delete sc.spaBaths[ce.uid];else sc.spaBaths={};
+  }
+  function spaWardrobe(sc,on){
+    spaState(sc);if(!on&&Object.keys(sc.spaBaths).length)return false;
+    for(const c of CHARS){if(on)sc.spaTowels[c.id]=true;else delete sc.spaTowels[c.id];}
+    return true;
+  }
+  const spaTowelCache=new Map();
+  function spaTowelSrc(cid,sit=false){
+    // Pastel terrycloth wrap dress: a high gathered straight top, opaque fabric,
+    // small bow and side pocket. Matching modest shoulder panels fully cover the
+    // original straps; never remove the original underlayer or expose the body.
+    const id=spaCid(cid),key=id+(sit?'s':'n');
+    if(spaTowelCache.has(key))return spaTowelCache.get(key);
+    const pal={ayla:['#f0b9bc','#fbe3e1','#d99a9d','#bb8188'],stella:['#ded5b5','#fff7e2','#c8b994','#a99d80'],ben:['#b3c9cb','#e5f0ef','#8fabac','#778e91'],leo:['#add1d9','#e1f3f5','#8bb6c1','#6f9ba5']}[id]||['#b3c9cb','#e5f0ef','#8fabac','#778e91'];
+    const [mid,light,shadow,edge]=pal,end=sit?1080:1162;
+    const main=`M393 688 Q425 684 456 688 Q508 695 567 688 Q600 682 631 688 Q644 718 642 752 Q644 824 660 906 Q680 1011 682 ${end-25} Q623 ${end+8} 512 ${end+7} Q405 ${end+9} 343 ${end-25} Q346 1017 364 906 Q383 816 387 752 Q387 714 393 688 Z`;
+    const straps='M399 638 Q421 624 453 616 Q456 652 465 689 L408 707 Q398 680 399 638 Z M571 616 Q604 624 626 639 Q626 682 614 707 L558 689 Q569 652 571 616 Z';
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536"><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="${shadow}"/><stop offset=".12" stop-color="${mid}"/><stop offset=".28" stop-color="${light}"/><stop offset=".5" stop-color="${mid}"/><stop offset=".74" stop-color="${light}"/><stop offset="1" stop-color="${shadow}"/></linearGradient><linearGradient id="p" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${mid}"/></linearGradient><pattern id="t" width="16" height="13" patternUnits="userSpaceOnUse"><path d="M3 4h3m6 5h2" stroke="${edge}" stroke-width="1.8" opacity=".15" stroke-linecap="round"/></pattern></defs><g stroke-linejoin="round" stroke-linecap="round"><path d="${straps}" fill="url(#p)" stroke="${edge}" stroke-width="5"/><path d="${main}" fill="url(#f)" stroke="${edge}" stroke-width="6.5"/><path d="${main}" fill="url(#t)"/><path d="M394 688 Q422 680 449 687 Q512 696 576 686 Q603 680 630 689 L638 735 Q602 742 572 738 Q512 744 452 737 Q423 743 388 735 Z" fill="${light}" stroke="${edge}" stroke-width="4"/><path d="M402 706 Q417 698 426 708 M445 702 q10 8 6 23 M473 704 q-8 9 -5 24 M503 706 q-6 9 -4 21 M535 705 q7 7 2 23 M571 703 q-7 8 -4 24 M604 702 q-6 9 1 22 M625 705 q-7 8 -4 19" fill="none" stroke="${shadow}" stroke-width="4"/><path d="M417 743 Q403 822 412 905 M479 744 Q464 812 468 860 M538 744 Q558 829 548 935 M594 744 Q608 832 605 889" fill="none" stroke="${shadow}" stroke-width="8" opacity=".65"/><path d="M431 751 Q426 807 429 847 M550 751 Q570 831 562 881" fill="none" stroke="${light}" stroke-width="6" opacity=".8"/><path d="M593 740 Q610 844 603 944 Q596 ${end-64} 578 ${end-14} Q629 ${end+4} 670 ${end-24}" fill="none" stroke="${edge}" stroke-width="4.5" opacity=".78"/><path d="M374 929 Q421 921 464 930 L463 1007 Q459 1042 422 1045 Q385 1040 376 1008 Z" fill="url(#p)" stroke="${edge}" stroke-width="5"/><path d="M376 938 Q419 947 462 936" fill="none" stroke="${light}" stroke-width="6"/><path d="M348 ${end-29} Q514 ${end+5} 676 ${end-29}" fill="none" stroke="${shadow}" stroke-width="9"/><path d="M350 ${end-38} Q514 ${end-3} 674 ${end-38}" fill="none" stroke="${light}" stroke-width="4"/><g stroke="${edge}" stroke-width="3.5" fill="${light}"><path d="M570 715 Q535 687 537 728 Q549 750 570 725 Q597 748 608 723 Q604 692 570 715 Z"/><path d="M568 722 Q553 743 550 759 L564 755 L578 765 L578 727 Z M576 722 Q595 738 602 759 L588 755 L578 762 L573 728 Z"/><rect x="563" y="710" width="17" height="21" rx="6" fill="${mid}"/></g></g></svg>`;
+    const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg).replace(/'/g,"%27");
+    spaTowelCache.set(key,src);return src;
+  }
+  function spaActions(){
+    const p=$w('wSpaActions');if(!p)return;
+    p.hidden=scene!=='spa'||view!=='stage';if(p.hidden)return;
+    const sc=spaState(W().scenes.spa),n=Object.keys(sc.spaBaths).length;
+    p.querySelector('[data-spa="enter"]').disabled=!sc.chars.some(c=>spaBathSlot(c,sc)===null);
+    p.querySelector('[data-spa="exit"]').disabled=!n;
+    p.querySelector('[data-spa="restore"]').disabled=!!n||!Object.values(sc.spaTowels).some(Boolean);
+  }
+  function spaCommand(action){
+    if(scene!=='spa'||view!=='stage')return;
+    const sc=spaState(W().scenes.spa);
+    if(action==='enter'){if(!sc.chars.length){openPop('chars');return;}for(const ce of sc.chars)spaEnter(sc,ce);}
+    else if(action==='exit')spaExit(sc);
+    else if(action==='towel') {spaWardrobe(sc,true);toast('온천 타월을 입었어요!');}
+    else if(action==='restore'){if(!spaWardrobe(sc,false))return;toast('온천 코디로 갈아입었어요.');}
+    else return;
+    sfx.tap();save();renderChars();spaActions();
+  }
+  function spaPosition(ce,n){
+    if(!isSpaBath(ce))return;
+    const [x,y]=SPA_SLOTS[spaBathSlot(ce)], w=wchOf(ce.id).w||32.5;
+    // Width in logical canvas = height in percent of the 2:3 stage.
+    // Cut 41% from upper edge at the true waterline: never scale/crop the body asset itself.
+    n.style.left=NATIVE_X(x)+'%';n.style.top=(y+.59*w)+'%';n.style.zIndex=8;
+  }
+  function spaDropTarget(d,e){
+    if(scene!=='spa'||!geo(scene))return false;
+    // The dragged pointer, rather than the foot, hits the open pool water.
+    const r=d.rect,fx=FULL_X((e.clientX-r.left)/r.width*100),fy=(e.clientY-r.top)/r.height*100;
+    return fx>=26&&fx<=72&&fy>=49&&fy<=59;
+  }
+
   const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
   const FACE = {smile:'face_smile', wink:'face_wink', wow:'face_wow', sleepy:'face_sleepy', happy:'face_wow'};
   const WLINES = ['같이 놀자~!','히히, 간지러워!','오늘 기분 최고!','반짝반짝 ✨','너랑 놀면 재밌어!','비밀 알려줄까? 🤫','냠냠?!','신난다! 🎵'];
@@ -7138,7 +7241,7 @@ const WORLD = (()=>{
     dance:'친구를 불러 넓은 무용실에서 함께 놀아요. 피아노 의자에 앉힐 수 있어요.',
     store:'친구와 편의점을 구경하고 넓은 바닥에서 함께 놀아요.',
     station:'안전한 승강장 바닥에서 친구와 놀아요. 벤치에 앉힐 수 있어요.',
-    spa:'온천 옆 마룻바닥에서 쉬고 나무 벤치에 앉혀 보세요.'
+    spa:'온천 옷장에 있는 타월을 입어 보세요. 친구를 물 위에 놓거나 온천 들어가기 버튼을 눌러요.'
   };
 
 
@@ -7147,6 +7250,7 @@ const WORLD = (()=>{
   function geo(id){return nativeEnabled(id)?nativeManifest(id):null;}
   function hotList(id){
     const list=LEGACY_GEO.hot[id]||[], g=geo(id);
+    if(id==='spa'&&g)return [{k:'spaWardrobe',label:'온천 옷장 (타월 입기)',ico:'♨️',x:NATIVE_X(91.2),y:27,w:8.7/.375,h:34}];
     if(!g)return list;
     return list.filter(h=>g.hotspots&&g.hotspots[h.k]).map(h=>{
       const r=g.hotspots[h.k]; return {...h,x:NATIVE_X(r[0]),y:r[1],w:r[2]/.375,h:r[3]};
@@ -7312,6 +7416,7 @@ const WORLD = (()=>{
           c.x=spot[0]; c.y=spot[1]; c.pose='stand'; c.face='smile'; invalidSpawnRepaired=true;
         }
       });
+      if(sn==='spa')spaState(w.scenes[sn]);
       relocateScene(sn,w);
       if(sn==='cafe'&&STAR_WIDE.on()&&CAFE4_STATE==='pending')continue;
       /* 예전에 벽·선반 같은 곳에 서 있던 친구는 바닥(또는 책상 위)으로 내려와요 */
@@ -7392,6 +7497,7 @@ const WORLD = (()=>{
           <div class="wFx" id="wFx"></div>
           <div class="wGiftFly" id="wGiftFly" hidden><img src="assets/world/props/gift.png" alt="" draggable="false"></div>
         </div></div>
+        <div class="wSpaActions" id="wSpaActions" hidden aria-label="온천 놀이 조작"><button type="button" data-spa="towel">옷장·타월</button><button type="button" data-spa="enter">온천 들어가기</button><button type="button" data-spa="exit">온천 나오기</button><button type="button" data-spa="restore">원래 옷</button></div>
         <div class="wFabs" id="wFabs">
           <button class="wFab" data-wopen="chars" aria-label="친구·소품 고르기"><img class="wUiImg" src="assets/ui/world/main.png?v=A" alt=""><span>친구·소품</span></button>
         </div>
@@ -7450,6 +7556,7 @@ const WORLD = (()=>{
   }
 
   function onRootClick(e){
+    const spa=e.target.closest('[data-spa]');if(spa){spaCommand(spa.dataset.spa);return;}
     const go=e.target.closest('[data-go]');
     if(go){ const id=go.dataset.go; sfx.tap(); enterScene(id); return; }
     const wo=e.target.closest('[data-wopen]');
@@ -7571,6 +7678,7 @@ const WORLD = (()=>{
     if(!WSCENE[id])return;
     if(STAR_NEW_SCENES.has(id)&&!STAR_WIDE.on()){mapPage=2;showMap();toast('가로 화면에서 방문해 주세요');return;}
     scene=id; view='stage'; mapPage = WSCENE[id].town||1; closePop();
+    if(scene==='spa')spaState(W().scenes.spa);spaActions();
     $w('wStageUnavailable').hidden=true;$w('wStageOuter').style.visibility='';
     $w('wMapView').hidden=true; $w('wStageView').hidden=false; root.querySelector('.wWrap').scrollTop=0;
     const sc=WSCENE[id];
@@ -7750,6 +7858,7 @@ const WORLD = (()=>{
     const body=P[c.body]||P[lk.body];
     const outfitId=lk.outfit||null;
     if(!body || !SIT_BODY[body.id]) return null;
+    if(scene==='spa'&&spaTowelFor(ce.id))return {body:SIT_BODY[body.id],outfit:spaTowelSrc(ce.id,true),outfitId:'spa-towel',winter:false,shoe:null,shoeId:null};
     /* 현재 배포한 의상은 모두 별도 앉은 자세 레이어가 있어요. 미래의 신규 의상은 기존 안전한 폴백을 사용해요. */
     const sitOutfit = (outfitId && P[outfitId]) ? (P[outfitId].srcSit || SIT_OUTFIT[outfitId] || null) : null;
     const winter=WINTER_OUTFIT_IDS.has(outfitId);
@@ -7760,7 +7869,7 @@ const WORLD = (()=>{
   /* STAR POSE ATOMIC V1: desired logical pose and displayed, fully decoded pose are independent.
      Keep the previous complete doll visible while loading every layer of the next pose. */
   function poseCacheKey(ce){
-    const target=ce.pose==='sit'?'sit':ce.pose==='lie'?'lie':'stand';
+    const target=isSpaBath(ce)?'stand':ce.pose==='sit'?'sit':ce.pose==='lie'?'lie':'stand';
     const selection=target==='sit'?sitSelection(ce):null;
     const html=dressHTML(ce);
     return {target,selection,html,key:target+'|'+html+'|'+JSON.stringify(selection)};
@@ -7867,13 +7976,15 @@ const WORLD = (()=>{
     }).catch(()=>{if(node._poseToken===token)node._posePending=null;});
   }
 
-  function dressHTMLFor(cid, face, held,scope=scene){
+  function dressHTMLFor(cid, face, held,scope=scene,forceTowel=false){
     const lk=lookForWorld(cid,scope)||{};
     const findC=CHARS.find(x=>x.id===cid)||CHARS[0];
     const body=P[findC.body]||P[lk.body];
     const hug=false;
     const pick=k=>lk[k]?P[lk[k]]:null;
-    const hair=pick('hair'), outfit=pick('outfit'), shoes=pick('shoes');
+    const towel=scope==='spa'&&(forceTowel||spaTowelFor(cid));
+    const hair=pick('hair'), outfit=towel?null:pick('outfit'), shoes=towel?null:pick('shoes');
+    if(towel)held=false;
     const useHold=false;
     /* 안기·들기: 소품에 pose가 있고 입은 옷에 그 자세 그림과 이 친구의 앞팔 그림이 있으면 자세를 바꿔 그려요 */
     const pp = (held && held.pose) ? held : null;
@@ -7908,6 +8019,7 @@ const WORLD = (()=>{
     if(!winterShoesOnTop(lk.outfit)) add('wShoes', shoes, shoes&&srcOf(shoes));
     if(outfit&&srcOf(outfit))h+=`<img class="wLayer wOutfit" src="${srcOf(outfit)}" data-fb="${outfit._ph||''}"${winterCuffStyle(lk.outfit,'stand')} alt="" draggable="false">`;
     if(outfit)h+=winterCuffLayers(lk.outfit,'stand',srcOf(outfit));
+    if(towel)h+=`<img class="wLayer wOutfit wSpaTowel" src="${spaTowelSrc(cid)}" alt="" draggable="false">`;
     if(winterShoesOnTop(lk.outfit)) add('wShoes', shoes, shoes&&srcOf(shoes));
     add('wHairF', hair, hair&&srcOf(hair));
     return `<div class="wDress">${h}</div>`;
@@ -7917,7 +8029,7 @@ const WORLD = (()=>{
     const pe=W().scenes[scene].props.find(p=>p.heldBy===ce.uid); const pr=pe&&WPROP[pe.id];
     return (pr && pr.pose) ? pr : null;
   }
-  function dressHTML(ce){ return dressHTMLFor(ce.id, ce.face, heldPoseProp(ce)||isHoldingProp(ce)); }
+  function dressHTML(ce){ return dressHTMLFor(ce.id, ce.face, heldPoseProp(ce)||isHoldingProp(ce),scene,isSpaBath(ce)); }
   /* 안기·들기 자세로 그렸으면 손 옆 소품 그림은 숨겨요 */
   function syncPosed(node){
     if(!node) return; const pd=node.querySelector('.wDress[data-pose]'); const pose=pd?pd.dataset.pose:'';
@@ -7927,21 +8039,22 @@ const WORLD = (()=>{
   function renderCharOne(ce){
     const wc=wchOf(ce.id);
     const n=document.createElement('div');
-    n.className='wChar'+(ce.pose==='sit'?' sit':ce.pose==='lie'?' lie':'');
+    n.className='wChar'+(isSpaBath(ce)?' wSpaBath':ce.pose==='sit'?' sit':ce.pose==='lie'?' lie':'');
     n.dataset.uid=ce.uid; n.dataset.kind=wc.kind; n.dataset.wc=wc.id;
     n.style.left=ce.x+'%'; n.style.top=ce.y+'%'; n.style.zIndex=ce.z||10; n.style.width=(wc.w||32.5)+'%';
+    spaPosition(ce,n);
     const inner=document.createElement('div'); inner.className='wCharIn';
     n.dataset.renderPose='pending';
     n.appendChild(inner); syncPosed(n); bedStyle(ce,n);
     const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
-    if(ce.pose==='lie') n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
+    if(ce.pose==='lie'&&!isSpaBath(ce)) n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
     $w('wChars').appendChild(n);
     queueSit(ce,n);
     return n;
   }
   function updateCharLook(ce, node){
     if(!node) return;
-    if(node._posePending||node.dataset.renderPose!==(ce.pose==='sit'?'sit':ce.pose==='lie'?'lie':'stand')){queueSit(ce,node);return;}
+    if(node._posePending||node.dataset.renderPose!==(isSpaBath(ce)?'stand':ce.pose==='sit'?'sit':ce.pose==='lie'?'lie':'stand')){queueSit(ce,node);return;}
     const fi=node.querySelector('.wFace'); if(!fi) {queueSit(ce,node);return;}
     const fp=dressFacePart(ce.id, ce.face); const s=fp?srcOf(fp):'';
     if(fp){ fi.style.display=''; if(fi.getAttribute('src')!==s){ fi.dataset.fb=fp._ph||''; fi.src=s; } }
@@ -7956,7 +8069,7 @@ const WORLD = (()=>{
     const sc=W().scenes[scene];
     for(const ce of sc.chars) renderCharOne(ce);
     for(const pe of sc.props) if(pe.heldBy) attachHeld(pe);
-    updateQuilt();
+    updateQuilt();spaActions();
   }
   /* 내 방 침대에 누우면 이불이 몸 위를 덮어요: 배경에서 이불 부분만 오린 그림을 누운 친구 바로 위에 한 장 더 그려요 */
   function updateQuilt(){
@@ -8069,6 +8182,7 @@ const WORLD = (()=>{
   }
 
   function onHot(kkey, btn){
+    if(scene==='spa'&&kkey==='spaWardrobe'){spaCommand('towel');return;}
     const w=W(); const key=scene+':'+kkey;
     const bub=(txt,ms=1900)=>fxBubble(txt, parseFloat(btn.style.left), parseFloat(btn.style.top)-6, ms);
     const shake=()=>{ btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); };
@@ -8462,7 +8576,7 @@ const WORLD = (()=>{
       }
       if(Math.abs(x-c.x)>0.01||Math.abs(y-c.y)>0.01||!Number.isFinite(c.x)||!Number.isFinite(c.y)){
         c.x=+x.toFixed(2);c.y=+y.toFixed(2);changed=true;
-        if(updateDOM){const n=charNode(c.uid);if(n){n.style.left=c.x+'%';n.style.top=c.y+'%';}}
+        if(updateDOM){const n=charNode(c.uid);if(n){if(isSpaBath(c))spaPosition(c,n);else {n.style.left=c.x+'%';n.style.top=c.y+'%';}}}
       }
     }
     if(changed)save();
@@ -8489,7 +8603,7 @@ const WORLD = (()=>{
     const n=renderCharOne(ce);
     sfx.equip(); sPop(); fxConfetti(ce.x, ce.y-14, 10);
     setTimeout(()=>bubble(n, wc.line||'같이 놀자~!', 1900), 120);
-    renderTray();
+    renderTray();spaActions();
   }
   /* 관리자 모드면 월드의 소품·가구·벽지·바닥도 모두 산 것처럼 바로 쓸 수 있어요(코인은 그대로) */
   function wOwns(id){ return !!S.admin || W().owned.includes(id); }
@@ -8523,6 +8637,7 @@ const WORLD = (()=>{
     const uid_=t.dataset.uid;
     const item = type==='char' ? sc.chars.find(c=>c.uid===uid_) : type==='prop' ? sc.props.find(p=>p.uid===uid_) : W().furn.find(f=>f.uid===uid_);
     if(!item) return;
+    if(type==='char'&&isSpaBath(item))return;
     e.preventDefault();
     const wideDragStart={x:item.x,y:item.y,pose:item.pose,face:item.face,z:item.z,heldBy:item.heldBy};
     if(type==='prop' && item.heldBy){
@@ -8635,6 +8750,7 @@ const WORLD = (()=>{
   }
   function dropChar(d, e){
     const sc=W().scenes[scene]; const ce=d.item; const node=d.el; const r=d.rect;
+    if(spaDropTarget(d,e)){Object.assign(ce,d.start);if(spaEnter(sc,ce)){save();renderChars();return;}}
     if(e.clientY > r.bottom + 4){ removeChar(ce.uid); toast(`${(wchOf(ce.id)||{}).name||'친구'}가 잠시 쉬러 갔어요`); return; }
     let pose='stand', snapped=false, snappedBy=null, seatTaken=null;
     /* 의자·스툴에 다른 친구가 먼저 앉아 있으면 그 자리는 못 앉아요 */
@@ -8727,6 +8843,7 @@ const WORLD = (()=>{
   function removeChar(uid_){
     const sc=W().scenes[scene]; const i=sc.chars.findIndex(c=>c.uid===uid_); if(i<0) return;
     const ce=sc.chars[i];
+    if(scene==='spa')spaExit(sc,ce);
     sc.props.filter(p=>p.heldBy===uid_).forEach(p=>{
       p.heldBy=null; const pn=propNode(p.uid); if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); p.x=clamp(ce.x+6,PX[0],PX[1]); p.y=clamp(ce.y-4,24,95); pn.style.left=p.x+'%'; pn.style.top=p.y+'%'; pn.style.zIndex=p.z||14; }
     });
@@ -8734,7 +8851,7 @@ const WORLD = (()=>{
     const n=charNode(uid_); if(n) n.remove();
     if(exprTimers[uid_]){ clearTimeout(exprTimers[uid_].t); delete exprTimers[uid_]; }
     updateQuilt();
-    save(); renderTray(); sfx.tap();
+    save(); renderTray(); sfx.tap();spaActions();
   }
   function dropProp(d, e){
     const sc=W().scenes[scene]; const pe=d.item; const node=d.el; const r=d.rect; const pr=WPROP[pe.id];
@@ -8743,6 +8860,7 @@ const WORLD = (()=>{
     let hit=null;
     const chars=[...sc.chars].sort((a,b)=>(b.z||0)-(a.z||0));
     for(const ce of chars){
+      if(isSpaBath(ce))continue;
       const n=charNode(ce.uid); if(!n) continue;
       const cr=n.getBoundingClientRect();
       const pos=ce.pose||'stand';
