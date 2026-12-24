@@ -153,6 +153,13 @@ body.nofx #doll{animation:none} body.nofx #sparks{display:none}
 
 .topbar{position:absolute;z-index:6;top:calc(var(--safe-t) + 8px);left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .topbar>*{pointer-events:auto}
+#scopeRow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 7px 7px;flex:none;background:#fff8f7;border-bottom:1px solid #e4d8ea;color:#6e538a}
+#scopeRow label{font-size:11px;font-weight:900;white-space:nowrap}#scopeRow select{min-width:0;flex:1;font:800 12px/1.2 system-ui;color:#62487b;background:white;border:1px solid #dcc7e9;border-radius:9px;padding:7px 4px}
+#scopeRow button{font:800 10px/1.1 system-ui;color:#8052a0;background:#f0e3f8;border:1px solid #d8c6e5;border-radius:9px;padding:8px 5px;white-space:nowrap}
+#scopeRow button[hidden]{display:none}#scopeReturn{flex:0 0 100%;text-align:center}
+#wSceneDress{border:1px solid #e0cdec;border-radius:16px;background:rgba(255,247,251,.94);color:#78538d;padding:8px 10px;font:800 12px/1 system-ui;white-space:nowrap;touch-action:manipulation;cursor:pointer}
+@media(max-height:430px) and (orientation:landscape){#scopeRow{padding:3px 4px;gap:3px}#scopeRow select{padding:5px 3px}#scopeRow button{padding:6px 4px}#wSceneDress{font-size:11px;padding:6px 7px}}
+
 .pill{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:18px;background:rgba(255,255,255,.78);
   border:1px solid rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(120,80,160,.12);font-weight:800;font-size:13.5px;white-space:nowrap;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -860,6 +867,15 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 .wWallet .ico{width:18px;height:18px}
 .wMapNext{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;font-size:15px;color:#7a3f9c;background:linear-gradient(#fff,#ffe9f6);box-shadow:0 4px 14px rgba(70,30,120,.35);cursor:pointer}
 .wMapNext:active{transform:scale(.95)}
+#wDistrictTitle{font:900 18px/1.2 system-ui;color:white;text-shadow:0 2px 5px #503061;white-space:nowrap}
+.wDistrictNav{position:absolute;z-index:9;bottom:calc(9px + var(--safe-b,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:6px;border-radius:24px;background:rgba(255,247,252,.92);border:1px solid #e8d3f0;box-shadow:0 4px 15px #62408055;max-width:calc(100% - 20px)}
+.wDistrictNav button{font:800 13px/1.1 system-ui;white-space:nowrap;color:#795595;background:#f3e6fa;border:1px solid #e1c8ee;border-radius:16px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+.wDistrictNav button[aria-current="page"]{color:#fff;background:#b576c5;border-color:#a45ab8}
+.wDistrictNav button:disabled{opacity:.4;cursor:default}
+.wArtUnavailable{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 22px;border-radius:18px;background:#fff3fa;color:#76558c;font:800 15px/1.5 system-ui;text-align:center;max-width:80%}
+.wArtUnavailable[hidden]{display:none}
+@media(max-height:430px){#wDistrictTitle{font-size:13px}.wDistrictNav{gap:3px;padding:4px;bottom:calc(5px + var(--safe-b,0px))}.wDistrictNav button{font-size:11px;padding:7px 8px}}
+
 .wChar.rideSwing{transform-origin:0 -150%;animation:wRideSwing 2.2s ease-in-out infinite}
 @keyframes wRideSwing{0%,100%{rotate:-6deg}50%{rotate:6deg}}
 .wChar.rideSeeL{animation:wRideSee 1.8s ease-in-out infinite}
@@ -1867,7 +1883,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo.png" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.20</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v1.0.21</span></footer>
 </div>
 
 <div id="app" data-star-view="home">
@@ -1903,6 +1919,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     </div>
   </section>
   <section id="panel">
+    <div id="scopeRow" class="scopeRow"><label for="scopeSelect">코디 장소</label><select id="scopeSelect" aria-label="코디 장소"></select><button type="button" id="scopeCopy" hidden>기본 복사</button><button type="button" id="scopeReturn" hidden></button></div>
     <div id="mission" hidden>
       <div class="mrow"><div class="mtitle" id="mTitle"></div><button class="donebtn" id="btnDone">코디 완료 <span data-ico="sparkle"></span></button></div>
       <div class="chips" id="mChips"></div>
@@ -2474,6 +2491,46 @@ const FREE_ITEMS={hair:'hair_ayla',face:'face_default',outfit:'outfit_ayla'};
 const OLD_FREE_ITEMS = PARTS.filter(p=>p.unlocked&&p.category!=='body').map(p=>p.id);
 const CHAR_BASE_OWNED=['ayla','stella','ben','leo'];
 /* 입고 있는 것이 잠겨 있으면 기본 아이템으로 바꿔요 */
+/* STAR_LOOK_SCOPE_V1 — persistent per-character looks independent of scene placement and pose.
+   New WSCENE entries automatically become available scopes; unknown saved scope keys are retained. */
+const LOOK_FIELDS=['hair','face','outfit','shoes'];
+function lookScopeIds(){return ['home',...Object.keys(WSCENE)];}
+function lookScopeName(scope){return scope==='default'?'기본 코디':scope==='home'?'홈':WSCENE[scope]?.name||'장소 코디';}
+function validLookScope(scope){return scope==='default'||lookScopeIds().includes(scope);}
+let lookScopeMigrated=false;
+function copyLook(value){return Object.fromEntries(LOOK_FIELDS.map(k=>[k,value?.[k]??null]));}
+function normalizeScopeLook(s,c,value){
+ const st={...copyLook(s.chars[c.id]),...Object.fromEntries(LOOK_FIELDS.filter(k=>Object.hasOwn(value||{},k)).map(k=>[k,value[k]]))};
+ for(const t of TABS){const cat=t.cat,id=st[cat],d=c.def[cat];
+  if(t.opt&&(id===null||id==='')){st[cat]=null;continue;}
+  if(id&&P[id]?.category===cat&&(isUnlockedIn(s,P[id])||id===d))continue;
+  st[cat]=(d&&P[d]?.category===cat)?d:null;
+ }
+ return st;
+}
+function fixLookScopes(s){
+ if(!s.lookScopes||typeof s.lookScopes!=='object'||Array.isArray(s.lookScopes))s.lookScopes={};
+ if(s.lookScopesV!==1){lookScopeMigrated=true;s.lookScopesV=1;}
+ for(const scope of lookScopeIds()){
+  if(!Object.hasOwn(s.lookScopes,scope)||!s.lookScopes[scope]||typeof s.lookScopes[scope]!=='object'||Array.isArray(s.lookScopes[scope])){s.lookScopes[scope]={};lookScopeMigrated=true;}
+  for(const c of CHARS){
+   const old=Object.hasOwn(s.lookScopes[scope],c.id)?s.lookScopes[scope][c.id]:null;
+   const next=normalizeScopeLook(s,c,old);
+   if(!old||JSON.stringify(next)!==JSON.stringify(old)){s.lookScopes[scope][c.id]=next;lookScopeMigrated=true;}
+  }
+ }
+}
+function scopedLook(s,scope,cid){
+ const c=CHARS.find(q=>q.id===cid)||CHARS[0];
+ if(scope==='default'||!validLookScope(scope))return s.chars[c.id]||c.def;
+ if(!s.lookScopes?.[scope]?.[c.id])fixLookScopes(s);
+ return s.lookScopes[scope][c.id];
+}
+function setScopedLook(s,scope,cid,value){
+ const c=CHARS.find(q=>q.id===cid)||CHARS[0],next=normalizeScopeLook(s,c,value);
+ if(scope==='default')s.chars[c.id]=next;
+ else{if(!s.lookScopes?.[scope])fixLookScopes(s);s.lookScopes[scope][c.id]=next;}
+}
 function lookFix(s){
   if(!s.chars || typeof s.chars!=='object') s.chars={};
   for(const c of CHARS){const st=s.chars[c.id]=Object.assign({...c.def},s.chars[c.id]||{});
@@ -2487,6 +2544,7 @@ function lookFix(s){
       if(d===null || d===undefined){ st[cat]=null; continue; }
       st[cat] = (d && P[d] && P[d].category===cat) ? d : (t.opt ? null : FREE_ITEMS[cat]);}}
   for(const k of Object.keys(s.chars)) if(!CHARS.some(c=>c.id===k)) delete s.chars[k];
+  fixLookScopes(s);
 }
 const ownsChar = c => !!S.admin || !c.price || (S.ownedChars||[]).includes(c.id);
 const MISSIONS = [
@@ -2498,14 +2556,28 @@ const PRICE = {'일반':40,'희귀':80,'전설':160}, CHEST_COST = 40, REWARD = 
 
 // STARNATIVE patch — canonical full-art coordinates; logical stage retains legacy scale.
 const STAR_NATIVE = {"room":{"scene":"room","hotspots":{"window":[18.4,15.7,23.7,36.8],"wardrobe":[4.7,24.5,12.5,50.3],"drawer":[22.4,60.4,15.5,3.6],"lights":[43.05,49.4,2.55,5.8]},"floor":[[0,4.9,80.0],[4.9,18,76.0],[18,39.3,78.7],[39.3,58.5,70.0],[58.5,66.2,75.0],[66.2,96.8,91.0],[96.8,100,78.0]],"seats":[{"x":30.2,"y":70.0}],"beds":[{"cx":77.5,"cy":63.5,"rect":[69.5,54.1,95.4,84.4],"angle":-45,"visualDollWidth":14.5,"pillow":[73.05,55.9],"scale":1.0}],"desks":[{"x1":22.4,"x2":38.1,"y":58.9,"top":50.5,"bottom":62.5}],"props":{},"effects":{"window":[30.1,34.8],"wardrobe":[10.9,46.0],"drawer":[30.1,61.9],"lights":[44.3,52.3]}},"home":{"floor":[[0,12,67.4],[12,32,64.2],[32,48,64.4],[48,73,61.3],[73,93.5,66.0],[93.5,100,67.5]],"walkY":[69,94.5]},"school":{"scene":"school","canvas":[1664,936],"hotspots":{"board":[32.1,11.5,34.2,28.7],"sclock":[66.6,9.2,5.3,10.3],"books":[1.5,9.7,18.1,50.0]},"floor":[[0,6,65],[6,31,69],[31,68,84],[68,100,71]],"seats":[{"x":40.4,"y":75.0},{"x":58.9,"y":75.0}],"beds":[],"desks":[],"props":{"u_book":[17,95],"u_crayons":[34,94],"u_bell":[69,94],"u_globe":[86,95]},"effects":{},"notes":["Seat y is actual front seat surface. Existing sit sprite compositor should be visually checked in runtime; chair leg floor y=82.5.","Right stools are painted additional art-station seats, not required by original gameplay; enable additionalSeat only if desired and verify sprite size.","Standing movement y is minimally below furniture feet by x-band. Existing WUSE object-local percentages remain unchanged."],"optionalAdditionalSeat":[{"x":86.4,"y":61.0},{"x":94.4,"y":61.1}]},"hospital":{"scene":"hospital","canvas":[1664,936],"hotspots":{"height":[4.0,17.3,5.4,47.3],"meds":[73.2,19.7,19.3,24.0],"hwin":[39.2,6.4,21.8,37.3]},"floor":[[0,10.8,65.4],[10.8,37,66.9],[37,59,68.0],[59,66,64.0],[66,100,70.4]],"seats":[{"x":45.4,"y":59.0},{"x":54.5,"y":59.0}],"beds":[{"cx":75,"cy":53.3,"rect":[66.5,44.0,95.5,69.5],"angle":-80,"pillow":[70.5,49.2],"quilt":"hospital_quilt.png","quiltVisualBounds":[72.5,48.7,94.2,61.0],"scale":0.9}],"desks":[],"props":{"u_syringe":[22,94],"u_stetho":[38,94],"u_thermo":[64,94],"u_bandage":[84,94]},"effects":{"heightStand":[12.4,82]},"notes":["Bed center is actual lying doll visual center; angle -80° puts head near pillow and feet under quilt. Integrator should set actual transformed sprite center, rather than old WBED.cy plus width approximation.","Bed drop rect excludes the two main waiting seats; old portrait broad hardcoded drop bounds must not apply to this new 16:9 art.","Existing WUSE object-local percentages unchanged. Height-relative size scaling character width ≈0.375× portrait width; 17% portrait prop width converts to 6.375% landscape.","Seat anchors align front seat surface; floor bands avoid feet overlapping furniture. Optional roller stool center (32.9,52.3) not enabled by original game."]},"playground":{"scene":"playground","hotspots":{"sand":[25.5,52.2,23,18]},"floor":[[0,100,72]],"seats":[{"x":9.4,"y":66.3,"ride":"swing"},{"x":17.2,"y":66.3,"ride":"swing"},{"x":80,"y":67.8,"ride":"seesawL"},{"x":95.3,"y":67.0,"ride":"seesawR"}],"beds":[],"desks":[],"props":{"u_hoop":[61,88],"u_bucket":[37,68],"u_ball":[45,88],"u_chalk":[72,91]},"effects":{"sand":[37,61.3]},"slide":{"rect":[55.5,31.4,65,57],"exit":[70.5,75]},"notes":"Sandbox occupies x25.5–48.5 y52–71. Swing seats anchor exact seat center; seesaw seats x80,95.3. Slide climb/top is x55.5–65 y31.4–57, exit bottom x70.5 y75. Open walkable field from y72 to 95, no loose baked props. Use actual independent props from latest repo."},"map2":{"hospital":[8,5,36,45.5],"school":[63,1,91,45],"park":[4,55,37,94],"playground":[59.5,54,94,91.5]},"park":{"scene":"park","hotspots":{"fountain":[28.5,29.5,21,39.5],"flowers":[9,44,21,18],"tree":[0,4,13,57]},"floor":[[0,10,70],[10,28,86.5],[28,49.7,69.5],[49.7,73,58],[73,91,87],[91,100,75]],"seats":[{"x":16.2,"y":78.7},{"x":22.1,"y":78.7},{"x":77.6,"y":80.4},{"x":84.8,"y":80.4}],"beds":[],"desks":[],"props":{"u_kite":[50,78],"u_bubble":[60,89],"u_frisbee":[37,90],"u_rope":[70,90]},"effects":{"fountain":[38.9,39.5],"flowers":[20,51],"tree":[8,37]},"notes":"All x,y % full 16:9. Benches left/right, open paved play space center/right. Avoid fountains and bench legs. Walkable foreground 69–95; central-right path behind 50–75. Seat y is sprite bottom sit anchor."},"map":{"shop":[10,5,36,42],"cafe":[59,4,91,45],"room":[8,46,34,85],"post":[67,47,94,88]},"shop":{"scene":"shop","hotspots":{"mirror":[33.3,37.9,8.1,28.7],"rack":[3,40.3,29.9,27.2],"shelf":[71.25,23.55,24.6,20.3],"counter":[69.5,45.1,26.8,22.2],"shopwin":[42.3,28.6,22.9,27.8]},"floor":[[0,42,72.3],[42,69,67.1],[69,85.4,69.3],[85.4,96,73.2],[96,100,69.3]],"seats":[{"x":90.1,"y":62.0}],"beds":[],"desks":[],"props":{},"effects":{"mirrorStand":[37.8,77.2],"mirrorConfetti":[37.6,48.8],"rackConfetti":[17.2,50.1],"shelfConfetti":[83.3,37.6],"counterConfetti":[79.1,51],"windowConfetti":[53.3,36]},"spawn":[53,83]},"post":{"scene":"post","hotspots":{"mail":[3.2,29.7,11,27.6],"shelf":[13.9,6.9,20.7,17.6],"clock":[45.5,6.9,8.9,15.4],"giftbox":[43.4,32.2,13.6,20.6],"bell":[57.5,44.2,5,8.2]},"floor":[[0,65,70.8],[65,72,71],[72,100,69.4]],"seats":[{"x":68.1,"y":57.1}],"beds":[],"desks":[],"props":{},"effects":{"giftOrigin":[50.25,43.2],"giftConfetti":[50.25,42.9],"giftBubble":[50.25,32.5],"giftSpawn":[50,81],"bellConfetti":[59.9,48.5],"mailConfetti":[7.5,39.8]},"spawn":[50,86]},"cafe":{"scene":"cafe","hotspots":{"machine":[25.7,39.8,8.7,17.9],"cake":[1.1,42.9,24.3,31.7],"cafewin":[38.3,11.9,22.5,49.5]},"floor":[[0,26,76],[26,37.7,73],[37.7,63,68],[63,100,77]],"seats":[{"x":66.9,"y":62.2},{"x":76.8,"y":62.0},{"x":84.6,"y":63.4},{"x":95.1,"y":62.1},{"x":77.9,"y":69.4},{"x":93.7,"y":69.7}],"beds":[],"desks":[],"props":{},"effects":{"machineCup":[30.8,52.9],"machineDone":[30.3,46.3],"cakeConfetti":[13.3,54.7],"windowStar":[44,32.6],"windowConfetti":[53.5,36.1]},"spawn":[52,85]}};
+/* STAR_DISTRICT_V1: all districts are neighborhoods of one Starlight Village. */
+const STAR_DISTRICTS=Object.freeze([
+ {id:1,name:'별빛 중심가',map:'map',scenes:['shop','cafe','room','post']},
+ {id:2,name:'꽃잎 거리',map:'map2',scenes:['hospital','school','park','playground']},
+ {id:3,name:'바람길 거리',map:'map3',scenes:['station','store','dance','spa']}
+]);
+const STAR_DISTRICT_ART=new Set(['map2','map3','dance','store','station','spa']);
+const STAR_NEW_SCENES=new Set(['dance','store','station','spa']);
+Object.assign(STAR_NATIVE,{"map2":{"hospital":[4,10,29,44],"school":[45,5,80,44],"park":[13,48,61,83],"playground":[68,44,97,79]},"map3":{"station":[0,4,39,32],"store":[23,34,48,59],"dance":[58,14,98,48],"spa":[45,51,98,89]},"dance":{"scene":"dance","floor":[[0,23,72],[23,73,67],[73,100,71]],"seats":[{"x":13.3,"y":60.5}],"spawn":[[23,89],[43,93],[65,89],[84,93]],"hotspots":{},"beds":[],"desks":[],"props":{},"effects":{}},"store":{"scene":"store","floor":[[0,47,72],[47,67,68],[67,100,74]],"seats":[],"spawn":[[20,91],[42,95],[62,90],[82,94]],"hotspots":{},"beds":[],"desks":[],"props":{},"effects":{}},"station":{"scene":"station","floor":[[0,100,70]],"seats":[{"x":22.8,"y":60.5},{"x":29,"y":60.5},{"x":79.8,"y":60.5},{"x":86.1,"y":60.5}],"spawn":[[18,89],[42,94],[63,91],[84,94]],"hotspots":{},"beds":[],"desks":[],"props":{},"effects":{}},"spa":{"scene":"spa","floor":[[0,27,77],[27,73,70],[73,100,77]],"seats":[{"x":11.4,"y":66},{"x":20.1,"y":66},{"x":80.7,"y":66},{"x":89.2,"y":66}],"spawn":[[20,90],[41,94],[63,90],[84,94]],"hotspots":{},"beds":[],"desks":[],"props":{},"effects":{}}});
 const NATIVE_X=x=> (Number(x)-31.25)/.375;
 const FULL_X=x=> 31.25+.375*Number(x);
 const NATIVE_POINT=p=> [NATIVE_X(p[0]),Number(p[1])];
 const NATIVE_RECT=r=> [NATIVE_X(r[0]),Number(r[1]),NATIVE_X(r[2]),Number(r[3])];
 const NATIVE_PATH='assets/world/bg/native/';
+// Immutable district assets: allow pre-upload without changing the old live map.
+const DISTRICT21_PATH='assets/world/bg/';
+const DISTRICT21_FILE=/district21_(map2|map3|dance|store|station|spa)_(spring|summer|autumn|winter)_(day|night)\.jpg(?:\?.*)?$/;
+const district21URL=(id,season,time)=>DISTRICT21_PATH+'district21_'+id+'_'+season+'_'+time+'.jpg';
+const district21Match=url=>typeof url==='string'&&url.match(DISTRICT21_FILE);
 const NATIVE_VERSION='native-wide-v1';
 const NATIVE_OFF=new Set();
-const NATIVE_KEY=file=>String(file).replace(/^.*\//,'').replace(/_quilt\.png$|\.jpg$|\.png$/,'').replace(/^cafe4$/,'cafe');
+const NATIVE_KEY=file=>district21Match(file)?.[1]||String(file).replace(/^.*\//,'').replace(/_quilt\.png$|\.jpg$|\.png$/,'').replace(/^cafe4$/,'cafe');
 /* Cafe geometry activates only after a four-seat image is actually decoded. */
 const CAFE4_VERSION='native-cafe-four-v2';
 const CAFE4_GEO={"scene":"cafe","hotspots":{"machine":[16.8,40.3,8.8,17.3],"cake":[1.8,32.7,14.0,42.0],"cafewin":[38.3,11.9,22.4,49.8]},"floor":[[0,100,76.5]],"seats":[{"x":36.65,"y":66.8},{"x":54.91,"y":66.8},{"x":71.41,"y":66.8},{"x":89.65,"y":66.8}],"beds":[],"desks":[],"props":{},"effects":{"machineCup":[22.15,52.8],"machineDone":[21.0,46.1],"cakeConfetti":[8.8,53.7],"windowStar":[44.0,32.7],"windowConfetti":[53.5,36.3]},"spawn":[[24,91],[47,93],[68,91],[88,92]]};
@@ -2515,7 +2587,7 @@ const cafeOldURL=url=>url.replace(/cafe4\.png(?=\?|$)/,'cafe.jpg');
 const nativeManifest=id=>id==='cafe'&&CAFE4_STATE==='active'?CAFE4_GEO:STAR_NATIVE[id]||null;
 const layoutVersion=(id,g)=>g?(id==='cafe'&&CAFE4_STATE==='active'?CAFE4_VERSION:NATIVE_VERSION):'legacy';
 const nativeEnabled=id=>STAR_WIDE.on()&&!!STAR_NATIVE[id]&&!NATIVE_OFF.has(id);
-const nativeURL=url=>typeof url==='string'&&url.includes('/bg/native/');
+const nativeURL=url=>typeof url==='string'&&(url.includes('/bg/native/')||!!district21Match(url));
 const nativeFallback=url=>url.replace('/bg/native/','/bg/landscape/');
 
 /* STAR LANDSCAPE ATOMIC v1 — never present a portrait scene in landscape. */
@@ -2524,8 +2596,8 @@ const STAR_WIDE = (() => {
   const ratio=16/9,fraction=3/8;
   const frame=(w,h)=>{const height=Math.min(h,w/ratio);return {width:height*ratio,height,core:height*2/3};};
   const isURL=url=>typeof url==='string'&&(url.includes('/bg/landscape/')||nativeURL(url));
-  const portrait=url=>isURL(url)?cafeOldURL(url).replace('/bg/native/','/bg/seasonal/').replace('/bg/landscape/','/bg/seasonal/'):url;
-  const key=url=>String(url||'').split('?')[0].split('/').pop();
+  const portrait=url=>district21Match(url)?'assets/world/bg/seasonal/'+district21Match(url)[2]+'/'+district21Match(url)[3]+'/'+district21Match(url)[1]+'.jpg':isURL(url)?cafeOldURL(url).replace('/bg/native/','/bg/seasonal/').replace('/bg/landscape/','/bg/seasonal/'):url;
+  const key=url=>district21Match(url)?district21Match(url)[1]+'.jpg':String(url||'').split('?')[0].split('/').pop();
   const cache=new Map(),requests=new WeakMap();
   const on=()=>mq.matches;
   function setFlag(img,wide){if(wide)img.dataset.landWide='1';else delete img.dataset.landWide;}
@@ -2534,6 +2606,10 @@ const STAR_WIDE = (() => {
     if(wide){
       // Native failure may fall back to the same scene's existing wide artwork only.
       // Do not ever request a portrait fallback for a landscape presentation layer.
+      if(nativeURL(src)&&STAR_DISTRICT_ART.has(NATIVE_KEY(src))){
+        const reference=district21URL(NATIVE_KEY(src),'winter','day');
+        return [...new Set([src,reference])];
+      }
       if(nativeURL(src)&&cafe4URL(src))return [src,cafeOldURL(src),nativeFallback(cafeOldURL(src))];
       if(nativeURL(src))return [src,nativeFallback(src)];
       if(isURL(src))return [src];
@@ -2732,13 +2808,17 @@ const WSCENE = {
   hospital:  {name:'별빛 병원', icon:'🏥', town:2},
   school:    {name:'별빛 학교', icon:'🏫', town:2},
   park:      {name:'꽃잎 공원', icon:'🌳', town:2},
-  playground:{name:'무지개 놀이터', icon:'🛝', town:2}
+  playground:{name:'무지개 놀이터', icon:'🛝', town:2},
+  dance:{name:'무용학원',icon:'🩰',town:3},
+  store:{name:'편의점',icon:'🛒',town:3},
+  station:{name:'기차역',icon:'🚉',town:3},
+  spa:{name:'온천',icon:'♨️',town:3}
 };
 function freshWorld(){ return {
   day: worldToday(), owned:['chair','lamp','plant','cake','milk','coffee','teddy','dodo','book','gift','bag'],
   wall:'pink', floor:'wood', outside:'day', light:false, z:20,
   furn:[{id:'chair', x:24, y:91, z:3}],
-  scenes:{ room:{chars:[], props:[]}, cafe:{chars:[], props:[]}, post:{chars:[], props:[]}, shop:{chars:[], props:[]}, hospital:{chars:[], props:[]}, school:{chars:[], props:[]}, park:{chars:[], props:[]}, playground:{chars:[], props:[]} },
+  scenes:Object.fromEntries(Object.keys(WSCENE).map(id=>[id,{chars:[],props:[]}])),
   secrets:{}, gifts:0, giftLog:[], letters:0, shopSeeded:false
 }; }
 
@@ -2805,7 +2885,7 @@ function refundWineWolf(s){
   s.wolfRefund=1;
 }
 function isUnlockedIn(s,p){return p.unlocked||!!s.admin||s.unlocked.includes(p.id);}
-let S = loadSave(); { const before=S.bgRefund&&S.wolfRefund; refundBackgrounds(S); refundWineWolf(S); if(!before){ try{ store.setItem(KEY, JSON.stringify(S)); }catch(e){} } }
+let S = loadSave(); { const before=S.bgRefund&&S.wolfRefund; refundBackgrounds(S); refundWineWolf(S); if(!before||lookScopeMigrated){ try{ store.setItem(KEY, JSON.stringify(S)); }catch(e){} } }
 /* 현재 친구의 시그니처(def) 아이템은 그 친구에게 늘 열려 있어요 (다른 친구에게 쓰려면 코인으로 사요) */
 const isUnlocked = p => isUnlockedIn(S,p) || Object.values(CHARS[S.cur].def).some(id=>id===p.id);
 function save(){try{store.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -3298,7 +3378,27 @@ const char = ()=>CHARS[S.cur];
 const CHAR_GENDER = {ayla:'girl', stella:'girl', ben:'boy', leo:'boy'};
 const fitsChar = (p, c=char()) => !p.gender || p.gender===(CHAR_GENDER[c.id]||'girl');
 const priceOf = p => p.price || PRICE[p.rarity] || 80;
-const look = ()=>S.chars[char().id];
+let dressScope='default',dressReturnScene=null;
+const look = ()=>scopedLook(S,dressScope,char().id);
+function renderScopeBar(){
+ const sel=$('scopeSelect');if(!sel)return;
+ const ids=['default',...lookScopeIds()];
+ if(sel.options.length!==ids.length||ids.some((v,i)=>sel.options[i]?.value!==v))sel.replaceChildren(...ids.map(v=>new Option(lookScopeName(v),v)));
+ sel.value=dressScope;$('scopeCopy').hidden=dressScope==='default';
+ const ret=$('scopeReturn');ret.hidden=!dressReturnScene;ret.textContent=dressReturnScene?'↩ '+lookScopeName(dressReturnScene)+' 돌아가기':'';
+}
+function chooseDressScope(scope){
+ if(!validLookScope(scope))return;
+ dressScope=scope;renderAll();
+}
+$('scopeSelect').addEventListener('change',e=>chooseDressScope(e.target.value));
+$('scopeCopy').addEventListener('click',()=>{
+ if(dressScope==='default')return;const scope=dressScope,cid=char().id,name=char().name;
+ modal('<h2>기본 코디 복사</h2><p>'+name+'의 '+lookScopeName(scope)+' 코디를 기본 코디로 바꿀까요? 다른 장소는 바뀌지 않아요.</p>',[
+ {label:'복사하기',cls:'main',fn:()=>{setScopedLook(S,scope,cid,copyLook(scopedLook(S,'default',cid)));save();renderAll();toast('이곳 코디에 복사했어요');}},
+ {label:'취소'}]);
+});
+$('scopeReturn').addEventListener('click',()=>{const sc=dressReturnScene;if(!sc)return;dressReturnScene=null;dressScope='default';HOME.stop();WORLD.open(sc,null,()=>setView(worldReturnView||'home',{force:true,scope:'default'}));});
 
 function setLayer(layer,src,fb,anim){
   const el=LEL[layer];
@@ -3465,7 +3565,7 @@ function renderMission(){
   $('mTitle').innerHTML=`${ico(m.icon)} ${m.name}<small>태그를 모아요</small>`;
   $('mChips').innerHTML=m.tags.map(t=>`<span class="chip${tags.has(t)?' ok':''}">${tags.has(t)?ico('heart'):ico('heartO')} ${t}</span>`).join('');
 }
-function renderAll(){renderStage();renderWallet();renderTabs();renderGrid();renderMode();}
+function renderAll(){renderScopeBar();renderStage();renderWallet();renderTabs();renderGrid();renderMode();}
 
 /* ---------------- 반짝이 연출 ---------------- */
 function initTwinkles(){const sp=$('sparks');const r=rng(99);let h='';
@@ -3571,7 +3671,7 @@ function randomLook(){
 }
 function resetLook(){
   modal(`<h2>${ico('reset')} 처음 옷으로</h2><p>${char().name}의 코디를 처음 상태로 돌릴까요?</p>`,
-    [{label:'네, 돌려요',cls:'main',fn:()=>{S.chars[char().id]={...char().def};save();renderStage();renderGrid();toast('처음 코디로 돌아왔어요');}},{label:'아니요'}]);
+    [{label:'네, 돌려요',cls:'main',fn:()=>{setScopedLook(S,dressScope,char().id,{...char().def,shoes:null});save();renderStage();renderGrid();toast('이곳의 처음 코디로 돌아왔어요');}},{label:'아니요'}]);
 }
 function switchChar(d){let i=S.cur;for(let k=0;k<CHARS.length;k++){i=(i+d+CHARS.length)%CHARS.length;if(ownsChar(CHARS[i]))break;}S.cur=i;save();sfx.switchChar();
   const dl=$('doll');dl.classList.remove('pop');void dl.offsetWidth;dl.classList.add('pop');renderStage();renderGrid();burst(10);}
@@ -3762,7 +3862,7 @@ $('dock').addEventListener('click',e=>{
     WORLD.hide();
   }
   if(dk==='home'){setView('home');}
-  else if(dk==='free'){S.mode='free';save();setView('dress');}
+  else if(dk==='free'){S.mode='free';save();setView('dress',{scope:'default'});}
   else if(dk==='chars'){openCharPicker();}
   else if(dk==='games'){openGameMenu();}
   else if(dk==='world'){openWorldFromApp();}
@@ -6861,7 +6961,9 @@ const WORLD = (()=>{
     {id:'park',       x1:4,  y1:60, x2:48, y2:97, name:'꽃잎 공원'},
     {id:'playground', x1:56, y1:60, x2:97, y2:97, name:'무지개 놀이터'}
   ];
+  const MAP_PINS3=STAR_DISTRICTS[2].scenes.map(id=>({id,name:WSCENE[id].name,x1:0,y1:0,x2:0,y2:0}));
   let mapPage=1;
+  const currentDistrict=()=>STAR_DISTRICTS[mapPage-1]||STAR_DISTRICTS[0];
   const mapPins=()=>currentMapRects();
   const WHOTS = {
     room:[
@@ -6956,7 +7058,11 @@ const WORLD = (()=>{
     hospital:'진료 침대에 눕히고 의자에 앉혀 봐! 주사기·청진기 같은 병원 놀이 소품을 친구에게 가져다 대 봐요',
     school:'책상 의자에 앉혀 봐! 그림책·크레파스·종을 친구에게 가져다 대 봐요',
     park:'벤치에 앉혀 봐! 연·비눗방울·원반·줄넘기를 친구에게 가져다 대 봐요',
-    playground:'그네·미끄럼틀·시소에서 놀아 봐! 훌라후프·모래 놀이·공·분필을 친구에게 가져다 대 봐요'
+    playground:'그네·미끄럼틀·시소에서 놀아 봐! 훌라후프·모래 놀이·공·분필을 친구에게 가져다 대 봐요',
+    dance:'친구를 불러 넓은 무용실에서 함께 놀아요. 피아노 의자에 앉힐 수 있어요.',
+    store:'친구와 편의점을 구경하고 넓은 바닥에서 함께 놀아요.',
+    station:'안전한 승강장 바닥에서 친구와 놀아요. 벤치에 앉힐 수 있어요.',
+    spa:'온천 옆 마룻바닥에서 쉬고 나무 벤치에 앉혀 보세요.'
   };
 
 
@@ -7008,8 +7114,9 @@ const WORLD = (()=>{
     }else { n.style.removeProperty('--lie-angle'); n.style.removeProperty('--lie-scale'); }
   }
   function currentMapRects(){
-    const old=mapPage===2?MAP_PINS2:MAP_PINS;
-    const g=nativeEnabled(mapPage===2?'map2':'map')&&nativeManifest(mapPage===2?'map2':'map');
+    const old=mapPage===3?MAP_PINS3:mapPage===2?MAP_PINS2:MAP_PINS;
+    const map=currentDistrict().map;
+    const g=nativeEnabled(map)&&nativeManifest(map);
     if(!g)return old;
     const rects=g.pins||g;
     return old.map(p=>{const r=rects[p.id];if(!Array.isArray(r))return p;
@@ -7175,18 +7282,26 @@ const WORLD = (()=>{
         <div class="wMapShade"></div>
         <header class="wTop">
           <button class="wBack" id="wMapBack" aria-label="뒤로 가기"><i>‹</i><span>뒤로</span></button>
+          <strong id="wDistrictTitle">별빛마을</strong>
           <div class="wWallet">${ico('coin')}<b id="wMapCoins">0</b></div>
         </header>
-        <div class="wMapSub">아일라·스텔라·밴·레오가 사는 별빛 마을</div>
+        <div class="wMapSub">별빛마을</div>
         <div class="wPins" id="wPins"></div>
-        <button class="wMapNext" id="wMapNext" aria-label="다른 마을 지도">옆 마을 ›</button>
+        <div id="wMapUnavailable" class="wArtUnavailable" hidden role="status">이 구역 배경을 준비하고 있어요. 다른 구역으로 이동할 수 있어요.</div>
+        <nav class="wDistrictNav" aria-label="별빛마을 구역 이동">
+          <button id="wMapPrev" aria-label="이전 구역">‹</button>
+          ${STAR_DISTRICTS.map(d=>`<button type="button" data-district="${d.id}">${d.name}</button>`).join('')}
+          <button id="wMapNext" aria-label="다음 구역">›</button>
+        </nav>
       </section>
       <section class="wView" id="wStageView" hidden>
         <header class="wTop wStageTop">
           <button class="wBack" id="wBackMap" aria-label="월드 맵으로"><i>‹</i><span>맵</span></button>
           <div class="wSceneTitle" id="wSceneTitle"></div>
+          <button id="wSceneDress" type="button" aria-label="이곳 코디 꾸미기">이곳 코디</button>
           <div class="wWallet">${ico('coin')}<b id="wCoins">0</b></div>
         </header>
+        <div id="wStageUnavailable" class="wArtUnavailable" hidden role="status">이 장소 배경을 준비하고 있어요. 잠시 후 다시 방문해 주세요.</div>
         <div class="wHintBar" id="wHintBar"><button type="button" id="wHintTxt" aria-expanded="false" aria-controls="wHintDetail">놀이 안내 ▾</button><b id="wHintCnt"></b><button id="wHideTip" aria-label="안내 숨기기">✕</button><span id="wHintDetail" hidden></span></div>
         <div class="wStageOuter" id="wStageOuter"><div class="wStage" id="wStage">
           <img class="wBg" id="wBgA" alt="" draggable="false">
@@ -7221,8 +7336,12 @@ const WORLD = (()=>{
     $w('wStage').addEventListener('pointerdown', stageDown);
     root.addEventListener('click', onRootClick);
     $w('wBackMap').addEventListener('click', ()=>{ sfx.tap(); showMap(); });
+    $w('wSceneDress').addEventListener('click',()=>{const sc=scene;if(!validLookScope(sc))return;sfx.tap();closePop();save();hide();setView('dress',{scope:sc,returnScene:sc});});
     $w('wMapBack').addEventListener('click', ()=>{ sfx.tap(); close(); });
-    $w('wMapNext').addEventListener('click', ()=>{ sfx.tap(); mapPage = mapPage===2?1:2; showMap(); });
+    const goDistrict=n=>{if(n<1||n>STAR_DISTRICTS.length)return;if(n===3&&!STAR_WIDE.on()){toast('가로 화면에서 바람길 거리를 열어 주세요');return;}sfx.tap();mapPage=n;showMap();};
+    $w('wMapPrev').addEventListener('click',()=>goDistrict(mapPage-1));
+    $w('wMapNext').addEventListener('click',()=>goDistrict(mapPage+1));
+    root.querySelectorAll('[data-district]').forEach(b=>b.addEventListener('click',()=>goDistrict(Number(b.dataset.district))));
     /* 관리자 모드: 지도 위 안내 줄을 누르면 계절 배경을 차례로 바꿔 볼 수 있어요 */
     $w('wMapView').querySelector('.wMapSub').addEventListener('click', ()=>{
       if(!S.admin) return;
@@ -7322,23 +7441,30 @@ const WORLD = (()=>{
   }
   function showMap(){
     ensure(); if(!ready) build();
+    if(mapPage===3&&!STAR_WIDE.on())mapPage=2;
     view='map'; $w('wStageView').hidden=true; $w('wMapView').hidden=false; root.querySelector('.wWrap').scrollTop=0;
     updateCoins();
     syncMapArt();
     const sub=$w('wMapView').querySelector('.wMapSub'); if(sub) sub.textContent = mapSubText();
-    const nx=$w('wMapNext'); if(nx) nx.innerHTML = mapPage===2 ? '‹ 별빛 마을' : '옆 마을 ›';
-    $w('wPins').innerHTML = mapPins().map(p=>`<button class="wHouse" data-go="${p.id}" aria-label="${p.name}"></button>`).join('');
+    if(mapPage===3&&!STAR_WIDE.on())mapPage=2;
+    $w('wDistrictTitle').textContent='별빛마을 · '+currentDistrict().name;
+    $w('wMapPrev').disabled=mapPage<=1;$w('wMapNext').disabled=mapPage>=STAR_DISTRICTS.length||(!STAR_WIDE.on()&&mapPage===2);
+    root.querySelectorAll('[data-district]').forEach(b=>{if(Number(b.dataset.district)===mapPage)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=Number(b.dataset.district)===3&&!STAR_WIDE.on();});
+    $w('wMapUnavailable').hidden=true;
+    $w('wPins').innerHTML = mapPins().map(p=>`<button class="wHouse" data-go="${p.id}" aria-label="${p.name}" ${STAR_DISTRICT_ART.has(currentDistrict().map)?'disabled':''}></button>`).join('');
     placeHouses(); requestAnimationFrame(placeHouses);
   }
   function syncMapArt(){
     const mv=$w('wMapView'),img=mv.querySelector('.wMapBg img');
-    const id=mapPage===2?'map2':'map',src=seasonalSrc(id+'.jpg');
+    const id=currentDistrict().map,src=seasonalSrc(id+'.jpg');
     if(!img.dataset.bgReady||STAR_WIDE.key(img.dataset.bgReady)!==STAR_WIDE.key(src)||STAR_WIDE.isURL(img.dataset.bgReady)!==STAR_WIDE.on())mv.style.removeProperty('--bd');
     STAR_WIDE.put(img,src,(im,res)=>{
-      if(id!==(mapPage===2?'map2':'map'))return;
+      if(id!==currentDistrict().map)return;
       if(nativeURL(src)&&!nativeURL(res.url))NATIVE_OFF.add(id);
       mv.style.setProperty('--bd', `url("${res.url}")`);
-      placeHouses();
+      $w('wMapUnavailable').hidden=true;placeHouses();
+    }).then(res=>{if(id!==currentDistrict().map||view!=='map'||img.dataset.landRequest!==src)return;const unavailable=STAR_DISTRICT_ART.has(id)&&!res;
+      $w('wMapUnavailable').hidden=!unavailable;$w('wPins').querySelectorAll('.wHouse').forEach(b=>b.disabled=unavailable);
     });
   }
   /* 그림과 집 클릭 영역은 같은 변환으로 배치해요. */
@@ -7365,7 +7491,10 @@ const WORLD = (()=>{
 
   function enterScene(id){
     ensure(); if(!ready) build();
-    scene=id; view='stage'; mapPage = WSCENE[id].town===2 ? 2 : 1; closePop();
+    if(!WSCENE[id])return;
+    if(STAR_NEW_SCENES.has(id)&&!STAR_WIDE.on()){mapPage=2;showMap();toast('가로 화면에서 방문해 주세요');return;}
+    scene=id; view='stage'; mapPage = WSCENE[id].town||1; closePop();
+    $w('wStageUnavailable').hidden=true;$w('wStageOuter').style.visibility='';
     $w('wMapView').hidden=true; $w('wStageView').hidden=false; root.querySelector('.wWrap').scrollTop=0;
     const sc=WSCENE[id];
     $w('wSceneTitle').textContent=`${sc.icon} ${sc.name}`;
@@ -7426,7 +7555,8 @@ const WORLD = (()=>{
     if(!same){STAR_WIDE.cancel(a,true);sv.style.removeProperty('--bd');}
     STAR_WIDE.load(src,wide).then(res=>{
       if(tok!==bgTok||id!==scene||wide!==STAR_WIDE.on())return;
-      if(!res){bgWanted='';return;}
+      if(!res){bgWanted='';if(STAR_NEW_SCENES.has(id)){$w('wStageUnavailable').hidden=false;$w('wStageOuter').style.visibility='hidden';}return;}
+      $w('wStageUnavailable').hidden=true;$w('wStageOuter').style.visibility='';
       if(id==='cafe'&&cafe4URL(src)){
         const state=cafe4URL(res.url)?'active':'legacy';
         if(CAFE4_STATE!==state){CAFE4_STATE=state;relocateScene('cafe',W());renderHotspots();renderFurn();renderProps();renderChars();}
@@ -7461,12 +7591,13 @@ const WORLD = (()=>{
   function seasonRoot(){ return STAR_WIDE.on()?'assets/world/bg/landscape/':SEASON_DIR; }
   function seasonalSrc(file){
     const native=nativeEnabled(NATIVE_KEY(file));
+    if(native&&STAR_DISTRICT_ART.has(NATIVE_KEY(file)))return district21URL(NATIVE_KEY(file),seasonNow(),timeNow());
     const name=native&&file==='cafe.jpg'&&CAFE4_STATE!=='legacy'?'cafe4.png':file;
     return (native?NATIVE_PATH:seasonRoot())+seasonNow()+'/'+timeNow()+'/'+name;
   }
   function bgOf(id){ return seasonalSrc(id+'.jpg'); }
   function mapSubText(){
-    const place = mapPage===2 ? '병원·학교·공원·놀이터가 있는 옆 마을' : '아일라·스텔라·밴·레오가 사는 별빛 마을';
+    const place = '별빛마을 · '+currentDistrict().name;
     return `${SEASON_KO[seasonNow()]} ${timeNow()==='night'?'밤':'낮'} · ${place}`;
   }
   function applyRoomLook(fade){
@@ -7491,13 +7622,11 @@ const WORLD = (()=>{
 
   /* 월드 반응(탭·먹기·졸림) 표정: v3에는 기본 표정 1종만 있어서 반응 중에도 기본 얼굴을 유지해요 */
   const W_EXPR_FACE = {wink:'face_default', wow:'face_default', sleepy:'face_default', happy:'face_default'};
-  function lookForWorld(cid){
-    if(S.chars && S.chars[cid]) return S.chars[cid];
-    const c=CHARS.find(x=>x.id===cid)||CHARS[0];
-    return c.def;
+  function lookForWorld(cid,scope=scene){
+    return scopedLook(S,validLookScope(scope)?scope:'default',WCHALIAS[cid]||cid);
   }
-  function dressFacePart(cid, expr){
-    const lk=lookForWorld(cid);
+  function dressFacePart(cid, expr,scope=scene){
+    const lk=lookForWorld(cid,scope);
     /* 졸리거나 침대에 누우면 눈을 꼭 감은 얼굴로 바뀌어요 */
     if(expr==='sleepy') return {id:'face_sleep', category:'face', src:(CHAR_GENDER[cid]==='boy')?'assets/face/face_b_sleep.png?v='+ART_VER:'assets/face/face_g_sleep.png?v='+ART_VER};
     if(expr && expr!=='smile' && W_EXPR_FACE[expr]) return P[W_EXPR_FACE[expr]]||null;
@@ -7661,8 +7790,8 @@ const WORLD = (()=>{
     }).catch(()=>{if(node._poseToken===token)node._posePending=null;});
   }
 
-  function dressHTMLFor(cid, face, held){
-    const lk=lookForWorld(cid)||{};
+  function dressHTMLFor(cid, face, held,scope=scene){
+    const lk=lookForWorld(cid,scope)||{};
     const findC=CHARS.find(x=>x.id===cid)||CHARS[0];
     const body=P[findC.body]||P[lk.body];
     const hug=false;
@@ -7682,7 +7811,7 @@ const WORLD = (()=>{
       const addP=(cls,p,src)=>{ if(p&&src) ph+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
       addP('wHairB', hair, hair&&srcOf(hair,true));
       ph+=`<img class="wLayer wBody" src="${poseBody}" alt="" draggable="false">`;
-      const fp0=dressFacePart(cid, face);
+      const fp0=dressFacePart(cid, face,scope);
       if(fp0) ph+=`<img class="wLayer wFace" src="${srcOf(fp0)}" data-fb="${fp0._ph||''}" alt="" draggable="false">`;
       if(!winterShoesOnTop(lk.outfit)) addP('wShoes', shoes, shoes&&srcOf(shoes));
       ph+=`<img class="wLayer wOutfit" src="${poseOutfit}"${winterCuffStyle(lk.outfit,pose)} alt="" draggable="false">`;
@@ -7697,7 +7826,7 @@ const WORLD = (()=>{
     const add=(cls,p,src)=>{ if(p&&src) h+=`<img class="wLayer ${cls}" src="${src}" data-fb="${p._ph||''}" alt="" draggable="false">`; };
     add('wHairB', hair, hair&&srcOf(hair,true));
     if(body) h+=`<img class="wLayer wBody" src="${bodySrcFor(body, lk.outfit, hug, useHold)}" data-fb="${body._ph||''}" alt="" draggable="false">`;
-    const fp=dressFacePart(cid, face);
+    const fp=dressFacePart(cid, face,scope);
     if(fp) h+=`<img class="wLayer wFace" src="${srcOf(fp)}" data-fb="${fp._ph||''}" alt="" draggable="false">`;
     if(!winterShoesOnTop(lk.outfit)) add('wShoes', shoes, shoes&&srcOf(shoes));
     if(outfit&&srcOf(outfit))h+=`<img class="wLayer wOutfit" src="${srcOf(outfit)}" data-fb="${outfit._ph||''}"${winterCuffStyle(lk.outfit,'stand')} alt="" draggable="false">`;
@@ -8735,7 +8864,7 @@ const WORLD = (()=>{
     f.x=clamp(f.x,PX[0]-2,PX[1]+2); f.y=clamp(f.y,40,97); d.el.style.left=f.x+'%'; d.el.style.top=f.y+'%'; sfx.tap();
   }
 
-  return {open, close, hide, showMap, enterScene, isOpen:()=>!!root && !root.hidden, dressFor:(cid,face)=>dressHTMLFor(cid, face, false), homeBgSrc:()=> (nativeEnabled('home')?NATIVE_PATH:seasonRoot())+seasonNow()+'/'+timeByClock()+'/home.jpg', faceImgFor:(cid,face)=>{const fp=dressFacePart(cid,face); return fp?srcOf(fp):'';}};
+  return {open, close, hide, showMap, enterScene, isOpen:()=>!!root && !root.hidden, dressFor:(cid,face,scope='default')=>dressHTMLFor(cid, face, false,scope), homeBgSrc:()=> (nativeEnabled('home')?NATIVE_PATH:seasonRoot())+seasonNow()+'/'+timeByClock()+'/home.jpg', faceImgFor:(cid,face,scope='default')=>{const fp=dressFacePart(cid,face,scope); return fp?srcOf(fp):'';}};
 })();
 
 /* ==================================================================
@@ -8813,7 +8942,7 @@ const HOME = (()=>{
       const n=document.createElement('div');
       n.className='wChar hChar'; n.dataset.cid=c.id; n.setAttribute('role','button'); n.setAttribute('aria-label',c.name);
       const inner=document.createElement('div'); inner.className='wCharIn';
-      inner.innerHTML=WORLD.dressFor(c.id,'smile');
+      inner.innerHTML=WORLD.dressFor(c.id,'smile','home');
       n.appendChild(inner);
       const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
       const width = 24 + (i%2)*1.5;
@@ -8848,7 +8977,7 @@ const HOME = (()=>{
     if(!s){ fi.style.display='none'; return; }
     fi.style.display=''; if(fi.getAttribute('src')!==s) fi.src=s;
   }
-  function face(st, expr){ setFaceSrc(st, WORLD.faceImgFor(st.id, expr)); }
+  function face(st, expr){ setFaceSrc(st, WORLD.faceImgFor(st.id, expr,'home')); }
   /* 홈 화면에서는 그 친구에게 맞는 표정 중 하나를 무작위로 보여 줘요 (꾸미기에서 입힌 표정은 그대로) */
   function facePool(st){
     const g = CHAR_GENDER[st.id] || 'girl';
@@ -9229,7 +9358,7 @@ const HOME = (()=>{
     for(const st of list){
       const inner = st.node.querySelector('.wCharIn'); if(!inner) continue;
       const old = inner.querySelector('.wDress');
-      const html = WORLD.dressFor(st.id, 'smile');
+      const html = WORLD.dressFor(st.id, 'smile','home');
       if(old) old.outerHTML = html; else inner.innerHTML = html;
     }
   }
@@ -9249,6 +9378,10 @@ function setView(v, opts){
   if(!['home','dress','chars','games'].includes(v)) v='home';
   if(v!=='games'&&KNOWLEDGE.isOpen())KNOWLEDGE.close();
   const prev = curView;
+  if(v==='dress'){
+    if(opts&&validLookScope(opts.scope)){dressScope=opts.scope;dressReturnScene=opts.returnScene||null;}
+    else if(prev!=='chars'&&prev!=='dress'){dressScope='default';dressReturnScene=null;}
+  }else if(v!=='chars'){dressReturnScene=null;dressScope='default';}
   if(v==='chars' && prev!=='chars') charsReturnView = prev;
   curView = v;
   $('app').dataset.starView=v;
