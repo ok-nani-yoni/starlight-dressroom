@@ -1259,6 +1259,9 @@ body.worldOpen #world{padding-bottom:calc(72px + var(--safe-b))}
 #homeChars .hChar .wCharIn{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #homeChars{isolation:isolate}
 #homeChars .hChar.held{cursor:grabbing;z-index:2000!important}
+/* Invisible forgiveness around the character, not the entire plaza. */
+#homeChars .hChar::after{content:"";position:absolute;inset:-8px;pointer-events:auto;touch-action:none}
+#homeChars .hChar.plaza-press .wCharIn{animation:none!important}
 #homeChars .hChar.held .wCharIn{animation:none;transform:translateY(-6%) scale(1.06) rotate(-3deg);transition:transform .12s ease}
 #homeChars .hChar.drop{transition:top .22s cubic-bezier(.3,1.4,.5,1),left .22s ease}
 #homeChars .hChar .wCharIn{filter:drop-shadow(0 3px 3px rgba(70,50,100,.26))}
@@ -2103,7 +2106,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo_fast.webp" fetchpriority="high" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.2</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.3</span></footer>
 </div>
 
 <script>
@@ -10255,7 +10258,7 @@ const HOME = (()=>{
       n.style.setProperty('--ph', (-Math.random()*2.8).toFixed(2)+'s');
       place(st);
       prepareHomeDress(st,inner,firstHTML);
-      // Plaza friends roam autonomously; only a stationary long press lifts a friend.
+      // Plaza friends roam autonomously until a finger holds or drags a friend.
       bindPlazaLift(st);host.appendChild(n);
       list.push(st);
     });
@@ -10369,7 +10372,7 @@ const HOME = (()=>{
   function tryGreet(st){
     if(greetGap>0 || st.greetT>0 || st.actT>0 || st.laughT>0 || host.querySelector('.wBubble.show.fact')) return false;
     for(const o of list){
-      if(o===st || o.seated || o.greetT>0 || o.actT>0 || o.laughT>0 || o.drag || o.node.querySelector('.wBubble.show.fact')) continue;
+      if(o===st || o.seated || o.greetT>0 || o.actT>0 || o.laughT>0 || o.plazaPress || o.drag || o.node.querySelector('.wBubble.show.fact')) continue;
       const dx=o.x-st.x, dy=o.y-st.y, gap=shape(st).rx+shape(o).rx;
       if(Math.abs(dx)<gap+6&&Math.abs(dx)>gap+1.1&&Math.abs(dy)<6){
         greet(st,o); return true;
@@ -10382,7 +10385,7 @@ const HOME = (()=>{
     for(const [st,dd] of [[a,d],[b,-d]]){ clearAct(st); setDir(st,dd); st.v=0; pause(st, 2.6); st.greetT = 16 + Math.random()*12; st.nextDir = -dd; happyFace(st); }
     act(a,'wave'); fx(a,'👋');
     say(a, b.name+', 안녕!', 1700);
-    setTimeout(()=>{ if(!on||b.drag||b.waiting<=0)return; act(b, Math.random()<0.5?'wave':'jump'); fx(b,'💕'); say(b, GREET[Math.floor(Math.random()*GREET.length)], 1700); }, 550);
+    setTimeout(()=>{ if(!on||b.plazaPress||b.drag||b.waiting<=0)return; act(b, Math.random()<0.5?'wave':'jump'); fx(b,'💕'); say(b, GREET[Math.floor(Math.random()*GREET.length)], 1700); }, 550);
     greetGap = 6 + Math.random()*5;
   }
   function poke(st){
@@ -10604,7 +10607,7 @@ const HOME = (()=>{
   }
   function cancelPlazaPress(st,drop=false){
     const p=st.plazaPress;if(!p)return;
-    st.plazaPress=null;clearTimeout(p.timer);
+    st.plazaPress=null;clearTimeout(p.timer);st.node.classList.remove('plaza-press');
     try{if(st.node.hasPointerCapture(p.id))st.node.releasePointerCapture(p.id)}catch(_){}
     if(!p.lifted)return;
     st.drag=null;st.node.classList.remove('held','drag-air','drag-ground');
@@ -10628,27 +10631,35 @@ const HOME = (()=>{
       AvatarDrag.fall(st.node,dx,dy,sharedLook(st.id),()=>{st.falling=false;if(on){st.waiting=.3;say(st,'착지! ✨',800)}});
     }else{AvatarDrag.finishMotion(st.node);st.falling=false}
   }
+  // A touch immediately reserves the character. A short hold or intentional
+  // drag lifts it; normal finger drift no longer cancels a valid grab.
+  function liftPlazaPress(st,p,cx,cy){
+    const n=st.node;if(!on||st.plazaPress!==p||p.lifted||!n.isConnected)return;
+    clearTimeout(p.timer);
+    p.fromSeat=!!st.seated;if(st.seated){st.seated=false;n.classList.remove('plaza-seated');PlazaBenchSit.occlude(host,n,false);seatDress(st,false);}
+    p.lifted=true;p.liftPx=Math.max(32,Math.min(85,host.getBoundingClientRect().height*.13));
+    p.anchorX=st.x;p.anchorY=st.y;p.baseX=st.x;p.baseY=st.y;
+    clearAct(st);clearTimeout(st._hopT);st.v=0;st.hopReserve=0;resetRoute(st);
+    st.drag={id:p.id,raf:0,plazaLift:true};n.classList.remove('plaza-press','walking','hop','drop');n.classList.add('held','drag-air');
+    updatePlazaLift(st,p,cx,cy);AvatarDrag.liftReaction(n,sharedLook(st.id));
+  }
   function bindPlazaLift(st){
     const n=st.node;
     n.addEventListener('pointerdown',e=>{
       if(!on||st.plazaPress||st.drag||st.falling||e.button>0||list.some(o=>o!==st&&o.plazaPress))return;
-      const r=n.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-      if(x<.10||x>.90||y<.04||y>.97)return;
-      const p=st.plazaPress={id:e.pointerId,x:e.clientX,y:e.clientY,lifted:false,timer:0};
+      const r=n.getBoundingClientRect(),pad=8;
+      if(e.clientX<r.left-pad||e.clientX>r.right+pad||e.clientY<r.top-pad||e.clientY>r.bottom+pad)return;
+      const p=st.plazaPress={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,lifted:false,timer:0};
+      // Stop autonomous movement as soon as the finger makes contact.
+      st.v=0;st.hopReserve=0;resetRoute(st);clearAct(st);clearTimeout(st._hopT);
+      n.classList.remove('walking','hop','drop');n.classList.add('plaza-press');AvatarDrag.stopPlazaWalk(n);
       try{n.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault();
-      p.timer=setTimeout(()=>{
-        if(!on||st.plazaPress!==p||!n.isConnected)return;
-        p.fromSeat=!!st.seated;if(st.seated){st.seated=false;n.classList.remove('plaza-seated');PlazaBenchSit.occlude(host,n,false);seatDress(st,false);}
-        p.lifted=true;p.liftPx=Math.max(32,Math.min(85,host.getBoundingClientRect().height*.13));
-        p.anchorX=st.x;p.anchorY=st.y;p.baseX=st.x;p.baseY=st.y;
-        clearAct(st);clearTimeout(st._hopT);st.v=0;st.hopReserve=0;resetRoute(st);
-        st.drag={id:p.id,raf:0,plazaLift:true};n.classList.remove('walking','hop','drop');n.classList.add('held','drag-air');
-        updatePlazaLift(st,p,p.x,p.y);AvatarDrag.liftReaction(n,sharedLook(st.id));
-      },380);
+      p.timer=setTimeout(()=>liftPlazaPress(st,p,p.lastX,p.lastY),160);
     });
     n.addEventListener('pointermove',e=>{
       const p=st.plazaPress;if(!p||p.id!==e.pointerId)return;
-      if(!p.lifted){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>10)cancelPlazaPress(st,false)}
+      p.lastX=e.clientX;p.lastY=e.clientY;
+      if(!p.lifted){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>=6)liftPlazaPress(st,p,e.clientX,e.clientY)}
       else updatePlazaLift(st,p,e.clientX,e.clientY);
       e.preventDefault();
     });
@@ -10726,7 +10737,7 @@ const HOME = (()=>{
       if(total&&!document.hidden&&!list.some(st=>st.node.querySelector('.wBubble.show'))){
         for(let k=0;k<total;k++){
           const idx=(factTurn+k)%total, cand=list[idx];
-          if(!cand.drag&&cand.actT<=0&&cand.laughT<=0){ pick=idx; break; }
+          if(!cand.plazaPress&&!cand.drag&&cand.actT<=0&&cand.laughT<=0){ pick=idx; break; }
         }
       }
       if(pick>=0){
@@ -10738,7 +10749,7 @@ const HOME = (()=>{
       }else nextFactAt=ts+1200;
     }
     for(const st of list){
-      if(st.drag||st.falling) continue;
+      if(st.plazaPress||st.drag||st.falling) continue;
       if(st.seated){const q=PlazaBenchSit.point(host,st.node);if(!q)standFromBench(st,false);else if(Math.abs(q.x-st.x)+Math.abs(q.y-st.y)>.03)place(st);continue;}
       st.hopReserve=Math.max(0,(st.hopReserve||0)-dt);
       st.faceT -= dt; if(st.faceT<=0) randomFace(st);
