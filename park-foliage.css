@@ -1,0 +1,4 @@
+/* Decorative independently painted foreground clusters, never the baked park backdrop. */
+#wParkFoliage{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#wParkFoliage .parkPlant{position:absolute;display:block;pointer-events:none;object-fit:fill;max-width:none}
+#wParkFoliage[data-time=night] .parkPlant{filter:brightness(.58) saturate(.82) hue-rotate(5deg)}

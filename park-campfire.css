@@ -1,0 +1,28 @@
+#parkCampfire{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.parkOutdoorFire{pointer-events:none}
+.parkFxImg,.parkFlame,.parkEmbers,.parkGlow,.parkWater{position:absolute;display:block;pointer-events:none}
+.parkFxImg{object-fit:fill;user-select:none}
+.parkGlow{background:radial-gradient(ellipse at 50% 48%,#ffd58290 0%,#fdb15d35 38%,transparent 72%);animation:parkGlowCycle 2.4s ease-in-out infinite alternate;opacity:.48}
+[data-time=night] .parkGlow,[data-petal-time=night] .parkGlow{opacity:.82;background:radial-gradient(ellipse,#ffcd7999 0%,#ff91395a 38%,transparent 73%)}
+[data-time=night] .parkRing,[data-petal-time=night] .parkRing{filter:brightness(.76) saturate(.84)}
+.parkFlameFrame{inset:0;width:100%;height:100%;opacity:0;animation:parkFrameCycle .68s steps(1,end) infinite;animation-delay:calc(var(--frame)*.17s - .68s)}
+.parkWaterFrame{opacity:0;animation:parkFrameCycle 1.2s steps(1,end) infinite;animation-delay:calc(var(--frame)*.3s - 1.2s)}
+.parkWater svg{display:block;width:100%;height:100%;overflow:visible;stroke:#e9fcff;fill:#f5ffff;stroke-linecap:round;stroke-opacity:.75;fill-opacity:.85}
+.parkEmbers i{position:absolute;top:65%;width:3%;aspect-ratio:1;border-radius:50%;background:#ffdc78;box-shadow:0 0 6px #ffc348;animation:parkEmber 1.8s linear infinite;animation-delay:calc(var(--i)*-.36s)}
+@keyframes parkFrameCycle{0%{opacity:1}25%,100%{opacity:0}}
+@keyframes parkGlowCycle{from{filter:brightness(.83)}to{filter:brightness(1.14)}}
+@keyframes parkEmber{0%{transform:translate(0,0);opacity:0}18%{opacity:.85}100%{transform:translate(calc((var(--i) - 2)*4px),-38px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.parkFlameFrame,.parkWaterFrame,.parkGlow,.parkEmbers i{animation:none}.parkFlameFrame:first-child,.parkWaterFrame:first-child{opacity:1}.parkEmbers{display:none}}
+
+/* Independent winter ice and moving cloud sprites; existing spring water loop unchanged. */
+.parkOutdoorIce{position:absolute;pointer-events:none}
+.parkIce{object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 3px 2px #54729635)}
+[data-time=night] .parkIce,[data-petal-time=night] .parkIce{filter:brightness(.91) saturate(1.12) drop-shadow(0 0 4px #58bdff70)}
+.parkIceSparkle,.parkSkyClouds{position:absolute;pointer-events:none;overflow:hidden}
+.parkIceSparkle i{position:absolute;width:5%;aspect-ratio:1;background:#e7fbff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:parkIceTwinkle 4.8s ease-in-out infinite;animation-delay:calc(-1.3s * var(--i))}
+@keyframes parkIceTwinkle{0%,28%,70%,100%{opacity:0;transform:scale(.3)}42%{opacity:.8;transform:scale(1)}}
+.parkSkyClouds{mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent)}
+.parkSkyCloud{position:absolute;top:calc(8% + 38% * var(--i));left:-45%;width:36%;height:auto;opacity:.78;pointer-events:none;animation:parkCloudDrift calc(45s + 16s * var(--i)) linear infinite;animation-delay:calc(-12s - 20s * var(--i));will-change:transform}
+.parkSkyClouds[data-time=night] .parkSkyCloud{filter:brightness(.48) sepia(.28) hue-rotate(175deg) saturate(1.2);opacity:.5}
+@keyframes parkCloudDrift{from{transform:translateX(0)}to{transform:translateX(410%)}}
+@media(prefers-reduced-motion:reduce){.parkSkyCloud{animation:none;left:calc(15% + var(--i) * 40%)}.parkIceSparkle i{animation:none;opacity:.28}}

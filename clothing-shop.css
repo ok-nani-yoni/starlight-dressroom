@@ -1,0 +1,56 @@
+.clothingShopOpen{background:#ffefca!important;color:#664979!important;font-weight:800!important;border:2px solid #d4a5cf!important;min-height:42px;white-space:nowrap}
+.clothingShopOpen[hidden]{display:none!important}
+.clothingShopModal{position:fixed;inset:0;z-index:2147483000;background:rgba(47,29,72,.72);display:grid;place-items:center;padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));box-sizing:border-box;font-family:inherit;color:#604774;overscroll-behavior:contain}
+.clothingShopModal *{box-sizing:border-box}
+.clothingShopPanel{width:min(850px,100%);height:min(650px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:#fffaf4;border:2px solid #f1c5d5;border-radius:26px;box-shadow:0 16px 40px #3824546b;padding:16px}
+.clothingShopHeader{display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid #ead8e7;padding:0 0 12px}
+.clothingShopKicker{color:#b071a9;font-size:10px;letter-spacing:1.5px;font-weight:900}
+.clothingShopHeader h2{margin:1px 0 0;font-size:24px;color:#765387}
+.clothingShopWallet{margin-left:auto;color:#94601b;background:#fff0bb;border-radius:20px;padding:10px 14px;white-space:nowrap}
+.clothingShopModal button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.clothingShopClose,.clothingShopCancel{background:#efdeeb;border-radius:13px;padding:10px 15px;font-weight:800}
+.clothingShopIntro{margin:10px 2px;color:#8b7297;font-size:13px;line-height:1.4}
+.clothingShopTabs{display:flex;gap:6px;overflow-x:auto;flex-shrink:0;padding-bottom:8px}
+.clothingShopTab{border-radius:14px;background:#f4ebf3;padding:9px 15px;white-space:nowrap;font-weight:800!important}
+.clothingShopTab[aria-pressed=true]{background:#a87bb6;color:white}
+.clothingShopBody{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;flex:1;min-height:0}
+.clothingShopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start;gap:9px;overflow-y:auto;overscroll-behavior:contain;padding:8px 7px;background:linear-gradient(0deg,#e9d1b92b,#f6e8d51f),repeating-linear-gradient(0deg,#f7eada 0,#f7eada 145px,#d9bb9d 145px,#d9bb9d 148px);border-radius:15px;min-height:0}
+.clothingShopTile{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fffdf9;border:2px solid #ead7d3!important;border-radius:14px;padding:5px;min-height:142px;text-align:center}
+.clothingShopTile[aria-pressed=true]{border-color:#ac78b5!important;background:#f9ebfa}
+.clothingShopThumb{width:84px;height:84px;object-fit:contain}
+.clothingShopTile strong{font-size:12px;line-height:1.2}
+.clothingShopTile small,.clothingShopPrice{font-size:12px;color:#a87428;font-weight:800}
+.clothingShopReceipt{background:linear-gradient(#f4e5f4,#fff4df);border:1px solid #e4cce7;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:8px;overflow:auto;min-height:0;text-align:center}
+.clothingShopReceipt h3{font-size:17px;margin:0}
+.clothingShopReceipt p{font-size:12px;margin:0;line-height:1.45}
+.clothingShopSelected{height:116px;width:116px;background:#fffdf9;border-radius:15px;object-fit:contain}
+.clothingShopStatus{min-height:20px}
+.clothingShopPay{border-radius:14px;background:#a773b9;color:white!important;padding:11px 17px;font-weight:900!important;width:100%;min-height:42px}
+.clothingShopPay:disabled{opacity:.4;cursor:default}
+.clothingShopEmpty{grid-column:1/-1;text-align:center;margin:25px 0}
+.clothingShopConfirm{position:absolute;inset:0;display:grid;place-items:center;background:#49305985;padding:10px}
+.clothingShopConfirmCard{width:min(310px,100%);background:#fff7f1;border:2px solid #e7b8d9;border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;text-align:center;box-shadow:0 12px 30px #3f295e88}
+.clothingShopConfirmCard h3,.clothingShopConfirmCard p{margin:0}
+.clothingShopConfirmCard img{width:110px;height:110px;object-fit:contain}
+.clothingShopActions{display:flex;gap:9px;width:100%}
+.clothingShopActions .clothingShopCancel{white-space:nowrap}
+@media(max-width:600px){.clothingShopPanel{padding:10px;border-radius:18px}.clothingShopHeader h2{font-size:20px}.clothingShopKicker{font-size:9px}.clothingShopWallet{padding:7px 9px}.clothingShopClose{padding:8px}.clothingShopTab{padding:8px 12px}.clothingShopBody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:7px}.clothingShopGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}.clothingShopTile{min-height:113px;padding:3px}.clothingShopThumb{width:62px;height:62px}.clothingShopReceipt{display:grid;grid-template-columns:70px minmax(0,1fr) 108px;gap:4px 8px;align-items:center;padding:8px;text-align:left;overflow:visible}.clothingShopReceipt h3{grid-column:1/-1;text-align:center;font-size:14px}.clothingShopReceipt:has(.clothingShopSelected) .clothingShopSelected{grid-row:2/5;width:64px;height:64px}.clothingShopReceipt strong,.clothingShopReceipt .clothingShopPrice{grid-column:2}.clothingShopStatus{grid-column:2;min-height:0}.clothingShopReceipt .clothingShopPay{grid-column:3;grid-row:2/5;padding:8px;align-self:stretch}.clothingShopReceipt:not(:has(.clothingShopSelected)) p{grid-column:1/3}.clothingShopConfirmCard{padding:14px}}
+@media(max-height:500px) and (min-width:601px){.clothingShopPanel{padding:9px}.clothingShopHeader{padding-bottom:4px}.clothingShopHeader h2{font-size:19px}.clothingShopIntro{font-size:11px;margin:4px 0}.clothingShopTabs{padding-bottom:4px}.clothingShopTab{padding:5px 12px}.clothingShopTile{min-height:109px}.clothingShopThumb{width:60px;height:60px}.clothingShopSelected{width:70px;height:70px}.clothingShopReceipt{gap:4px;padding:7px}.clothingShopConfirmCard{padding:10px;gap:6px}.clothingShopConfirmCard img{width:75px;height:75px}}
+.clothingShopStaff{width:100%;height:106px;position:relative;flex:none;overflow:hidden;display:flex;align-items:start;justify-content:center}
+.clothingShopStaff img{height:160px;width:auto;position:absolute;top:0;left:50%;transform:translateX(-50%);object-fit:contain}
+.clothingShopStaff span{position:absolute;top:2px;right:0;background:#fffaf1;border-radius:12px;font-size:11px;padding:5px;box-shadow:0 2px 8px #735b792b}
+.clothingShopCounter{margin-top:-9px;z-index:1;display:flex;flex-direction:column;gap:7px;align-items:center;background:linear-gradient(#fff2da,#ead2b1);border:2px solid #d6ad8b;border-top:9px solid #c6a183;border-radius:12px;padding:10px;width:100%;min-height:0;position:relative}
+.clothingShopBasket{display:flex;flex-wrap:wrap;align-content:start;justify-content:center;gap:3px;max-height:155px;overflow:auto;width:100%;min-height:45px;background:#fff8ec;padding:5px;border-radius:7px}
+.clothingShopBasketItem{background:#fffdf6;position:relative;border:1px solid #ecdcc9!important;border-radius:7px;width:62px;display:grid;justify-items:center;padding:3px}
+.clothingShopBasketItem img{width:42px;height:42px;object-fit:contain}
+.clothingShopBasketItem small{font-size:9px;line-height:1.15}
+.clothingShopBasketItem b{position:absolute;top:0;right:3px;color:#a7637c}
+.clothingShopReceipt.dropReady{outline:3px dashed #b575c7;outline-offset:-5px}
+.clothingShopGhost{position:fixed;z-index:8;width:76px;height:76px;object-fit:contain;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 7px #57316a66)}
+.clothingShopTile{touch-action:pan-y!important}
+.clothingShopConfirmImages{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-height:130px;overflow:auto}
+.clothingShopConfirmImages img{width:65px;height:65px}
+@media(max-width:600px){.clothingShopReceipt{display:flex;flex-direction:row;gap:5px;align-items:stretch}.clothingShopStaff{width:76px;height:110px;align-self:end}.clothingShopStaff img{height:130px}.clothingShopStaff span{font-size:9px;padding:3px}.clothingShopCounter{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:3px 7px;flex:1;padding:5px;border-top-width:5px;margin-top:0}.clothingShopCounter h3{grid-column:1/-1}.clothingShopBasket{grid-column:1;grid-row:2/5;max-height:75px;min-height:54px}.clothingShopBasketItem{width:43px}.clothingShopBasketItem img{width:30px;height:30px}.clothingShopBasketItem small{font-size:8px}.clothingShopCounter .clothingShopPrice,.clothingShopCounter .clothingShopStatus,.clothingShopCounter .clothingShopPay{grid-column:2;grid-row:auto}.clothingShopCounter .clothingShopPay{min-height:34px;padding:5px}.clothingShopCounter .clothingShopStatus{font-size:10px}.clothingShopReceipt h3{font-size:13px}}
+@media(max-height:500px) and (min-width:601px){.clothingShopStaff{height:63px}.clothingShopStaff img{height:115px}.clothingShopCounter{gap:3px;padding:5px;border-top-width:5px}.clothingShopBasket{max-height:75px;min-height:36px}.clothingShopBasketItem img{width:32px;height:32px}.clothingShopBasketItem{width:52px}.clothingShopCounter .clothingShopPay{min-height:34px;padding:6px}.clothingShopCounter .clothingShopStatus{min-height:0;font-size:10px}}
+.clothingShopTile{position:relative}
+.clothingShopDragHandle{position:absolute;top:3px;right:4px;width:25px;height:25px;display:grid;place-items:center;background:#eeebf4;color:#9576a2;border-radius:8px;font-weight:bold;font-size:18px;line-height:1;touch-action:none;cursor:grab}

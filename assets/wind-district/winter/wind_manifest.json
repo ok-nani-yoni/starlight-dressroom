@@ -1,0 +1,1537 @@
+{
+  "version": "wind-natural-v1",
+  "scene": "map3",
+  "season": "winter",
+  "time_modes": [
+    "day",
+    "night"
+  ],
+  "district": 3,
+  "assets": {
+    "cloud_1": {
+      "src": "../../district-mid-shared/cloud_1.webp",
+      "size": [
+        450,
+        191
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "cloud_2": {
+      "src": "../../district-mid-shared/cloud_2.webp",
+      "size": [
+        450,
+        201
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "cloud_3": {
+      "src": "../../district-mid-shared/cloud_3.webp",
+      "size": [
+        450,
+        190
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "cloud_4": {
+      "src": "../../district-mid-shared/cloud_1.webp",
+      "size": [
+        450,
+        191
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "cloud_5": {
+      "src": "../../district-mid-shared/cloud_2.webp",
+      "size": [
+        450,
+        201
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "dance": {
+      "src": "mid-layers/dance.webp",
+      "size": [
+        780,
+        446
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "fir": {
+      "src": "../../district-mid-shared/fir.webp",
+      "size": [
+        282,
+        400
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "lamp": {
+      "src": "../../district-mid-shared/lamp.webp",
+      "size": [
+        76,
+        260
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "mountains": {
+      "src": "layers/mountains.webp",
+      "size": [
+        1664,
+        180
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "planter": {
+      "src": "../../district-mid-shared/planter.webp",
+      "size": [
+        260,
+        201
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "sky": {
+      "src": "../../district-mid-shared/sky.webp",
+      "size": [
+        1200,
+        675
+      ],
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    "spa": {
+      "src": "mid-layers/spa.webp",
+      "size": [
+        1000,
+        566
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "station": {
+      "src": "mid-layers/station.webp",
+      "size": [
+        820,
+        419
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "store": {
+      "src": "mid-layers/store.webp",
+      "size": [
+        660,
+        444
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "tree": {
+      "src": "../../district-mid-shared/tree.webp",
+      "size": [
+        416,
+        420
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "natural_terrain": {
+      "src": "mid-layers/natural_terrain.webp",
+      "size": [
+        1664,
+        936
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "natural_terrain_portrait": {
+      "src": "mid-layers/natural_terrain_portrait.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    },
+    "rail": {
+      "src": "mid-layers/rail.webp",
+      "size": [
+        1400,
+        148
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "shared_mountains": {
+      "src": "../../district-mid-shared/hills.webp",
+      "size": [
+        1740,
+        188
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "flower_bush": {
+      "src": "../../district-mid-shared/flowerBush.webp",
+      "size": [
+        470,
+        154
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "shared_fir": {
+      "src": "../../district-mid-shared/fir.webp",
+      "size": [
+        282,
+        400
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "shared_tree": {
+      "src": "../../district-mid-shared/tree.webp",
+      "size": [
+        416,
+        420
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "shared_planter": {
+      "src": "../../district-mid-shared/planter.webp",
+      "size": [
+        260,
+        201
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    }
+  },
+  "layouts": {
+    "landscape": {
+      "canvas": [
+        1664,
+        936
+      ],
+      "layers": [
+        {
+          "id": "sky",
+          "asset": "sky",
+          "x": 0,
+          "y": 0,
+          "w": 1664,
+          "h": 936,
+          "z": 0,
+          "group": "sky"
+        },
+        {
+          "id": "cloud_1",
+          "asset": "cloud_1",
+          "x": 80,
+          "y": -25,
+          "w": 230,
+          "h": 98,
+          "z": 1,
+          "group": "cloud",
+          "duration": 420
+        },
+        {
+          "id": "cloud_2",
+          "asset": "cloud_2",
+          "x": 520,
+          "y": -18,
+          "w": 250,
+          "h": 112,
+          "z": 1,
+          "group": "cloud",
+          "duration": 390
+        },
+        {
+          "id": "cloud_3",
+          "asset": "cloud_3",
+          "x": 1010,
+          "y": -13,
+          "w": 250,
+          "h": 106,
+          "z": 1,
+          "group": "cloud",
+          "duration": 475
+        },
+        {
+          "id": "cloud_4",
+          "asset": "cloud_4",
+          "x": 1410,
+          "y": 0,
+          "w": 190,
+          "h": 47,
+          "z": 1,
+          "group": "cloud",
+          "duration": 440
+        },
+        {
+          "id": "cloud_5",
+          "asset": "cloud_5",
+          "x": 760,
+          "y": 33,
+          "w": 140,
+          "h": 34,
+          "z": 1,
+          "group": "cloud",
+          "duration": 490
+        },
+        {
+          "id": "hills",
+          "asset": "shared_mountains",
+          "x": -40,
+          "y": 50,
+          "w": 1744,
+          "h": 188,
+          "z": 2,
+          "group": "far"
+        },
+        {
+          "id": "ground",
+          "asset": "natural_terrain",
+          "x": 0,
+          "y": 0,
+          "w": 1664,
+          "h": 936,
+          "z": 3,
+          "group": "terrain"
+        },
+        {
+          "id": "rail_line",
+          "asset": "rail",
+          "x": -15,
+          "y": 235,
+          "w": 1660,
+          "h": 104,
+          "z": 4,
+          "group": "terrain"
+        },
+        {
+          "id": "far_fir1_shadow",
+          "kind": "shadow",
+          "x": -16,
+          "y": 260,
+          "w": 76,
+          "h": 16,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir2_shadow",
+          "kind": "shadow",
+          "x": 606,
+          "y": 248,
+          "w": 84,
+          "h": 18,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir3_shadow",
+          "kind": "shadow",
+          "x": 708,
+          "y": 237,
+          "w": 67,
+          "h": 14,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir4_shadow",
+          "kind": "shadow",
+          "x": 1506,
+          "y": 264,
+          "w": 84,
+          "h": 18,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir5_shadow",
+          "kind": "shadow",
+          "x": 1580,
+          "y": 282,
+          "w": 91,
+          "h": 19,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir6_shadow",
+          "kind": "shadow",
+          "x": 934,
+          "y": 249,
+          "w": 68,
+          "h": 15,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir1",
+          "asset": "shared_fir",
+          "x": -25,
+          "y": 133,
+          "w": 95,
+          "h": 135,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir2",
+          "asset": "fir",
+          "x": 596,
+          "y": 108,
+          "w": 105,
+          "h": 149,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir3",
+          "asset": "shared_fir",
+          "x": 700,
+          "y": 125,
+          "w": 84,
+          "h": 119,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir4",
+          "asset": "shared_fir",
+          "x": 1496,
+          "y": 124,
+          "w": 105,
+          "h": 149,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir5",
+          "asset": "fir",
+          "x": 1569,
+          "y": 130,
+          "w": 114,
+          "h": 162,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir6",
+          "asset": "fir",
+          "x": 925,
+          "y": 135,
+          "w": 85,
+          "h": 121,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "station_shadow",
+          "kind": "shadow",
+          "x": 127,
+          "y": 347,
+          "w": 424,
+          "h": 33,
+          "opacity": 0.54,
+          "z": 7.9
+        },
+        {
+          "id": "station",
+          "asset": "station",
+          "x": 74,
+          "y": 92,
+          "w": 530,
+          "h": 271,
+          "z": 8,
+          "group": "building"
+        },
+        {
+          "id": "station_bush_shadow",
+          "kind": "shadow",
+          "x": 54,
+          "y": 395,
+          "w": 144,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 8.4
+        },
+        {
+          "id": "station_bush",
+          "asset": "flower_bush",
+          "x": 36,
+          "y": 340,
+          "w": 180,
+          "h": 59,
+          "z": 8.5,
+          "group": "fore"
+        },
+        {
+          "id": "dance_shadow",
+          "kind": "shadow",
+          "x": 1120,
+          "y": 392,
+          "w": 400,
+          "h": 34,
+          "opacity": 0.54,
+          "z": 8.9
+        },
+        {
+          "id": "dance",
+          "asset": "dance",
+          "x": 1070,
+          "y": 123,
+          "w": 500,
+          "h": 286,
+          "z": 9,
+          "group": "building"
+        },
+        {
+          "id": "bush_mid_shadow",
+          "kind": "shadow",
+          "x": 750,
+          "y": 424,
+          "w": 148,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 9.3
+        },
+        {
+          "id": "bush_mid",
+          "asset": "flower_bush",
+          "x": 731,
+          "y": 367,
+          "w": 185,
+          "h": 61,
+          "z": 9.4,
+          "group": "fore"
+        },
+        {
+          "id": "lane_lamp2_shadow",
+          "kind": "shadow",
+          "x": 1017,
+          "y": 421,
+          "w": 26,
+          "h": 13,
+          "opacity": 0.54,
+          "z": 9.4
+        },
+        {
+          "id": "lane_lamp2",
+          "asset": "lamp",
+          "x": 1014,
+          "y": 318,
+          "w": 32,
+          "h": 110,
+          "z": 9.5,
+          "group": "fore"
+        },
+        {
+          "id": "store_shadow",
+          "kind": "shadow",
+          "x": 303,
+          "y": 560,
+          "w": 347,
+          "h": 35,
+          "opacity": 0.54,
+          "z": 9.9
+        },
+        {
+          "id": "store",
+          "asset": "store",
+          "x": 260,
+          "y": 286,
+          "w": 434,
+          "h": 292,
+          "z": 10,
+          "group": "building"
+        },
+        {
+          "id": "dance_planter_shadow",
+          "kind": "shadow",
+          "x": 1518,
+          "y": 445,
+          "w": 62,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 10.0
+        },
+        {
+          "id": "dance_planter",
+          "asset": "shared_planter",
+          "x": 1510,
+          "y": 389,
+          "w": 78,
+          "h": 60,
+          "z": 10.1,
+          "group": "fore"
+        },
+        {
+          "id": "store_planter_shadow",
+          "kind": "shadow",
+          "x": 248,
+          "y": 611,
+          "w": 70,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 10.1
+        },
+        {
+          "id": "store_planter",
+          "asset": "planter",
+          "x": 239,
+          "y": 548,
+          "w": 87,
+          "h": 67,
+          "z": 10.2,
+          "group": "fore"
+        },
+        {
+          "id": "lane_lamp1_shadow",
+          "kind": "shadow",
+          "x": 749,
+          "y": 608,
+          "w": 34,
+          "h": 17,
+          "opacity": 0.54,
+          "z": 10.9
+        },
+        {
+          "id": "left_tree_shadow",
+          "kind": "shadow",
+          "x": -76,
+          "y": 605,
+          "w": 227,
+          "h": 34,
+          "opacity": 0.54,
+          "z": 10.9
+        },
+        {
+          "id": "lane_lamp1",
+          "asset": "lamp",
+          "x": 745,
+          "y": 474,
+          "w": 42,
+          "h": 143,
+          "z": 11,
+          "group": "fore"
+        },
+        {
+          "id": "left_tree",
+          "asset": "tree",
+          "x": -104,
+          "y": 335,
+          "w": 284,
+          "h": 287,
+          "z": 11,
+          "group": "fore"
+        },
+        {
+          "id": "right_tree_shadow",
+          "kind": "shadow",
+          "x": 1557,
+          "y": 610,
+          "w": 185,
+          "h": 28,
+          "opacity": 0.54,
+          "z": 11.9
+        },
+        {
+          "id": "right_tree",
+          "asset": "shared_tree",
+          "x": 1534,
+          "y": 390,
+          "w": 231,
+          "h": 234,
+          "z": 12,
+          "group": "fore"
+        },
+        {
+          "id": "spa_shadow",
+          "kind": "shadow",
+          "x": 993,
+          "y": 805,
+          "w": 546,
+          "h": 46,
+          "opacity": 0.54,
+          "z": 12.9
+        },
+        {
+          "id": "snowberry_shadow",
+          "kind": "shadow",
+          "x": 423,
+          "y": 737,
+          "w": 112,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 12.9
+        },
+        {
+          "id": "spa",
+          "asset": "spa",
+          "x": 925,
+          "y": 442,
+          "w": 682,
+          "h": 386,
+          "z": 13,
+          "group": "building"
+        },
+        {
+          "id": "snowberry",
+          "asset": "flower_bush",
+          "x": 409,
+          "y": 694,
+          "w": 140,
+          "h": 46,
+          "z": 13,
+          "group": "fore"
+        },
+        {
+          "id": "left_bush_shadow",
+          "kind": "shadow",
+          "x": 24,
+          "y": 744,
+          "w": 194,
+          "h": 9,
+          "opacity": 0.54,
+          "z": 13.4
+        },
+        {
+          "id": "left_bush",
+          "asset": "flower_bush",
+          "x": 0,
+          "y": 670,
+          "w": 242,
+          "h": 79,
+          "z": 13.5,
+          "group": "fore"
+        },
+        {
+          "id": "left_fir_shadow",
+          "kind": "shadow",
+          "x": -42,
+          "y": 925,
+          "w": 133,
+          "h": 28,
+          "opacity": 0.54,
+          "z": 13.9
+        },
+        {
+          "id": "spa_flower_shadow",
+          "kind": "shadow",
+          "x": 1303,
+          "y": 884,
+          "w": 176,
+          "h": 9,
+          "opacity": 0.54,
+          "z": 13.9
+        },
+        {
+          "id": "left_fir",
+          "asset": "shared_fir",
+          "x": -59,
+          "y": 703,
+          "w": 166,
+          "h": 236,
+          "z": 14,
+          "group": "fore"
+        },
+        {
+          "id": "spa_flower",
+          "asset": "flower_bush",
+          "x": 1281,
+          "y": 816,
+          "w": 220,
+          "h": 72,
+          "z": 14,
+          "group": "fore"
+        },
+        {
+          "id": "right_fir_shadow",
+          "kind": "shadow",
+          "x": 1548,
+          "y": 971,
+          "w": 144,
+          "h": 31,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "front_planter_shadow",
+          "kind": "shadow",
+          "x": 874,
+          "y": 905,
+          "w": 99,
+          "h": 12,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "front_bush_shadow",
+          "kind": "shadow",
+          "x": 795,
+          "y": 940,
+          "w": 161,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "front_fir_shadow",
+          "kind": "shadow",
+          "x": -64,
+          "y": 944,
+          "w": 128,
+          "h": 27,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "right_fir",
+          "asset": "fir",
+          "x": 1530,
+          "y": 731,
+          "w": 180,
+          "h": 255,
+          "z": 15,
+          "group": "fore"
+        },
+        {
+          "id": "front_planter",
+          "asset": "planter",
+          "x": 862,
+          "y": 815,
+          "w": 124,
+          "h": 96,
+          "z": 15,
+          "group": "fore"
+        },
+        {
+          "id": "front_bush",
+          "asset": "flower_bush",
+          "x": 775,
+          "y": 878,
+          "w": 201,
+          "h": 66,
+          "z": 15,
+          "group": "fore"
+        },
+        {
+          "id": "front_fir",
+          "asset": "shared_fir",
+          "x": -80,
+          "y": 730,
+          "w": 160,
+          "h": 228,
+          "z": 15,
+          "group": "fore"
+        }
+      ],
+      "buildings": [
+        {
+          "id": "station",
+          "name": "기차역",
+          "rect": [
+            74,
+            92,
+            530,
+            271
+          ]
+        },
+        {
+          "id": "dance",
+          "name": "무용학원",
+          "rect": [
+            1070,
+            123,
+            500,
+            286
+          ]
+        },
+        {
+          "id": "store",
+          "name": "편의점",
+          "rect": [
+            260,
+            286,
+            434,
+            292
+          ]
+        },
+        {
+          "id": "spa",
+          "name": "온천",
+          "rect": [
+            925,
+            442,
+            682,
+            386
+          ]
+        }
+      ]
+    },
+    "portrait": {
+      "canvas": [
+        1024,
+        1536
+      ],
+      "layers": [
+        {
+          "id": "sky",
+          "asset": "sky",
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 1536,
+          "z": 0,
+          "group": "sky"
+        },
+        {
+          "id": "cloud_1",
+          "asset": "cloud_1",
+          "x": -37,
+          "y": 31,
+          "w": 290,
+          "h": 123,
+          "z": 1,
+          "group": "cloud",
+          "duration": 420
+        },
+        {
+          "id": "cloud_2",
+          "asset": "cloud_2",
+          "x": 345,
+          "y": 84,
+          "w": 262,
+          "h": 117,
+          "z": 1,
+          "group": "cloud",
+          "duration": 370
+        },
+        {
+          "id": "cloud_3",
+          "asset": "cloud_3",
+          "x": 761,
+          "y": 54,
+          "w": 241,
+          "h": 102,
+          "z": 1,
+          "group": "cloud",
+          "duration": 440
+        },
+        {
+          "id": "cloud_4",
+          "asset": "cloud_4",
+          "x": 191,
+          "y": 133,
+          "w": 172,
+          "h": 43,
+          "z": 1,
+          "group": "cloud",
+          "duration": 465
+        },
+        {
+          "id": "cloud_5",
+          "asset": "cloud_5",
+          "x": 597,
+          "y": 162,
+          "w": 153,
+          "h": 37,
+          "z": 1,
+          "group": "cloud",
+          "duration": 490
+        },
+        {
+          "id": "hills",
+          "asset": "shared_mountains",
+          "x": -62,
+          "y": 161,
+          "w": 1148,
+          "h": 220,
+          "z": 2,
+          "group": "far"
+        },
+        {
+          "id": "ground",
+          "asset": "natural_terrain_portrait",
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 1536,
+          "z": 3,
+          "group": "terrain"
+        },
+        {
+          "id": "rail_line",
+          "asset": "rail",
+          "x": -25,
+          "y": 393,
+          "w": 1074,
+          "h": 91,
+          "z": 4,
+          "group": "terrain"
+        },
+        {
+          "id": "far_fir1_shadow",
+          "kind": "shadow",
+          "x": -13,
+          "y": 376,
+          "w": 70,
+          "h": 15,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir2_shadow",
+          "kind": "shadow",
+          "x": 458,
+          "y": 372,
+          "w": 76,
+          "h": 16,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir3_shadow",
+          "kind": "shadow",
+          "x": 538,
+          "y": 357,
+          "w": 59,
+          "h": 13,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir4_shadow",
+          "kind": "shadow",
+          "x": 940,
+          "y": 392,
+          "w": 84,
+          "h": 18,
+          "opacity": 0.54,
+          "z": 4.9
+        },
+        {
+          "id": "far_fir1",
+          "asset": "shared_fir",
+          "x": -22,
+          "y": 258,
+          "w": 88,
+          "h": 125,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir2",
+          "asset": "fir",
+          "x": 449,
+          "y": 245,
+          "w": 95,
+          "h": 135,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir3",
+          "asset": "shared_fir",
+          "x": 531,
+          "y": 258,
+          "w": 74,
+          "h": 105,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "far_fir4",
+          "asset": "shared_fir",
+          "x": 930,
+          "y": 252,
+          "w": 105,
+          "h": 149,
+          "z": 5,
+          "group": "fore"
+        },
+        {
+          "id": "station_shadow",
+          "kind": "shadow",
+          "x": 165,
+          "y": 489,
+          "w": 310,
+          "h": 24,
+          "opacity": 0.54,
+          "z": 7.9
+        },
+        {
+          "id": "station",
+          "asset": "station",
+          "x": 126,
+          "y": 303,
+          "w": 388,
+          "h": 198,
+          "z": 8,
+          "group": "building"
+        },
+        {
+          "id": "station_bush_shadow",
+          "kind": "shadow",
+          "x": 25,
+          "y": 558,
+          "w": 141,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 8.4
+        },
+        {
+          "id": "station_bush",
+          "asset": "flower_bush",
+          "x": 7,
+          "y": 503,
+          "w": 176,
+          "h": 58,
+          "z": 8.5,
+          "group": "fore"
+        },
+        {
+          "id": "dance_shadow",
+          "kind": "shadow",
+          "x": 563,
+          "y": 541,
+          "w": 296,
+          "h": 25,
+          "opacity": 0.54,
+          "z": 8.9
+        },
+        {
+          "id": "dance",
+          "asset": "dance",
+          "x": 526,
+          "y": 342,
+          "w": 370,
+          "h": 212,
+          "z": 9,
+          "group": "building"
+        },
+        {
+          "id": "dance_planter_shadow",
+          "kind": "shadow",
+          "x": 944,
+          "y": 610,
+          "w": 58,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 9.4
+        },
+        {
+          "id": "dance_planter",
+          "asset": "shared_planter",
+          "x": 937,
+          "y": 557,
+          "w": 73,
+          "h": 56,
+          "z": 9.5,
+          "group": "fore"
+        },
+        {
+          "id": "store_shadow",
+          "kind": "shadow",
+          "x": 167,
+          "y": 758,
+          "w": 280,
+          "h": 28,
+          "opacity": 0.54,
+          "z": 9.9
+        },
+        {
+          "id": "bush_mid_shadow",
+          "kind": "shadow",
+          "x": 502,
+          "y": 689,
+          "w": 124,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 9.9
+        },
+        {
+          "id": "store",
+          "asset": "store",
+          "x": 132,
+          "y": 536,
+          "w": 350,
+          "h": 236,
+          "z": 10,
+          "group": "building"
+        },
+        {
+          "id": "bush_mid",
+          "asset": "flower_bush",
+          "x": 487,
+          "y": 641,
+          "w": 155,
+          "h": 51,
+          "z": 10,
+          "group": "fore"
+        },
+        {
+          "id": "lane_lamp1_shadow",
+          "kind": "shadow",
+          "x": 488,
+          "y": 649,
+          "w": 26,
+          "h": 14,
+          "opacity": 0.54,
+          "z": 10.4
+        },
+        {
+          "id": "lane_lamp1",
+          "asset": "lamp",
+          "x": 485,
+          "y": 543,
+          "w": 33,
+          "h": 113,
+          "z": 10.5,
+          "group": "fore"
+        },
+        {
+          "id": "left_tree_shadow",
+          "kind": "shadow",
+          "x": -81,
+          "y": 925,
+          "w": 198,
+          "h": 30,
+          "opacity": 0.54,
+          "z": 10.9
+        },
+        {
+          "id": "left_tree",
+          "asset": "tree",
+          "x": -106,
+          "y": 690,
+          "w": 247,
+          "h": 250,
+          "z": 11,
+          "group": "fore"
+        },
+        {
+          "id": "lane_lamp2_shadow",
+          "kind": "shadow",
+          "x": 394,
+          "y": 976,
+          "w": 33,
+          "h": 17,
+          "opacity": 0.54,
+          "z": 11.9
+        },
+        {
+          "id": "right_tree_shadow",
+          "kind": "shadow",
+          "x": 885,
+          "y": 841,
+          "w": 171,
+          "h": 26,
+          "opacity": 0.54,
+          "z": 11.9
+        },
+        {
+          "id": "lane_lamp2",
+          "asset": "lamp",
+          "x": 390,
+          "y": 843,
+          "w": 41,
+          "h": 141,
+          "z": 12,
+          "group": "fore"
+        },
+        {
+          "id": "right_tree",
+          "asset": "shared_tree",
+          "x": 864,
+          "y": 638,
+          "w": 214,
+          "h": 216,
+          "z": 12,
+          "group": "fore"
+        },
+        {
+          "id": "spa_shadow",
+          "kind": "shadow",
+          "x": 443,
+          "y": 1039,
+          "w": 405,
+          "h": 34,
+          "opacity": 0.54,
+          "z": 12.9
+        },
+        {
+          "id": "left_bush_shadow",
+          "kind": "shadow",
+          "x": 16,
+          "y": 1083,
+          "w": 166,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 12.9
+        },
+        {
+          "id": "spa",
+          "asset": "spa",
+          "x": 392,
+          "y": 770,
+          "w": 506,
+          "h": 286,
+          "z": 13,
+          "group": "building"
+        },
+        {
+          "id": "left_bush",
+          "asset": "flower_bush",
+          "x": -5,
+          "y": 1019,
+          "w": 208,
+          "h": 68,
+          "z": 13,
+          "group": "fore"
+        },
+        {
+          "id": "left_fir_shadow",
+          "kind": "shadow",
+          "x": -30,
+          "y": 1357,
+          "w": 147,
+          "h": 31,
+          "opacity": 0.54,
+          "z": 13.9
+        },
+        {
+          "id": "right_bush_shadow",
+          "kind": "shadow",
+          "x": 878,
+          "y": 1116,
+          "w": 161,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 13.9
+        },
+        {
+          "id": "spa_bush_shadow",
+          "kind": "shadow",
+          "x": 500,
+          "y": 1139,
+          "w": 132,
+          "h": 8,
+          "opacity": 0.54,
+          "z": 13.9
+        },
+        {
+          "id": "left_fir",
+          "asset": "shared_fir",
+          "x": -48,
+          "y": 1112,
+          "w": 184,
+          "h": 261,
+          "z": 14,
+          "group": "fore"
+        },
+        {
+          "id": "right_bush",
+          "asset": "flower_bush",
+          "x": 858,
+          "y": 1054,
+          "w": 201,
+          "h": 66,
+          "z": 14,
+          "group": "fore"
+        },
+        {
+          "id": "spa_bush",
+          "asset": "flower_bush",
+          "x": 484,
+          "y": 1088,
+          "w": 165,
+          "h": 54,
+          "z": 14,
+          "group": "fore"
+        },
+        {
+          "id": "right_fir_shadow",
+          "kind": "shadow",
+          "x": 942,
+          "y": 1435,
+          "w": 144,
+          "h": 31,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "front_planter_shadow",
+          "kind": "shadow",
+          "x": 755,
+          "y": 1423,
+          "w": 106,
+          "h": 12,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "front_bush_shadow",
+          "kind": "shadow",
+          "x": -6,
+          "y": 1513,
+          "w": 210,
+          "h": 10,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "front_tree_shadow",
+          "kind": "shadow",
+          "x": -107,
+          "y": 1537,
+          "w": 234,
+          "h": 35,
+          "opacity": 0.54,
+          "z": 14.9
+        },
+        {
+          "id": "right_fir",
+          "asset": "fir",
+          "x": 924,
+          "y": 1195,
+          "w": 180,
+          "h": 255,
+          "z": 15,
+          "group": "fore"
+        },
+        {
+          "id": "front_planter",
+          "asset": "planter",
+          "x": 742,
+          "y": 1326,
+          "w": 133,
+          "h": 103,
+          "z": 15,
+          "group": "fore"
+        },
+        {
+          "id": "front_bush",
+          "asset": "flower_bush",
+          "x": -32,
+          "y": 1432,
+          "w": 262,
+          "h": 86,
+          "z": 15,
+          "group": "fore"
+        },
+        {
+          "id": "front_tree",
+          "asset": "tree",
+          "x": -136,
+          "y": 1260,
+          "w": 292,
+          "h": 295,
+          "z": 15,
+          "group": "fore"
+        }
+      ],
+      "buildings": [
+        {
+          "id": "station",
+          "name": "기차역",
+          "rect": [
+            126,
+            303,
+            388,
+            198
+          ]
+        },
+        {
+          "id": "dance",
+          "name": "무용학원",
+          "rect": [
+            526,
+            342,
+            370,
+            212
+          ]
+        },
+        {
+          "id": "store",
+          "name": "편의점",
+          "rect": [
+            132,
+            536,
+            350,
+            236
+          ]
+        },
+        {
+          "id": "spa",
+          "name": "온천",
+          "rect": [
+            392,
+            770,
+            506,
+            286
+          ]
+        }
+      ]
+    }
+  }
+}

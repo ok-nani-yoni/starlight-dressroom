@@ -1,0 +1,52 @@
+.cafeStaff{position:absolute;width:11%;height:33%;left:22%;top:29%;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;z-index:5}
+.cafeStaff[data-layout=tall]{left:60%;top:38%;width:25%;height:28%}
+.cafeStaff[data-fallback=true]{z-index:5;clip-path:inset(0 0 32% 0)}
+.cafeStaff img{height:100%;width:100%;object-fit:contain;pointer-events:none;animation:cafeStaffBreathe 4.6s ease-in-out infinite}
+.cafeStaff[data-time=night] img{filter:brightness(.75) saturate(.9)}
+.cafeStaff span{position:absolute;top:-8%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff7e3;border:1px solid #ddbc9d;color:#885b68;border-radius:12px;padding:4px 9px;font-size:clamp(10px,1.1vw,15px);font-weight:800;pointer-events:none}
+@keyframes cafeStaffBreathe{50%{transform:translateY(-1.4%)}}
+@media(prefers-reduced-motion:reduce){.cafeStaff img{animation:none}}
+.cafeOrderBackdrop{position:absolute;inset:0;z-index:200;display:grid;place-items:center;background:#4f365b66;padding:12px;pointer-events:auto}
+.cafeOrderSheet{width:min(610px,92%);max-height:90%;display:flex;flex-direction:column;gap:8px;padding:16px;background:#fff8ee;border:2px solid #e9bdb3;border-radius:20px;box-shadow:0 10px 40px #51384f66;color:#754f62;overflow:auto}
+.cafeOrderSheet header{display:flex;align-items:center;justify-content:space-between}
+.cafeOrderSheet h2{margin:0;font-size:24px;color:#9c527a}.cafeOrderSheet header small{font-size:10px;letter-spacing:.15em;color:#bd8b85}
+.cafeOrderClose{width:36px;height:36px;background:#f6d9db;color:#9c5874;border:1px solid #e8b5c5;border-radius:50%;font-size:23px}
+.cafeOrderHint{margin:0;font-size:13px}
+.cafeOrderItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-height:0;overflow:auto}
+.cafeOrderItem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid #efd6cb;background:#fffef9;border-radius:12px;padding:4px 6px;min-height:62px}
+.cafeOrderItem img{width:56px;height:56px;object-fit:contain}
+.cafeOrderItem b{font-size:12px;line-height:1.25;display:block;overflow-wrap:anywhere}.cafeOrderItem small{font-size:11px;color:#b37d55}
+.cafeOrderQty{display:flex;align-items:center;gap:3px}.cafeOrderQty button{width:28px;height:29px;border:1px solid #e0b6bb;border-radius:8px;background:#f9e6df;color:#a45f73;font-size:18px;font-weight:bold}.cafeOrderQty button:disabled{opacity:.45}.cafeOrderQty output{font-size:13px;width:18px;text-align:center}
+.cafeOrderPaid{display:flex;align-items:center;gap:8px;border-radius:8px;background:#dcf2df;padding:4px 6px;color:#3e8051;min-height:28px;overflow:auto}.cafeOrderPaid[hidden]{display:none}.cafeOrderPaid img{width:36px;height:36px;object-fit:contain}
+.cafeOrderSheet footer{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px}
+.cafeOrderBalance{font-size:12px;font-weight:bold}.cafeOrderPay,.cafeOrderStow{border:1px solid #87b8ad;border-radius:10px;padding:9px;background:#c4e6d8;color:#376e63;font-weight:800;font-size:13px;white-space:nowrap}
+.cafeOrderPay:disabled,.cafeOrderStow:disabled{opacity:.5}
+@media(orientation:portrait){.cafeOrderSheet{width:95%;padding:12px}.cafeOrderItems{grid-template-columns:1fr}.cafeOrderItem{min-height:56px;grid-template-columns:45px 1fr auto}.cafeOrderItem img{width:44px;height:44px}.cafeOrderSheet footer{grid-template-columns:1fr 1fr}.cafeOrderBalance{grid-column:1/-1}}
+@media(max-height:460px) and (orientation:landscape){.cafeOrderSheet{max-height:96%;padding:8px 12px;gap:4px}.cafeOrderSheet h2{font-size:19px}.cafeOrderHint{font-size:11px}.cafeOrderItem{min-height:40px;grid-template-columns:35px 1fr auto}.cafeOrderItem img{width:35px;height:35px}.cafeOrderPaid img{width:24px;height:24px}.cafeOrderPay,.cafeOrderStow{padding:5px 7px}}
+/* Keep worker's waist behind the counter; the full body never stands on its surface. */
+.cafeStaff{top:36%;left:22.5%}
+.cafeStaff[data-layout=tall]{top:45%}
+.cafeStaff span{pointer-events:auto}
+.cafeStaff{top:32.5%;left:20.5%}
+.cafeStaff[data-layout=tall]{top:39%;left:60%}
+.cafeStaff[data-fallback=true]{clip-path:none}.cafeStaff[data-fallback=true] img{clip-path:inset(0 0 32% 0)}
+
+/* Staff occupies the free counter-end; face/shoulders clear the espresso machine. */
+.cafeStaff{top:35%;left:23.2%}
+.cafeStaff[data-layout=tall]{top:40.2%;left:61.5%}
+/* Front counter/coffee equipment keeps its existing depth; only relocate small
+   tall-layout utensils so their silhouettes don't obscure the cashier's face. */
+#wCafeLayers:has(.cafeStaff[data-layout=tall]) .cafeLayer[data-id=cups]{left:61.7%!important}
+#wCafeLayers:has(.cafeStaff[data-layout=tall]) .cafeLayer[data-id=stirrers]{left:78.5%!important}
+/* Reposition the independent counter and equipment on wide screens only so the
+   clerk's feet remain behind the true counter front rather than sticking out. */
+.cafeStaff[data-layout=wide]{left:22.1%}
+#wCafeLayers:has(.cafeStaff[data-layout=wide]) .cafeLayer[data-id=counter]{left:16.3%!important}
+#wCafeLayers:has(.cafeStaff[data-layout=wide]) .cafeLayer[data-id=counter_shadow]{left:16.4%!important}
+#wCafeLayers:has(.cafeStaff[data-layout=wide]) .cafeLayer[data-id=machine]{left:16.1%!important}
+#wCafeLayers:has(.cafeStaff[data-layout=wide]) .cafeLayer[data-id=cups]{left:21.7%!important}
+#wCafeLayers:has(.cafeStaff[data-layout=wide]) .cafeLayer[data-id=stirrers]{left:24.1%!important}
+/* Keep hidden lower-body clicks from stealing counter touches. The label is
+   included above the image, while the hit area ends at the countertop. */
+.cafeStaff[data-fallback=false][data-layout=wide]{clip-path:polygon(0 -12%,100% -12%,100% 68%,0 68%)}
+.cafeStaff[data-fallback=false][data-layout=tall]{clip-path:polygon(0 -12%,100% -12%,100% 58%,0 58%)}

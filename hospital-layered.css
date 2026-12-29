@@ -1,0 +1,52 @@
+#wHospitalLayers{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;background:#fce2e0;z-index:1}
+#wHospitalLayers .hospitalLayer{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;object-fit:fill}
+#wHospitalLayers .hospitalShadow{background:radial-gradient(ellipse,rgba(106,70,69,.26),rgba(106,70,69,.09) 53%,transparent 71%);border-radius:50%;filter:blur(1.2px)}
+#wStage[data-hospital-layered] .wBg{visibility:hidden}
+#wHospitalLayers[data-time="night"] img:not([data-hospital-id="shell"]){filter:brightness(.83) saturate(.92)}
+#wStage[data-hospital-layered] .vd-shelf{display:none}
+#wStage[data-hospital-layered] .vd-wardrobe{width:max(4.3%,30px);height:max(6%,26px)}
+#wStage[data-hospital-layered="portrait"] .vd-wardrobe{width:max(9%,30px);height:max(6%,26px)}
+#wStage[data-hospital-layered] .vd-stored{width:max(4.3%,30px);height:max(4.5%,24px)}
+#wStage[data-hospital-layered="portrait"] .vd-stored{width:max(9%,30px);height:max(4.5%,24px)}
+#wStage[data-hospital-layered] .hospital-wardrobe-locked{position:absolute;transform:translate(-50%,-50%);border:0;background:none;font-size:clamp(12px,1.6vw,19px);width:max(28px,4%);height:max(25px,6%);pointer-events:auto;cursor:pointer;color:#8b706b}
+#wStage[data-hospital-layered] .hospital-wardrobe-locked:focus-visible{outline:2px solid #e0a3b0;border-radius:10px}
+.hospitalNurse{position:absolute;left:57%;top:42%;width:11.8%;height:35%;z-index:14;border:0;background:none;padding:0;overflow:visible;cursor:pointer;touch-action:manipulation}
+.hospitalNurse[data-layout="portrait"]{left:34%;top:60%;width:27%;height:30%}
+.hospitalNurseBody{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;pointer-events:none}
+.hospitalNurseCap{position:absolute;top:0.5%;left:36%;width:28%;height:15%;pointer-events:none}
+.hospitalNurseToy{position:absolute;left:73%;top:58%;width:24%;height:24%;object-fit:contain;opacity:0;pointer-events:none;transform:rotate(-34deg)}
+.hospitalNurseSparkle{position:absolute;left:79%;top:43%;font-size:clamp(20px,3vw,35px);color:#db829b;opacity:0;pointer-events:none;white-space:nowrap}
+.hospitalNurse.treating .hospitalNurseBody{animation:nurseToyLean 1s ease-in-out}
+.hospitalNurse.treating .hospitalNurseCap{animation:nurseToyLean 1s ease-in-out}
+.hospitalNurse.treating .hospitalNurseToy{animation:nurseToyMove 1s ease-in-out}
+.hospitalNurse.treating .hospitalNurseSparkle{animation:nurseToyStar 1s ease-in-out}
+@keyframes nurseToyLean{0%,100%{transform:translateX(0) rotate(0)}40%,60%{transform:translateX(10%) rotate(4deg)}}
+@keyframes nurseToyMove{0%,100%{opacity:0;transform:translateX(0) rotate(-34deg)}25%{opacity:1}45%,65%{opacity:1;transform:translateX(44%) rotate(-12deg)}}
+@keyframes nurseToyStar{0%,35%,100%{opacity:0;transform:translateY(6px)}55%,80%{opacity:1;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.hospitalNurse.treating .hospitalNurseBody,.hospitalNurse.treating .hospitalNurseCap{animation:none}.hospitalNurse.treating .hospitalNurseToy,.hospitalNurse.treating .hospitalNurseSparkle{animation:none;opacity:1}}
+.hospitalNurseApron{position:absolute;left:39.5%;top:56%;width:21%;height:26%;pointer-events:none}
+.hospitalNurse.treating .hospitalNurseApron{animation:nurseToyLean 1.9s ease-in-out}
+.hospitalNurse.treating .hospitalNurseBody,.hospitalNurse.treating .hospitalNurseCap,.hospitalNurse.treating .hospitalNurseToy,.hospitalNurse.treating .hospitalNurseSparkle{animation-duration:1.9s}
+.hospitalNurse[data-layout="portrait"]{left:42%;top:66%;width:25%;height:29%;z-index:25}
+.hospitalNurseToy{top:49%;height:27%;width:27%}
+
+/* One symbolic chair-side care gesture. Coordinates are derived from the
+   rendered patient arm, not fixed pixels or the hospital background. */
+.hospitalNurse{left:27%;top:29.4%;pointer-events:none;transition:transform .66s ease-in-out}
+.hospitalNurse[data-layout=portrait]{left:34.5%;top:59.5%}
+.hospitalNurse.approaching :is(.hospitalNurseBody,.hospitalNurseCap,.hospitalNurseApron){animation:hospitalNurseStep .28s ease-in-out infinite alternate}
+@keyframes hospitalNurseStep{from{transform:translateY(0)}to{transform:translateY(-2.5%)}}
+.hospitalNurse.treating :is(.hospitalNurseToy,.hospitalNurseSparkle){display:none!important}
+.hospitalNurse.treating[data-care-side=right] .hospitalNurseBody{scale:-1 1}
+.hospitalNurse.treating :is(.hospitalNurseBody,.hospitalNurseCap,.hospitalNurseApron){animation:hospitalNurseGentle .92s ease-in-out}
+@keyframes hospitalNurseGentle{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg)}}
+.hospitalArmCare{position:absolute;width:var(--toy-size);height:var(--toy-size);z-index:60;pointer-events:none}
+.hospitalArmCare img{position:absolute;width:100%;height:100%;object-fit:contain;left:-79%;top:-82%;animation:hospitalCareToy .92s ease-in-out both;transform-origin:79% 82%;rotate:-18deg}
+.hospitalArmCare[data-side=right] img{left:-21%;transform-origin:21% 82%;scale:-1 1}
+.hospitalArmCare i{position:absolute;left:7%;top:-28%;font:900 clamp(21px,3vw,36px) system-ui;color:#db879c;animation:hospitalCareHeart .92s ease-out both}
+@keyframes hospitalCareToy{0%{opacity:0;translate:-6px -7px}28%,70%{opacity:1;translate:0 0}100%{opacity:0;translate:-5px -5px}}
+@keyframes hospitalCareHeart{0%,30%{opacity:0;translate:0 6px}58%{opacity:.9}100%{opacity:0;translate:0 -8px}}
+/* Thermometer rotates with the same lying avatar; tip sits at mouth anchor. */
+.hospitalBedThermo{position:absolute;left:50%;top:42%;width:19%;height:auto;aspect-ratio:1;object-fit:contain;transform:translate(-70%,-83%);z-index:5;pointer-events:none;-webkit-user-drag:none}
+#wStage[data-hospital-layered] .wChar[data-render-pose=lie] .wZzz{display:none}
+@media(prefers-reduced-motion:reduce){.hospitalNurse{transition:none}.hospitalNurse.approaching :is(.hospitalNurseBody,.hospitalNurseCap,.hospitalNurseApron),.hospitalNurse.treating :is(.hospitalNurseBody,.hospitalNurseCap,.hospitalNurseApron){animation:none}.hospitalArmCare img,.hospitalArmCare i{animation:none;opacity:1}}

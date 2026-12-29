@@ -1,0 +1,17 @@
+/* Room layer host is kept below interactive props, chars, effects and hot buttons. */
+#wRoomLayers{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;background:#f4d8c6}
+#wRoomLayers .roomLayer{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;object-fit:fill}
+#wRoomLayers .roomContactShadow{background:radial-gradient(ellipse,rgba(91,57,54,.5) 0,rgba(91,57,54,.2) 48%,transparent 75%);border-radius:50%;filter:blur(1.3px)}
+#wStage[data-room-layered] #wWallTint,#wStage[data-room-layered] #wFloorTint{visibility:hidden}
+
+#wRoomLayers .roomThemeTint{mix-blend-mode:soft-light;opacity:0}
+#wRoomLayers[data-wall="lav"] [data-tint="wall"]{opacity:.8;background:radial-gradient(circle,#fff9 0 1.5px,transparent 2.7px) 0 0/60px 60px,linear-gradient(#926aff,#a078ffb0)}
+#wRoomLayers[data-wall="mint"] [data-tint="wall"]{opacity:.8;background:radial-gradient(circle,#fffc 0 1.5px,transparent 2.7px) 0 0/46px 46px,linear-gradient(#40ceac,#6edcc4b0)}
+#wRoomLayers[data-wall="butter"] [data-tint="wall"]{opacity:.8;background:linear-gradient(#ffc448,#ffd678b0)}
+#wRoomLayers[data-floor="pink"] [data-tint="floor"]{opacity:.7;background:repeating-linear-gradient(90deg,#ff74b0 0 18px,#ffbad4 18px 36px)}
+#wRoomLayers[data-floor="mint"] [data-tint="floor"]{opacity:.65;background:repeating-conic-gradient(#46c8a6 0 25%,#e0faf2 0 50%) 0 0/26px 26px}
+#wRoomLayers[data-floor="star"] [data-tint="floor"]{opacity:.7;background:radial-gradient(circle,#ffff 0 1.8px,transparent 2.8px) 0 0/40px 40px,linear-gradient(#8268ff8c,#745cf6)}
+#wRoomLayers[data-time="night"] img:not([data-group="windowview"]):not([data-group="lights"]),#wStage[data-room-time="night"] .wQuilt[data-bg-ready]{filter:brightness(.67) saturate(.8)}
+#wRoomLayers[data-time="night"] [data-group="lights"],#wRoomLayers[data-light="on"] [data-group="lights"]{filter:brightness(1.16) drop-shadow(0 0 5px #ffd47b99)}
+#wRoomLayers[data-light="off"][data-time="day"] [data-group="lights"]{opacity:.85}
+#wStage[data-room-layered] .wBg{visibility:hidden}

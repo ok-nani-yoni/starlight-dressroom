@@ -1,0 +1,158 @@
+/* STARLIGHT_AMUSEMENT_V1 — scoped overlay, project art remains independently layered. */
+#starlightAmusement{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;isolation:isolate;background:#eee4ee;color:#64516e;font-family:inherit;font-size:15px;line-height:1.3;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain}
+#starlightAmusement *,#starlightAmusement *:before,#starlightAmusement *:after{box-sizing:border-box}
+#starlightAmusement button{appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;font-weight:800;color:inherit;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#starlightAmusement button:focus-visible{outline:3px solid #b783bd;outline-offset:2px}
+#starlightAmusement .apHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(9px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 9px max(16px,env(safe-area-inset-left));background:linear-gradient(110deg,#fffaf3,#f9eaf0);border-bottom:1px solid #dfcadc;box-shadow:0 2px 6px #63487b18;z-index:9;flex:0 0 auto}
+#starlightAmusement .apBack{min-width:75px;min-height:42px;background:#fff6e9;border:1px solid #f1d4c8;border-radius:14px;color:#946681}
+#starlightAmusement .apTitle{display:flex;flex-direction:column;text-align:center}
+#starlightAmusement .apTitle h2{margin:0;font-size:clamp(19px,3vw,25px);color:#7e628e;font-weight:900;letter-spacing:-.035em}
+#starlightAmusement .apKicker{font-size:10px;color:#9f89aa;letter-spacing:.07em;font-weight:700}
+#starlightAmusement .apFree{background:#e1f2e5;border:1px solid #c5e5d4;color:#55846c;border-radius:999px;padding:10px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+#starlightAmusement .apStage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;background:#e9e5f1}
+#starlightAmusement .apBackdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;user-select:none}
+#starlightAmusement .apRide{position:absolute;isolation:isolate;filter:drop-shadow(0 6px 4px #755e7c28)}
+#starlightAmusement .apWheel{left:10%;bottom:9%;width:36%;height:85%;max-width:520px}
+#starlightAmusement .apCarousel{right:6%;bottom:8%;width:43%;height:74%;max-width:600px}
+#starlightAmusement .apWheelArt,#starlightAmusement .apCarouselArt{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+#starlightAmusement .apWheelArt{z-index:1}
+#starlightAmusement .apGondola{position:absolute;width:15%;height:17%;transform:translate(-50%,-15%);z-index:3;pointer-events:none}
+#starlightAmusement .apGondolaArt{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#starlightAmusement .apCabinPassenger{position:absolute;width:61%;height:55%;bottom:14%;left:17%;object-fit:contain}
+#starlightAmusement .apGondola:nth-of-type(3n) .apGondolaArt{filter:hue-rotate(45deg)}
+#starlightAmusement .apGondola:nth-of-type(3n+1) .apGondolaArt{filter:hue-rotate(295deg)}
+#starlightAmusement .apCarouselArt{z-index:1}
+#starlightAmusement .apHorse{position:absolute;width:31%;height:56%;transform:translate(-50%,-100%) scale(var(--horse-scale,1));transform-origin:center bottom;pointer-events:none}
+#starlightAmusement .apHorseArt{width:100%;height:100%;object-fit:contain;filter:var(--tint,none)}
+#starlightAmusement .apHorse.lookRight .apHorseArt{transform:scaleX(-1)}
+#starlightAmusement .apHorsePassenger{position:absolute;width:34%;height:48%;left:34%;bottom:28%;object-fit:contain;z-index:2}
+#starlightAmusement .apRideTag{position:absolute;bottom:-2%;left:50%;min-height:36px;padding:8px 22px;transform:translateX(-50%);background:#fffdf2ed;border:1px solid #e0c9dd;box-shadow:0 3px 8px #70547928;border-radius:20px;z-index:12;white-space:nowrap;font-size:13px;color:#785c80}
+#starlightAmusement .apRide.is-moving .apRideTag{color:#a85682;background:#fff0f5}
+#starlightAmusement .apFooter{position:relative;z-index:15;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 12px;padding:8px max(12px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#fffaf5;border-top:1px solid #e8d1e0;box-shadow:0 -4px 18px #8d6e951a;flex:0 0 auto}
+#starlightAmusement .apFriends{display:flex;align-items:center;gap:7px;flex:1 0 auto;justify-content:center;min-width:0}
+#starlightAmusement .apFriendHint{font-size:11px;color:#9a829e;font-weight:700;white-space:nowrap}
+#starlightAmusement .apFriendList{display:flex;gap:5px;min-width:0;max-width:100%;overflow:auto}
+#starlightAmusement .apFriend{display:flex;align-items:center;gap:4px;padding:4px 8px;background:#f2eaf4;border:1px solid #dfcde7;border-radius:11px;max-width:125px;min-height:34px;font-size:11px}
+#starlightAmusement .apFriend[aria-pressed=true]{background:#fce4e9;border-color:#c994b1}
+#starlightAmusement .apFriend img{width:30px;height:30px;object-fit:contain;flex:none}
+#starlightAmusement .apFriend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#starlightAmusement .apStatus{font-size:12px;flex:1 0 100%;text-align:center;color:#9a789e;margin:2px 0 3px;min-height:1.3em}
+#starlightAmusement .apControls{display:flex;gap:9px;flex:1 1 100%;max-width:575px}
+#starlightAmusement .apAction{min-height:43px;padding:10px 12px;flex:1 1 0;border-radius:14px;border:1px solid #d8c7df;box-shadow:0 2px 0 #bfa5c155;font-weight:900;color:#785a88;background:#ecddf4}
+#starlightAmusement .apActionCarousel{background:#fbe0e8;color:#9b6387;border-color:#e6bdcf}
+#starlightAmusement .apAction[aria-pressed=true]{background:#dff3e5;color:#5a896e;border-color:#b7d9c4}
+@media (orientation:landscape){#starlightAmusement .apFooter{flex-wrap:nowrap;padding:6px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#starlightAmusement .apStatus{flex:1 1 30%;order:1}#starlightAmusement .apFriends{flex:0 1 auto}#starlightAmusement .apControls{flex:0 1 39%;order:2}#starlightAmusement .apWheel{left:15%;width:29%;height:82%;max-width:none}#starlightAmusement .apCarousel{right:12%;width:38%;height:72%;max-width:none}}
+@media (max-width:640px) and (orientation:portrait){#starlightAmusement .apHeader{gap:4px;padding-inline:9px}#starlightAmusement .apBack{min-width:60px;font-size:12px}#starlightAmusement .apFree{padding:8px;font-size:11px}#starlightAmusement .apWheel{left:8%;top:4%;bottom:auto;width:61%;height:51%;max-width:none}#starlightAmusement .apCarousel{right:2%;bottom:8%;width:72%;height:43%;max-width:none}#starlightAmusement .apRideTag{font-size:12px;min-height:34px;padding:5px 15px}#starlightAmusement .apFooter{padding-top:6px}}
+@media (max-height:480px) and (orientation:landscape){#starlightAmusement .apHeader{padding-top:5px;padding-bottom:5px}#starlightAmusement .apTitle h2{font-size:17px}#starlightAmusement .apKicker{display:none}#starlightAmusement .apBack{min-height:32px}#starlightAmusement .apFree{padding:6px 8px}#starlightAmusement .apWheel{left:24%;width:23%;height:91%;bottom:5%}#starlightAmusement .apCarousel{right:22%;width:28%;height:81%;bottom:5%}#starlightAmusement .apRideTag{min-height:30px;padding:4px 12px}#starlightAmusement .apStatus{display:none}#starlightAmusement .apAction{min-height:36px;font-size:12px;padding:6px}}
+/* Preserve each cutout's native proportions across both viewports. The wheel's 
+   circular rim and gondola anchors stay circular rather than stretching. */
+#starlightAmusement .apWheel{width:auto;aspect-ratio:779 / 900;max-width:none}
+#starlightAmusement .apWheelArt{object-fit:contain}
+#starlightAmusement .apGondola{width:16%;height:18%;transform:translate(-50%,0)}
+@media (orientation:landscape){#starlightAmusement .apWheel{left:calc(30% - 11vh);height:82%;bottom:11%}}
+@media (max-width:640px) and (orientation:portrait){#starlightAmusement .apWheel{left:7%;top:5%;bottom:auto;height:min(49%,65vw);width:auto;max-width:none}}
+@media (max-height:480px) and (orientation:landscape){#starlightAmusement .apWheel{left:calc(31% - 9vh);height:89%;bottom:8%}}
+#starlightAmusement .apRide{cursor:pointer}
+#starlightAmusement .apHorse{height:37%;width:30%}
+#starlightAmusement .apCarouselPole,#starlightAmusement .apCarouselCanopy{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+#starlightAmusement .apCarouselCanopy{z-index:10;clip-path:inset(0 0 43% 0)}
+#starlightAmusement .apCarouselPole{z-index:5;clip-path:polygon(44% 54%,56% 54%,57% 83%,43% 83%)}
+/* The circular rotor and fixed support are genuinely separate painted assets. */
+#starlightAmusement .apRotor{position:absolute;left:0;top:0;width:100%;height:86.1%;object-fit:contain;transform-origin:center center;z-index:1;pointer-events:none}
+#starlightAmusement .apWheelSupport{position:absolute;left:0;bottom:0;width:100%;height:auto;z-index:4;pointer-events:none;user-select:none}
+@media (orientation:landscape){#starlightAmusement .apWheel{left:calc(24% - 11vh)}#starlightAmusement .apCarousel{right:8%;width:36%}}
+@media (max-height:480px) and (orientation:landscape){#starlightAmusement .apWheel{left:calc(24% - 9vh)}#starlightAmusement .apCarousel{right:15%;width:29%}}
+/* V2: connected, independently painted play areas. Track slides one screen at a time. */
+#starlightAmusement .apStage{touch-action:pan-y;user-select:none}
+#starlightAmusement .apTrack{position:absolute;inset:0;display:flex;transform:translate3d(0,0,0);transition:transform .4s cubic-bezier(.22,.85,.28,1);will-change:transform}
+#starlightAmusement .apPage{position:relative;flex:0 0 100%;width:100%;height:100%;isolation:isolate;overflow:hidden}
+#starlightAmusement .apPageNav{position:absolute;z-index:20;top:48%;transform:translateY(-50%);width:44px;height:58px;border-radius:16px;background:#fff7f1ef;color:#89648d;font-size:36px;box-shadow:0 2px 12px #70547936;border:1px solid #e6cfe1}
+#starlightAmusement .apPrev{left:12px}
+#starlightAmusement .apNext{right:12px}
+#starlightAmusement .apPageNav:disabled{opacity:.25;cursor:default}
+#starlightAmusement .apPageIndicators{position:absolute;z-index:20;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#fffaf4e8;padding:7px 12px;border:1px solid #e0c9df;border-radius:99px;box-shadow:0 2px 8px #67528b20;white-space:nowrap}
+#starlightAmusement .apPageName{font-size:12px;font-weight:900;color:#846a90}
+#starlightAmusement .apPageIndex{font-size:11px;color:#ab83a8;font-weight:800}
+#starlightAmusement .apPageDot{width:18px;height:18px;padding:0;background:transparent;position:relative}
+#starlightAmusement .apPageDot:after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:#d9c6df;left:5px;top:5px}
+#starlightAmusement .apPageDot[aria-current=page]:after{background:#bc88b4}
+#starlightAmusement .apAction[hidden]{display:none!important}
+#starlightAmusement .apParkBench,#starlightAmusement .apCandyCart{position:absolute;cursor:pointer;filter:drop-shadow(0 4px 4px #8d66852b);isolation:isolate}
+#starlightAmusement .apParkBench{width:26%;height:37%;right:12%;bottom:17%}
+#starlightAmusement .apBenchArt,#starlightAmusement .apCandyArt{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#starlightAmusement .apBenchPassenger{position:absolute;width:40%;height:62%;left:26%;bottom:26%;object-fit:contain;pointer-events:none}
+#starlightAmusement .apCandyCart{width:29%;height:50%;right:9%;bottom:15%}
+#starlightAmusement .apCandySpark{position:absolute;font-size:clamp(28px,6vw,50px);font-weight:900;left:50%;top:30%;color:#e682a7;filter:drop-shadow(0 3px 2px #fff3);animation:apSweetFloat .85s ease-out both;pointer-events:none;z-index:12}
+@keyframes apSweetFloat{from{transform:translate(-50%,0) scale(.55);opacity:1}to{transform:translate(-50%,-70px) scale(1.2);opacity:0}}
+#starlightAmusement .apWheel{left:17%;bottom:11%;height:80%}
+#starlightAmusement .apCarousel{left:14%;right:auto;bottom:11%;height:71%;width:42%}
+#starlightAmusement .apFooter .apControls{max-width:440px}
+@media (orientation:landscape) and (max-height:480px){#starlightAmusement .apPageIndicators{top:4px;padding:4px 8px}#starlightAmusement .apPageNav{width:36px;height:48px;font-size:29px}#starlightAmusement .apWheel{left:22%;height:84%;bottom:8%}#starlightAmusement .apCarousel{left:19%;width:33%;height:76%;bottom:9%}#starlightAmusement .apParkBench{right:17%;width:23%;height:40%;bottom:18%}#starlightAmusement .apCandyCart{right:18%;width:23%;height:52%;bottom:15%}}
+@media (max-width:640px) and (orientation:portrait){#starlightAmusement .apPageIndicators{top:8px}#starlightAmusement .apPageNav{width:35px;height:48px;font-size:28px;border-radius:13px}#starlightAmusement .apPrev{left:6px}#starlightAmusement .apNext{right:6px}#starlightAmusement .apWheel{left:50%;top:11%;bottom:auto;height:min(54%,79vw);transform:translateX(-50%)}#starlightAmusement .apCarousel{left:50%;top:13%;bottom:auto;width:80%;height:47%;transform:translateX(-50%)}#starlightAmusement .apParkBench{right:10%;bottom:10%;height:28%;width:61%}#starlightAmusement .apCandyCart{right:10%;bottom:8%;width:60%;height:35%}}
+@media (prefers-reduced-motion:reduce){#starlightAmusement .apTrack{transition:none}#starlightAmusement .apCandySpark{animation:none}}
+@media (max-width:640px) and (orientation:portrait){#starlightAmusement .apCarousel{height:44%}#starlightAmusement .apCandyCart{height:31%;bottom:8%}}
+
+/* Full-viewport play scenes. Existing individually painted rides remain fully
+   interactive, with their native geometry and passenger layers preserved. */
+#starlightAmusement{display:block;padding:0}
+#starlightAmusement .apStage{position:absolute;inset:0;width:100%;height:100%;min-height:0;touch-action:none}
+#starlightAmusement .apBackdrop{object-fit:cover;object-position:center}
+#starlightAmusement .apHeader{position:absolute;top:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));border:0;box-shadow:none;background:linear-gradient(#46314b52,transparent);pointer-events:none}
+#starlightAmusement .apBack{pointer-events:auto;justify-self:start;min-height:38px;min-width:0;padding:5px 12px;border-radius:22px;font-size:14px;background:#fff8ed;border:1px solid #d3bccf;color:#65516f}
+#starlightAmusement .apTitle h2{font:800 clamp(15px,2.5vmin,22px) system-ui,sans-serif;color:#fff;text-shadow:0 2px 4px #6a4b6e;white-space:nowrap;line-height:38px}
+#starlightAmusement .apKicker,#starlightAmusement .apFree{display:none}
+#starlightAmusement .apPageIndicators{top:45px;padding:2px 8px;border:none;background:#fff9ebbb;box-shadow:none;gap:6px}
+#starlightAmusement .apPageName,#starlightAmusement .apPageIndex{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+#starlightAmusement .apPageNav{top:48%;width:40px;height:44px;border-radius:15px;background:#fff8edcb;font-size:26px}
+#starlightAmusement .apPrev{left:7px}#starlightAmusement .apNext{right:7px}
+#starlightAmusement .apPageNav:disabled{visibility:hidden}
+#starlightAmusement .apWheel{left:18%;top:auto;bottom:18%;height:68%;width:auto;aspect-ratio:779/900;transform:none}
+#starlightAmusement .apCarousel{left:16%;right:auto;bottom:18%;top:auto;height:63%;width:auto;aspect-ratio:1000/912;transform:none}
+#starlightAmusement .apParkBench{width:25%;height:35%;right:14%;bottom:18%;left:auto}
+#starlightAmusement .apCandyCart{height:46%;width:auto;aspect-ratio:639/700;right:18%;bottom:19%;top:auto;left:auto}
+#starlightAmusement .apRideTag{bottom:-4%;min-height:37px;padding:5px 14px}
+#starlightAmusement .apFooter{position:absolute;left:max(6px,env(safe-area-inset-left));right:auto;bottom:max(5px,env(safe-area-inset-bottom));width:auto;max-width:48%;z-index:13;display:block;padding:0;background:transparent;border:0;box-shadow:none}
+#starlightAmusement .apFriends{display:block;min-width:0;max-width:100%;width:auto}
+#starlightAmusement .apFriendList{width:auto;display:flex;overflow:auto;gap:4px;max-width:100%;padding:2px}
+#starlightAmusement .apFriend{flex:0 0 auto;background:#fff9efea;box-shadow:0 2px 5px #896a8744;min-height:38px;padding:3px 6px;max-width:94px}
+#starlightAmusement .apFriend img{height:30px;width:25px}
+#starlightAmusement .apFriendHint,#starlightAmusement .apControls,#starlightAmusement .apStatus{display:none}
+#starlightAmusement .pva-toolbar{position:absolute;bottom:max(5px,env(safe-area-inset-bottom));right:max(6px,env(safe-area-inset-right));left:auto;width:auto;display:flex;gap:6px;background:transparent;border:0;padding:0;box-shadow:none;z-index:14}
+#starlightAmusement .pva-toolbar .pva-tool{min-height:38px;border-radius:14px;background:#fff9eeed;box-shadow:0 2px 6px #977a8e42}
+#starlightAmusement .apStage .pva-layer{bottom:43px}
+@media(orientation:portrait){#starlightAmusement .apBackdrop{object-fit:fill}#starlightAmusement .apWheel{left:16%;height:min(54%,65vw);bottom:40%}#starlightAmusement .apCarousel{left:16%;height:min(50%,68vw);bottom:41%}#starlightAmusement .apParkBench{height:20%;width:40%;right:10%;bottom:15%}#starlightAmusement .apCandyCart{height:27%;right:12%;bottom:12%}#starlightAmusement .apFooter{max-width:46%;bottom:48px}#starlightAmusement .apStage .pva-layer{bottom:86px}}
+
+/* Mounted saddle registration + staggered depth. The horse is an independent
+   image between far leg and near-leg/body, all sharing its existing bob/rotation. */
+#starlightAmusement .apHorse{width:30%;height:auto;aspect-ratio:500/448}
+#starlightAmusement .apHorseArt{position:absolute;inset:0;object-fit:fill;z-index:1}
+#starlightAmusement :is(.apHorsePassenger,.apHorseFarPassenger){position:absolute;width:62%;height:auto;aspect-ratio:2/3;left:53%;top:43%;bottom:auto;transform:translate(-50%,-71.1%);object-fit:contain;pointer-events:none}
+#starlightAmusement .apHorsePassenger{z-index:2}
+#starlightAmusement .apHorseFarPassenger{z-index:0}
+#starlightAmusement .apHorse.lookRight :is(.apHorsePassenger,.apHorseFarPassenger){left:47%}
+#starlightAmusement .apWheel{left:19%;bottom:25%;height:63%}
+#starlightAmusement .apParkBench{right:11%;bottom:12%;height:38%;width:25%}
+#starlightAmusement .apCarousel{left:15%;bottom:13%;height:67%;width:auto;aspect-ratio:1000/912}
+#starlightAmusement .apCandyCart{right:17%;bottom:30%;height:39%;width:auto;aspect-ratio:639/700}
+@media(orientation:portrait){#starlightAmusement .apWheel{left:12%;height:min(54%,70vw);bottom:41%}#starlightAmusement .apParkBench{right:9%;bottom:13%;height:25%;width:44%}#starlightAmusement .apCarousel{left:11%;height:min(50%,75vw);bottom:38%}#starlightAmusement .apCandyCart{right:7%;bottom:15%;height:25%}}
+
+/* Independent scenery only; the two existing stage routes, moving rides and
+   draggable character floor remain unchanged. */
+#starlightAmusement .apSceneryProp{position:absolute;display:block;transform:translate(-50%,-100%);object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 3px #796d7040)}
+
+/* Overview and dedicated ride screen use the same actual page, state,
+   independent artwork and character/prop layer. No duplicate venue or save. */
+#starlightAmusement:not([data-ride-view]) .apFooter{display:none}
+#starlightAmusement[data-ride-view] .apPageIndicators,#starlightAmusement[data-ride-view] .apPageNav{display:none}
+#starlightAmusement[data-ride-view] .apPage .apSceneryProp,#starlightAmusement[data-ride-view] .apPage .apParkBench,#starlightAmusement[data-ride-view] .apPage .apCandyCart{display:none}
+#starlightAmusement[data-ride-view] .apBackdrop{transform:scale(1.13);transform-origin:50% 60%;filter:saturate(1.035)}
+#starlightAmusement[data-ride-view=wheel] .apWheel{left:50%;top:auto;bottom:12%;height:80%;width:auto;transform:translateX(-50%)}
+#starlightAmusement[data-ride-view=carousel] .apCarousel{left:50%;top:auto;bottom:12%;height:83%;width:auto;transform:translateX(-50%)}
+#starlightAmusement[data-ride-view] .apRideTag{bottom:-2%;min-width:120px;min-height:42px;border-radius:16px;font-size:14px;background:#fff8ed}
+#starlightAmusement[data-ride-view] .apRide.is-moving .apRideTag{background:#f8e0e8}
+#starlightAmusement[data-ride-view] .apFooter{display:block;max-width:48%}
+#starlightAmusement[data-ride-view] .apFriend[aria-pressed=true]{background:#e8f2e4;border-color:#aac7a7}
+#starlightAmusement .pva-layer .apRiding{visibility:hidden!important;pointer-events:none!important}
+#starlightAmusement[data-ride-view] .apHorsePassenger,#starlightAmusement[data-ride-view] .apHorseFarPassenger{width:62%}
+#starlightAmusement[data-ride-view] .apCabinPassenger{width:70%;height:65%;left:15%;bottom:11%}
+@media(orientation:portrait){#starlightAmusement[data-ride-view=wheel] .apWheel{height:min(79%,98vw);bottom:27%}#starlightAmusement[data-ride-view=carousel] .apCarousel{height:min(79%,91vw);bottom:28%}}

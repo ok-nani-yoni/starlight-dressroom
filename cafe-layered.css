@@ -1,0 +1,8 @@
+#wCafeLayers{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;background:#f4d8c6}
+#wCafeLayers .cafeLayer{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;object-fit:fill}
+#wCafeLayers .cafeShadow{background:radial-gradient(ellipse,rgba(91,57,54,.5),rgba(91,57,54,.2) 48%,transparent 75%);border-radius:50%;filter:blur(1.2px)}
+#wCafeLayers .cafeGlow{background:radial-gradient(ellipse,#fff3c7a0,transparent 70%);mix-blend-mode:screen}
+#wCafeLayers[data-time="day"] .cafeGlow{visibility:hidden}
+#wCafeLayers[data-time="night"] img:not([data-group="windowview"]):not([data-group="light"]){filter:brightness(.69) saturate(.8)}
+#wCafeLayers[data-time="night"] [data-group="light"]{filter:brightness(1.16) drop-shadow(0 0 5px #ffd47b99)}
+#wStage[data-cafe-layered] .wBg{visibility:hidden}

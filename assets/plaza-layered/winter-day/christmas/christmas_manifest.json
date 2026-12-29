@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "season": "winter",
+  "assets": {
+    "christmas_tree": {
+      "file": "layers/christmas_tree.webp",
+      "size": [
+        877,
+        1423
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "source_crop": [
+        102,
+        2,
+        979,
+        1425
+      ]
+    },
+    "bulb_gold": {
+      "file": "layers/bulb_gold.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        1,
+        252
+      ]
+    },
+    "bulb_pink": {
+      "file": "layers/bulb_pink.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        1,
+        252
+      ]
+    },
+    "bulb_blue": {
+      "file": "layers/bulb_blue.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        1,
+        252
+      ]
+    },
+    "star_gold": {
+      "file": "layers/star_gold.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        0,
+        252
+      ]
+    },
+    "star_pink": {
+      "file": "layers/star_pink.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        0,
+        251
+      ]
+    },
+    "star_blue": {
+      "file": "layers/star_blue.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        0,
+        251
+      ]
+    }
+  },
+  "layouts": {
+    "landscape": {
+      "canvas": [
+        1664,
+        936
+      ],
+      "x": 694,
+      "y": 198,
+      "w": 275,
+      "h": 446,
+      "centerXPercent": 50,
+      "groundFootY": 644,
+      "id": "christmas_tree",
+      "replaceInstance": "fountain",
+      "group": "back",
+      "fit": "contain"
+    },
+    "portrait": {
+      "canvas": [
+        832,
+        1248
+      ],
+      "x": 296,
+      "y": 436,
+      "w": 240,
+      "h": 389,
+      "centerXPercent": 50,
+      "groundFootY": 825,
+      "id": "christmas_tree",
+      "replaceInstance": "fountain",
+      "group": "back",
+      "fit": "contain"
+    }
+  },
+  "lights": [
+    {
+      "asset": "star_gold",
+      "xPercent": 50.285,
+      "yPercent": 7.449,
+      "widthPercent": 18,
+      "durationSeconds": 2.6,
+      "delaySeconds": -0.0,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.96
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 44.47,
+      "yPercent": 26.001,
+      "widthPercent": 12,
+      "durationSeconds": 3.47,
+      "delaySeconds": -1.17,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_pink",
+      "xPercent": 47.662,
+      "yPercent": 27.758,
+      "widthPercent": 13,
+      "durationSeconds": 4.34,
+      "delaySeconds": -2.34,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_blue",
+      "xPercent": 51.083,
+      "yPercent": 28.883,
+      "widthPercent": 12,
+      "durationSeconds": 5.21,
+      "delaySeconds": -3.51,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 55.872,
+      "yPercent": 29.796,
+      "widthPercent": 14,
+      "durationSeconds": 6.08,
+      "delaySeconds": -4.68,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_pink",
+      "xPercent": 63.626,
+      "yPercent": 28.953,
+      "widthPercent": 12,
+      "durationSeconds": 2.6,
+      "delaySeconds": -0.55,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 53.136,
+      "yPercent": 33.872,
+      "widthPercent": 14,
+      "durationSeconds": 3.47,
+      "delaySeconds": -1.72,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_pink",
+      "xPercent": 43.33,
+      "yPercent": 36.191,
+      "widthPercent": 12,
+      "durationSeconds": 4.34,
+      "delaySeconds": -2.89,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_blue",
+      "xPercent": 49.829,
+      "yPercent": 38.862,
+      "widthPercent": 13,
+      "durationSeconds": 5.21,
+      "delaySeconds": -4.06,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 54.39,
+      "yPercent": 40.337,
+      "widthPercent": 14,
+      "durationSeconds": 6.08,
+      "delaySeconds": -5.23,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_pink",
+      "xPercent": 59.977,
+      "yPercent": 41.391,
+      "widthPercent": 12,
+      "durationSeconds": 2.6,
+      "delaySeconds": -1.1,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 66.363,
+      "yPercent": 41.391,
+      "widthPercent": 13,
+      "durationSeconds": 3.47,
+      "delaySeconds": -2.27,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_blue",
+      "xPercent": 57.583,
+      "yPercent": 50.457,
+      "widthPercent": 12,
+      "durationSeconds": 4.34,
+      "delaySeconds": -3.44,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "star_gold",
+      "xPercent": 51.995,
+      "yPercent": 52.916,
+      "widthPercent": 15,
+      "durationSeconds": 5.21,
+      "delaySeconds": -4.61,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_pink",
+      "xPercent": 45.268,
+      "yPercent": 54.181,
+      "widthPercent": 13,
+      "durationSeconds": 6.08,
+      "delaySeconds": -0.48,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 37.172,
+      "yPercent": 56.29,
+      "widthPercent": 12,
+      "durationSeconds": 2.6,
+      "delaySeconds": -1.65,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_blue",
+      "xPercent": 29.19,
+      "yPercent": 56.5,
+      "widthPercent": 12,
+      "durationSeconds": 3.47,
+      "delaySeconds": -2.82,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 25.2,
+      "yPercent": 55.025,
+      "widthPercent": 13,
+      "durationSeconds": 4.34,
+      "delaySeconds": -3.99,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_gold",
+      "xPercent": 21.095,
+      "yPercent": 66.339,
+      "widthPercent": 14,
+      "durationSeconds": 5.21,
+      "delaySeconds": -5.16,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_pink",
+      "xPercent": 42.645,
+      "yPercent": 65.425,
+      "widthPercent": 13,
+      "durationSeconds": 6.08,
+      "delaySeconds": -1.03,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "star_gold",
+      "xPercent": 51.539,
+      "yPercent": 67.252,
+      "widthPercent": 15,
+      "durationSeconds": 2.6,
+      "delaySeconds": -2.2,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_blue",
+      "xPercent": 59.863,
+      "yPercent": 67.182,
+      "widthPercent": 13,
+      "durationSeconds": 3.47,
+      "delaySeconds": -3.37,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    },
+    {
+      "asset": "bulb_pink",
+      "xPercent": 66.477,
+      "yPercent": 65.847,
+      "widthPercent": 12,
+      "durationSeconds": 4.34,
+      "delaySeconds": -4.54,
+      "minOpacity": 0.13,
+      "maxOpacity": 0.88
+    }
+  ],
+  "notes": [
+    "Draw the static tree and separately animated lights within one absolute positioned container at the manifest box. Center X fixed 50%.",
+    "Each light uses actual painted bulb coordinates normalized to the trimmed tree. Light image centered on the point, independent opacity animation with gentle ease-in-out and negative delay. Do not flash or animate tree itself.",
+    "No changes to terrain, walkRect, other sprites or existing fountain asset. Christmas winter candidate only."
+  ]
+}

@@ -1,0 +1,14 @@
+/* Expanded creator rail: use the existing editor's blank space, scroll only the rail if short. */
+#avatarEntry #entryRail{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(36px,auto);align-content:start;flex:0 0 auto;max-height:min(26dvh,132px);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#avatarEntry #entryRail button{white-space:nowrap;line-height:1.15;min-width:0}
+#avatarEntry #entryRail button .entryRailIcon{flex:0 0 auto}
+#avatarEntry #entryRail button span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(orientation:portrait) and (max-width:500px){
+ #avatarEntry #entryRail{grid-template-columns:repeat(3,minmax(0,1fr));max-height:clamp(72px,16dvh,126px);grid-auto-rows:minmax(33px,auto)}
+ #avatarEntry #entryRail button{min-height:34px;font-size:10px;padding:3px 2px;gap:2px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ #avatarEntry #entryRail{max-height:min(23dvh,90px);grid-auto-rows:minmax(30px,auto)}
+ #avatarEntry #entryRail button{min-height:30px;font-size:10px}
+}
+#avatarEntry .entryEditor label{white-space:nowrap}

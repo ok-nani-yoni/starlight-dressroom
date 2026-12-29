@@ -1,0 +1,34 @@
+#schoolLayers{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;background:#ead6c6}
+#schoolLayers .schoolArt,#schoolLayers .schoolShadow,#schoolLayers .schoolLightGlow,#schoolLayers .schoolTeacher{position:absolute;display:block;pointer-events:none;user-select:none}
+#schoolLayers .schoolArt{object-fit:fill;-webkit-user-drag:none}
+#schoolLayers [data-school-id="wall"]{filter:sepia(.24) saturate(.86)}
+#schoolLayers .schoolShadow{background:radial-gradient(ellipse,#68433742 0%,#68433718 50%,transparent 76%);border-radius:50%;filter:blur(1.2px)}
+#schoolLayers .schoolTrim{position:absolute;left:0;right:0;top:54.1%;height:2.2%;z-index:2;background:linear-gradient(#f9e8d4 0%,#dfb48d 63%,#b87e4d 68%,#e8c2a1 100%);pointer-events:none}
+#wStage[data-school-layered=portrait] #schoolLayers .schoolTrim{top:62.5%}
+#schoolLayers .schoolFlags{position:absolute;inset:0 0 auto;width:100%;height:10%;z-index:3;pointer-events:none}
+#schoolLayers .schoolLightGlow{background:radial-gradient(ellipse,#fff7c88c 0%,#ffe3a63c 31%,transparent 70%);animation:schoolGlow 4.7s ease-in-out infinite alternate;opacity:.64}
+#schoolLayers[data-school-time=night] .schoolArt:not([data-school-asset^="lamp"]),#schoolLayers[data-school-time=night] .schoolTeacher{filter:brightness(.74) saturate(.89)}
+#schoolLayers[data-school-time=night] .schoolLightGlow{opacity:.93;background:radial-gradient(ellipse,#ffd98bb0 0%,#ffc86d40 38%,transparent 73%)}
+#schoolLayers .schoolTeacherBody{width:100%;height:100%;display:block;object-fit:contain;position:absolute;inset:0}
+#schoolLayers .schoolTeacherBook{position:absolute;left:53%;top:64%;width:24%;height:18%;object-fit:contain;transform:rotate(-12deg);filter:drop-shadow(0 1px 1px #8e5e4860)}
+#wStage[data-school-layered] .wBg{visibility:hidden}
+#wStage[data-school-layered] .wChar[data-render-pose="sit"]:has(.schoolSitAvatar) .wCharIn{transform:translateY(15%)}
+#wStage[data-school-layered] .wChar.dragging .wCharIn,#wStage[data-school-layered] .wChar.falling .wCharIn{transform:none}
+.schoolSeatLayer{position:absolute;inset:0;pointer-events:none;display:contents}
+.schoolChairFront{position:absolute;display:block;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.schoolChairFront.night{filter:brightness(.74) saturate(.89)}
+@keyframes schoolGlow{from{filter:brightness(.91)}to{filter:brightness(1.07)}}
+@media(prefers-reduced-motion:reduce){#schoolLayers .schoolLightGlow{animation:none}}
+
+#schoolLayers .schoolOutside{object-fit:cover}
+.schoolTeacherGlasses{position:absolute;left:30%;top:34%;width:40%;height:10%;pointer-events:none}
+
+#schoolLayers .schoolChalk{position:absolute;inset:0;width:100%;height:100%;z-index:5;opacity:0;pointer-events:none}
+#schoolLayers[data-teaching=true] .schoolChalk{opacity:.9}
+#schoolLayers[data-teaching=true] .schoolTeacherGlasses,#schoolLayers[data-teaching=true] .schoolTeacherBook{display:none}
+.schoolWriting{stroke-width:3;opacity:0}
+#wStage[data-school-layered=portrait] .schoolWriting{stroke-width:2.3}
+.schoolChalkPen{position:absolute;width:7px;height:2.6px;background:#fff8d8;border-radius:1px;z-index:8;transform:translate(-100%,-25%) rotate(-10deg);transform-origin:100% 50%;opacity:0;pointer-events:none}
+.schoolChalkPen[data-contact=lift]{transform:translate(-100%,-25%) rotate(-25deg)}
+@media(prefers-reduced-motion:reduce){.schoolChalkDust{display:none}}
+#wStage[data-school-layered=portrait] .wChar[data-render-pose=sit]:has(.schoolSitAvatar) .wCharIn{transform:translateY(12%) scale(.78);transform-origin:50% 100%}

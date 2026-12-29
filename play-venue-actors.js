@@ -1,0 +1,329 @@
+'use strict';
+/* PLAY_VENUE_ACTORS_V1. Independent saved toy stage for newer full-screen venues.
+   Existing world scenes, slot records, inventory and coins are never replaced. */
+window.PlayVenueActors=(()=>{
+ const SAVED='playVenuesV1',MAX=4,entries=new WeakMap(),live=new Set();
+ const validVenues=new Set(['capsule','arcade','zoo','amusement','train']);
+ const html=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
+ const button=(text,cls,fn)=>{const b=html('button',cls,text);b.type='button';b.onclick=fn;return b};
+ const runtime=()=>{try{return typeof S!=='undefined'?S:window.__STARLIGHT__?.getState?.()}catch(_){return null}};
+ const slotList=()=>{
+  try{if(typeof SharedAvatar==='undefined'||!SharedAvatar.isReady())return [];const slots=typeof sharedSlots==='function'?sharedSlots():runtime()?.commonAvatars||{};return Object.entries(slots).filter(([k,o])=>o?.created&&(typeof sharedCreated!=='function'||sharedCreated(k))).map(([id,o])=>({id,o,name:o.name||'친구',src:SharedAvatar.render(o,'smile','stand')})).filter(o=>o.src)}catch(_){return []}
+ };
+ const consumable=p=>['food','drink'].includes(p?.kind);
+ function stock(){try{return typeof ConvenienceStock!=='undefined'&&typeof ConvenienceStock.count==='function'&&typeof ConvenienceStock.take==='function'&&typeof ConvenienceStock.put==='function'?ConvenienceStock:null}catch(_){return null}}
+ function stockCount(id){try{return stock()?.count(id)||0}catch(_){return 0}}
+ function owns(p){
+  if(!p||p.place)return false;
+  if(consumable(p))return stockCount(p.id)>0;
+  try{if(typeof CapsuleGacha!=='undefined'&&typeof CapsuleGacha.ownsProp==='function')return !!CapsuleGacha.ownsProp(p)}catch(_){}
+  const own=runtime()?.world?.owned;return Array.isArray(own)&&own.includes(p.id)
+ }
+ function propList(venue){
+  try{
+   const physical=new Set(allPlaced(venue,'props').map(o=>o.id));
+   return typeof WPROPS!=='undefined'?WPROPS.filter(p=>p?.src&&!p.place&&(consumable(p)?(!!stock()&&(stockCount(p.id)>0||physical.has(p.id))):owns(p))).map(p=>({id:p.id,name:p.name,src:p.src,kind:p.kind,finite:consumable(p),count:consumable(p)?stockCount(p.id):null})):[]}
+  catch(_){return []}
+ }
+ function read(venue){return runtime()?.world?.[SAVED]?.[venue]||null}
+ function pageSet(venue,pg,write=false){
+  const s=runtime();if(!s?.world)return null;
+  // Lazily write records only when a player takes out or moves an object.
+  let all=s.world[SAVED];if(!all||typeof all!=='object'||Array.isArray(all)){if(!write)return null;all=s.world[SAVED]={}}
+  let v=all[venue];if(!v||typeof v!=='object'||Array.isArray(v)){if(!write)return null;v=all[venue]={pages:{}}}
+  let pages=v.pages;if(!pages||typeof pages!=='object'||Array.isArray(pages)){if(!write)return null;pages=v.pages={}}
+  let p=pages[pg];if(!p||typeof p!=='object'||Array.isArray(p)){if(!write)return null;p=pages[pg]={chars:[],props:[]}}
+  if(write){if(!Array.isArray(p.chars))p.chars=[];if(!Array.isArray(p.props))p.props=[]}
+  return p
+ }
+ function persist(){if(typeof save==='function')save()}
+ const pageRecords=(venue)=>Object.entries(read(venue)?.pages||{}).filter(([,v])=>v&&typeof v==='object');
+ const allPlaced=(venue,type)=>pageRecords(venue).flatMap(([page,v])=>(Array.isArray(v[type])?v[type]:[]).map(o=>({...o,page})));
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pos=n=>Number.isFinite(n)?n:50;
+ function stageList(host,v){
+  if(v==='capsule'){const s=host.querySelector('.capsuleInterior');return s?[{node:s,key:'main'}]:[]}
+  if(v==='arcade')return [{node:host,key:'main'}];
+  if(v==='train'){const s=host.querySelector('.trainInteriorStage');return s?[{node:s,key:'main'}]:[]}
+  const selector=v==='zoo'?'.zoo-page':'.apPage';
+  const stage=v==='zoo'?'.zoo-stage':'.apStage';
+  const pages=[...host.querySelectorAll(selector)];
+  if(pages.length)return pages.map((node,i)=>({node,key:String(node.dataset.page??i)}));
+  const s=host.querySelector(stage);return s?[{node:s,key:'main'}]:[];
+ }
+ const activeStage=e=>stageList(e.host,e.venue).find(s=>!s.node.inert&&s.node.getAttribute('aria-hidden')!=='true')||null;
+ function floor(e,stage,kind,x,y,actorWidth=0){
+  // Foot anchor is always on the walkable floor strip, not sky/walls.
+  const r=stage.getBoundingClientRect(),portrait=matchMedia('(orientation:portrait)').matches,short=!portrait&&innerHeight<480;
+  const margin=Math.max(5,(actorWidth||0)*50/Math.max(r.width,1)+1.5);
+  let xMin=margin,xMax=100-margin,yMin=72,yMax=97;
+  if(e.venue==='capsule'){
+   yMin=75;yMax=96;
+   if(short){xMin=Math.max(margin,5);xMax=31}
+   else {x=clamp(x,xMin,xMax);const left=portrait?21:35,right=portrait?79:65;if(x>left&&x<right)x=x<(left+right)/2?left:right}
+  }else if(e.venue==='arcade'){
+   yMin=portrait?86:81;yMax=95;yMax=short?88:yMax;
+  }else if(e.venue==='zoo'){
+   yMin=83;yMax=97;
+  }else if(e.venue==='train'){
+   yMin=77;yMax=96;
+  }else if(e.venue==='amusement'){
+   yMin=76;yMax=96;
+  }
+  return {x:clamp(pos(x),xMin,xMax),y:clamp(pos(y),yMin,yMax)}
+ }
+ function newPos(e,stage,type,index){
+  const portrait=matchMedia('(orientation:portrait)').matches,short=!portrait&&innerHeight<480;
+  let slots=[13,37,63,87];
+  if(e.venue==='capsule')slots=short?[9,17,25,30]:portrait?[14,86,17,83]:[16,84,26,74];
+  if(e.venue==='arcade')slots=[10,31,69,90];if(e.venue==='train')slots=[25,49,74,50];
+  if(type==='props'){slots=e.venue==='capsule'?(short?[22,28,15,30]:portrait?[24,78,10,90]:[29,71,10,90]):[25,51,76,40];}
+  const y=(type==='props'?(short&&e.venue==='arcade'?84:89):(e.venue==='train'?88:94))-Math.floor(index/slots.length)*4;
+  return floor(e,stage,type,slots[index%slots.length],y)
+ }
+ function trainSeatAt(stage,ev,page,item){
+  const r=stage.getBoundingClientRect();if(!r.width||!r.height)return null;
+  const spots=[...stage.querySelectorAll('.trainSeatSnap')];
+  for(const n of spots){const q=n.getBoundingClientRect(),id=String(n.dataset.trainSeat);
+   if(ev.clientX<q.left||ev.clientX>q.right||ev.clientY<q.top||ev.clientY>q.bottom)continue;
+   if((page?.chars||[]).some(c=>c!==item&&c.trainSeat===id))return null;
+   return {id,x:(q.left+q.width*.5-r.left)*100/r.width,y:(q.bottom+q.height*.06-r.top)*100/r.height};
+  }return null
+ }
+ function setActorPos(e,layer,node,item,stage,type,x=item.x,y=item.y){
+  const actor=node.getBoundingClientRect(),r=layer.getBoundingClientRect();
+  let p=floor(e,stage,type,x,y,actor.width);if(e.venue==='train'&&type==='chars'&&item.trainSeat!=null&&!node.classList.contains('pva-dragging')){const target=stage.querySelector('.trainSeatSnap[data-train-seat="'+CSS.escape(String(item.trainSeat))+'"]');if(target){const q=target.getBoundingClientRect(),r=stage.getBoundingClientRect();p={x:(q.left+q.width*.5-r.left)*100/r.width,y:(q.bottom+q.height*.06-r.top)*100/r.height}}else p={x:item.x,y:item.y}}
+  // Keep small on-stage ride and object controls usable even after drag.
+  // A standing doll may visually overlap scenery, but not action labels.
+  const targets=e.venue==='amusement'?[...stage.querySelectorAll('.apRideTag')]:e.venue==='capsule'?[...stage.querySelectorAll('.capsuleKnob,.capsuleCoinSlot:not(:disabled),.capsuleChute:not([hidden])')]:[];
+  const boxes=targets.map(b=>b.getBoundingClientRect()).filter(b=>b.width&&b.height);
+  const safe=q=>{const px=r.left+q.x*r.width/100,py=r.top+q.y*r.height/100;return !boxes.some(b=>px+actor.width/2>b.left-3&&px-actor.width/2<b.right+3&&py>b.top-3&&py-actor.height<b.bottom+3)};
+  if(boxes.length&&!safe(p)){
+   let best=null,score=Infinity;
+   for(let dx=-25;dx<=25;dx+=2)for(let dy=-14;dy<=14;dy+=2){const q=floor(e,stage,type,p.x+dx,p.y+dy,actor.width);if(!safe(q))continue;const d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<score){best=q;score=d}}if(best)p=best
+  }
+  node.style.left=p.x+'%';node.style.top=p.y+'%';node.style.zIndex=String(5+Math.round(p.y));if(type==='chars')syncHeldHits(layer,item.id);return p
+ }
+ function getSpec(id){try{return WPROP[id]}catch(_){return null}}
+ const pvaToyLoads=new Map();
+ function pvaToyLook(spec){return spec.pose==='hug'?{doll:spec.id,other:'off'}:{doll:'off',other:spec.id}}
+ function pvaToyReady(spec){return !!SharedAvatar.objectPropFor(pvaToyLook(spec),{id:spec.id,mode:spec.pose})?.image}
+ function pvaPrepareToy(spec){
+  if(!HeldObjectMotion.isToy(spec))return Promise.resolve(false);
+  if(pvaToyReady(spec))return Promise.resolve(true);
+  if(pvaToyLoads.has(spec.id))return pvaToyLoads.get(spec.id);
+  const pending=SharedAvatar.preloadForLooks([pvaToyLook(spec)]).then(()=>pvaToyReady(spec)).catch(()=>false).finally(()=>pvaToyLoads.delete(spec.id));
+  pvaToyLoads.set(spec.id,pending);return pending
+ }
+ function pvaPreparePlacedToys(e,p){
+  for(const item of p.props||[]){const spec=getSpec(item.id);if(!HeldObjectMotion.isToy(spec)||pvaToyReady(spec))continue;
+   const seen=e._toyPreloads||(e._toyPreloads=new Set());if(seen.has(spec.id))continue;seen.add(spec.id);
+   pvaPrepareToy(spec).then(ok=>{seen.delete(spec.id);if(ok&&e.host.isConnected)refresh(e)});
+  }
+ }
+ function actorLook(id){try{return (typeof sharedSlots==='function'?sharedSlots():runtime()?.commonAvatars||{})[id]||null}catch(_){return null}}
+ function charTarget(layer,ev){return [...layer.querySelectorAll('.pva-character')].reverse().find(n=>{const r=n.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom})||null}
+ function holderFor(layer,id){return [...layer.querySelectorAll('.pva-character')].find(n=>n.dataset.actorId===id)||null}
+ function heldFor(p,cid){return p?.props?.find(o=>o.heldBy===cid&&HeldObjectMotion.isToy(getSpec(o.id)))||null}
+ function updateCharImage(layer,cid){
+  const p=pageSet(layer.dataset.venue,layer.dataset.page),node=holderFor(layer,cid),base=actorLook(cid),held=heldFor(p,cid);if(!node||!base)return;
+  node._heldTake?.cancel();const im=node.querySelector('.pva-actor-img');if(im)im.src=SharedAvatar.render(HeldObjectMotion.look(base,getSpec(held?.id)),'smile','stand');
+ }
+ function placeHeldHit(layer,node,item){
+  const holder=holderFor(layer,item.heldBy),base=actorLook(item.heldBy),bounds=HeldObjectMotion.bounds(base,getSpec(item.id));if(!holder||!bounds)return false;
+  const r=layer.getBoundingClientRect(),b=holder.getBoundingClientRect();if(!r.width||!r.height)return false;
+  Object.assign(node.style,{left:(b.left-r.left+b.width*bounds.left/100)/r.width*100+'%',top:(b.top-r.top+b.height*bounds.top/100)/r.height*100+'%',width:b.width*bounds.width/100/r.width*100+'%',height:b.height*bounds.height/100/r.height*100+'%',zIndex:'120'});
+  node.classList.add('pva-held-hit');return true
+ }
+ function syncHeldHits(layer,cid){const p=pageSet(layer.dataset.venue,layer.dataset.page);for(const item of p?.props||[])if(item.heldBy===cid){const n=[...layer.querySelectorAll('.pva-prop')].find(x=>x.dataset.actorId===item.id);if(n)placeHeldHit(layer,n,item)}}
+ function releaseHeld(p,cid){const c=p?.chars?.find(o=>o.id===cid);for(const item of p?.props||[])if(item.heldBy===cid){item.heldBy=null;item.x=clamp((c?.x??50)+6,8,92);item.y=clamp(c?.y??90,84,95)}}
+ function holdAt(e,layer,node,item,stage,release){
+  const spec=getSpec(item.id),target=charTarget(layer,release),p=pageSet(e.venue,layer.dataset.page);if(!HeldObjectMotion.isToy(spec)||!target||!p?.props?.includes(item))return false;
+  const cid=target.dataset.actorId,base=actorLook(cid);if(!HeldObjectMotion.resolve(base,spec))return false;
+  releaseHeld(p,cid);item.heldBy=cid;persist();refresh(e);
+  const fresh=e.layers.get(stage)?.querySelector('.pva-character[data-actor-id="'+CSS.escape(cid)+'"]');
+  if(fresh){HeldObjectMotion.animate(fresh,base,spec,{className:'pva-take-motion',hideClass:'pva-takingObject',valid:()=>item.heldBy===cid&&fresh.isConnected});
+   const bubble=html('span','pva-fed-bubble',spec.pose==='hug'?'꼭 안아 줘! ♥':'들었어요! ✨');fresh.append(bubble);setTimeout(()=>bubble.remove(),1200)}
+  return true
+ }
+ function consumeAt(e,layer,node,item,stage,release){
+  let spec;try{spec=WPROP[item.id]}catch(_){}
+  if(!stock()||!consumable(spec))return false;
+  const target=[...layer.querySelectorAll('.pva-character')].find(n=>{const r=n.getBoundingClientRect();return release.clientX>=r.left&&release.clientX<=r.right&&release.clientY>=r.top&&release.clientY<=r.bottom});
+  if(!target)return false;
+  const page=layer.dataset.page,p=pageSet(e.venue,page);
+  if(!p||!Array.isArray(p.props)||!p.props.includes(item))return false;
+  const cid=target.dataset.actorId;p.props=p.props.filter(o=>o!==item);persist();if(typeof sfx!=='undefined')sfx.snackBite?.(spec.kind==='drink');refresh(e);
+  const fresh=e.layers.get(stage)?.querySelector('.pva-character[data-actor-id="'+CSS.escape(cid)+'"]');
+  if(fresh){fresh.classList.add('pva-fed');const bubble=html('span','pva-fed-bubble',spec.kind==='drink'?'꿀꺽! ♥':'냠냠! ♥');fresh.append(bubble);setTimeout(()=>{bubble.remove();fresh.classList.remove('pva-fed')},1000)}
+  return true
+ }
+ function dragActor(e,layer,node,item,stage,kind){
+  let drag=null;
+  node.addEventListener('pointerdown',ev=>{
+   if(!ev.isPrimary||ev.button!==0||e.picker)return;ev.preventDefault();ev.stopPropagation();node.focus({preventScroll:true});
+   const r=layer.getBoundingClientRect(),n=node.getBoundingClientRect();
+   drag={id:ev.pointerId,dx:ev.clientX-(n.left+n.width/2),dy:ev.clientY-n.bottom,r,last:{x:item.x,y:item.y},moved:false,sx:ev.clientX,sy:ev.clientY,heldBy:kind==='props'?item.heldBy:null};
+   node.classList.add('pva-dragging');try{node.setPointerCapture(ev.pointerId)}catch(_){}
+  });
+  node.addEventListener('pointermove',ev=>{
+   if(!drag||drag.id!==ev.pointerId)return;ev.preventDefault();ev.stopPropagation();
+   if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4&&!drag.moved){drag.moved=true;if(kind==='props'&&item.heldBy){const cid=item.heldBy;item.heldBy=null;node.classList.remove('pva-held-hit');node.style.removeProperty('width');node.style.removeProperty('height');updateCharImage(layer,cid)}}
+   if(!drag.moved)return;
+   if(e.venue==='train'&&kind==='chars'&&item.trainSeat!=null&&!drag.trainSeatMoved){drag.trainSeatMoved=true;const held=heldFor(pageSet(e.venue,layer.dataset.page),item.id),look=actorLook(item.id);if(look)node.querySelector('.pva-actor-img').src=SharedAvatar.render(HeldObjectMotion.look(look,getSpec(held?.id)),'smile','stand')}
+   const r=layer.getBoundingClientRect(),x=(ev.clientX-drag.dx-r.left)/r.width*100,y=(ev.clientY-drag.dy-r.top)/r.height*100;
+   drag.last=setActorPos(e,layer,node,item,stage,kind,x,y)
+  },{passive:false});
+  const end=(ev,cancel=false)=>{
+   if(!drag||drag.id!==ev.pointerId)return;ev.preventDefault();ev.stopPropagation();const d=drag;drag=null;node.classList.remove('pva-dragging');
+   if(node.hasPointerCapture?.(ev.pointerId))try{node.releasePointerCapture(ev.pointerId)}catch(_){}
+   if(!cancel&&d.moved){
+    const pouch=kind==='chars'&&e.toolbar?.querySelector('.pva-char-button')?.getBoundingClientRect();
+    if(pouch&&ev.clientX>=pouch.left&&ev.clientX<=pouch.right&&ev.clientY>=pouch.top&&ev.clientY<=pouch.bottom){
+     const page=pageSet(e.venue,layer.dataset.page);if(page&&Array.isArray(page.chars)){page.chars=page.chars.filter(o=>o!==item);for(const p of page.props||[])if(p.heldBy===item.uid||p.heldBy===item.id){p.heldBy=null;p.x=clamp(item.x+6,8,92);p.y=clamp(item.y,84,95)}persist();refresh(e);return}
+    }
+    if(kind==='props'&&consumeAt(e,layer,node,item,stage,ev))return;
+    if(kind==='props'&&holdAt(e,layer,node,item,stage,ev))return;
+    if(e.venue==='train'&&kind==='chars'){
+      const p=pageSet(e.venue,layer.dataset.page),seat=trainSeatAt(stage,ev,p,item);
+      if(seat){item.trainSeat=seat.id;item.x=seat.x;item.y=seat.y;persist();refresh(e);return}
+      delete item.trainSeat;
+    }
+    item.x=d.last.x;item.y=d.last.y;persist()
+   }else if(cancel&&d.trainSeatMoved){refresh(e)}else if(cancel&&d.heldBy){item.heldBy=d.heldBy;refresh(e)}else if(kind==='props'&&item.heldBy){placeHeldHit(layer,node,item)}else setActorPos(e,layer,node,item,stage,kind)
+  };
+  node.addEventListener('pointerup',ev=>end(ev));
+  node.addEventListener('pointercancel',ev=>end(ev,true));
+  node.addEventListener('lostpointercapture',ev=>{if(ev.target===node)end(ev,true)});
+  node.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation()});
+  node.__pvaKey=ev=>{
+   const dirs={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]};
+   if(!dirs[ev.key])return;ev.preventDefault();ev.stopImmediatePropagation();if(kind==='props'&&item.heldBy){const cid=item.heldBy;item.heldBy=null;node.classList.remove('pva-held-hit');node.style.removeProperty('width');node.style.removeProperty('height');updateCharImage(layer,cid)}if(e.venue==='train'&&kind==='chars'&&item.trainSeat!=null){delete item.trainSeat;const look=actorLook(item.id);if(look)node.querySelector('.pva-actor-img').src=SharedAvatar.render(look,'smile','stand')}const [dx,dy]=dirs[ev.key],p=setActorPos(e,layer,node,item,stage,kind,item.x+dx,item.y+dy);item.x=p.x;item.y=p.y;persist()
+  };
+ }
+ function renderPage(e,stageRec){
+  const {node:stage,key}=stageRec;let layer=e.layers.get(stage);
+  if(!layer||!layer.isConnected){layer=html('div','pva-layer');layer.dataset.page=key;layer.dataset.venue=e.venue;layer.setAttribute('aria-label','꺼내 놓은 캐릭터와 소품');stage.append(layer);e.layers.set(stage,layer)}
+  layer.replaceChildren();
+  const p=pageSet(e.venue,key);if(!p)return;pvaPreparePlacedToys(e,p);
+  const chars=new Map(slotList().map(c=>[c.id,c])),props=new Map(propList(e.venue).map(c=>[c.id,c]));
+  for(const kind of ['chars','props']){
+   const list=kind==='chars'?chars:props,items=Array.isArray(p[kind])?p[kind]:[];
+   const shown=new Set();
+   for(const item of items){
+    const data=list.get(item.id);if(!data||shown.has(item.id)||(kind==='chars'&&shown.size>=e.maxChars))continue;shown.add(item.id);
+    const n=html('button','pva-actor '+(kind==='chars'?'pva-character':'pva-prop'));n.type='button';n.dataset.actorId=item.id;n.dataset.actorKind=kind;
+    n.setAttribute('aria-label',data.name+' 움직이기');n.title=data.name;
+    const im=html('img','pva-actor-img');
+    const held=kind==='chars'?heldFor(p,item.id):null,heldSpec=getSpec(held?.id);
+    im.src=e.venue==='train'&&kind==='chars'&&item.trainSeat!=null?SharedAvatar.render(data.o,'smile','sit'):held&&HeldObjectMotion.resolve(data.o,heldSpec)?SharedAvatar.render(HeldObjectMotion.look(data.o,heldSpec),'smile','stand'):data.src;
+    im.alt=data.name;im.draggable=false;n.append(html('span','pva-shadow'),im);layer.append(n);
+    if(kind==='props'&&item.heldBy&&placeHeldHit(layer,n,item)){n.setAttribute('aria-label',data.name+' 손에서 내려놓기');}
+    else setActorPos(e,layer,n,item,stage,kind);dragActor(e,layer,n,item,stage,kind)
+   }
+  }
+ }
+ function refresh(e){
+  if(!e.host.isConnected)return;
+  for(const s of stageList(e.host,e.venue))renderPage(e,s);
+  updateToolbar(e)
+ }
+ function updateToolbar(e){
+  if(!e.toolbar?.isConnected)return;const ids=new Set(slotList().map(x=>x.id));const c=allPlaced(e.venue,'chars').filter(o=>ids.has(o.id)).map(o=>o.id);
+  e.toolbar.querySelector('.pva-char-button').querySelector('small').textContent=Math.min(e.maxChars,new Set(c).size)+'/'+e.maxChars;
+ }
+ function showNotice(e,message){if(e.picker){e.picker.querySelector('.pva-pick-status').textContent=message}}
+ async function moveOrToggle(e,kind,id){
+  const active=activeStage(e);if(!active)return;
+  const list=kind==='chars'?slotList():propList(e.venue);const data=list.find(o=>o.id===id);if(!data||e.busy||!e.picker)return;
+  const placed=allPlaced(e.venue,kind),prev=placed.find(o=>o.id===id);
+  const here=prev?.page===active.key;const finite=kind==='props'&&data.finite;
+  // Only preload the toy actually selected, never the full catalogue at startup.
+  // No inventory or placement changes occur until the existing transaction below.
+  const toy=kind==='props'&&!here?getSpec(id):null;
+  if(HeldObjectMotion.isToy(toy)&&!pvaToyReady(toy)){
+   const picker=e.picker;e.busy=true;showNotice(e,'소품 준비 중…');
+   try{await pvaPrepareToy(toy)}finally{e.busy=false}
+   if(!e.host.isConnected||e.picker!==picker||activeStage(e)?.key!==active.key)return;
+  }
+  if(kind==='chars'&&!prev&&new Set(placed.filter(o=>list.some(x=>x.id===o.id)).map(o=>o.id)).size>=e.maxChars){showNotice(e,'한 장소에는 친구 '+e.maxChars+'명까지 놀 수 있어요.');return}
+  // A finite consumable charge and its physical scene object stay in one synchronous save.
+  const dst=here?null:pageSet(e.venue,active.key,true);if(!here&&!dst)return;
+  e.busy=true;
+  try{
+   if(finite&&!prev){if(!stock()?.take(id)){drawPicker(e);showNotice(e,'남은 재고가 없어요.');return}}
+   if(finite&&here&&prev.stockPaid){if(!stock()?.put(id)){showNotice(e,'소품을 보관하지 못했어요. 다시 눌러 주세요.');return}}
+   // Carry the currently held physical object when the friend is moved to another page.
+   const transfers=[];
+   if(kind==='chars'&&prev){const oldPage=pageSet(e.venue,prev.page);if(oldPage){if(here)releaseHeld(oldPage,id);else{for(const q of oldPage.props||[])if(q.heldBy===id)transfers.push(q);oldPage.props=(oldPage.props||[]).filter(q=>!transfers.includes(q))}}}
+   // Each physical object exists at most once across this venue's pages.
+   for(const [,p] of pageRecords(e.venue)){if(Array.isArray(p[kind]))p[kind]=p[kind].filter(o=>o.id!==id)}
+   if(!here){const spot=newPos(e,active.node,kind,dst[kind].length);const next={id,x:spot.x,y:spot.y};if(finite)next.stockPaid=prev?!!prev.stockPaid:true;dst[kind].push(next);if(kind==='chars')for(const q of transfers){q.x=spot.x;q.y=spot.y;dst.props.push(q)}}
+   persist();refresh(e);closePicker(e)
+  }finally{e.busy=false}
+ }
+ function closePicker(e){if(!e.picker)return;const mode=e.mode;e.picker.remove();e.picker=null;e.mode=null;e.toolbar?.querySelector(mode==='chars'?'.pva-char-button':'.pva-prop-button')?.focus()}
+ function drawPicker(e){
+  if(!e.picker)return;
+  const p=e.picker.querySelector('.pva-grid'),kind=e.mode,active=activeStage(e);if(!p||!active)return;
+  p.replaceChildren();const list=kind==='chars'?slotList():propList(e.venue),placed=allPlaced(e.venue,kind);
+  const count=new Set(placed.filter(o=>list.some(x=>x.id===o.id)).map(o=>o.id)).size;
+  for(const data of list){
+   const item=placed.find(o=>o.id===data.id),here=item?.page===active.key,locked=kind==='chars'&&!item&&count>=e.maxChars;
+   const b=button('','pva-option',()=>moveOrToggle(e,kind,data.id));b.dataset.pickId=data.id;
+   b.setAttribute('aria-label',data.name+' '+(here?'보관':item?'이리로 이동':'꺼내기'));b.setAttribute('aria-pressed',String(here));b.disabled=locked;
+   const im=html('img');im.src=data.src;im.alt='';im.draggable=false;
+   b.append(im,html('strong','',data.name),html('small','',here?'보관하기':item?'이리로 이동':locked?'자리 없음':data.finite?'꺼내기 · 재고 '+data.count:'꺼내기'));p.append(b)
+  }
+  if(!list.length)p.append(html('p','pva-empty',kind==='chars'?'캐릭터 꾸미기에서 먼저 친구를 만들어 주세요.':'보유한 소품이 아직 없어요. 캡슐 뽑기에서 모아 보세요.'));
+  const label=e.picker.querySelector('.pva-pick-count');label.textContent=kind==='chars'?'친구 '+Math.min(count,e.maxChars)+' / '+e.maxChars+'명':'보유 소품 '+list.length+'개'
+ }
+ function openPicker(e,kind){
+  if(e.picker)closePicker(e);
+  e.mode=kind;const p=html('section','pva-picker');p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
+  const card=html('div','pva-card'),header=html('header','pva-picker-head');
+  const title=html('h2','',kind==='chars'?'캐릭터 꺼내기':'소품 꺼내기'),close=button('닫기','pva-close',()=>closePicker(e));header.append(title,close);
+  card.append(header,html('p','pva-pick-count'),html('div','pva-grid'),html('p','pva-pick-status','원하는 친구나 소품을 눌러 꺼내고, 다시 누르면 보관해요.'));
+  p.append(card);p.addEventListener('click',ev=>{if(ev.target===p)closePicker(e)});e.picker=p;e.host.append(p);drawPicker(e);close.focus()
+ }
+ function makeToolbar(e){
+  const t=html('div','pva-toolbar');
+  const c=button('','pva-tool pva-char-button',()=>openPicker(e,'chars'));c.setAttribute('aria-label','캐릭터 꺼내기');c.append(html('span','pva-tool-symbol','☺'),html('span','','캐릭터 꺼내기'),html('small','','0/'+e.maxChars));
+  const p=button('','pva-tool pva-prop-button',()=>openPicker(e,'props'));p.setAttribute('aria-label','소품 꺼내기');p.append(html('span','pva-tool-symbol','✦'),html('span','','소품 꺼내기'));
+  t.append(c);if(e.venue==='capsule'){const b=button('','pva-tool pva-capsule-book',()=>CapsuleGacha.openBook());b.setAttribute('aria-label','수집 도감');b.title='수집 도감';b.append(html('span','pva-tool-symbol','📖'));t.append(b)}t.append(p);e.toolbar=t;
+  e.host.append(t);updateToolbar(e)
+ }
+ function reconcile(e){
+  if(!e.host.isConnected){detach(e.host);return}
+  if(!e.toolbar?.isConnected){e.picker=null;e.mode=null;makeToolbar(e)}
+  const stages=stageList(e.host,e.venue),keys=new Set(stages.map(s=>s.node));
+  for(const [stage] of e.layers)if(!keys.has(stage))e.layers.delete(stage);
+  for(const s of stages){if(!e.layers.get(s.node)?.isConnected)renderPage(e,s)}
+  const active=activeStage(e)?.key;if(active!==e.activeKey){e.activeKey=active;if(e.picker)closePicker(e)}
+ }
+ function attach(host,venue,options={}){
+  if(!host||!validVenues.has(venue))return false;
+  let e=entries.get(host);if(e){reconcile(e);return true}
+  e={host,venue,maxChars:Math.max(1,Math.min(MAX,Math.floor(Number(options.maxChars)||MAX))),layers:new Map(),toolbar:null,picker:null,mode:null,activeKey:null,observer:null};entries.set(host,e);live.add(e);host.classList.add('pva-venue','pva-'+venue);
+  reconcile(e);
+  e.observer=new MutationObserver(()=>reconcile(e));e.observer.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['inert','aria-hidden','hidden','data-page']});
+  return true
+ }
+ function detach(host){const e=entries.get(host);if(!e)return;e.observer?.disconnect();e.picker?.remove();e.toolbar?.remove();e.layers.forEach(l=>l.remove());live.delete(e);entries.delete(host);host.classList.remove('pva-venue','pva-'+e.venue)}
+ // Removed overlays are garbage collected; arcade's persistent hidden overlay stays attached.
+ const HOST_IDS={'capsuleRoom':'capsule','starlightArcade':'arcade','starlight-zoo':'zoo','starlightAmusement':'amusement'};
+ const scan=()=>{for(const e of live)if(!e.host.isConnected)detach(e.host);for(const [id,v] of Object.entries(HOST_IDS)){const h=document.getElementById(id);if(h&&!entries.has(h))attach(h,v)}};
+ const bodyWatch=new MutationObserver(scan);
+ const watch=()=>{if(document.body){bodyWatch.observe(document.body,{childList:true});scan()}};
+ if(document.body)watch();else document.addEventListener('DOMContentLoaded',watch,{once:true});
+ // Register this before venue handlers. Picker interaction must never change the page or close the venue.
+ document.addEventListener('keydown',ev=>{
+  const actor=ev.target?.closest?.('.pva-actor');if(actor&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)){actor.__pvaKey?.(ev);return}
+  const e=[...live].find(e=>e.picker?.isConnected&&!e.host.hidden);if(!e)return;
+  if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();closePicker(e);return}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)){ev.stopImmediatePropagation();return}
+  if(ev.key==='Tab'){const all=[...e.picker.querySelectorAll('button:not([disabled])')];if(!all.length)return;
+   if(ev.shiftKey&&document.activeElement===all[0]){ev.preventDefault();all.at(-1).focus()}else if(!ev.shiftKey&&document.activeElement===all.at(-1)){ev.preventDefault();all[0].focus()}ev.stopImmediatePropagation();
+  }
+ },true);
+ return {attach,detach,refresh:host=>{const e=entries.get(host);if(e)refresh(e)}}
+})();

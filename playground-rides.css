@@ -1,0 +1,10 @@
+#wStage .pgRidesArt,#wStage .pgRidesFront{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;display:block}
+#wStage .pgRidesArt{z-index:2}
+#wStage .pgRidesFront{z-index:21}
+#wStage .wChar.pgSeeLinked{animation:none!important;rotate:none!important;transform:translate(-50%,-100%) translate(var(--pg-see-x,0px),var(--pg-see-y,0px));transform-origin:50% 100%}
+#wStage .wChar.pgSeeLinked.dragging{transform:translate(-50%,-100%)}
+#wStage .wChar.pgSeeLinked[data-render-pose=sit] .wCharIn{transform:none!important;animation:none!important}
+#wStage .wChar.pgSliding{pointer-events:none;animation:none!important;transition:none!important;z-index:99!important}
+#wStage .pgSliding .wCharIn{transform:none!important;animation:none!important}
+#wStage .pgSlideSprite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#wStage .pgSliding .wDress:has(.pgSlideSprite[data-ready]) .wCommonBody{visibility:hidden}

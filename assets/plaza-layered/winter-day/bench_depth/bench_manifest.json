@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "asset": {
+    "file": "layers/bench_depth.webp",
+    "size": [
+      577,
+      1200
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "source_crop": [
+      10,
+      83,
+      749,
+      1621
+    ]
+  },
+  "layouts": {
+    "landscape": {
+      "canvas": [
+        1664,
+        936
+      ],
+      "x": 16,
+      "y": 617,
+      "w": 130,
+      "h": 270,
+      "depthY": 94.765,
+      "groundFootY": 887,
+      "group": "foreground",
+      "replaceInstance": "bench_near_left",
+      "asset": "bench_depth",
+      "fit": "contain"
+    },
+    "portrait": {
+      "canvas": [
+        832,
+        1248
+      ],
+      "x": 8,
+      "y": 882,
+      "w": 105,
+      "h": 218,
+      "depthY": 88.141,
+      "groundFootY": 1100,
+      "group": "foreground",
+      "replaceInstance": "bench_near_left",
+      "asset": "bench_depth",
+      "fit": "contain"
+    }
+  },
+  "notes": [
+    "Original independently drawn deeper perspective, long axis near-to-far along left plaza edge, seat faces toward center.",
+    "Place entirely inside viewport at left margin. Depth index 10+round(depthY*10), as existing character layer. No changes to walk area or other objects."
+  ]
+}

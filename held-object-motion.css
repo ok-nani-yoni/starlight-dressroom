@@ -1,0 +1,5 @@
+.wCharIn.takingObject>.wDress,.wCharIn.takingObject>.wProp.held{opacity:0!important}
+.wCharIn.takingObject>.wTakeMotion{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:8}
+.pva-character.pva-takingObject>.pva-actor-img{opacity:0}
+.pva-take-motion{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:8}
+.pva-venue .pva-layer .pva-actor.pva-held-hit{transform:none!important;opacity:0;aspect-ratio:auto;z-index:120;pointer-events:auto!important;touch-action:none!important}

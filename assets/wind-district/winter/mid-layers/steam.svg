@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <defs><filter id="blur"><feGaussianBlur stdDeviation="3.5"/></filter><linearGradient id="fade" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#f7ffff" stop-opacity=".96"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+ <path d="M46 94C26 77 68 62 45 43S39 14 63 4" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="21" opacity=".40" filter="url(#blur)"/>
+ <path d="M46 94C26 77 68 62 45 43S39 14 63 4" fill="none" stroke="url(#fade)" stroke-linecap="round" stroke-width="9" opacity=".92"/>
+</svg>

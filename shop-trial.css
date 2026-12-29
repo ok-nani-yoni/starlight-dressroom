@@ -1,0 +1,31 @@
+#wStage .shopTrialLayer{position:absolute;inset:0;z-index:19;pointer-events:none;overflow:visible}
+#wShopLayers .shopLayer[hidden],#wShopLayers .shopLayer[data-trial-in-hand=true]{display:none!important}
+#wStage .shopTrialHit{position:absolute;appearance:none;pointer-events:auto;background:none;border:0;padding:0;touch-action:none;cursor:grab;border-radius:10px}
+#wStage .shopTrialHit:focus-visible,#wStage .shopTrialFloor:focus-visible{outline:2px solid #a98bc9}
+#wStage .shopTrialGhost{position:absolute;z-index:65;pointer-events:none;width:5%;height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px #72594766);user-select:none;display:block}
+#wStage .shopTrialGhost img{width:100%;height:auto;display:block;pointer-events:none}
+#wStage .shopTrialGhost.shopTrialGhostSet{width:9%;display:flex;align-items:center;gap:2px}
+#wStage .shopTrialGhostSet img{width:50%;flex:0 0 50%;height:auto}
+#wStage .shopTrialFloor{position:absolute;z-index:40;appearance:none;background:none;border:0;pointer-events:auto;touch-action:none;cursor:grab;padding:0;width:5%;transform:translate(-50%,-100%)}
+#wStage .shopTrialFloor.drop{animation:shopTrialFall .30s ease-in}
+#wStage .shopTrialFloor img{width:100%;display:block;pointer-events:none;user-select:none}
+/* Both folded parts move and fall in a single physical stack. */
+#wStage .shopTrialFloor.shopTrialFloorSet,#wStage .shopTrialGhost.shopTrialGhostBundle{width:6.5%}
+#wStage .shopTrialFoldStack{display:grid;grid-template-areas:'fold';padding:6% 0 12%;width:100%;align-items:center;pointer-events:none}
+#wStage .shopTrialFoldStack img{grid-area:fold;width:100%;height:auto;flex:none;align-self:center}
+#wStage .shopTrialFoldStack img[data-fold-key=bottom]{transform:translate(3%,15%);width:91%}
+#wStage .shopTrialFoldStack img[data-fold-key=top]{transform:translate(-2%,-11%)}
+#wStage[data-shop-layered=portrait] :is(.shopTrialFloor,.shopTrialGhost){width:12%}
+#wStage[data-shop-layered=portrait] .shopTrialGhost.shopTrialGhostSet{width:21%}
+#wStage[data-shop-layered=portrait] :is(.shopTrialFloor.shopTrialFloorSet,.shopTrialGhost.shopTrialGhostBundle){width:14%}
+@keyframes shopTrialFall{from{transform:translate(-50%,calc(-100% + var(--fall,-40px)))}to{transform:translate(-50%,-100%)}}
+.shopTrialReceiptBackdrop{position:fixed;inset:0;z-index:9998;background:#57426866;display:flex;align-items:center;justify-content:center;padding:16px}
+.shopTrialReceipt{width:min(420px,100%);max-height:90%;overflow:auto;background:#fff9f2;border:2px solid #edcfdf;border-radius:20px;box-shadow:0 10px 36px #593e6b55;padding:17px;color:#674c79}
+.shopTrialReceipt h2{margin:0 0 10px;font-size:19px}
+.shopTrialReceiptList{display:grid;gap:6px}
+.shopTrialReceiptRow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e8d9e1;padding:5px 0;font-size:14px}
+.shopTrialTotal{display:block;text-align:right;margin:10px 0;color:#8f5784}
+.shopTrialReceiptActions{display:flex;gap:8px;margin-top:10px}
+.shopTrialReceiptActions button{flex:1;border:0;border-radius:12px;background:#eadcf0;padding:10px;color:#684f7e;font-weight:800;cursor:pointer}
+.shopTrialReceiptActions button:last-child{background:#fbcf85;color:#714b29}
+.shopTrialReceiptActions button:disabled{opacity:.45;cursor:default}

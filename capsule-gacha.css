@@ -1,0 +1,173 @@
+/* Independent game scene and four responsive district plot sprites. */
+#playStreet{position:absolute;inset:0;z-index:3;background:url('assets/capsule/map.webp') center/cover no-repeat;overflow:hidden;isolation:isolate}
+#playStreet[hidden]{display:none}
+#playStreet.night:before{content:'';position:absolute;inset:0;background:#242947;opacity:.40;pointer-events:none;z-index:1}
+.playStreetPlot{position:absolute;width:32%;height:35%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:none;background:none;padding:0;cursor:pointer;filter:drop-shadow(1px 4px 3px #59475e33);touch-action:manipulation;z-index:2}
+.playStreetPlot img{width:100%;height:100%;object-fit:contain;min-height:0;display:block;pointer-events:none}.playStreetPlot span{display:block;white-space:nowrap;background:#fffaf2e8;color:#694961;border:1px solid #d8b7c6;padding:4px 12px;border-radius:20px;font-weight:800;font-size:clamp(10px,1.9vw,16px);margin-top:-4px;box-shadow:0 2px 5px #69536c22}
+.playStreetPlot:active{scale:.98}.playStreetPlot:focus-visible{outline:3px solid #eac46c;outline-offset:2px}
+.playStreetPlot:nth-of-type(1){left:12%;top:12%}.playStreetPlot:nth-of-type(2){left:56%;top:12%}.playStreetPlot:nth-of-type(3){left:12%;top:47%}.playStreetPlot:nth-of-type(4){left:56%;top:47%}
+#playStreet.night .playStreetPlot{filter:brightness(.82) drop-shadow(0 1px 6px #f4b86a88)}
+#playStreet.night .playStreetPlot span{filter:brightness(1.2)}
+@media(orientation:portrait){#playStreet{background-image:url('assets/capsule/map_portrait.webp')}.playStreetPlot{width:42%;height:31%}.playStreetPlot:nth-of-type(1){left:5%;top:16%}.playStreetPlot:nth-of-type(2){left:53%;top:16%}.playStreetPlot:nth-of-type(3){left:5%;top:48%}.playStreetPlot:nth-of-type(4){left:53%;top:48%}}
+.capsuleRoom{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;isolation:isolate;overflow:hidden;background:#f9e9df;color:#64485f;font:600 16px system-ui,sans-serif}
+.capsuleRoom *{box-sizing:border-box}.capsuleRoom button{font:inherit;touch-action:manipulation;cursor:pointer}.capsuleRoom button:disabled{opacity:.5;cursor:default}
+.capsuleTop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(7px,env(safe-area-inset-top)) 16px 7px;background:#fff7edeb;flex:none;z-index:3;border-bottom:1px solid #edd8d7}
+.capsuleTitle{font-size:clamp(15px,2.2vw,25px);margin:0;text-align:center}.capsuleBack,.capsuleWallet{border:1px solid #d8c4d8;border-radius:20px;background:#fffdf9;color:#6d526f;padding:7px 12px;white-space:nowrap;font-size:clamp(12px,1.7vw,15px)}
+.capsuleInterior{position:relative;flex:1;min-height:0;overflow:hidden;background:url('assets/capsule/inside.webp') center center/cover no-repeat}
+.capsuleMachine{position:absolute;height:96%;width:auto;aspect-ratio:0.616;bottom:2%;left:50%;transform:translateX(-50%);filter:drop-shadow(5px 8px 5px #5f3b3844)}
+.capsuleMachineArt{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.capsuleKnob{position:absolute;left:41.3%;top:55.0%;width:25.5%;height:15.6%;border-radius:50%;border:2px solid #a97a46;background:radial-gradient(circle at 35% 28%,#fff2d9,#d8ae7a 62%,#a87e53);box-shadow:inset 0 0 0 3px #e9c890,0 2px 4px #784b4c7a;touch-action:none;display:grid;place-items:center}
+.capsuleKnob span{height:77%;width:23%;border-radius:9px;background:linear-gradient(90deg,#d7a970,#fff4d7,#c49864);transform:rotate(15deg);box-shadow:1px 2px 2px #7c583f}.capsuleKnob:disabled{opacity:1!important}
+.capsuleMachine.rolling .capsuleKnob{animation:capsuleSpin 1s cubic-bezier(.25,.6,.58,1) forwards}
+@keyframes capsuleSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.capsuleBalls{position:absolute;left:15%;top:23%;width:70%;height:24%;pointer-events:none;overflow:hidden;clip-path:ellipse(48% 50%);opacity:0}.rolling .capsuleBalls{opacity:.9}
+.capsuleTiny{position:absolute;left:calc(8% + var(--i)*10%);top:calc(17% + mod(var(--i),3)*19%);width:20%;aspect-ratio:1;display:block;border-radius:50%;background:linear-gradient(#fff9efaa 0 46%,#e7a5cf 48% 100%);border:1px solid #ffe6df;animation:capShake .35s infinite alternate ease-in-out;animation-delay:calc(var(--i)*-.11s)}
+.capsuleTiny:nth-child(3n){background:linear-gradient(#fff9efaa 0 46%,#9ec8cb 48% 100%)}.capsuleTiny:nth-child(3n+1){background:linear-gradient(#fff9efaa 0 46%,#efcb86 48% 100%)}
+@keyframes capShake{from{transform:translateY(-12%) rotate(-34deg)}to{transform:translateY(34%) rotate(34deg)}}
+.capsuleChute{position:absolute;left:36%;top:77%;width:37%;height:15%;background:transparent;border:0;display:grid;place-items:center}.capsuleChute[hidden]{display:none}.capsuleBall{aspect-ratio:1;width:77%;border-radius:50%;border:2px solid #f9e5dc;background:radial-gradient(circle at 30% 22%,#fff9f0cc,transparent 29%),linear-gradient(15deg,#e3a4c9 0 48%,#c586b6 49%,#ffdfedc7 51%);box-shadow:0 4px 7px #432e3b60}.justOut .capsuleBall{animation:capDrop .55s ease-out}
+@keyframes capDrop{0%{transform:translateY(-45%) rotate(-35deg);opacity:0}70%{transform:translateY(12%) rotate(17deg)}100%{transform:translateY(0)}}
+.capsuleShelf{position:absolute;bottom:23%;left:13%;width:22%;height:25%;display:flex;justify-content:center;align-items:end;gap:4px;padding:1px 5px 10px;border-bottom:9px solid #c18c88;filter:drop-shadow(0 3px 6px #65465733)}.capsuleShelf img{max-height:80%;max-width:33%;object-fit:contain}
+.capsuleControls{flex:none;background:#fff8f2;border-top:1px solid #e3cbd5;padding:7px 12px max(10px,env(safe-area-inset-bottom));text-align:center;z-index:3}.capsuleProgress{font-size:13px;color:#88718d}.capsuleStatus{font-size:14px;margin:4px 0 8px}.capsuleButtons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.capsuleCoin,.capsuleRoll,.capsuleBook{border:1px solid #bf97b9;border-radius:15px;padding:10px 15px;background:#f6d8e6;color:#70485a;font-weight:800!important}.capsuleRoll{background:#d5e8d8;border-color:#a4c8af;color:#366448}.capsuleBook{background:#ede7fa;border-color:#c7b4e2;color:#665080}
+.capsuleResult{position:absolute;inset:0;background:#3f294fa0;z-index:10;display:grid;place-items:center;padding:12px;backdrop-filter:blur(3px)}.capsulePrizeCard{width:min(94vw,370px);max-height:94%;overflow:auto;text-align:center;background:#fff9f0;border:3px solid #d4aeca;border-radius:25px;padding:18px;box-shadow:0 14px 50px #32223855}.capsulePrizeCard h3{margin:6px 0;color:#805576;font-size:21px}.capsuleNew{display:inline-block;padding:5px 12px;border-radius:20px;background:#ffedb2;color:#805724}.capsulePrizeImage{width:124px;height:124px;object-fit:contain;margin:6px auto}.capsulePrizeCard p{font-size:13px;line-height:1.45}.capsuleBookCard{width:min(94vw,720px)}.capsuleBookGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:6px;max-height:62vh;overflow:auto;margin-bottom:10px}.capsuleBookItem{background:#fff;border:1px solid #dfcbda;border-radius:12px;padding:5px;display:grid;justify-items:center;align-items:center;gap:3px}.capsuleBookItem img{height:56px;width:56px;object-fit:contain}.capsuleBookItem span{font-size:11px}.capsuleBookItem small{font-size:10px;color:#459368}.capsuleBookItem.locked img{filter:grayscale(1);opacity:.5}.capsuleBookItem.locked small{color:#937d99}
+.entryThumb.capsuleLocked{opacity:.64;position:relative}.entryThumb.capsuleLocked:after{content:'🔒';position:absolute;right:5px;top:4px;font-size:13px;background:#fff9;border-radius:7px;padding:2px}
+@media(orientation:portrait){.capsuleShelf{left:3%;bottom:15%;width:20%;height:14%}.capsuleMachine{height:92%;max-width:85%;}.capsuleTitle{font-size:17px}.capsuleTop{padding-left:8px;padding-right:8px}.capsuleBack,.capsuleWallet{padding:6px 9px;font-size:12px}.capsuleButtons{gap:5px}.capsuleCoin,.capsuleRoll,.capsuleBook{padding:9px 10px;font-size:13px!important}}
+@media(max-height:450px) and (orientation:landscape){.capsuleRoom .capsuleInterior{flex:1}.capsuleControls{position:absolute;right:2%;top:25%;bottom:auto;width:28%;padding:12px;border-radius:18px;border:1px solid #ddc7d8}.capsuleMachine{left:42%;height:95%}.capsuleButtons{display:grid}.capsuleStatus{margin-bottom:7px}.capsuleShelf{left:8%;width:17%}}
+@media(prefers-reduced-motion:reduce){.capsuleRoom *{animation-duration:0.01ms!important}}
+/* One picker per launcher. Existing room decoration remains available separately. */
+#wHintBar,#wDockTabs{display:none!important}
+#wRoomDecoOpen[hidden]{display:none!important}
+@media(max-width:480px) and (orientation:portrait){
+ .wDistrictNav{width:calc(100% - 10px)!important;gap:3px!important;padding:4px!important;justify-content:center}
+ .wDistrictNav button{font-size:clamp(9px,2.7vw,11px)!important;padding:6px 5px!important;flex:1 1 auto;min-width:0}
+ .wDistrictNav #wMapPrev,.wDistrictNav #wMapNext{flex:0 0 22px;padding:5px 3px!important}
+}
+.playStreetPlot img{object-position:center bottom}
+.playStreetClouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.playStreetClouds img{position:absolute;object-fit:contain;opacity:.85;animation:playCloudFlow linear infinite;animation-delay:var(--delay);animation-duration:var(--duration)}
+@keyframes playCloudFlow{from{transform:translateX(-15vw)}to{transform:translateX(115vw)}}
+#playStreet.night .playStreetClouds img{opacity:.32;filter:brightness(.85)}
+@media(prefers-reduced-motion:reduce){.playStreetClouds img{animation:none!important}}
+/* Individual capsule shell sprites; static when idle, physically moved only while spinning. */
+.capsuleBalls{left:12.5%;top:19.9%;width:79%;height:31%;opacity:1;clip-path:ellipse(48% 50% at 50% 50%);z-index:1}
+.capsuleTiny{position:absolute;left:0;top:0;width:auto;aspect-ratio:1;border-radius:50%;border:1px solid #a8878a;background:radial-gradient(ellipse at 27% 20%,#fffef2e8 0 11%,transparent 23%),linear-gradient(165deg,#fff7e4a0 0 45%,#e3c9bc 47% 49%,var(--ballColor) 51% 100%);box-shadow:inset -2px -3px 5px #745d6655,0px 1px 2px #654c5644;animation:none!important;will-change:transform}
+.capsuleTiny:nth-child(3n),.capsuleTiny:nth-child(3n+1){background:radial-gradient(ellipse at 27% 20%,#fffef2e8 0 11%,transparent 23%),linear-gradient(165deg,#fff7e4a0 0 45%,#e3c9bc 47% 49%,var(--ballColor) 51% 100%)}
+.capsuleMachine:after{content:'';position:absolute;left:15%;top:22%;height:14%;width:5%;border-radius:80% 50%;transform:rotate(15deg);background:#fff9;filter:blur(1px);pointer-events:none;z-index:2}
+.capsuleKnob,.capsuleChute{z-index:3}
+.capsuleMachine{aspect-ratio:.574}
+.capsuleKnob{left:36.6%;top:54.5%;width:28.5%;height:17%;}.capsuleChute{left:32%;top:74%;width:36%;height:15.6%}
+.wChar .wTakeMotion{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:8}
+.wChar.takingObject .wDress,.wChar.takingObject .wProp.held{opacity:0!important}
+/* Individually animated watercolor capsules, matching the original machine. */
+.capsuleTiny,.capsuleTiny:nth-child(3n),.capsuleTiny:nth-child(3n+1){background:url('assets/capsule/ball-painted.webp') center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px #b1848480) hue-rotate(var(--ballHue,0deg))}
+.capsuleTiny:nth-child(6n+1){--ballHue:0deg}.capsuleTiny:nth-child(6n+2){--ballHue:48deg}.capsuleTiny:nth-child(6n+3){--ballHue:170deg}.capsuleTiny:nth-child(6n+4){--ballHue:120deg}.capsuleTiny:nth-child(6n+5){--ballHue:20deg}.capsuleTiny:nth-child(6n+6){--ballHue:275deg}
+.capsuleBall{background:url('assets/capsule/ball-painted.webp') center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 4px 3px #513c4766)}
+.capsuleSlotCoin{position:absolute;left:73%;top:60%;width:10%;aspect-ratio:1;border-radius:50%;z-index:4;pointer-events:none;background:radial-gradient(circle at 30% 20%,#fff9c9,#ecc26d 62%,#b98d3b);border:2px solid #c59850;color:#956324;text-align:center;font-size:clamp(9px,2vw,16px);display:grid;place-items:center;animation:capCoinIn .42s ease-in forwards}
+@keyframes capCoinIn{0%{opacity:0;transform:translate(70%,-18%) rotate(30deg)}35%{opacity:1;transform:translate(12%,0) rotate(0)}85%{opacity:1;transform:translate(-30%,0) scaleX(.25)}100%{opacity:0;transform:translate(-35%,0) scaleX(0)}}
+.capsulePrizeCard{position:relative;overflow:hidden}.capsulePrizeCard .capsulePrizeImage{animation:capPrizeAppear .46s cubic-bezier(.16,.75,.45,1.15) .14s both}
+@keyframes capPrizeAppear{from{opacity:0;transform:translateY(15px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
+.capBurst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.capBurst i{position:absolute;left:50%;top:42%;font-style:normal;font-size:clamp(12px,2.5vw,22px);color:#d8aa60;opacity:.8;animation:capSpark .7s ease-out both;animation-delay:calc(var(--k)*.02s)}
+@keyframes capSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(30deg) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.capBurst,.capsuleSlotCoin{display:none}.capsulePrizeCard .capsulePrizeImage{animation:none}}
+
+/* Capsule shop: a furnished storybook room, not a menu panel.
+   All display shelves, gifts and furniture are separate original game art. */
+.capsuleInterior{background-size:100% 100%;background-position:center;isolation:isolate}
+.capsuleScenery{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.capDecor,.capDisplayRack,.capGiftCounter,.capPrizePlaque{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.capDecor{object-fit:contain}
+.capBunting{left:32%;top:7%;width:36%;height:17%;opacity:.98}
+.capPlantLeft{left:3%;top:17%;width:10%;height:21%}
+.capPlantRight{right:3%;top:13%;width:9%;height:20%}
+.capDisplayRack{left:9%;bottom:23%;width:26%;aspect-ratio:700/617;max-height:56%}
+.capFixtureBase{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:drop-shadow(0 4px 2px #8e67654a)}
+.capDisplayItem{position:absolute;object-fit:contain;transform:translate(-50%,-100%);object-position:center bottom;filter:drop-shadow(0 2px 1px #9c787733)}
+.capGiftCounter{right:7%;bottom:18%;width:27%;aspect-ratio:473/213}
+.capDeskItem{position:absolute;height:52%;object-fit:contain;object-position:center bottom;top:15%;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 2px #9c78773b)}
+.capRegister{left:37%;width:23%;height:56%}
+.capDeskGift{left:68%;width:27%;height:62%}
+.capDeskPlant{left:87%;width:17%;height:59%}
+.capRug{left:27%;bottom:4%;width:46%;height:15%;object-fit:fill;opacity:.94}
+.capPrizePlaque{top:26%;right:10%;min-width:20%;display:flex;gap:8px;justify-content:center;align-items:center;background:#fff6e7;border:3px double #c49c8d;border-radius:26px 26px 17px 17px;padding:.55em .7em;color:#a46b79;box-shadow:1px 3px 3px #8e67652b;font-size:clamp(12px,2vw,25px);letter-spacing:.02em}
+.capPlaqueStar{color:#d6a75f;font-size:.9em}
+.capsuleMachine{z-index:1;height:79%;max-height:79%;left:49%;bottom:9%}
+.capsuleTop{background:#fff9eedf;border-bottom-color:#dcbcae}
+.capsuleControls{background:#fff9ef;border-top:1px solid #e3c5b8}
+@media(orientation:portrait){
+ .capsuleInterior{background-size:auto 100%}
+ .capBunting{left:11%;top:3%;width:78%;height:16%}
+ .capPrizePlaque{left:17%;right:auto;top:18%;min-width:0;font-size:15px;padding:.35em .5em}
+ .capPlantLeft{left:1%;top:17%;width:22%;height:15%}
+ .capPlantRight{right:1%;top:17%;width:22%;height:15%}
+ .capDisplayRack{left:3%;bottom:42%;width:42%;max-height:none}
+ .capGiftCounter{left:3%;right:auto;bottom:16%;width:42%}
+ .capRug{left:27%;bottom:5%;width:65%;height:12%}
+ .capsuleMachine{height:min(56%,85vw * 1.742);max-height:56%;max-width:none;left:68%;bottom:10%}
+}
+@media(max-height:450px) and (orientation:landscape){
+ .capBunting{left:29%;top:5%;width:32%;height:16%}
+ .capDisplayRack{left:7%;bottom:22%;width:24%;max-height:53%}
+ .capPrizePlaque{top:17%;right:3%;font-size:clamp(11px,1.5vw,15px);min-width:22%;padding:.3em}
+ .capGiftCounter{right:4%;bottom:11%;width:23%}
+ .capRug{left:26%;bottom:4%;width:39%;height:16%}
+ .capsuleMachine{left:48%;height:83%;max-height:83%;bottom:8%}
+ .capsuleControls{right:2%;top:34%;width:26%;background:#fff8efed;box-shadow:0 5px 12px #7e515332;padding:7px 10px}
+ .capsuleControls .capsuleProgress,.capsuleControls .capsuleStatus{font-size:11px;margin:2px 0 4px}
+ .capsuleButtons{gap:4px}.capsuleCoin,.capsuleRoll,.capsuleBook{padding:6px 10px;font-size:12px!important}
+}
+/* Compact console sits below the counter's actual objects in short landscapes. */
+@media(max-height:450px) and (orientation:landscape){
+ .capsuleControls{right:2%;top:auto;bottom:48px;width:27%;padding:5px 6px;border-radius:12px;background:#fff7eef2}
+ .capsuleControls .capsuleProgress,.capsuleControls .capsuleStatus{font-size:10px;line-height:1.15;margin:2px 0 4px}
+ .capsuleButtons{display:flex;flex-wrap:nowrap;gap:3px}
+ .capsuleCoin,.capsuleRoll,.capsuleBook{padding:5px 6px;font-size:10px!important;white-space:nowrap}
+ .capGiftCounter{bottom:16%}
+}
+/* Small shopkeeper uses the established character art and remains behind the counter. */
+.capShopStaff{position:absolute;left:75%;bottom:27%;width:10.5%;height:38%;pointer-events:none}
+.capShopStaff img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;user-select:none}
+.capPrizePlaque{top:12%}
+.capsuleStatus{min-height:1lh}.capsuleStatus:empty{visibility:hidden}
+@media(orientation:portrait){
+ .capDisplayRack{bottom:32%}
+ .capShopStaff{left:15%;bottom:20%;width:19%;height:20%}
+ .capPrizePlaque{top:18%}
+}
+@media(max-height:450px) and (orientation:landscape){
+ .capShopStaff{left:79%;bottom:24%;width:8%;height:33%}
+ .capPrizePlaque{top:15%}
+}
+/* Counter objects sit to either side of the clerk so her face stays visible. */
+.capRegister{left:24%;width:21%}
+.capDeskGift{left:75%;width:20%;height:53%}
+.capDeskPlant{left:91%;width:15%;height:52%}
+.capShopStaff{bottom:32%}
+@media(orientation:portrait){.capShopStaff{bottom:24%}}
+@media(max-height:450px) and (orientation:landscape){.capShopStaff{bottom:30%}}
+@media(orientation:portrait){.capShopStaff{bottom:19.8%}}
+
+/* Physical coin slot and knob interaction – no always-visible controls panel. */
+.capsuleMachineHit,.capsuleCoinSlot{position:absolute;inset:0;border:0;padding:0;background:transparent;z-index:2;cursor:pointer;touch-action:manipulation}
+.capsuleCoinSlot{inset:auto;left:70%;top:55%;width:15%;height:16%;z-index:3;border-radius:9px}
+.capsuleMachineHit:disabled,.capsuleCoinSlot:disabled{pointer-events:none}
+.capsuleMachineHit:focus-visible,.capsuleCoinSlot:focus-visible,.capsuleKnob:focus-visible{outline:3px solid #e5b76a;outline-offset:2px}
+.capsuleMachine.coinArmed .capsuleKnob{box-shadow:inset 0 0 0 3px #e9c890,0 0 0 3px #fce1a8cc,0 0 12px 4px #e9bc6aa1}
+.capsuleChute:not([hidden]) .capsuleBall{filter:drop-shadow(0 3px 6px #f2cf829c)}
+.capsuleCoinPopup{position:absolute;inset:0;z-index:101;display:grid;place-items:center;background:#4d354142;padding:12px}
+.capCoinCard{position:relative;display:grid;place-items:center;gap:7px;min-width:min(90vw,230px);padding:38px 25px 23px;border:2px solid #d6b6aa;border-radius:20px;background:#fff9f0;box-shadow:0 9px 28px #65434d45}
+.capCoinCard .capsuleCoin{padding:12px 24px;font-size:16px!important;min-height:45px;white-space:nowrap}
+.capCoinClose{position:absolute;right:7px;top:7px;display:grid;place-items:center;width:29px;height:29px;padding:0;font-size:21px!important;line-height:1;border:1px solid #d3b6af;background:#fffdf7;color:#986f72;border-radius:50%}
+.capCoinLow{color:#ad7581;font-size:12px}
+.pva-capsule .pva-toolbar .pva-capsule-book{background:#f0e8fa;border-color:#d6c4e9;color:#8366a3;min-width:38px;padding:5px 8px}
+.pva-capsule .pva-toolbar .pva-capsule-book .pva-tool-symbol{font-size:18px;line-height:1}
+.capsulePrizeCard .capBurst{z-index:1;pointer-events:none}
+.capBurst i{color:var(--sparkColor,#d8aa60);animation-duration:.8s}
+.capsulePrizeImage{position:relative;z-index:2;filter:drop-shadow(0 3px 8px #eac99166)}
+.capsuleResult .capsulePrizeCard:not(.capsuleBookCard):before{content:'';position:absolute;left:50%;top:43%;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffe8a5aa,transparent 70%);transform:translate(-50%,-50%) scale(.6);animation:capPrizeHalo .85s ease-out both;pointer-events:none}
+@keyframes capPrizeHalo{0%{opacity:.25;transform:translate(-50%,-50%) scale(.45)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:.65;transform:translate(-50%,-50%) scale(1)}}
+@media(orientation:portrait){.capsuleMachine{height:min(56%,calc(51vw / .574));max-width:none;left:69%}}
+@media(max-height:480px) and (orientation:landscape){.capGiftCounter{bottom:15%}}
+@media(prefers-reduced-motion:reduce){.capsuleResult .capsulePrizeCard:not(.capsuleBookCard):before{animation:none;opacity:.55}.capBurst{display:none}}
+.capsulePrizeCard:not(.capsuleBookCard) .capBurst i{font-size:clamp(16px,3vw,27px);filter:drop-shadow(0 0 4px #ffe4a6);animation-duration:1.25s}
+.capsuleResult .capsulePrizeCard:not(.capsuleBookCard):before{animation-duration:1.35s}
+@media(prefers-reduced-motion:reduce){.capsulePrizeCard:not(.capsuleBookCard) .capBurst i,.capsuleResult .capsulePrizeCard:not(.capsuleBookCard):before{animation:none}}

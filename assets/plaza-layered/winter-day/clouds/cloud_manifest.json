@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "assets": {
+    "cloud_1": {
+      "file": "layers/cloud_1.png",
+      "size": [
+        507,
+        215
+      ],
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 47928
+    },
+    "cloud_2": {
+      "file": "layers/cloud_2.png",
+      "size": [
+        504,
+        225
+      ],
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 46655
+    },
+    "cloud_3": {
+      "file": "layers/cloud_3.png",
+      "size": [
+        508,
+        215
+      ],
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 45410
+    },
+    "cloud_4": {
+      "file": "layers/cloud_4.png",
+      "size": [
+        442,
+        109
+      ],
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 22230
+    },
+    "cloud_5": {
+      "file": "layers/cloud_5.png",
+      "size": [
+        433,
+        106
+      ],
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 22578
+    },
+    "cloud_6": {
+      "file": "layers/cloud_6.png",
+      "size": [
+        442,
+        105
+      ],
+      "alpha_range": [
+        0,
+        253
+      ],
+      "transparent_pixels": 22041
+    },
+    "sky_clear": {
+      "file": "layers/sky_clear.jpg",
+      "size": [
+        1672,
+        941
+      ],
+      "alpha_range": [
+        255,
+        255
+      ]
+    }
+  },
+  "layouts": {
+    "landscape": [
+      {
+        "asset": "cloud_1",
+        "xPercent": 4,
+        "topPercent": 3,
+        "widthPercent": 30,
+        "durationSeconds": 420,
+        "delaySeconds": -109.846
+      },
+      {
+        "asset": "cloud_2",
+        "xPercent": 41,
+        "topPercent": 12,
+        "widthPercent": 28,
+        "durationSeconds": 320,
+        "delaySeconds": -172.5
+      },
+      {
+        "asset": "cloud_3",
+        "xPercent": 74,
+        "topPercent": 7,
+        "widthPercent": 34,
+        "durationSeconds": 365,
+        "delaySeconds": -294.179
+      },
+      {
+        "asset": "cloud_4",
+        "xPercent": 21,
+        "topPercent": 28,
+        "widthPercent": 16,
+        "durationSeconds": 500,
+        "delaySeconds": -159.483
+      },
+      {
+        "asset": "cloud_5",
+        "xPercent": 58,
+        "topPercent": 31,
+        "widthPercent": 16,
+        "durationSeconds": 475,
+        "delaySeconds": -303.017
+      },
+      {
+        "asset": "cloud_6",
+        "xPercent": 92,
+        "topPercent": 25,
+        "widthPercent": 17,
+        "durationSeconds": 490,
+        "delaySeconds": -456.496
+      }
+    ],
+    "portrait": [
+      {
+        "asset": "cloud_1",
+        "xPercent": -13,
+        "topPercent": 4,
+        "widthPercent": 61,
+        "durationSeconds": 380,
+        "delaySeconds": -113.292
+      },
+      {
+        "asset": "cloud_2",
+        "xPercent": 49,
+        "topPercent": 14,
+        "widthPercent": 54,
+        "durationSeconds": 320,
+        "delaySeconds": -214.026
+      },
+      {
+        "asset": "cloud_3",
+        "xPercent": 14,
+        "topPercent": 24,
+        "widthPercent": 57,
+        "durationSeconds": 365,
+        "delaySeconds": -165.064
+      },
+      {
+        "asset": "cloud_4",
+        "xPercent": 5,
+        "topPercent": 35,
+        "widthPercent": 32,
+        "durationSeconds": 480,
+        "delaySeconds": -134.545
+      },
+      {
+        "asset": "cloud_5",
+        "xPercent": 73,
+        "topPercent": 6,
+        "widthPercent": 31,
+        "durationSeconds": 475,
+        "delaySeconds": -377.099
+      },
+      {
+        "asset": "cloud_6",
+        "xPercent": 82,
+        "topPercent": 33,
+        "widthPercent": 30,
+        "durationSeconds": 490,
+        "delaySeconds": -422.154
+      }
+    ]
+  },
+  "motion": {
+    "direction": "right",
+    "startX": "-own width",
+    "endX": "100% stage width",
+    "speed": "linear, individual durations",
+    "loop": "continuous, jump only when fully outside the viewport",
+    "reducedMotion": "use static initial x positions",
+    "layer": "above opaque sky, below mountains, paving and all props; no entire sky transform or movement"
+  }
+}

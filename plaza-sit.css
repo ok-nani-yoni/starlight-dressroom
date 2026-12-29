@@ -1,0 +1,14 @@
+/* Plaza bench only; the original world and doll motion are unchanged. */
+#homeChars .plazaObject.plazaSeatTarget{filter:drop-shadow(0 0 7px #fff3b9) drop-shadow(0 0 2px #e2ad67)}
+#homeChars .hChar.plaza-seated .wCharIn,#homeChars .hChar.seat-transition .wCharIn{animation:none!important;transform:none!important}
+#homeChars .hChar.plaza-seated::before,#homeChars .hChar.seat-transition::before{opacity:0!important}
+#homeChars .hChar.seat-transition .wDress{visibility:hidden}
+#homeChars .hChar .plazaSeatFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.08);transform-origin:50% 100%;pointer-events:none;z-index:8}
+#homeChars .hChar.plaza-seated{cursor:pointer}
+
+/* The near armrest is the only foreground part of the same original chair PNG.
+   It overlays the doll's left knee, while the backrest remains behind the torso. */
+#homeChars .plazaSeatForeground{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;max-width:none;clip-path:polygon(16% 51%,29% 53%,42% 55%,60% 56%,72% 59%,75% 64%,73% 71%,65% 74%,55% 73%,44% 68%,33% 66%,22% 63%,17% 60%)}
+#home[data-plaza-time="night"] #homeChars .plazaSeatForeground{filter:brightness(.54) saturate(.8) hue-rotate(10deg)}
+#homeChars .hChar.plaza-seated .wBubble.show{left:8%;right:auto;transform:translate(0,0) scale(1);transform-origin:20% 100%}
+#homeChars .hChar.plaza-seated .wBubble.show::after{left:24%}

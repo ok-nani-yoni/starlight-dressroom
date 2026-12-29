@@ -1,0 +1,16 @@
+#wMapView.villageActive{background:#d9ecf4;overflow:hidden}
+#wMapView.villageActive::before,#wMapView.villageActive .wMapBg,#wMapView.villageActive .wMapShade,#wMapView.villageActive .wPins,#wMapView.villageActive #wMapUnavailable,#wMapView.villageActive .wMapSub{display:none!important}
+.villageViewport{position:absolute;inset:0;z-index:2;overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#d9ecf4;outline:none}
+.villageViewport[hidden]{display:none!important}.villageViewport.villageDragging{cursor:grabbing}
+.villageWorld{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;isolation:isolate}
+.villageArt{position:absolute;display:block;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none;}
+#world .villageBuilding{position:absolute;pointer-events:auto;border:0;border-radius:20px;background:transparent;touch-action:none;cursor:pointer;}
+#world .villageBuilding:focus-visible{box-shadow:0 0 0 8px #fff8 inset,0 0 0 3px #c07dcc;outline:0}
+.villageDragging .villageBuilding{cursor:grabbing}
+.villageHint{pointer-events:none;position:absolute;bottom:72px;left:50%;transform:translateX(-50%);padding:6px 14px;white-space:nowrap;background:#ffffffce;border-radius:16px;color:#6b4c80;font:700 12px/1.3 system-ui;box-shadow:0 2px 8px #5b477d33}
+.villageZoom{position:absolute;z-index:5;right:12px;bottom:86px;display:flex;flex-direction:column;gap:6px}
+#world .villageZoom button{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff8fded;color:#805393;font:800 23px system-ui;box-shadow:0 2px 8px #5b477d44;touch-action:manipulation}
+.villageNight .villageWorld{filter:brightness(.62) saturate(.79) hue-rotate(9deg)}
+@media(max-height:450px){.villageZoom{right:10px;bottom:54px}.villageHint{bottom:53px;font-size:10px}}
+/* Pointer movement only chooses an adjacent screen; the world itself slides on release. */
+.villageViewport{cursor:default}.villageDragging{cursor:grabbing!important}.villageSliding .villageBuilding{pointer-events:none!important}.villageZoom{right:12px;bottom:80px}

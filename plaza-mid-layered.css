@@ -1,0 +1,11 @@
+/* Night variants use their own images (graded assets, not double-darkened). */
+#home[data-mid-plaza][data-plaza-time="night"] .plazaMidAsset,
+#startPlaza[data-mid-plaza][data-plaza-time="night"] .plazaMidAsset,
+#home[data-mid-plaza][data-plaza-time="night"] .plazaTreeBase,
+#startPlaza[data-mid-plaza][data-plaza-time="night"] .plazaTreeBase,
+#home[data-mid-plaza][data-plaza-time="night"] .plazaSeatForeground{filter:none!important}
+#home[data-mid-plaza] .plazaMidShadow,#startPlaza[data-mid-plaza] .plazaMidShadow{position:absolute;border-radius:50%;background:rgba(100,74,104,.20);filter:blur(3px);pointer-events:none}
+#home[data-mid-plaza][data-plaza-time="night"] .plazaMidShadow,#startPlaza[data-mid-plaza][data-plaza-time="night"] .plazaMidShadow{background:rgba(26,38,71,.4);filter:blur(3px)!important}
+#home[data-mid-plaza] .plazaMidWater,#startPlaza[data-mid-plaza] .plazaMidWater{background-repeat:no-repeat;background-size:600% 100%;background-position:0 0;animation:plazaMidWaterFrames .92s steps(5,end) infinite;pointer-events:none;filter:none!important}
+@keyframes plazaMidWaterFrames{from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){#home[data-mid-plaza] .plazaMidWater,#startPlaza[data-mid-plaza] .plazaMidWater{animation:none}}

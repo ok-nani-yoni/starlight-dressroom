@@ -1,0 +1,1166 @@
+{
+  "version": 1,
+  "seasons": {
+    "winter": {
+      "assets": {
+        "sky": {
+          "day": "layers/sky_day.webp",
+          "night": "layers/sky_night.webp"
+        },
+        "mountains": {
+          "day": "layers/mountains_day.webp",
+          "night": "layers/mountains_night.webp"
+        },
+        "paving_landscape": {
+          "day": "layers/winter_paving_landscape_day.webp",
+          "night": "layers/winter_paving_landscape_night.webp"
+        },
+        "paving_portrait": {
+          "day": "layers/winter_paving_portrait_day.webp",
+          "night": "layers/winter_paving_portrait_night.webp"
+        },
+        "bakery": {
+          "day": "layers/winter_bakery_day.webp",
+          "night": "layers/winter_bakery_night.webp"
+        },
+        "boutique": {
+          "day": "layers/winter_boutique_day.webp",
+          "night": "layers/winter_boutique_night.webp"
+        },
+        "cottage": {
+          "day": "layers/winter_cottage_day.webp",
+          "night": "layers/winter_cottage_night.webp"
+        },
+        "bench": {
+          "day": "layers/winter_bench_day.webp",
+          "night": "layers/winter_bench_night.webp"
+        },
+        "arch": {
+          "day": "layers/winter_arch_day.webp",
+          "night": "layers/winter_arch_night.webp"
+        },
+        "fountain": {
+          "day": "layers/winter_fountain_day.webp",
+          "night": "layers/winter_fountain_night.webp",
+          "water": {
+            "day": "layers/winter_fountain_day_water.webp",
+            "night": "layers/winter_fountain_night_water.webp"
+          },
+          "waterSize": [
+            420,
+            386
+          ]
+        },
+        "tree": {
+          "day": "layers/winter_tree_day.webp",
+          "atlas": {
+            "day": "layers/winter_tree_day_atlas.webp",
+            "night": "layers/winter_tree_night_atlas.webp"
+          },
+          "night": "layers/winter_tree_night.webp"
+        },
+        "fir": {
+          "day": "layers/winter_fir_day.webp",
+          "atlas": {
+            "day": "layers/winter_fir_day_atlas.webp",
+            "night": "layers/winter_fir_night_atlas.webp"
+          },
+          "night": "layers/winter_fir_night.webp"
+        },
+        "lamp": {
+          "day": "layers/lamp_day.webp",
+          "night": "layers/lamp_night.webp"
+        },
+        "planter": {
+          "day": "layers/winter_planter_day.webp",
+          "atlas": {
+            "day": "layers/winter_planter_day_atlas.webp",
+            "night": "layers/winter_planter_night_atlas.webp"
+          },
+          "night": "layers/winter_planter_night.webp"
+        },
+        "cloud_1": {
+          "day": "layers/cloud_1_day.webp",
+          "night": "layers/cloud_1_night.webp"
+        },
+        "cloud_2": {
+          "day": "layers/cloud_2_day.webp",
+          "night": "layers/cloud_2_night.webp"
+        },
+        "cloud_3": {
+          "day": "layers/cloud_3_day.webp",
+          "night": "layers/cloud_3_night.webp"
+        }
+      }
+    },
+    "spring": {
+      "assets": {
+        "sky": {
+          "day": "layers/sky_day.webp",
+          "night": "layers/sky_night.webp"
+        },
+        "mountains": {
+          "day": "layers/warm_mountains_day.webp",
+          "night": "layers/warm_mountains_night.webp"
+        },
+        "paving_landscape": {
+          "day": "layers/warm_paving_landscape_day.webp",
+          "night": "layers/warm_paving_landscape_night.webp"
+        },
+        "paving_portrait": {
+          "day": "layers/warm_paving_portrait_day.webp",
+          "night": "layers/warm_paving_portrait_night.webp"
+        },
+        "bakery": {
+          "day": "layers/warm_bakery_day.webp",
+          "night": "layers/warm_bakery_night.webp"
+        },
+        "boutique": {
+          "day": "layers/warm_boutique_day.webp",
+          "night": "layers/warm_boutique_night.webp"
+        },
+        "cottage": {
+          "day": "layers/warm_cottage_day.webp",
+          "night": "layers/warm_cottage_night.webp"
+        },
+        "bench": {
+          "day": "layers/warm_bench_day.webp",
+          "night": "layers/warm_bench_night.webp"
+        },
+        "arch": {
+          "day": "layers/warm_arch_day.webp",
+          "night": "layers/warm_arch_night.webp"
+        },
+        "fountain": {
+          "day": "layers/warm_fountain_day.webp",
+          "night": "layers/warm_fountain_night.webp",
+          "water": {
+            "day": "layers/warm_fountain_day_water.webp",
+            "night": "layers/warm_fountain_night_water.webp"
+          },
+          "waterSize": [
+            420,
+            381
+          ]
+        },
+        "tree": {
+          "day": "layers/spring_tree_day.webp",
+          "atlas": {
+            "day": "layers/spring_tree_day_atlas.webp",
+            "night": "layers/spring_tree_night_atlas.webp"
+          },
+          "night": "layers/spring_tree_night.webp"
+        },
+        "fir": {
+          "day": "layers/warm_fir_day.webp",
+          "atlas": {
+            "day": "layers/warm_fir_day_atlas.webp",
+            "night": "layers/warm_fir_night_atlas.webp"
+          },
+          "night": "layers/warm_fir_night.webp"
+        },
+        "lamp": {
+          "day": "layers/warm_lamp_day.webp",
+          "night": "layers/warm_lamp_night.webp"
+        },
+        "planter": {
+          "day": "layers/warm_planter_day.webp",
+          "atlas": {
+            "day": "layers/warm_planter_day_atlas.webp",
+            "night": "layers/warm_planter_night_atlas.webp"
+          },
+          "night": "layers/warm_planter_night.webp"
+        },
+        "cloud_1": {
+          "day": "layers/cloud_1_day.webp",
+          "night": "layers/cloud_1_night.webp"
+        },
+        "cloud_2": {
+          "day": "layers/cloud_2_day.webp",
+          "night": "layers/cloud_2_night.webp"
+        },
+        "cloud_3": {
+          "day": "layers/cloud_3_day.webp",
+          "night": "layers/cloud_3_night.webp"
+        }
+      }
+    },
+    "summer": {
+      "assets": {
+        "sky": {
+          "day": "layers/sky_day.webp",
+          "night": "layers/sky_night.webp"
+        },
+        "mountains": {
+          "day": "layers/warm_mountains_day.webp",
+          "night": "layers/warm_mountains_night.webp"
+        },
+        "paving_landscape": {
+          "day": "layers/warm_paving_landscape_day.webp",
+          "night": "layers/warm_paving_landscape_night.webp"
+        },
+        "paving_portrait": {
+          "day": "layers/warm_paving_portrait_day.webp",
+          "night": "layers/warm_paving_portrait_night.webp"
+        },
+        "bakery": {
+          "day": "layers/warm_bakery_day.webp",
+          "night": "layers/warm_bakery_night.webp"
+        },
+        "boutique": {
+          "day": "layers/warm_boutique_day.webp",
+          "night": "layers/warm_boutique_night.webp"
+        },
+        "cottage": {
+          "day": "layers/warm_cottage_day.webp",
+          "night": "layers/warm_cottage_night.webp"
+        },
+        "bench": {
+          "day": "layers/warm_bench_day.webp",
+          "night": "layers/warm_bench_night.webp"
+        },
+        "arch": {
+          "day": "layers/warm_arch_day.webp",
+          "night": "layers/warm_arch_night.webp"
+        },
+        "fountain": {
+          "day": "layers/warm_fountain_day.webp",
+          "night": "layers/warm_fountain_night.webp",
+          "water": {
+            "day": "layers/warm_fountain_day_water.webp",
+            "night": "layers/warm_fountain_night_water.webp"
+          },
+          "waterSize": [
+            420,
+            381
+          ]
+        },
+        "tree": {
+          "day": "layers/summer_tree_day.webp",
+          "atlas": {
+            "day": "layers/summer_tree_day_atlas.webp",
+            "night": "layers/summer_tree_night_atlas.webp"
+          },
+          "night": "layers/summer_tree_night.webp"
+        },
+        "fir": {
+          "day": "layers/warm_fir_day.webp",
+          "atlas": {
+            "day": "layers/warm_fir_day_atlas.webp",
+            "night": "layers/warm_fir_night_atlas.webp"
+          },
+          "night": "layers/warm_fir_night.webp"
+        },
+        "lamp": {
+          "day": "layers/warm_lamp_day.webp",
+          "night": "layers/warm_lamp_night.webp"
+        },
+        "planter": {
+          "day": "layers/warm_planter_day.webp",
+          "atlas": {
+            "day": "layers/warm_planter_day_atlas.webp",
+            "night": "layers/warm_planter_night_atlas.webp"
+          },
+          "night": "layers/warm_planter_night.webp"
+        },
+        "cloud_1": {
+          "day": "layers/cloud_1_day.webp",
+          "night": "layers/cloud_1_night.webp"
+        },
+        "cloud_2": {
+          "day": "layers/cloud_2_day.webp",
+          "night": "layers/cloud_2_night.webp"
+        },
+        "cloud_3": {
+          "day": "layers/cloud_3_day.webp",
+          "night": "layers/cloud_3_night.webp"
+        }
+      }
+    },
+    "autumn": {
+      "assets": {
+        "sky": {
+          "day": "layers/sky_day.webp",
+          "night": "layers/sky_night.webp"
+        },
+        "mountains": {
+          "day": "layers/warm_mountains_day.webp",
+          "night": "layers/warm_mountains_night.webp"
+        },
+        "paving_landscape": {
+          "day": "layers/warm_paving_landscape_day.webp",
+          "night": "layers/warm_paving_landscape_night.webp"
+        },
+        "paving_portrait": {
+          "day": "layers/warm_paving_portrait_day.webp",
+          "night": "layers/warm_paving_portrait_night.webp"
+        },
+        "bakery": {
+          "day": "layers/warm_bakery_day.webp",
+          "night": "layers/warm_bakery_night.webp"
+        },
+        "boutique": {
+          "day": "layers/warm_boutique_day.webp",
+          "night": "layers/warm_boutique_night.webp"
+        },
+        "cottage": {
+          "day": "layers/warm_cottage_day.webp",
+          "night": "layers/warm_cottage_night.webp"
+        },
+        "bench": {
+          "day": "layers/warm_bench_day.webp",
+          "night": "layers/warm_bench_night.webp"
+        },
+        "arch": {
+          "day": "layers/warm_arch_day.webp",
+          "night": "layers/warm_arch_night.webp"
+        },
+        "fountain": {
+          "day": "layers/warm_fountain_day.webp",
+          "night": "layers/warm_fountain_night.webp",
+          "water": {
+            "day": "layers/warm_fountain_day_water.webp",
+            "night": "layers/warm_fountain_night_water.webp"
+          },
+          "waterSize": [
+            420,
+            381
+          ]
+        },
+        "tree": {
+          "day": "layers/autumn_tree_day.webp",
+          "atlas": {
+            "day": "layers/autumn_tree_day_atlas.webp",
+            "night": "layers/autumn_tree_night_atlas.webp"
+          },
+          "night": "layers/autumn_tree_night.webp"
+        },
+        "fir": {
+          "day": "layers/warm_fir_day.webp",
+          "atlas": {
+            "day": "layers/warm_fir_day_atlas.webp",
+            "night": "layers/warm_fir_night_atlas.webp"
+          },
+          "night": "layers/warm_fir_night.webp"
+        },
+        "lamp": {
+          "day": "layers/warm_lamp_day.webp",
+          "night": "layers/warm_lamp_night.webp"
+        },
+        "planter": {
+          "day": "layers/warm_planter_day.webp",
+          "atlas": {
+            "day": "layers/warm_planter_day_atlas.webp",
+            "night": "layers/warm_planter_night_atlas.webp"
+          },
+          "night": "layers/warm_planter_night.webp"
+        },
+        "cloud_1": {
+          "day": "layers/cloud_1_day.webp",
+          "night": "layers/cloud_1_night.webp"
+        },
+        "cloud_2": {
+          "day": "layers/cloud_2_day.webp",
+          "night": "layers/cloud_2_night.webp"
+        },
+        "cloud_3": {
+          "day": "layers/cloud_3_day.webp",
+          "night": "layers/cloud_3_night.webp"
+        }
+      }
+    }
+  },
+  "layouts": {
+    "landscape": {
+      "canvas": [
+        1664,
+        936
+      ],
+      "walkRect": {
+        "xPercent": [
+          13,
+          87
+        ],
+        "yPercent": [
+          70,
+          94.5
+        ]
+      },
+      "groundY": 416,
+      "layers": [
+        {
+          "id": "sky",
+          "asset": "sky",
+          "x": 0,
+          "y": 0,
+          "w": 1664,
+          "h": 936,
+          "group": "sky",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "mountains",
+          "asset": "mountains",
+          "x": -28,
+          "y": 234,
+          "w": 1720,
+          "h": 216,
+          "group": "far",
+          "depthY": null,
+          "fit": "fill"
+        },
+        {
+          "id": "paving",
+          "asset": "paving",
+          "x": 0,
+          "y": 416,
+          "w": 1664,
+          "h": 520,
+          "group": "ground",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "fir_back_left",
+          "asset": "fir",
+          "x": 415,
+          "y": 224,
+          "w": 180,
+          "h": 256,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_mid_left",
+          "asset": "tree",
+          "x": 522,
+          "y": 247,
+          "w": 263,
+          "h": 266,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fir_back_right",
+          "asset": "fir",
+          "x": 1090,
+          "y": 255,
+          "w": 160,
+          "h": 227,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_right_rear",
+          "asset": "tree",
+          "x": 1399,
+          "y": 192,
+          "w": 358,
+          "h": 362,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "cottage_far",
+          "asset": "cottage",
+          "x": 838,
+          "y": 295,
+          "w": 214,
+          "h": 184,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "street_arch",
+          "asset": "arch",
+          "x": 921,
+          "y": 321,
+          "w": 298,
+          "h": 232,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bakery",
+          "asset": "bakery",
+          "x": -9,
+          "y": 135,
+          "w": 548,
+          "h": 469,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "boutique",
+          "asset": "boutique",
+          "x": 1175,
+          "y": 132,
+          "w": 486,
+          "h": 477,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_left_edge",
+          "asset": "tree",
+          "x": -166,
+          "y": 327,
+          "w": 264,
+          "h": 267,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_left",
+          "asset": "planter",
+          "x": 473,
+          "y": 487,
+          "w": 164,
+          "h": 127,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fountain",
+          "asset": "fountain",
+          "x": 644,
+          "y": 404,
+          "w": 230,
+          "h": 204,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_right",
+          "asset": "planter",
+          "x": 1088,
+          "y": 489,
+          "w": 171,
+          "h": 132,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_left",
+          "asset": "lamp",
+          "x": 50,
+          "y": 431,
+          "w": 59,
+          "h": 203,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_right",
+          "asset": "lamp",
+          "x": 1548,
+          "y": 427,
+          "w": 65,
+          "h": 223,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bench_near_left",
+          "asset": "bench",
+          "x": 16,
+          "y": 617,
+          "w": 130,
+          "h": 270,
+          "group": "foreground",
+          "depthY": 94.765,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_near_right",
+          "asset": "planter",
+          "x": 1532,
+          "y": 732,
+          "w": 265,
+          "h": 204,
+          "group": "foreground",
+          "depthY": 100,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_near_right",
+          "asset": "lamp",
+          "x": 1589,
+          "y": 644,
+          "w": 78,
+          "h": 268,
+          "group": "foreground",
+          "depthY": 97.4,
+          "fit": "contain"
+        }
+      ]
+    },
+    "portrait": {
+      "canvas": [
+        832,
+        1248
+      ],
+      "walkRect": {
+        "xPercent": [
+          13,
+          87
+        ],
+        "yPercent": [
+          70,
+          94.5
+        ]
+      },
+      "groundY": 491,
+      "layers": [
+        {
+          "id": "sky",
+          "asset": "sky",
+          "x": 0,
+          "y": 0,
+          "w": 832,
+          "h": 1248,
+          "group": "sky",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "mountains",
+          "asset": "mountains",
+          "x": -320,
+          "y": 277,
+          "w": 1472,
+          "h": 245,
+          "group": "far",
+          "depthY": null,
+          "fit": "fill"
+        },
+        {
+          "id": "paving",
+          "asset": "paving",
+          "x": 0,
+          "y": 491,
+          "w": 832,
+          "h": 757,
+          "group": "ground",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "fir_back_left",
+          "asset": "fir",
+          "x": 11,
+          "y": 317,
+          "w": 156,
+          "h": 221,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_mid_left",
+          "asset": "tree",
+          "x": 264,
+          "y": 337,
+          "w": 252,
+          "h": 255,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fir_back_right",
+          "asset": "fir",
+          "x": 659,
+          "y": 331,
+          "w": 168,
+          "h": 239,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "cottage_far",
+          "asset": "cottage",
+          "x": 404,
+          "y": 476,
+          "w": 166,
+          "h": 143,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "street_arch",
+          "asset": "arch",
+          "x": 448,
+          "y": 522,
+          "w": 207,
+          "h": 161,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bakery",
+          "asset": "bakery",
+          "x": -67,
+          "y": 441,
+          "w": 342,
+          "h": 293,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "boutique",
+          "asset": "boutique",
+          "x": 586,
+          "y": 434,
+          "w": 314,
+          "h": 308,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_left_edge",
+          "asset": "tree",
+          "x": -164,
+          "y": 501,
+          "w": 217,
+          "h": 219,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_left",
+          "asset": "planter",
+          "x": 196,
+          "y": 665,
+          "w": 123,
+          "h": 95,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fountain",
+          "asset": "fountain",
+          "x": 284,
+          "y": 590,
+          "w": 211,
+          "h": 187,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_right",
+          "asset": "planter",
+          "x": 566,
+          "y": 670,
+          "w": 133,
+          "h": 103,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_left",
+          "asset": "lamp",
+          "x": 16,
+          "y": 640,
+          "w": 43,
+          "h": 148,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_right",
+          "asset": "lamp",
+          "x": 774,
+          "y": 635,
+          "w": 45,
+          "h": 155,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bench_near_left",
+          "asset": "bench",
+          "x": 8,
+          "y": 882,
+          "w": 105,
+          "h": 218,
+          "group": "foreground",
+          "depthY": 88.141,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_near_right",
+          "asset": "planter",
+          "x": 758,
+          "y": 1105,
+          "w": 185,
+          "h": 143,
+          "group": "foreground",
+          "depthY": 100,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_near_right",
+          "asset": "lamp",
+          "x": 794,
+          "y": 1045,
+          "w": 51,
+          "h": 175,
+          "group": "foreground",
+          "depthY": 97.4,
+          "fit": "contain"
+        }
+      ]
+    }
+  },
+  "clouds": {
+    "layouts": {
+      "landscape": [
+        {
+          "asset": "cloud_1",
+          "xPercent": 4,
+          "topPercent": 3,
+          "widthPercent": 18.9,
+          "durationSeconds": 420,
+          "delaySeconds": -109.846
+        },
+        {
+          "asset": "cloud_2",
+          "xPercent": 41,
+          "topPercent": 8.040000000000001,
+          "widthPercent": 17.64,
+          "durationSeconds": 320,
+          "delaySeconds": -172.5
+        },
+        {
+          "asset": "cloud_3",
+          "xPercent": 74,
+          "topPercent": 4.69,
+          "widthPercent": 21.42,
+          "durationSeconds": 365,
+          "delaySeconds": -294.179
+        },
+        {
+          "asset": "cloud_1",
+          "xPercent": 21,
+          "topPercent": 18.76,
+          "widthPercent": 10.08,
+          "durationSeconds": 500,
+          "delaySeconds": -159.483
+        },
+        {
+          "asset": "cloud_2",
+          "xPercent": 58,
+          "topPercent": 20.77,
+          "widthPercent": 10.08,
+          "durationSeconds": 475,
+          "delaySeconds": -303.017
+        },
+        {
+          "asset": "cloud_3",
+          "xPercent": 92,
+          "topPercent": 16.75,
+          "widthPercent": 10.71,
+          "durationSeconds": 490,
+          "delaySeconds": -456.496
+        }
+      ],
+      "portrait": [
+        {
+          "asset": "cloud_1",
+          "xPercent": -13,
+          "topPercent": 3,
+          "widthPercent": 38.43,
+          "durationSeconds": 380,
+          "delaySeconds": -113.292
+        },
+        {
+          "asset": "cloud_2",
+          "xPercent": 49,
+          "topPercent": 9.38,
+          "widthPercent": 34.02,
+          "durationSeconds": 320,
+          "delaySeconds": -214.026
+        },
+        {
+          "asset": "cloud_3",
+          "xPercent": 14,
+          "topPercent": 16.080000000000002,
+          "widthPercent": 35.910000000000004,
+          "durationSeconds": 365,
+          "delaySeconds": -165.064
+        },
+        {
+          "asset": "cloud_1",
+          "xPercent": 5,
+          "topPercent": 23.450000000000003,
+          "widthPercent": 20.16,
+          "durationSeconds": 480,
+          "delaySeconds": -134.545
+        },
+        {
+          "asset": "cloud_2",
+          "xPercent": 73,
+          "topPercent": 4.0200000000000005,
+          "widthPercent": 19.53,
+          "durationSeconds": 475,
+          "delaySeconds": -377.099
+        },
+        {
+          "asset": "cloud_3",
+          "xPercent": 82,
+          "topPercent": 22.110000000000003,
+          "widthPercent": 18.9,
+          "durationSeconds": 490,
+          "delaySeconds": -422.154
+        }
+      ]
+    }
+  },
+  "christmas": {
+    "tree": {
+      "day": "layers/christmas_tree_day.webp",
+      "night": "layers/christmas_tree_night.webp"
+    },
+    "lightFiles": {
+      "bulb_gold": "lights/bulb_gold.png",
+      "bulb_pink": "lights/bulb_pink.png",
+      "bulb_blue": "lights/bulb_blue.png",
+      "star_gold": "lights/star_gold.png",
+      "star_pink": "lights/star_pink.png",
+      "star_blue": "lights/star_blue.png"
+    },
+    "layouts": {
+      "landscape": {
+        "canvas": [
+          1664,
+          936
+        ],
+        "x": 694,
+        "y": 198,
+        "w": 275,
+        "h": 446,
+        "centerXPercent": 50,
+        "groundFootY": 644,
+        "id": "christmas_tree",
+        "replaceInstance": "fountain",
+        "group": "back",
+        "fit": "contain"
+      },
+      "portrait": {
+        "canvas": [
+          832,
+          1248
+        ],
+        "x": 296,
+        "y": 436,
+        "w": 240,
+        "h": 389,
+        "centerXPercent": 50,
+        "groundFootY": 825,
+        "id": "christmas_tree",
+        "replaceInstance": "fountain",
+        "group": "back",
+        "fit": "contain"
+      }
+    },
+    "lights": [
+      {
+        "asset": "star_gold",
+        "xPercent": 50.3,
+        "yPercent": 8.4,
+        "widthPercent": 18,
+        "durationSeconds": 2.6,
+        "delaySeconds": 0.0,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_pink",
+        "xPercent": 55.5,
+        "yPercent": 25.4,
+        "widthPercent": 9,
+        "durationSeconds": 3.08,
+        "delaySeconds": 3.09,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_gold",
+        "xPercent": 39.2,
+        "yPercent": 31.3,
+        "widthPercent": 9,
+        "durationSeconds": 3.56,
+        "delaySeconds": 2.38,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_pink",
+        "xPercent": 34.8,
+        "yPercent": 40.2,
+        "widthPercent": 9,
+        "durationSeconds": 4.04,
+        "delaySeconds": 1.67,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_blue",
+        "xPercent": 70,
+        "yPercent": 42.2,
+        "widthPercent": 9,
+        "durationSeconds": 4.52,
+        "delaySeconds": 0.96,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_gold",
+        "xPercent": 28,
+        "yPercent": 50,
+        "widthPercent": 9,
+        "durationSeconds": 2.6,
+        "delaySeconds": 0.25,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_pink",
+        "xPercent": 47.6,
+        "yPercent": 49,
+        "widthPercent": 9,
+        "durationSeconds": 3.08,
+        "delaySeconds": 3.34,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_pink",
+        "xPercent": 37.4,
+        "yPercent": 55.7,
+        "widthPercent": 9,
+        "durationSeconds": 3.56,
+        "delaySeconds": 2.63,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_blue",
+        "xPercent": 68.3,
+        "yPercent": 59.9,
+        "widthPercent": 9,
+        "durationSeconds": 4.04,
+        "delaySeconds": 1.92,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_pink",
+        "xPercent": 79.8,
+        "yPercent": 63,
+        "widthPercent": 9,
+        "durationSeconds": 4.52,
+        "delaySeconds": 1.21,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_gold",
+        "xPercent": 56,
+        "yPercent": 66.1,
+        "widthPercent": 9,
+        "durationSeconds": 2.6,
+        "delaySeconds": 0.5,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_gold",
+        "xPercent": 22,
+        "yPercent": 66,
+        "widthPercent": 6,
+        "durationSeconds": 3.08,
+        "delaySeconds": 3.59,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_blue",
+        "xPercent": 22,
+        "yPercent": 76,
+        "widthPercent": 6,
+        "durationSeconds": 3.56,
+        "delaySeconds": 2.88,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_pink",
+        "xPercent": 77,
+        "yPercent": 74,
+        "widthPercent": 6,
+        "durationSeconds": 4.04,
+        "delaySeconds": 2.169999999999999,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_gold",
+        "xPercent": 65,
+        "yPercent": 32,
+        "widthPercent": 5,
+        "durationSeconds": 4.52,
+        "delaySeconds": 1.46,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_gold",
+        "xPercent": 44,
+        "yPercent": 17,
+        "widthPercent": 4,
+        "durationSeconds": 2.6,
+        "delaySeconds": 0.7500000000000009,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      },
+      {
+        "asset": "bulb_pink",
+        "xPercent": 19,
+        "yPercent": 59,
+        "widthPercent": 5,
+        "durationSeconds": 3.08,
+        "delaySeconds": 0.040000000000000036,
+        "minOpacity": 0.08,
+        "maxOpacity": 0.78
+      }
+    ]
+  }
+}

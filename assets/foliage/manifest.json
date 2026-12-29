@@ -1,0 +1,98 @@
+{
+  "plaza-tree": {
+    "source": "plaza-layered/winter-day/layers/tree.webp",
+    "atlas": "plaza-tree.webp",
+    "frameSize": [
+      393,
+      398
+    ],
+    "sourceSize": [
+      474,
+      479
+    ],
+    "frames": 5,
+    "hinge": 0.72,
+    "maxDisplacementPx": 8.53,
+    "bytes": 390566
+  },
+  "plaza-fir": {
+    "source": "plaza-layered/winter-day/layers/fir.webp",
+    "atlas": "plaza-fir.webp",
+    "frameSize": [
+      243,
+      345
+    ],
+    "sourceSize": [
+      293,
+      416
+    ],
+    "frames": 5,
+    "hinge": 0.86,
+    "maxDisplacementPx": 7.33,
+    "bytes": 128180
+  },
+  "plaza-planter": {
+    "source": "plaza-layered/winter-day/layers/planter.webp",
+    "atlas": "plaza-planter.webp",
+    "frameSize": [
+      359,
+      277
+    ],
+    "sourceSize": [
+      433,
+      334
+    ],
+    "frames": 5,
+    "hinge": 0.52,
+    "maxDisplacementPx": 8.23,
+    "bytes": 148906
+  },
+  "petal-tree": {
+    "source": "district-layered/winter-petal/layers/flowerTree.webp",
+    "atlas": "petal-tree.webp",
+    "frameSize": [
+      437,
+      540
+    ],
+    "sourceSize": [
+      527,
+      650
+    ],
+    "frames": 5,
+    "hinge": 0.74,
+    "maxDisplacementPx": 12.65,
+    "bytes": 554308
+  },
+  "petal-bush": {
+    "source": "district-layered/winter-petal/layers/flowerBush.webp",
+    "atlas": "petal-bush.webp",
+    "frameSize": [
+      540,
+      177
+    ],
+    "sourceSize": [
+      650,
+      213
+    ],
+    "frames": 5,
+    "hinge": 0.81,
+    "maxDisplacementPx": 7.8,
+    "bytes": 178804
+  },
+  "wind-tree": {
+    "source": "wind-district/winter/layers/tree.webp",
+    "atlas": "wind-tree.webp",
+    "frameSize": [
+      369,
+      374
+    ],
+    "sourceSize": [
+      445,
+      450
+    ],
+    "frames": 5,
+    "hinge": 0.72,
+    "maxDisplacementPx": 8.01,
+    "bytes": 358988
+  }
+}

@@ -1,0 +1,38 @@
+#wPostLayers{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;background:#e6cfed}
+#wPostLayers .postLayer{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;object-fit:fill}
+#wPostLayers .postShadow{background:radial-gradient(ellipse,rgba(98,60,53,.34),rgba(98,60,53,.13) 52%,transparent 75%);border-radius:50%;filter:blur(1.3px)}
+#wStage[data-post-layered] .wBg{visibility:hidden}
+#wPostLayers[data-time="night"] img:not([data-group="view"]){filter:brightness(.72) saturate(.85)}
+#wPostLayers [data-id="gift"],#wPostLayers [data-id="bell"]{transform-origin:50% 90%}
+#wPostLayers .postPulse{animation:postTapPulse .38s ease-out}
+@keyframes postTapPulse{30%{transform:translateY(-2%) scale(1.035)}75%{transform:translateY(0) scale(.985)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#wPostLayers .postPulse{animation:none}}
+#wPostLayers .postClock img,#wPostLayers .postClockHands{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
+#wPostLayers[data-time="night"] .postClockHands{filter:brightness(.72) saturate(.85)}
+/* One physical gift, fixed on the counter; open state reveals only its lid/body. */
+#wStage[data-post-layered] .wReward{top:79%}
+#wPostLayers .postGift{overflow:visible;transform-origin:50% 97%}
+#wPostLayers .postGift img,#wPostLayers .postGift svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+#wPostLayers .postGiftBody,#wPostLayers .postGiftLid,#wPostLayers .postGiftInside{visibility:hidden}
+#wPostLayers .postGiftBody{clip-path:polygon(0 38%,54% 58%,100% 37%,100% 100%,0 100%);z-index:2}
+#wPostLayers .postGiftInside{z-index:1}
+#wPostLayers .postGiftLid{clip-path:polygon(0 0,100% 0,100% 37%,54% 58%,0 38%);z-index:3;transform-origin:50% 80%}
+#wPostLayers .postGift[data-state="shake"]{animation:postGiftRattle .12s linear 5}
+#wPostLayers .postGift[data-state="open"] .postGiftClosed{visibility:hidden}
+#wPostLayers .postGift[data-state="open"] .postGiftLid,#wPostLayers .postGift[data-state="open"] .postGiftBody,#wPostLayers .postGift[data-state="open"] .postGiftInside{visibility:visible}
+#wPostLayers .postGift[data-state="open"] .postGiftLid{animation:postGiftLift .32s ease-out both}
+@keyframes postGiftRattle{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes postGiftLift{from{transform:translateY(0) rotate(0)}to{transform:translateY(-32%) rotate(-7deg)}}
+#wPostLayers[data-time="night"] .postGiftInside{filter:brightness(.72) saturate(.85)}
+@media(prefers-reduced-motion:reduce){#wPostLayers .postGift[data-state="shake"]{animation:none}#wPostLayers .postGift[data-state="open"] .postGiftLid{animation:none;transform:translateY(-32%) rotate(-7deg)}}
+#mcard:has(.postLetterCompose){max-width:460px;width:100%}
+#mcard:has(.postLetterCompose) .mbtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:10px}
+#mcard:has(.postLetterCompose) .mbtns .btn{padding:7px 5px;white-space:nowrap}
+.postLetterCompose{text-align:left;display:grid;gap:7px}
+.postLetterCompose h2{margin:0 0 2px}
+.postLetterCompose label{font-weight:800;color:#684f76;font-size:13px}
+.postLetterCompose :is(input,textarea){box-sizing:border-box;width:100%;min-width:0;border:1px solid #d4bddf;border-radius:9px;font:inherit;font-size:16px;color:#503c5f;background:#fff;padding:7px 9px}
+.postLetterCompose textarea{min-height:70px;height:clamp(70px,17vh,136px);resize:vertical}
+.postLetterCompose small{color:#75617e;font-size:11px}
+@media(max-height:460px){.postLetterCompose{gap:3px}.postLetterCompose textarea{height:65px;min-height:65px}.postLetterCompose h2{font-size:19px}.postLetterCompose :is(input,textarea){padding:3px 6px}.postLetterCompose small{line-height:1.1}}
+

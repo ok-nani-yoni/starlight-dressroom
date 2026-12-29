@@ -1,0 +1,13 @@
+/* Stable physical hit rectangles, not visual shrinking, inside all arcade games. */
+#gameHub .hubGame:active,#knowledgeQuiz button:active,#mj .pzIconBtn:active,#pz .pzIconBtn:active,#pz .pzFoot button:active,#mj .mjFoot button:active,#mj .mjThOpt:active,#pz .pzLv:active,#mj .pzLv:active,#mj .lvBack:active,#pz .lvBack:active{transform:none!important}
+#pz .roadNode,#mj .roadNode{animation:none!important}
+#pz .roadNode:active,#mj .roadNode:active{transform:translate(-50%,-50%)!important}
+@media (orientation:landscape){#pz .pzPanel.lvFull .roadNode:active,#mj .pzPanel.lvFull .roadNode:active{transform:none!important}}
+#gameHub button,#knowledgeQuiz button,#mj button,#pz button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#pzCanvas,#mjCanvas{padding:0!important;border:0!important;box-sizing:content-box!important;flex:none;touch-action:none;overscroll-behavior:none}
+#knowledgeQuiz .qChoice[data-picked="1"]{outline:2px solid currentColor;outline-offset:1px}
+#knowledgeQuiz .qChoice[data-picked="1"] .qNum{box-shadow:0 0 0 2px #fff,0 0 0 3px currentColor}
+#knowledgeQuiz .qChoice:not([data-picked="1"]) .qNum{box-shadow:none}
+#knowledgeQuiz .qChoiceText{pointer-events:none}
+#knowledgeQuiz .qChoice .qNum{pointer-events:none}
+#knowledgeQuiz .qGrade,#knowledgeQuiz .qGrade *{pointer-events:none!important}

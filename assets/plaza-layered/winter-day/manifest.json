@@ -1,0 +1,651 @@
+{
+  "version": 1,
+  "season": "winter",
+  "time": "day",
+  "assets": {
+    "sky": {
+      "file": "layers/sky.webp",
+      "size": [
+        1672,
+        941
+      ],
+      "source": "sky.png",
+      "transparent": false,
+      "alpha_range": [
+        255,
+        255
+      ]
+    },
+    "mountains": {
+      "file": "layers/mountains.webp",
+      "size": [
+        2137,
+        231
+      ],
+      "source": "mountains.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    "paving": {
+      "file": "layers/paving.webp",
+      "size": [
+        1672,
+        528
+      ],
+      "source": "paving.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "bakery": {
+      "file": "layers/bakery.webp",
+      "size": [
+        578,
+        495
+      ],
+      "source": "buildings.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "boutique": {
+      "file": "layers/boutique.webp",
+      "size": [
+        486,
+        477
+      ],
+      "source": "buildings.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "cottage": {
+      "file": "layers/cottage.webp",
+      "size": [
+        464,
+        400
+      ],
+      "source": "buildings.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "arch": {
+      "file": "layers/arch.webp",
+      "size": [
+        498,
+        387
+      ],
+      "source": "buildings.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "tree": {
+      "file": "layers/tree.webp",
+      "size": [
+        474,
+        479
+      ],
+      "source": "props.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        253
+      ]
+    },
+    "fir": {
+      "file": "layers/fir.webp",
+      "size": [
+        293,
+        416
+      ],
+      "source": "props.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "fountain": {
+      "file": "layers/fountain.webp",
+      "size": [
+        485,
+        430
+      ],
+      "source": "props.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "lamp": {
+      "file": "layers/lamp.png",
+      "size": [
+        144,
+        495
+      ],
+      "source": "props.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "planter": {
+      "file": "layers/planter.webp",
+      "size": [
+        433,
+        334
+      ],
+      "source": "props.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    "bench": {
+      "file": "layers/bench.webp",
+      "size": [
+        411,
+        339
+      ],
+      "source": "props.png",
+      "transparent": true,
+      "alpha_range": [
+        0,
+        254
+      ]
+    }
+  },
+  "layouts": {
+    "landscape": {
+      "canvas": [
+        1664,
+        936
+      ],
+      "walkRect": {
+        "xPercent": [
+          13,
+          87
+        ],
+        "yPercent": [
+          70,
+          94.5
+        ]
+      },
+      "groundY": 416,
+      "layers": [
+        {
+          "id": "sky",
+          "asset": "sky",
+          "x": 0,
+          "y": 0,
+          "w": 1664,
+          "h": 936,
+          "group": "sky",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "mountains",
+          "asset": "mountains",
+          "x": -28,
+          "y": 234,
+          "w": 1720,
+          "h": 216,
+          "group": "far",
+          "depthY": null,
+          "fit": "fill"
+        },
+        {
+          "id": "paving",
+          "asset": "paving",
+          "x": 0,
+          "y": 416,
+          "w": 1664,
+          "h": 520,
+          "group": "ground",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "fir_back_left",
+          "asset": "fir",
+          "x": 415,
+          "y": 224,
+          "w": 180,
+          "h": 256,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_mid_left",
+          "asset": "tree",
+          "x": 522,
+          "y": 247,
+          "w": 263,
+          "h": 266,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fir_back_right",
+          "asset": "fir",
+          "x": 1090,
+          "y": 255,
+          "w": 160,
+          "h": 227,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_right_rear",
+          "asset": "tree",
+          "x": 1399,
+          "y": 192,
+          "w": 358,
+          "h": 362,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "cottage_far",
+          "asset": "cottage",
+          "x": 838,
+          "y": 295,
+          "w": 214,
+          "h": 184,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "street_arch",
+          "asset": "arch",
+          "x": 921,
+          "y": 321,
+          "w": 298,
+          "h": 232,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bakery",
+          "asset": "bakery",
+          "x": -9,
+          "y": 135,
+          "w": 548,
+          "h": 469,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "boutique",
+          "asset": "boutique",
+          "x": 1175,
+          "y": 132,
+          "w": 486,
+          "h": 477,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_left_edge",
+          "asset": "tree",
+          "x": -166,
+          "y": 327,
+          "w": 264,
+          "h": 267,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_left",
+          "asset": "planter",
+          "x": 473,
+          "y": 487,
+          "w": 164,
+          "h": 127,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fountain",
+          "asset": "fountain",
+          "x": 644,
+          "y": 404,
+          "w": 230,
+          "h": 204,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_right",
+          "asset": "planter",
+          "x": 1088,
+          "y": 489,
+          "w": 171,
+          "h": 132,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_left",
+          "asset": "lamp",
+          "x": 50,
+          "y": 431,
+          "w": 59,
+          "h": 203,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_right",
+          "asset": "lamp",
+          "x": 1548,
+          "y": 427,
+          "w": 65,
+          "h": 223,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bench_near_left",
+          "asset": "bench",
+          "x": -139,
+          "y": 693,
+          "w": 240,
+          "h": 198,
+          "group": "foreground",
+          "depthY": 95.2,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_near_right",
+          "asset": "planter",
+          "x": 1532,
+          "y": 732,
+          "w": 265,
+          "h": 204,
+          "group": "foreground",
+          "depthY": 100,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_near_right",
+          "asset": "lamp",
+          "x": 1589,
+          "y": 644,
+          "w": 78,
+          "h": 268,
+          "group": "foreground",
+          "depthY": 97.4,
+          "fit": "contain"
+        }
+      ]
+    },
+    "portrait": {
+      "canvas": [
+        832,
+        1248
+      ],
+      "walkRect": {
+        "xPercent": [
+          13,
+          87
+        ],
+        "yPercent": [
+          70,
+          94.5
+        ]
+      },
+      "groundY": 491,
+      "layers": [
+        {
+          "id": "sky",
+          "asset": "sky",
+          "x": 0,
+          "y": 0,
+          "w": 832,
+          "h": 1248,
+          "group": "sky",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "mountains",
+          "asset": "mountains",
+          "x": -320,
+          "y": 277,
+          "w": 1472,
+          "h": 245,
+          "group": "far",
+          "depthY": null,
+          "fit": "fill"
+        },
+        {
+          "id": "paving",
+          "asset": "paving",
+          "x": 0,
+          "y": 491,
+          "w": 832,
+          "h": 757,
+          "group": "ground",
+          "depthY": null,
+          "fit": "cover"
+        },
+        {
+          "id": "fir_back_left",
+          "asset": "fir",
+          "x": 11,
+          "y": 317,
+          "w": 156,
+          "h": 221,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_mid_left",
+          "asset": "tree",
+          "x": 264,
+          "y": 337,
+          "w": 252,
+          "h": 255,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fir_back_right",
+          "asset": "fir",
+          "x": 659,
+          "y": 331,
+          "w": 168,
+          "h": 239,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "cottage_far",
+          "asset": "cottage",
+          "x": 404,
+          "y": 476,
+          "w": 166,
+          "h": 143,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "street_arch",
+          "asset": "arch",
+          "x": 448,
+          "y": 522,
+          "w": 207,
+          "h": 161,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bakery",
+          "asset": "bakery",
+          "x": -67,
+          "y": 441,
+          "w": 342,
+          "h": 293,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "boutique",
+          "asset": "boutique",
+          "x": 586,
+          "y": 434,
+          "w": 314,
+          "h": 308,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "tree_left_edge",
+          "asset": "tree",
+          "x": -164,
+          "y": 501,
+          "w": 217,
+          "h": 219,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_left",
+          "asset": "planter",
+          "x": 196,
+          "y": 665,
+          "w": 123,
+          "h": 95,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "fountain",
+          "asset": "fountain",
+          "x": 284,
+          "y": 590,
+          "w": 211,
+          "h": 187,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_mid_right",
+          "asset": "planter",
+          "x": 566,
+          "y": 670,
+          "w": 133,
+          "h": 103,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_left",
+          "asset": "lamp",
+          "x": 16,
+          "y": 640,
+          "w": 43,
+          "h": 148,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_back_right",
+          "asset": "lamp",
+          "x": 774,
+          "y": 635,
+          "w": 45,
+          "h": 155,
+          "group": "back",
+          "depthY": null,
+          "fit": "contain"
+        },
+        {
+          "id": "bench_near_left",
+          "asset": "bench",
+          "x": -154,
+          "y": 1019,
+          "w": 205,
+          "h": 169,
+          "group": "foreground",
+          "depthY": 95.2,
+          "fit": "contain"
+        },
+        {
+          "id": "planter_near_right",
+          "asset": "planter",
+          "x": 758,
+          "y": 1105,
+          "w": 185,
+          "h": 143,
+          "group": "foreground",
+          "depthY": 100,
+          "fit": "contain"
+        },
+        {
+          "id": "lamp_near_right",
+          "asset": "lamp",
+          "x": 794,
+          "y": 1045,
+          "w": 51,
+          "h": 175,
+          "group": "foreground",
+          "depthY": 97.4,
+          "fit": "contain"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Only new winter/day candidate; leave other seasons/time on existing proven backgrounds.",
+    "All environment assets were separately generated, cropped without repainting. Preview JPGs are for inspection only; use layers/*.png in runtime.",
+    "Draw sky, far, ground, back groups below walking chars. Foreground props share character layer stacking: zIndex = 10+round(depthY*10), pointer-events:none. Keep characters existing walk limits unchanged.",
+    "No foreground collisions needed: props are at far side margins, but sprite silhouettes can overlap to demonstrate depth. Position percentages relative to matching scene canvas not viewport."
+  ]
+}

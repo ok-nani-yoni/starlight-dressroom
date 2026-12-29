@@ -1,0 +1,28 @@
+/* Four visible cards; additional unlocked places slide horizontally without a taller creator. */
+#avatarEntry .entryCapacity{flex:0 0 auto;font:800 12px system-ui;color:#806399;border:1px solid #dfcde7;background:#fffafc;border-radius:12px;padding:5px 11px;white-space:nowrap}
+#avatarEntry .entrySlider{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-items:center;flex:0 0 auto;min-width:0}
+#avatarEntry .entrySlider[data-overflow="1"]{grid-template-columns:32px minmax(0,1fr) 32px}
+#avatarEntry .entrySlider>button{min-width:0;width:32px;min-height:44px;padding:0;border-radius:12px;font-size:24px;line-height:1;color:#916ca7}
+#avatarEntry .entrySlider>button[hidden]{display:none!important}
+#avatarEntry .entrySlider>button:disabled{opacity:.3;cursor:default}
+#avatarEntry .entrySlider #entrySlots{display:flex;min-width:0;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:1px;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding:2px 1px 4px}
+#avatarEntry .entrySlider #entrySlots::-webkit-scrollbar{display:none}
+#avatarEntry .entrySlider .entrySlot{min-width:0;flex:0 0 calc((100% - 21px)/4);scroll-snap-align:start;touch-action:pan-x}
+#avatarEntry .entrySlider .entrySlot img{pointer-events:none}
+#avatarEntry .entrySlider #entrySlots.slotDragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+#avatarEntry #entryPortrait.entryStaticHidden{display:none}
+#avatarEntry #entryIdleCanvas{height:100%;max-height:100%;max-width:100%;width:auto;object-fit:contain;display:block;flex:0 1 auto;pointer-events:none}
+#avatarEntry #entryIdleCanvas[hidden]{display:none!important}
+@media(max-width:500px) and (orientation:portrait){
+ #avatarEntry .entryCapacity{font-size:11px;padding:4px 8px}
+ #avatarEntry .entrySlider[data-overflow="1"]{grid-template-columns:27px minmax(0,1fr) 27px;gap:3px}
+ #avatarEntry .entrySlider>button{width:27px;min-height:42px;font-size:20px}
+ #avatarEntry .entrySlider .entrySlot{padding-inline:1px}
+ #avatarEntry .entrySlider .entrySlot span{font-size:10px}
+ #avatarEntry .entrySlider .entrySlot .entryPlus{width:min(100%,48px);height:48px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ #avatarEntry .entrySlider>button{min-height:36px}
+ #avatarEntry .entrySlider #entrySlots{padding-block:0 2px}
+ #avatarEntry .entrySlider .entrySlot .entryPlus{height:32px;width:50px;font-size:24px!important}
+}

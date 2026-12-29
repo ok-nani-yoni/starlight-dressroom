@@ -1,0 +1,21 @@
+/* Five actual pre-rendered poses; every branch layer loops independently.
+   The element's position, anchor, size and world z-order never animate. */
+.foliageFrames{
+ background-repeat:no-repeat;background-size:500% 100%;
+ background-position:50% 0;
+ animation-name:foliageFrames;
+ animation-duration:var(--foliage-period,4.2s);
+ animation-delay:var(--foliage-phase,0s);
+ animation-timing-function:steps(1,end);animation-iteration-count:infinite;
+}
+@keyframes foliageFrames{
+ 0%,15%,80%,100%{background-position:50% 0}
+ 24%{background-position:75% 0}
+ 32%{background-position:100% 0}
+ 40%{background-position:75% 0}
+ 48%{background-position:50% 0}
+ 56%{background-position:25% 0}
+ 64%{background-position:0% 0}
+ 72%{background-position:25% 0}
+}
+@media(prefers-reduced-motion:reduce){.foliageFrames{animation:none!important;background-position:50% 0}}

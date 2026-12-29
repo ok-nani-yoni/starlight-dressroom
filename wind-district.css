@@ -1,0 +1,46 @@
+#wMapView .wMapBg .windDistrictArt{position:absolute;pointer-events:none;isolation:isolate;overflow:hidden;z-index:2;background:#729ed6}
+#wMapView .wMapBg[data-wind-district] > img{visibility:hidden!important}
+#wMapView .wMapBg .windLayer{position:absolute;display:block;object-fit:fill!important;max-width:none;pointer-events:none!important;user-select:none;-webkit-user-drag:none;visibility:visible!important}
+#wMapView .wMapBg .windShadow{background:radial-gradient(ellipse,rgba(72,63,103,.56),rgba(72,63,103,.18) 44%,transparent 72%);border-radius:50%}
+#wMapView .wMapBg .windCloud{animation:windCloudDrift linear infinite;will-change:left}
+@keyframes windCloudDrift{from{left:calc(-1 * var(--wind-cloud-w))}to{left:100%}}
+#wMapView .wMapBg .windDistrictArt[data-time=night] .windLayer[data-group=sky]{filter:brightness(.26) saturate(1.3) hue-rotate(9deg)}
+#wMapView .wMapBg .windDistrictArt[data-time=night] .windLayer[data-group=far]{filter:brightness(.56) saturate(.82) hue-rotate(11deg)}
+#wMapView .wMapBg .windDistrictArt[data-time=night] .windLayer[data-group=cloud]{filter:brightness(.49) saturate(.8)}
+#wMapView .wMapBg .windDistrictArt[data-time=night] .windLayer[data-group=terrain],#wMapView .wMapBg .windDistrictArt[data-time=night] .windLayer[data-group=fore]{filter:brightness(.68) saturate(.83) hue-rotate(9deg)}
+#wMapView .wMapBg .windDistrictArt[data-time=night] .windLayer[data-group=building]{filter:brightness(.79) saturate(.95)}
+#wMapView .wMapBg[data-wind-district] > .starXmasTree{z-index:3}
+@media(prefers-reduced-motion:reduce){#wMapView .wMapBg .windCloud{animation:none!important;left:var(--wind-cloud-x)!important}}
+.windStars{display:none;position:absolute;inset:0;pointer-events:none}
+.windDistrictArt[data-time=night] .windStars{display:block}
+.windStars i{position:absolute;display:block;border-radius:50%;background:#fff7d6;box-shadow:0 0 3px #fff7d6a0;animation:windTwinkle 5s ease-in-out infinite alternate}
+@keyframes windTwinkle{0%,100%{opacity:.29}48%{opacity:.88}}
+@media(prefers-reduced-motion:reduce){.windStars i{animation:none;opacity:.6}}
+
+/* Wind street only: independently decoded tree frames eliminate atlas slice seams. */
+#wMapView .wMapBg .windFirMotion{background: url('assets/district-mid-shared/fir-poses/fir-2.webp') 50% 50% / 100% 100% no-repeat;animation:windFirSway 7.8s steps(1,end) var(--wind-fir-phase,0s) infinite}
+@keyframes windFirSway{
+ 0%,18%,80%,100%{background-image:url('assets/district-mid-shared/fir-poses/fir-2.webp')}
+ 26%,42%{background-image:url('assets/district-mid-shared/fir-poses/fir-3.webp')}
+ 34%{background-image:url('assets/district-mid-shared/fir-poses/fir-4.webp')}
+ 50%{background-image:url('assets/district-mid-shared/fir-poses/fir-2.webp')}
+ 58%,74%{background-image:url('assets/district-mid-shared/fir-poses/fir-1.webp')}
+ 66%{background-image:url('assets/district-mid-shared/fir-poses/fir-0.webp')}
+}
+/* One scenic pass then a quiet gap. Behind all distant trees/buildings and
+   above the existing rail, with no collision/hotspot layer changes. */
+.windTrainTrack,.windSpaSteam{position:absolute;pointer-events:none}
+.windTrainCarriage{position:absolute;left:calc(-1 * var(--train-w));top:var(--train-start-y);width:var(--train-w);height:var(--train-h);animation:windTrainPass var(--wind-train-period,50s) linear infinite;animation-delay:var(--wind-train-offset,0s);transform:rotate(var(--train-angle));transform-origin:50% 100%;visibility:hidden}
+@keyframes windTrainPass{
+ 0%,77.99%{left:calc(-1 * var(--train-w));top:var(--train-start-y);visibility:hidden}
+ 78%{left:calc(-1 * var(--train-w));top:var(--train-start-y);visibility:visible}
+ 99.99%{left:100%;top:var(--train-end-y);visibility:visible}
+ 100%{left:100%;top:var(--train-end-y);visibility:hidden}
+}
+#wMapView .wMapBg .windTrainCarriage img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill!important;max-width:none;user-select:none;pointer-events:none}
+.windTrainShadow{position:absolute;left:3%;right:3%;height:13%;bottom:-4%;border-radius:50%;background:radial-gradient(ellipse,rgba(43,38,76,.28),transparent 70%)}
+.windDistrictArt[data-time=night] .windTrainCarriage img{filter:brightness(.74) saturate(.84)}
+.windSpaSteam i{position:absolute;width:12%;height:23%;background:url('assets/wind-district/winter/mid-layers/steam.svg') center center / 100% 100% no-repeat;border-radius:50%;transform:translate(-50%,-25%) scale(.38);animation:windSpaPuff 6.5s ease-out infinite;opacity:0}
+@keyframes windSpaPuff{0%{opacity:0;transform:translate(-50%,-25%) scale(.58)}18%{opacity:.72}65%{opacity:.36}85%{opacity:.15}100%{opacity:0;transform:translate(-18%,-145%) scale(1.5)}}
+.windDistrictArt[data-time=night] .windSpaSteam i{filter:brightness(.72) hue-rotate(10deg)}
+@media(prefers-reduced-motion:reduce){.windFirMotion{animation:none!important}.windTrainTrack,.windSpaSteam{display:none!important}}

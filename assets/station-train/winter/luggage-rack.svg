@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 88">
+<defs><linearGradient id="wood" x2=".1" y2="1"><stop stop-color="#fff1cd"/><stop offset=".48" stop-color="#d4a568"/><stop offset="1" stop-color="#a6784d"/></linearGradient></defs>
+<g stroke="#906448" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+<path fill="#cfa67b" d="M10 43L48 15H435L472 43Z"/><path fill="url(#wood)" d="M10 43Q7 48 12 53H470Q475 48 472 43Z"/><path fill="none" stroke="#d8b07b" stroke-width="5" d="M28 41L64 18M77 41l31-23M130 41l27-23M183 41l20-23M236 41l6-23M289 41l-5-23M342 41l-16-23M395 41l-25-23M448 41l-29-23"/>
+<path fill="#ad7c52" d="M49 54h14v19Q57 84 49 73zm373 0h14v19Q430 84 422 73z"/>
+<path fill="#fae8b9" d="M24 45h432v5H24Z"/>
+</g></svg>

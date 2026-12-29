@@ -1,0 +1,664 @@
+{
+  "version": 1,
+  "season": "winter",
+  "assets": {
+    "bed": {
+      "src": "layers/bed.webp",
+      "size": [
+        784,
+        762
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "desk": {
+      "src": "layers/desk.webp",
+      "size": [
+        591,
+        432
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "floor": {
+      "src": "layers/floor.jpg",
+      "size": [
+        1672,
+        941
+      ],
+      "alpha": null
+    },
+    "hanging_plant": {
+      "src": "layers/hanging_plant.webp",
+      "size": [
+        267,
+        479
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    },
+    "lights": {
+      "src": "layers/lights.webp",
+      "size": [
+        1200,
+        152
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "mushroom": {
+      "src": "layers/mushroom.webp",
+      "size": [
+        299,
+        307
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    },
+    "outside_day": {
+      "src": "layers/outside_day.jpg",
+      "size": [
+        900,
+        675
+      ],
+      "alpha": null
+    },
+    "outside_night": {
+      "src": "layers/outside_night.jpg",
+      "size": [
+        900,
+        675
+      ],
+      "alpha": null
+    },
+    "pencils": {
+      "src": "layers/pencils.webp",
+      "size": [
+        191,
+        308
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    },
+    "picture": {
+      "src": "layers/picture.webp",
+      "size": [
+        318,
+        386
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    },
+    "plant": {
+      "src": "layers/plant.webp",
+      "size": [
+        305,
+        324
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    },
+    "quilt": {
+      "src": "layers/quilt.webp",
+      "size": [
+        800,
+        460
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "rug": {
+      "src": "layers/rug.webp",
+      "size": [
+        480,
+        357
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "stool": {
+      "src": "layers/stool.webp",
+      "size": [
+        339,
+        350
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "switch": {
+      "src": "layers/switch.webp",
+      "size": [
+        176,
+        236
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    },
+    "wall": {
+      "src": "layers/wall.jpg",
+      "size": [
+        1672,
+        941
+      ],
+      "alpha": null
+    },
+    "wardrobe": {
+      "src": "layers/wardrobe.webp",
+      "size": [
+        360,
+        653
+      ],
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "window": {
+      "src": "layers/window.webp",
+      "size": [
+        1183,
+        876
+      ],
+      "alpha": [
+        0,
+        254
+      ]
+    }
+  },
+  "layouts": {
+    "landscape": {
+      "canvas": [
+        1664,
+        936
+      ],
+      "layers": [
+        {
+          "id": "floor",
+          "asset": "floor",
+          "x": 0,
+          "y": 645,
+          "w": 1664,
+          "h": 291,
+          "z": 0,
+          "group": "floor"
+        },
+        {
+          "id": "wall",
+          "asset": "wall",
+          "x": 0,
+          "y": 0,
+          "w": 1664,
+          "h": 654,
+          "z": 1,
+          "group": "wall"
+        },
+        {
+          "id": "lights",
+          "asset": "lights",
+          "x": 5,
+          "y": 25,
+          "w": 1654,
+          "h": 122,
+          "z": 7,
+          "group": "lights"
+        },
+        {
+          "id": "outside",
+          "asset": "outside_day",
+          "x": 367,
+          "y": 185,
+          "w": 274,
+          "h": 272,
+          "z": 5,
+          "group": "windowview"
+        },
+        {
+          "id": "window",
+          "asset": "window",
+          "x": 292,
+          "y": 146,
+          "w": 423,
+          "h": 351,
+          "z": 6,
+          "group": "wallprop"
+        },
+        {
+          "id": "picture",
+          "asset": "picture",
+          "x": 849,
+          "y": 131,
+          "w": 142,
+          "h": 170,
+          "z": 7,
+          "group": "wallprop"
+        },
+        {
+          "id": "hanging",
+          "asset": "hanging_plant",
+          "x": 1485,
+          "y": 154,
+          "w": 139,
+          "h": 246,
+          "z": 7,
+          "group": "wallprop"
+        },
+        {
+          "id": "switch",
+          "asset": "switch",
+          "x": 716,
+          "y": 463,
+          "w": 43,
+          "h": 52,
+          "z": 7,
+          "group": "wallprop"
+        },
+        {
+          "id": "wardrobe_shadow",
+          "kind": "shadow",
+          "x": 75,
+          "y": 680,
+          "w": 224,
+          "h": 32,
+          "z": 4,
+          "opacity": 0.33
+        },
+        {
+          "id": "wardrobe",
+          "asset": "wardrobe",
+          "x": 77,
+          "y": 230,
+          "w": 212,
+          "h": 478,
+          "z": 8,
+          "group": "furniture"
+        },
+        {
+          "id": "wardrobe_plant",
+          "asset": "plant",
+          "x": 188,
+          "y": 145,
+          "w": 87,
+          "h": 93,
+          "z": 9,
+          "group": "furniture"
+        },
+        {
+          "id": "desk_shadow",
+          "kind": "shadow",
+          "x": 336,
+          "y": 698,
+          "w": 330,
+          "h": 38,
+          "z": 4,
+          "opacity": 0.26
+        },
+        {
+          "id": "desk",
+          "asset": "desk",
+          "x": 343,
+          "y": 524,
+          "w": 316,
+          "h": 210,
+          "z": 8,
+          "group": "furniture"
+        },
+        {
+          "id": "mushroom",
+          "asset": "mushroom",
+          "x": 389,
+          "y": 444,
+          "w": 91,
+          "h": 94,
+          "z": 9,
+          "group": "furniture"
+        },
+        {
+          "id": "pencils",
+          "asset": "pencils",
+          "x": 557,
+          "y": 467,
+          "w": 55,
+          "h": 88,
+          "z": 9,
+          "group": "furniture"
+        },
+        {
+          "id": "stool_shadow",
+          "kind": "shadow",
+          "x": 440,
+          "y": 719,
+          "w": 123,
+          "h": 20,
+          "z": 10,
+          "opacity": 0.21
+        },
+        {
+          "id": "stool",
+          "asset": "stool",
+          "x": 444,
+          "y": 617,
+          "w": 113,
+          "h": 119,
+          "z": 11,
+          "group": "furniture"
+        },
+        {
+          "id": "rug",
+          "asset": "rug",
+          "x": 971,
+          "y": 668,
+          "w": 248,
+          "h": 101,
+          "z": 3,
+          "group": "floorprop"
+        },
+        {
+          "id": "bed_shadow",
+          "kind": "shadow",
+          "x": 1122,
+          "y": 754,
+          "w": 514,
+          "h": 110,
+          "z": 4,
+          "opacity": 0.29
+        },
+        {
+          "id": "bed",
+          "asset": "bed",
+          "x": 1103,
+          "y": 410,
+          "w": 521,
+          "h": 444,
+          "z": 12,
+          "group": "furniture"
+        },
+        {
+          "id": "quilt",
+          "asset": "quilt",
+          "x": 1138,
+          "y": 555,
+          "w": 486,
+          "h": 248,
+          "z": 13,
+          "group": "furniture"
+        },
+        {
+          "id": "side_table_shadow",
+          "kind": "shadow",
+          "x": 1510,
+          "y": 661,
+          "w": 116,
+          "h": 29,
+          "z": 4,
+          "opacity": 0.2
+        },
+        {
+          "id": "side_table",
+          "asset": "stool",
+          "x": 1509,
+          "y": 556,
+          "w": 106,
+          "h": 121,
+          "z": 8,
+          "group": "furniture"
+        },
+        {
+          "id": "bedside_plant",
+          "asset": "plant",
+          "x": 1494,
+          "y": 451,
+          "w": 113,
+          "h": 121,
+          "z": 9,
+          "group": "furniture"
+        }
+      ],
+      "quiltOverlay": "bg/native/winter/day/room_quilt.png"
+    },
+    "portrait": {
+      "canvas": [
+        832,
+        1248
+      ],
+      "layers": [
+        {
+          "id": "floor",
+          "asset": "floor",
+          "x": 0,
+          "y": 902,
+          "w": 832,
+          "h": 346,
+          "z": 0,
+          "group": "floor"
+        },
+        {
+          "id": "wall",
+          "asset": "wall",
+          "x": 0,
+          "y": 0,
+          "w": 832,
+          "h": 915,
+          "z": 1,
+          "group": "wall"
+        },
+        {
+          "id": "lights",
+          "asset": "lights",
+          "x": 0,
+          "y": 221,
+          "w": 832,
+          "h": 105,
+          "z": 7,
+          "group": "lights"
+        },
+        {
+          "id": "outside",
+          "asset": "outside_day",
+          "x": 165,
+          "y": 392,
+          "w": 210,
+          "h": 288,
+          "z": 5,
+          "group": "windowview"
+        },
+        {
+          "id": "window",
+          "asset": "window",
+          "x": 107,
+          "y": 351,
+          "w": 325,
+          "h": 371,
+          "z": 6,
+          "group": "wallprop"
+        },
+        {
+          "id": "picture",
+          "asset": "picture",
+          "x": 484,
+          "y": 237,
+          "w": 107,
+          "h": 134,
+          "z": 7,
+          "group": "wallprop"
+        },
+        {
+          "id": "hanging",
+          "asset": "hanging_plant",
+          "x": 746,
+          "y": 333,
+          "w": 92,
+          "h": 183,
+          "z": 7,
+          "group": "wallprop"
+        },
+        {
+          "id": "switch",
+          "asset": "switch",
+          "x": 436,
+          "y": 621,
+          "w": 37,
+          "h": 48,
+          "z": 7,
+          "group": "wallprop"
+        },
+        {
+          "id": "wardrobe_shadow",
+          "kind": "shadow",
+          "x": 112,
+          "y": 917,
+          "w": 170,
+          "h": 27,
+          "z": 4,
+          "opacity": 0.3
+        },
+        {
+          "id": "wardrobe",
+          "asset": "wardrobe",
+          "x": 110,
+          "y": 440,
+          "w": 177,
+          "h": 502,
+          "z": 8,
+          "group": "furniture"
+        },
+        {
+          "id": "wardrobe_plant",
+          "asset": "plant",
+          "x": 196,
+          "y": 347,
+          "w": 74,
+          "h": 96,
+          "z": 9,
+          "group": "furniture"
+        },
+        {
+          "id": "desk_shadow",
+          "kind": "shadow",
+          "x": 140,
+          "y": 930,
+          "w": 280,
+          "h": 42,
+          "z": 4,
+          "opacity": 0.26
+        },
+        {
+          "id": "desk",
+          "asset": "desk",
+          "x": 140,
+          "y": 765,
+          "w": 266,
+          "h": 187,
+          "z": 8,
+          "group": "furniture"
+        },
+        {
+          "id": "mushroom",
+          "asset": "mushroom",
+          "x": 174,
+          "y": 681,
+          "w": 79,
+          "h": 94,
+          "z": 9,
+          "group": "furniture"
+        },
+        {
+          "id": "pencils",
+          "asset": "pencils",
+          "x": 321,
+          "y": 718,
+          "w": 45,
+          "h": 67,
+          "z": 9,
+          "group": "furniture"
+        },
+        {
+          "id": "stool_shadow",
+          "kind": "shadow",
+          "x": 225,
+          "y": 942,
+          "w": 103,
+          "h": 20,
+          "z": 10,
+          "opacity": 0.26
+        },
+        {
+          "id": "stool",
+          "asset": "stool",
+          "x": 226,
+          "y": 863,
+          "w": 95,
+          "h": 105,
+          "z": 11,
+          "group": "furniture"
+        },
+        {
+          "id": "rug",
+          "asset": "rug",
+          "x": 398,
+          "y": 965,
+          "w": 245,
+          "h": 99,
+          "z": 3,
+          "group": "floorprop"
+        },
+        {
+          "id": "bed_shadow",
+          "kind": "shadow",
+          "x": 478,
+          "y": 1030,
+          "w": 385,
+          "h": 77,
+          "z": 4,
+          "opacity": 0.28
+        },
+        {
+          "id": "bed",
+          "asset": "bed",
+          "x": 469,
+          "y": 666,
+          "w": 498,
+          "h": 421,
+          "z": 12,
+          "group": "furniture"
+        },
+        {
+          "id": "quilt",
+          "asset": "quilt",
+          "x": 494,
+          "y": 806,
+          "w": 469,
+          "h": 238,
+          "z": 13,
+          "group": "furniture"
+        }
+      ],
+      "quiltOverlay": "bg/seasonal/winter/day/room_quilt.png"
+    }
+  },
+  "gameplay": "Original STAR_NATIVE.room landscape and WHOTS/WDESK/WBED legacy portrait values retained; no coordinate migration.",
+  "notes": "Day/night window scenery independent; room floor and wall artwork remain independent for color/theme changes. All shadows are live transparent effects. Quilt overlay is derived only from standalone quilt PNG for existing lying compositor."
+}

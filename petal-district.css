@@ -1,0 +1,22 @@
+#wMapView .wMapBg .petalLayeredArt{position:absolute;overflow:hidden;isolation:isolate;pointer-events:none;z-index:1}
+#wMapView .wMapBg .petalLayer{position:absolute;display:block;object-fit:fill!important;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;visibility:visible}
+#wMapView .wMapBg[data-petal-layered]>img{visibility:hidden!important}
+#wMapView .wMapBg .petalShadow{background:radial-gradient(ellipse,rgba(80,67,114,.6) 0,rgba(80,67,114,.22) 42%,transparent 72%);border-radius:50%}
+#wMapView .wMapBg .petalCloud{animation-name:petalCloudDrift;animation-timing-function:linear;animation-iteration-count:infinite;will-change:left}
+@keyframes petalCloudDrift{from{left:calc(-1 * var(--cloud-width))}to{left:100%}}
+#wMapView .wMapBg .petalLayeredArt[data-petal-time="night"] .petalLayer:not(.petalShadow):not(.petalCelestial){filter:brightness(.63) saturate(.76) hue-rotate(8deg)}
+#wMapView .wMapBg .petalLayeredArt[data-petal-time="night"] .petalLayer[data-group="sky"]{filter:brightness(.24) saturate(1.45)}
+#wMapView .wMapBg .petalLayeredArt[data-petal-time="night"] .petalLayer[data-group="cloud"]{filter:brightness(.44) saturate(.65)}
+#wMapView .wMapBg .petalCelestial{inset:0;z-index:1;display:none}
+#wMapView .wMapBg .petalLayeredArt[data-petal-time="night"] .petalCelestial{display:block}
+.petalMoon{position:absolute;left:73%;top:7%;width:4.7%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 31%,#fffbe4,#f9e8bf 74%,#e5c8a0);box-shadow:0 0 14px 4px #ffe7b344}
+[data-petal-layered="portrait"] .petalMoon{width:9%;top:9%;left:64%}
+.petalStar{position:absolute;width:.18%;aspect-ratio:1;min-width:1px;border-radius:50%;background:#fff5dc;opacity:.7;box-shadow:0 0 3px #fff3d577;animation:petalStarTwinkle ease-in-out infinite alternate}
+@keyframes petalStarTwinkle{0%{opacity:.28}55%{opacity:.88}100%{opacity:.42}}
+@media(prefers-reduced-motion:reduce){#wMapView .wMapBg .petalCloud{animation:none!important;left:var(--cloud-start-x)!important}.petalStar{animation:none;opacity:.6}}
+#wMapView .wMapBg[data-petal-layered]>.starXmasTree{z-index:2}
+/* Warm window and entrance colors remain legible at night while surroundings darken. */
+#wMapView .wMapBg .petalLayeredArt[data-petal-time="night"] .petalLayer[data-group="building"]{filter:brightness(.76) saturate(.85) hue-rotate(3deg)}
+
+/* Petal independent fire emissive layer: keep flames luminous at night. */
+#wMapView .wMapBg .petalLayeredArt[data-petal-time="night"] .parkOutdoorFire{filter:none!important}

@@ -1,0 +1,449 @@
+{
+  "assets": {
+    "bed": "bed.webp",
+    "pink_chair": "pink_chair.webp",
+    "sink_cabinet": "sink_cabinet.webp",
+    "curtains": "curtains.webp",
+    "wardrobe": "wardrobe.webp",
+    "stool": "stool.webp",
+    "cross": "cross.webp",
+    "height_ruler": "height_ruler.webp",
+    "blue_chair": "blue_chair.webp",
+    "lamp_left": "lamp_left.webp",
+    "star_pendant": "star_pendant.webp",
+    "lamp_right": "lamp_right.webp",
+    "bear_picture": "bear_picture.webp",
+    "rainbow_picture": "rainbow_picture.webp",
+    "bunny_shelf": "bunny_shelf.webp",
+    "plant_shelf": "plant_shelf.webp",
+    "medical_hooks": "medical_hooks.webp",
+    "pendant_a": "pendant_a.webp",
+    "pendant_b": "pendant_b.webp",
+    "quilt_landscape": "quilt_landscape.webp",
+    "quilt_portrait": "quilt_portrait.webp"
+  },
+  "layouts": {
+    "landscape": {
+      "shell": {
+        "day": "shell_landscape_day.webp",
+        "night": "shell_landscape_night.webp"
+      },
+      "layers": [
+        {
+          "id": "shell",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0
+        },
+        {
+          "id": "curtains",
+          "asset": "curtains",
+          "x": 39.2,
+          "y": 6.4,
+          "w": 21.8,
+          "h": 36.4,
+          "z": 1
+        },
+        {
+          "id": "bunny_shelf",
+          "asset": "bunny_shelf",
+          "x": 13.7,
+          "y": 10.0,
+          "w": 18.4,
+          "h": 20.5,
+          "z": 2
+        },
+        {
+          "id": "plant_shelf",
+          "asset": "plant_shelf",
+          "x": 80.6,
+          "y": 10.1,
+          "w": 16.8,
+          "h": 20.4,
+          "z": 2
+        },
+        {
+          "id": "cross",
+          "asset": "cross",
+          "x": 74.3,
+          "y": 7.8,
+          "w": 5.4,
+          "h": 9.3,
+          "z": 2
+        },
+        {
+          "id": "bear_picture",
+          "asset": "bear_picture",
+          "x": 18.1,
+          "y": 27,
+          "w": 5.7,
+          "h": 10,
+          "z": 2
+        },
+        {
+          "id": "rainbow_picture",
+          "asset": "rainbow_picture",
+          "x": 26.0,
+          "y": 27,
+          "w": 6.0,
+          "h": 10,
+          "z": 2
+        },
+        {
+          "id": "meds_cabinet",
+          "asset": "wardrobe",
+          "x": 73.2,
+          "y": 19.7,
+          "w": 19.3,
+          "h": 24.0,
+          "z": 3
+        },
+        {
+          "id": "medical_hooks",
+          "asset": "medical_hooks",
+          "x": 61.4,
+          "y": 11.5,
+          "w": 10.0,
+          "h": 11.5,
+          "z": 2
+        },
+        {
+          "id": "height_ruler",
+          "asset": "height_ruler",
+          "x": 4.0,
+          "y": 17.3,
+          "w": 5.4,
+          "h": 47.3,
+          "z": 3
+        },
+        {
+          "id": "sink_shadow",
+          "kind": "shadow",
+          "x": 11.0,
+          "y": 60,
+          "w": 25,
+          "h": 8,
+          "z": 2
+        },
+        {
+          "id": "sink_cabinet",
+          "asset": "sink_cabinet",
+          "x": 11.8,
+          "y": 40.5,
+          "w": 18.8,
+          "h": 24.6,
+          "z": 4
+        },
+        {
+          "id": "stool",
+          "asset": "stool",
+          "x": 30.2,
+          "y": 49.4,
+          "w": 5.4,
+          "h": 15.5,
+          "z": 4
+        },
+        {
+          "id": "chairs_shadow",
+          "kind": "shadow",
+          "x": 40.8,
+          "y": 62.5,
+          "w": 17.5,
+          "h": 6.5,
+          "z": 2
+        },
+        {
+          "id": "pink_chair",
+          "asset": "pink_chair",
+          "x": 42.1,
+          "y": 47.6,
+          "w": 6.4,
+          "h": 19.2,
+          "z": 4
+        },
+        {
+          "id": "blue_chair",
+          "asset": "blue_chair",
+          "x": 51.2,
+          "y": 47.6,
+          "w": 6.4,
+          "h": 19.2,
+          "z": 4
+        },
+        {
+          "id": "bed_shadow",
+          "kind": "shadow",
+          "x": 65.3,
+          "y": 65.8,
+          "w": 31.0,
+          "h": 7,
+          "z": 2
+        },
+        {
+          "id": "bed",
+          "asset": "bed",
+          "x": 66.5,
+          "y": 44.0,
+          "w": 29.0,
+          "h": 25.5,
+          "z": 5
+        },
+        {
+          "id": "quilt_landscape",
+          "asset": "quilt_landscape",
+          "x": 72.5360576923077,
+          "y": 48.717948717948715,
+          "w": 21.574519230769234,
+          "h": 12.393162393162394,
+          "z": 6
+        },
+        {
+          "id": "lamp_left",
+          "asset": "lamp_left",
+          "x": 6.2,
+          "y": 1.1,
+          "w": 4.1,
+          "h": 12.3,
+          "z": 7
+        },
+        {
+          "id": "lamp_right",
+          "asset": "lamp_right",
+          "x": 31.9,
+          "y": 0.2,
+          "w": 4.0,
+          "h": 12.0,
+          "z": 7
+        },
+        {
+          "id": "star_pendant",
+          "asset": "star_pendant",
+          "x": 12.9,
+          "y": 1,
+          "w": 1.9,
+          "h": 9.7,
+          "z": 7
+        },
+        {
+          "id": "pendant_a",
+          "asset": "pendant_a",
+          "x": 65.1,
+          "y": 0,
+          "w": 3.5,
+          "h": 8.4,
+          "z": 7
+        },
+        {
+          "id": "star_pendant2",
+          "asset": "star_pendant",
+          "x": 82.9,
+          "y": 0.2,
+          "w": 1.7,
+          "h": 9,
+          "z": 7
+        }
+      ],
+      "wardrobe": [
+        73.2,
+        21.7,
+        19.3,
+        21.0
+      ]
+    },
+    "portrait": {
+      "shell": {
+        "day": "shell_portrait_day.webp",
+        "night": "shell_portrait_night.webp"
+      },
+      "layers": [
+        {
+          "id": "shell",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0
+        },
+        {
+          "id": "curtains",
+          "asset": "curtains",
+          "x": 24.3,
+          "y": 12.3,
+          "w": 39.5,
+          "h": 28.1,
+          "z": 1
+        },
+        {
+          "id": "bunny_shelf",
+          "asset": "bunny_shelf",
+          "x": 0.4,
+          "y": 7.6,
+          "w": 25.2,
+          "h": 12.3,
+          "z": 2
+        },
+        {
+          "id": "plant_shelf",
+          "asset": "plant_shelf",
+          "x": 68,
+          "y": 6.5,
+          "w": 31,
+          "h": 13.4,
+          "z": 2
+        },
+        {
+          "id": "cross",
+          "asset": "cross",
+          "x": 39.9,
+          "y": 3.9,
+          "w": 11.3,
+          "h": 8.7,
+          "z": 2
+        },
+        {
+          "id": "meds_cabinet",
+          "asset": "wardrobe",
+          "x": 67.2,
+          "y": 17.8,
+          "w": 29.1,
+          "h": 22.3,
+          "z": 3
+        },
+        {
+          "id": "bear_picture",
+          "asset": "bear_picture",
+          "x": 24.2,
+          "y": 45.8,
+          "w": 12.6,
+          "h": 8.5,
+          "z": 2
+        },
+        {
+          "id": "rainbow_picture",
+          "asset": "rainbow_picture",
+          "x": 40,
+          "y": 45.7,
+          "w": 13,
+          "h": 8.7,
+          "z": 2
+        },
+        {
+          "id": "medical_hooks",
+          "asset": "medical_hooks",
+          "x": 55,
+          "y": 44.8,
+          "w": 15.8,
+          "h": 11.5,
+          "z": 2
+        },
+        {
+          "id": "height_ruler",
+          "asset": "height_ruler",
+          "x": 5.8,
+          "y": 20.0,
+          "w": 10.0,
+          "h": 41.9,
+          "z": 3
+        },
+        {
+          "id": "chair_shadow",
+          "kind": "shadow",
+          "x": 2,
+          "y": 89.5,
+          "w": 39,
+          "h": 5.8,
+          "z": 2
+        },
+        {
+          "id": "pink_chair",
+          "asset": "pink_chair",
+          "x": 4.2,
+          "y": 72.0,
+          "w": 16.3,
+          "h": 21.0,
+          "z": 4
+        },
+        {
+          "id": "blue_chair",
+          "asset": "blue_chair",
+          "x": 22.2,
+          "y": 72.0,
+          "w": 16.3,
+          "h": 21.0,
+          "z": 4
+        },
+        {
+          "id": "bed_shadow",
+          "kind": "shadow",
+          "x": 51,
+          "y": 86.8,
+          "w": 49,
+          "h": 8,
+          "z": 2
+        },
+        {
+          "id": "bed",
+          "asset": "bed",
+          "x": 53.9,
+          "y": 57.9,
+          "w": 67.5,
+          "h": 35.1,
+          "z": 5
+        },
+        {
+          "id": "quilt_portrait",
+          "asset": "quilt_portrait",
+          "x": 61.29807692307693,
+          "y": 62.66025641025641,
+          "w": 38.70192307692308,
+          "h": 17.307692307692307,
+          "z": 6
+        },
+        {
+          "id": "lamp_left",
+          "asset": "lamp_left",
+          "x": 10.8,
+          "y": 0,
+          "w": 9,
+          "h": 9,
+          "z": 7
+        },
+        {
+          "id": "lamp_right",
+          "asset": "lamp_right",
+          "x": 85,
+          "y": 0,
+          "w": 9.3,
+          "h": 9.0,
+          "z": 7
+        },
+        {
+          "id": "star_pendant",
+          "asset": "star_pendant",
+          "x": 26.5,
+          "y": 0,
+          "w": 4,
+          "h": 8.4,
+          "z": 7
+        },
+        {
+          "id": "star_pendant2",
+          "asset": "star_pendant",
+          "x": 72,
+          "y": 0,
+          "w": 4,
+          "h": 8.4,
+          "z": 7
+        }
+      ],
+      "wardrobe": [
+        67.2,
+        19.8,
+        29.1,
+        19.3
+      ]
+    }
+  }
+}

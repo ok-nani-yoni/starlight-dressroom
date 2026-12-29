@@ -1,0 +1,991 @@
+{
+  "canvas": [
+    1033,
+    1522
+  ],
+  "parts": {
+    "hair_back": {
+      "file": "hair_back.webp",
+      "x": 136,
+      "y": 72,
+      "w": 760,
+      "h": 682.87
+    },
+    "head": {
+      "file": "head.webp",
+      "x": 177,
+      "y": 130,
+      "w": 679,
+      "h": 596.64
+    },
+    "hair_front": {
+      "file": "hair_front.webp",
+      "x": 136,
+      "y": 72,
+      "w": 760,
+      "h": 671.8
+    },
+    "base_torso": {
+      "file": "base_torso.webp",
+      "x": 341,
+      "y": 710,
+      "w": 351,
+      "h": 467.11,
+      "clipHeight": 68
+    },
+    "arm_l": {
+      "file": "arm_l.png",
+      "x": 206,
+      "y": 746,
+      "w": 265.81,
+      "h": 336
+    },
+    "arm_r": {
+      "file": "arm_r.png",
+      "x": 566,
+      "y": 746,
+      "w": 263.51,
+      "h": 336
+    },
+    "leg_l": {
+      "file": "leg_l.png",
+      "x": 335,
+      "y": 1083,
+      "w": 180.5,
+      "h": 361
+    },
+    "leg_r": {
+      "file": "leg_r.png",
+      "x": 518,
+      "y": 1083,
+      "w": 179.41,
+      "h": 361
+    },
+    "eyes_open_l": {
+      "file": "eyes_open_l.png",
+      "x": 333,
+      "y": 433,
+      "w": 120,
+      "h": 128
+    },
+    "eyes_closed_l": {
+      "file": "eyes_closed_l.png",
+      "x": 340,
+      "y": 478,
+      "w": 106,
+      "h": 50
+    },
+    "eyes_round_l": {
+      "file": "eyes_round_l.png",
+      "x": 337,
+      "y": 440,
+      "w": 112,
+      "h": 121
+    },
+    "brows_normal_l": {
+      "file": "brows_normal_l.png",
+      "x": 359,
+      "y": 366,
+      "w": 68,
+      "h": 25
+    },
+    "brows_worried_l": {
+      "file": "brows_worried_l.png",
+      "x": 355,
+      "y": 354,
+      "w": 76,
+      "h": 43
+    },
+    "eyes_open_r": {
+      "file": "eyes_open_r.png",
+      "x": 579,
+      "y": 433,
+      "w": 120,
+      "h": 128
+    },
+    "eyes_closed_r": {
+      "file": "eyes_closed_r.png",
+      "x": 586,
+      "y": 478,
+      "w": 106,
+      "h": 50
+    },
+    "eyes_round_r": {
+      "file": "eyes_round_r.png",
+      "x": 583,
+      "y": 440,
+      "w": 112,
+      "h": 121
+    },
+    "brows_normal_r": {
+      "file": "brows_normal_r.png",
+      "x": 605,
+      "y": 366,
+      "w": 68,
+      "h": 25
+    },
+    "brows_worried_r": {
+      "file": "brows_worried_r.png",
+      "x": 601,
+      "y": 354,
+      "w": 76,
+      "h": 43
+    },
+    "blush_l": {
+      "file": "blush_l.png",
+      "x": 315,
+      "y": 557,
+      "w": 66,
+      "h": 38
+    },
+    "blush_r": {
+      "file": "blush_r.png",
+      "x": 651,
+      "y": 557,
+      "w": 66,
+      "h": 38
+    },
+    "nose": {
+      "file": "nose.png",
+      "x": 499,
+      "y": 540,
+      "w": 35,
+      "h": 23.33
+    },
+    "mouth_open": {
+      "file": "mouth_open.png",
+      "x": 468,
+      "y": 591,
+      "w": 97,
+      "h": 75.1
+    },
+    "mouth_smile": {
+      "file": "mouth_smile.png",
+      "x": 468,
+      "y": 607,
+      "w": 97,
+      "h": 34.8
+    },
+    "shirt_cream": {
+      "file": "shirt_cream.webp",
+      "x": 349,
+      "y": 728,
+      "w": 335,
+      "h": 353.54
+    },
+    "sleeve_cream_l": {
+      "file": "sleeve_cream_l.png",
+      "x": 292,
+      "y": 747,
+      "w": 163.49,
+      "h": 190
+    },
+    "sleeve_cream_r": {
+      "file": "sleeve_cream_r.png",
+      "x": 583,
+      "y": 747,
+      "w": 157.05,
+      "h": 190
+    },
+    "overalls": {
+      "file": "overalls.webp",
+      "x": 319,
+      "y": 742,
+      "w": 395,
+      "h": 440.29,
+      "walk_cuff": {
+        "waist": 1079,
+        "hem": 1175,
+        "left": 426,
+        "right": 607
+      }
+    },
+    "shirt_blue": {
+      "file": "shirt_blue.webp",
+      "x": 344,
+      "y": 728,
+      "w": 345,
+      "h": 346
+    },
+    "sleeve_blue_l": {
+      "file": "sleeve_blue_l.png",
+      "x": 246,
+      "y": 752,
+      "w": 202.4,
+      "h": 273
+    },
+    "sleeve_blue_r": {
+      "file": "sleeve_blue_r.png",
+      "x": 584,
+      "y": 752,
+      "w": 204.45,
+      "h": 273
+    },
+    "shorts": {
+      "file": "shorts.webp",
+      "x": 318,
+      "y": 965,
+      "w": 397,
+      "h": 200,
+      "walk_cuff": {
+        "waist": 1036,
+        "hem": 1156,
+        "left": 425,
+        "right": 607
+      }
+    },
+    "socks_cream": {
+      "file": "socks_cream.png",
+      "x": 337,
+      "y": 1268,
+      "w": 359,
+      "h": 167
+    },
+    "socks_blue": {
+      "file": "socks_blue.png",
+      "x": 337,
+      "y": 1268,
+      "w": 359,
+      "h": 167
+    },
+    "shoes_brown": {
+      "file": "shoes_brown.png",
+      "x": 328,
+      "y": 1295,
+      "w": 377,
+      "h": 169
+    },
+    "shoes_pink": {
+      "file": "shoes_pink.webp",
+      "x": 328,
+      "y": 1295,
+      "w": 377,
+      "h": 169
+    },
+    "hair_short_back": {
+      "file": "hair_short_back.webp",
+      "x": 151,
+      "y": 74,
+      "w": 730,
+      "h": 600,
+      "sha256": "9cbef9d7542a01e03fff2e1c3ebf8dd6e8bfa10f15ef2584fa7fb67c28513abc",
+      "source": {
+        "atlas": "short_hair_atlas.png",
+        "crop": [
+          114,
+          104,
+          446,
+          424
+        ],
+        "note": "Independently painted short haircut direction; existing avatar skull unchanged"
+      }
+    },
+    "hair_short_front": {
+      "file": "hair_short_front.webp",
+      "x": 161,
+      "y": 65,
+      "w": 710,
+      "h": 620,
+      "sha256": "0cfd25b88c2ad714126e64fc0bddac6c4aa4c6f9a48e32d2c1c1c6e8da6bf406",
+      "source": {
+        "atlas": "short_hair_atlas.png",
+        "crop": [
+          590,
+          94,
+          956,
+          415
+        ],
+        "note": "Independently painted short haircut direction; existing avatar skull unchanged"
+      }
+    },
+    "hair_wave_back": {
+      "file": "hair_wave_back.webp",
+      "x": 49,
+      "y": 70,
+      "w": 934,
+      "h": 926,
+      "sha256": "6454c89d961726c66905d854ae267bfbd53cc94b8aa95357b6f2e8043b522aca",
+      "source": {
+        "atlas": "wave.png",
+        "crop": [
+          57,
+          69,
+          499,
+          500
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "hair_wave_front": {
+      "file": "hair_wave_front.webp",
+      "x": 157,
+      "y": 70,
+      "w": 712,
+      "h": 831,
+      "sha256": "d3fd2195e7f07b346fe3a49ae0f3e3324f8955a3c5eaf87f978aa1ef7a85f192",
+      "source": {
+        "atlas": "wave.png",
+        "crop": [
+          599,
+          73,
+          931,
+          462
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "hair_classic_back": {
+      "file": "hair_classic_back.webp",
+      "x": 151,
+      "y": 74,
+      "w": 730,
+      "h": 600,
+      "sha256": "888ea0332ce3c4d8eddca44b80381d57515602f303f19801e2114494a25265bf",
+      "source": {
+        "atlas": "classic.png",
+        "crop": [
+          96,
+          85,
+          447,
+          437
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "hair_classic_front": {
+      "file": "hair_classic_front.webp",
+      "x": 161,
+      "y": 65,
+      "w": 710,
+      "h": 585,
+      "sha256": "33e7ce78de9e14e6c24bf22066c80ee25819e85e93c6574c685438fa115cf0f8",
+      "source": {
+        "atlas": "classic.png",
+        "crop": [
+          579,
+          85,
+          938,
+          410
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "hair_sport_back": {
+      "file": "hair_sport_back.webp",
+      "x": 151,
+      "y": 74,
+      "w": 730,
+      "h": 600,
+      "sha256": "c18ef5691cea5f803f0a454474ba6994445f26aa976a95aaf9115dda42b08985",
+      "source": {
+        "atlas": "sport.png",
+        "crop": [
+          97,
+          85,
+          446,
+          433
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "hair_sport_front": {
+      "file": "hair_sport_front.webp",
+      "x": 161,
+      "y": 65,
+      "w": 710,
+      "h": 620,
+      "sha256": "4b1c5188b6391016ba15fda8ce1b7dc9e766b32bba0c9ac3a96a8cdbac1e75f7",
+      "source": {
+        "atlas": "sport.png",
+        "crop": [
+          587,
+          85,
+          952,
+          386
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "hair_ponytail_back": {
+      "file": "hair_ponytail_back.webp",
+      "x": 156,
+      "y": 0,
+      "w": 795,
+      "h": 745,
+      "sha256": "aa19a8346deda76569eda69e0cca573aefe2309d6165927a93d89a1b15d2baa8",
+      "source": {
+        "atlas": "ponytail.png",
+        "crop": [
+          107,
+          65,
+          460,
+          429
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "hair_ponytail_front": {
+      "file": "hair_ponytail_front.webp",
+      "x": 161,
+      "y": 65,
+      "w": 710,
+      "h": 620,
+      "sha256": "f59e0c8db3d1af7c3dfeff6cd4920d527a0e2ba09b9e4d450da7645f789d24d4",
+      "source": {
+        "atlas": "ponytail.png",
+        "crop": [
+          591,
+          106,
+          920,
+          418
+        ],
+        "note": "Independently painted modular hairstyle direction; existing skull registration unchanged"
+      }
+    },
+    "shirt_white": {
+      "file": "shirt_cream.webp",
+      "x": 349,
+      "y": 728,
+      "w": 335,
+      "h": 353.54,
+      "cloth_tone": "white"
+    },
+    "sleeve_white_l": {
+      "file": "sleeve_cream_l.png",
+      "x": 292,
+      "y": 747,
+      "w": 163.49,
+      "h": 190,
+      "cloth_tone": "white"
+    },
+    "sleeve_white_r": {
+      "file": "sleeve_cream_r.png",
+      "x": 583,
+      "y": 747,
+      "w": 157.05,
+      "h": 190,
+      "cloth_tone": "white"
+    },
+    "shorts_white": {
+      "file": "shorts.webp",
+      "x": 318,
+      "y": 965,
+      "w": 397,
+      "h": 200,
+      "walk_cuff": {
+        "waist": 1036,
+        "hem": 1156,
+        "left": 425,
+        "right": 607
+      },
+      "cloth_tone": "white"
+    },
+    "hair_curls_back": {
+      "file": "hair_curls_back.webp",
+      "x": 125,
+      "y": 62,
+      "w": 785,
+      "h": 685,
+      "sha256": "c4fd97306be24ad7ded8cce96460fc0e02f4b9a25fbee15fed99cba0cc9ec4f5"
+    },
+    "hair_curls_front": {
+      "file": "hair_curls_front.webp",
+      "x": 129,
+      "y": 65,
+      "w": 775,
+      "h": 555,
+      "sha256": "065feea3df4f936609e90acadb557d4d6d4f3983900f82b2baa5cf3dcacdde67"
+    },
+    "hair_braids_back": {
+      "file": "hair_braids_back.webp",
+      "x": 124,
+      "y": 68,
+      "w": 785,
+      "h": 945,
+      "sha256": "c48e2ce263f25d17fa045b77f716ccabf0018d36267864bd7d2087f794737771"
+    },
+    "hair_braids_front": {
+      "file": "hair_braids_front.webp",
+      "x": 148,
+      "y": 68,
+      "w": 737,
+      "h": 600,
+      "sha256": "cf73f5f32e1ae1795335e72a2789c720575f3a1502f7c0cc31a2b9d1c96d4866"
+    },
+    "hair_bun_back": {
+      "file": "hair_bun_back.webp",
+      "x": 144,
+      "y": -13,
+      "w": 745,
+      "h": 770,
+      "sha256": "fa7723a51791aad0a20e9dbe625060b9c17eb3d01dce522c7aac4d1b476e0367"
+    },
+    "hair_bun_front": {
+      "file": "hair_bun_front.webp",
+      "x": 144,
+      "y": -13,
+      "w": 745,
+      "h": 730,
+      "sha256": "dcad0ecb8bc6ce2514a991d85f7d466ac61a428189e22cf59a8d4dae8f956780"
+    },
+    "shirt_uniform": {
+      "file": "shirt_uniform.webp",
+      "x": 344,
+      "y": 728,
+      "w": 345,
+      "h": 350,
+      "sha256": "17fbe4625cc2f624c147de64d0b024345fdcecce5ba344937d905be50f9c3377"
+    },
+    "sleeve_uniform_l": {
+      "file": "sleeve_uniform_l.png",
+      "x": 290,
+      "y": 747,
+      "w": 164,
+      "h": 190,
+      "sha256": "326909fdbe4108e99ae6a3c55991d42f90d2dacffba2f342c449bdf87921f974"
+    },
+    "sleeve_uniform_r": {
+      "file": "sleeve_uniform_r.png",
+      "x": 583,
+      "y": 747,
+      "w": 160,
+      "h": 190,
+      "sha256": "fb5c4eae5d704314b597d886e11dbbe85a533215921e1dbd744c4965dfba9f4b"
+    },
+    "skirt_uniform": {
+      "file": "skirt_uniform.webp",
+      "x": 298,
+      "y": 966,
+      "w": 437,
+      "h": 246,
+      "sha256": "8797ddaf70c9048cbe38b1bf5d1882abdfcad929731df3c05a325d105fb471de",
+      "walk_drape": {
+        "waist": 1030,
+        "hem": 1205,
+        "left": 425,
+        "right": 607
+      }
+    },
+    "shirt_hoodie": {
+      "file": "shirt_hoodie.webp",
+      "x": 344,
+      "y": 728,
+      "w": 345,
+      "h": 350,
+      "sha256": "9a35dc6111182630cf11404345320500dbf9db981628a946a90f230b7b457b8d"
+    },
+    "sleeve_hoodie_l": {
+      "file": "sleeve_hoodie_l.webp",
+      "x": 265,
+      "y": 752,
+      "w": 183,
+      "h": 245,
+      "sha256": "50777cbdf2fce9fde972afffeee3211bf51d51c056e5eec488b3d742072f69d1"
+    },
+    "sleeve_hoodie_r": {
+      "file": "sleeve_hoodie_r.webp",
+      "x": 584,
+      "y": 752,
+      "w": 185,
+      "h": 245,
+      "sha256": "c499c889bdc9c7480f1dc846bcc4772353d48a6abcbc9360dc160f4c8c19a3f5"
+    },
+    "shorts_hoodie": {
+      "file": "shorts_hoodie.webp",
+      "x": 318,
+      "y": 965,
+      "w": 397,
+      "h": 200,
+      "walk_cuff": {
+        "waist": 1036,
+        "hem": 1156,
+        "left": 425,
+        "right": 607
+      },
+      "sha256": "5d6c483d3b3f05b50607397f5a29a34f708cf6d5f6e773fd5c0d931952ecf3f5"
+    },
+    "shirt_star": {
+      "file": "shirt_star.webp",
+      "x": 344,
+      "y": 728,
+      "w": 345,
+      "h": 350,
+      "sha256": "64f508c867f8d9bb71c13f3dcc719c65604106fc0ce3aec1fdfa806eaaed41cb"
+    },
+    "sleeve_star_l": {
+      "file": "sleeve_star_l.webp",
+      "x": 292,
+      "y": 747,
+      "w": 164,
+      "h": 190,
+      "sha256": "36ab6bf8d745cdfd2e669fa03d7cd2cbdaa606c41a9f874ddf500b7c80cc2139"
+    },
+    "sleeve_star_r": {
+      "file": "sleeve_star_r.webp",
+      "x": 583,
+      "y": 747,
+      "w": 157,
+      "h": 190,
+      "sha256": "bfe13a9d4f8b0f40dbab848f2f72a42c9899b0ab4189c0e35b9ab52ff6fe1fbd"
+    },
+    "skirt_star": {
+      "file": "skirt_star.webp",
+      "x": 298,
+      "y": 966,
+      "w": 437,
+      "h": 246,
+      "sha256": "03e8672c25d4e242ad721deb54f5338e79fcb192294c37b92441c7428ab6c64e",
+      "walk_drape": {
+        "waist": 1030,
+        "hem": 1205,
+        "left": 425,
+        "right": 607
+      }
+    },
+    "eyes_surprised_l": {
+      "file": "eyes_surprised_l.png",
+      "x": 333.0,
+      "y": 433.0,
+      "w": 120,
+      "h": 128,
+      "sha256": "34c2eba738d112ad74fcb112ecd90b9c181bd915815601da1e54d7e073267601"
+    },
+    "eyes_surprised_r": {
+      "file": "eyes_surprised_r.png",
+      "x": 580.0,
+      "y": 433.0,
+      "w": 120,
+      "h": 128,
+      "sha256": "8cd74beced419197a15da6703fd822daaeb5fc774ef141757c7e74cb41d1bd80"
+    },
+    "brows_surprised_l": {
+      "file": "brows_surprised_l.png",
+      "x": 355.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "6b813bc0e944072c81a4bcd0aa3be40d2c1eca02bb6f65a992ea52220603e13d"
+    },
+    "brows_surprised_r": {
+      "file": "brows_surprised_r.png",
+      "x": 602.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "e748f7d4afbc10f094c53f0d0499d456344e91e7da7a6dc13128b202b9940598"
+    },
+    "mouth_surprised": {
+      "file": "mouth_surprised.png",
+      "x": 489.5,
+      "y": 590.0,
+      "w": 53,
+      "h": 72,
+      "sha256": "4bb638bfbd2d7d3a4c4df6566230082f6cd91954eb10e7fedcb4bb79ec7b705e"
+    },
+    "eyes_sleepy2_l": {
+      "file": "eyes_sleepy2_l.png",
+      "x": 340.0,
+      "y": 479.0,
+      "w": 106,
+      "h": 48,
+      "sha256": "3e4cb525b44c66d811af23951cb6435cde9d46f7f253a133c9756ab3d6119c87"
+    },
+    "eyes_sleepy2_r": {
+      "file": "eyes_sleepy2_r.png",
+      "x": 587.0,
+      "y": 479.0,
+      "w": 106,
+      "h": 48,
+      "sha256": "f39967374eddc62ee7594ebe8ba57a9d8eb885217a284434d6c84439188d8644"
+    },
+    "brows_sleepy2_l": {
+      "file": "brows_sleepy2_l.png",
+      "x": 355.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "c43d7bb789ab0209cd5b4edb7a379f548024b831d5f94592e27bd8c0570298ae"
+    },
+    "brows_sleepy2_r": {
+      "file": "brows_sleepy2_r.png",
+      "x": 602.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "fed25983dc80cd31274ed5bee3867167820cda01aa78f80779f4a40b384850e1"
+    },
+    "mouth_sleepy2": {
+      "file": "mouth_sleepy2.png",
+      "x": 467.5,
+      "y": 593.0,
+      "w": 97,
+      "h": 66,
+      "sha256": "69efecff8e29a6f8182c2406549e530b85660ee4fd6556bd31eb1437bb796cc4"
+    },
+    "eyes_pout_l": {
+      "file": "eyes_pout_l.png",
+      "x": 333.0,
+      "y": 433.0,
+      "w": 120,
+      "h": 128,
+      "sha256": "339cf021b923e97af5dba8c330a6b88737ac41af97d0e93375253aa72c3d2a49"
+    },
+    "eyes_pout_r": {
+      "file": "eyes_pout_r.png",
+      "x": 580.0,
+      "y": 433.0,
+      "w": 120,
+      "h": 128,
+      "sha256": "86215ef115a8d7e7225dd6076f848969d165e859cc6a46aa14a5642af6b13d35"
+    },
+    "brows_pout_l": {
+      "file": "brows_pout_l.png",
+      "x": 355.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "2a7866c2762041d8c15ad290eb360370c2861fd6f4cfff545e582b1c90f3b601"
+    },
+    "brows_pout_r": {
+      "file": "brows_pout_r.png",
+      "x": 602.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "44f5cd85384680c840046b3ac40271a036fc4709bf28d0f894d465c5a239adf0"
+    },
+    "mouth_pout": {
+      "file": "mouth_pout.png",
+      "x": 478.0,
+      "y": 608.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "ab9344e305a030cd45aae6b021940f7c2bc7b200ff200696ce79a788d9b58757"
+    },
+    "eyes_wink_l": {
+      "file": "eyes_wink_l.png",
+      "x": 333.0,
+      "y": 433.0,
+      "w": 120,
+      "h": 128,
+      "sha256": "1584a44002ddbc7d6ea74de2bcf4b1026cef2dbf22590bed8927043cf4c8b24d"
+    },
+    "eyes_wink_r": {
+      "file": "eyes_wink_r.png",
+      "x": 587.0,
+      "y": 479.0,
+      "w": 106,
+      "h": 48,
+      "sha256": "f08e6744aabb57effc497d71595cdbe467ed76149ac1d9a1c6fde1827ee08605"
+    },
+    "brows_wink_l": {
+      "file": "brows_wink_l.png",
+      "x": 355.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "2a29c2dabdbfa5f770248fc4c7e8f3853c92b7c05b929384f9b252cd06234215"
+    },
+    "brows_wink_r": {
+      "file": "brows_wink_r.png",
+      "x": 602.0,
+      "y": 360.0,
+      "w": 76,
+      "h": 36,
+      "sha256": "8c087623cb8f89803b4f5c49a6fbd643b1d71d3653cdcb08bdec62968697e3b4"
+    },
+    "mouth_wink": {
+      "file": "mouth_wink.png",
+      "x": 467.5,
+      "y": 593.0,
+      "w": 97,
+      "h": 66,
+      "sha256": "2f44240b37d6a026e59dcb911cfc8167d5f605cb7ece5cc307d61d42a1bfc4f7"
+    },
+    "hat_beret": {
+      "file": "hat_beret_soft_raster_v3.webp",
+      "x": 163.5,
+      "y": -6,
+      "w": 705,
+      "h": 348,
+      "sha256": "9992bf1eab9c3aee96a6350b17aad295fad1b0ecfad3acd42d3801c83fc7902c"
+    },
+    "hat_cap": {
+      "file": "hat_cap_soft_raster_v3.webp",
+      "x": 163.5,
+      "y": -12,
+      "w": 705,
+      "h": 350,
+      "sha256": "898a425a208a4f05d7ea5e86ef3bfb816a13e35e1381cd03eea77c2f0ed80d85"
+    },
+    "shirt_school_blazer": {
+      "file": "shirt_school_blazer.webp",
+      "x": 344,
+      "y": 728,
+      "w": 345,
+      "h": 346,
+      "sha256": "0b0f20b05c94ccf1b1b288162be9f3db5e07a6ab6ff1336b9e180b270262533a"
+    },
+    "sleeve_school_blazer_l": {
+      "file": "sleeve_school_blazer_l.webp",
+      "x": 246,
+      "y": 752,
+      "w": 202.4,
+      "h": 273,
+      "sha256": "16519411a62b991d5f96e4cbdf19b6efb9a3fd85e0d573153d6daffacccca31e"
+    },
+    "sleeve_school_blazer_r": {
+      "file": "sleeve_school_blazer_r.webp",
+      "x": 584,
+      "y": 752,
+      "w": 204.45,
+      "h": 273,
+      "sha256": "e4f1da3461ce5f9cc4b48810e1fe815a9aa9e2c8b0772cb1ffcc49c7691ae2ef"
+    },
+    "school_slacks": {
+      "file": "school_slacks.webp",
+      "x": 318,
+      "y": 965,
+      "w": 397,
+      "h": 152.0,
+      "sha256": "714000190707ace863c8bd51dc136a7fe8e92e729be0c5a55cf6e4ea86dac45e",
+      "walk_cuff": {
+        "waist": 1036,
+        "hem": 1108,
+        "left": 425,
+        "right": 607
+      }
+    },
+    "slacks_l": {
+      "file": "slacks_l.webp",
+      "x": 335,
+      "y": 1083,
+      "w": 180.5,
+      "h": 266.92121212121214,
+      "sha256": "d4310046e88e59af43a2ae4803f7f795c867668e21aff807cd5f9a3b94b84aa3"
+    },
+    "slacks_r": {
+      "file": "slacks_r.webp",
+      "x": 518,
+      "y": 1083,
+      "w": 179.41,
+      "h": 266.92121212121214,
+      "sha256": "3753e6a5267fd85b249c39a7f111e10eb53fcb1f02dc456a8939d6100ec4980f"
+    },
+    "hat_winter": {
+      "file": "hat_winter_soft_raster_v3.webp",
+      "x": 171.0,
+      "y": -9,
+      "w": 690,
+      "h": 359,
+      "sha256": "ffe674bd7e9b878f72f7fbd33df4d8f1d083d2e0f22740d8c4c6e19c30325ae5"
+    },
+    "acc_pin_star": {
+      "file": "acc_pin_star_v1.svg",
+      "x": 628.0,
+      "y": 198.0,
+      "w": 190,
+      "h": 103,
+      "sha256": "9e1b11ee8d53afb372bab6201590a986bf78b15cdc94fa3e243455ef9fd5d6ce"
+    },
+    "acc_bow_rose": {
+      "file": "acc_bow_rose_v1.svg",
+      "x": 650,
+      "y": 190,
+      "w": 150,
+      "h": 110,
+      "sha256": "d9c7ee4487308fc733467423e5b1cd25e3a81b636bc6d784f2d9affc280b6bfa"
+    },
+    "acc_band_lavender": {
+      "file": "acc_sunglasses_street_v2.svg",
+      "x": 272,
+      "y": 412,
+      "w": 488,
+      "h": 172,
+      "sha256": "26ca3aadaf52cc829ef72f6662f13c70d49abd8fb7c6fd94a70ace606a807f88"
+    },
+    "acc_glasses_top": {
+      "file": "acc_glasses_top_soft_v1.svg",
+      "x": 303,
+      "y": 105,
+      "w": 427,
+      "h": 126,
+      "sha256": "26ca3aadaf52cc829ef72f6662f13c70d49abd8fb7c6fd94a70ace606a807f88"
+    }
+  },
+  "joints": {
+    "neck": [
+      516,
+      731
+    ],
+    "shoulder_l": [
+      412,
+      778
+    ],
+    "shoulder_r": [
+      621,
+      778
+    ],
+    "hip_l": [
+      423,
+      1085
+    ],
+    "hip_r": [
+      610,
+      1085
+    ]
+  },
+  "defaults": {
+    "top": "cream",
+    "bottom": "overalls",
+    "socks": "cream",
+    "shoes": "brown",
+    "eyes": "open",
+    "brows": "normal",
+    "mouth": "open",
+    "blush": true
+  },
+  "layers_default": [
+    "hair_back",
+    "leg_l",
+    "leg_r",
+    "socks_cream",
+    "shoes_brown",
+    "arm_l",
+    "arm_r",
+    "base_torso",
+    "shirt_cream",
+    "sleeve_cream_l",
+    "sleeve_cream_r",
+    "overalls",
+    "head",
+    "brows_normal_l",
+    "brows_normal_r",
+    "eyes_open_l",
+    "eyes_open_r",
+    "blush_l",
+    "blush_r",
+    "nose",
+    "mouth_open",
+    "hair_front"
+  ],
+  "source": "Independently painted transparent art atlases body, face, clothes. Cropped cells and registered to approved shape. Front only.",
+  "head_group_offset": [
+    0,
+    18
+  ],
+  "garment_fit_rules": {
+    "version": 1,
+    "common_anchors": [
+      "neck",
+      "shoulder_l",
+      "shoulder_r",
+      "hip_l",
+      "hip_r"
+    ],
+    "walk_cuff": "Separate left/right hem reference points follow the real directional thighs. Waist fixed. Does not change shoes or body.",
+    "walk_drape": "Independent cloth sway for a skirt/dress/coat lower hem. Author waist and hem y and max_shift. Does not follow legs.",
+    "fixed": "No walk_cuff or walk_drape; torso and accessories retain their registered art.",
+    "sleeves": "Same shoulder pivot as arm. Length and outline remain item-specific; top garment shape not forced."
+  }
+}

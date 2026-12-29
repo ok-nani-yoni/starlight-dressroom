@@ -1,0 +1,6 @@
+/* Face parts share the same portrait and lock filter, shown one category at a time. */
+#avatarEntry .entryFaceTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:0 0 auto;margin:6px 0 1px;padding:2px;background:#f9effb;border-radius:12px}
+#avatarEntry .entryFaceTabs button{min-width:0;min-height:37px;padding:5px 2px;font-size:12px;font-weight:800;border-radius:10px;white-space:nowrap}
+#avatarEntry .entryFaceTabs button[aria-pressed=true]{border:2px solid #b47faf;background:#ffdfef;color:#754d97}
+@media(max-width:500px) and (orientation:portrait){#avatarEntry .entryFaceTabs{gap:3px}#avatarEntry .entryFaceTabs button{font-size:11px;min-height:35px}}
+@media(orientation:landscape) and (max-height:430px){#avatarEntry .entryFaceTabs{margin:3px 0 0;gap:3px}#avatarEntry .entryFaceTabs button{min-height:30px;font-size:11px}}

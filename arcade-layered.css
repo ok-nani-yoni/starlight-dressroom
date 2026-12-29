@@ -1,0 +1,115 @@
+/* Separate painted stage, cabinets, animated light layers, and semantic touch targets. */
+#starlightArcade[hidden]{display:none!important}
+#starlightArcade{
+  position:fixed;inset:0;z-index:52;isolation:isolate;overflow:hidden;
+  background:#efe6f5;color:#614b71;
+  font-family:inherit;box-sizing:border-box;overscroll-behavior:none;
+  --arcade-pad:14px;--arcade-accent:#785d93;
+}
+#starlightArcade *{box-sizing:border-box}
+#starlightArcade button{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#starlightArcade button:focus-visible{outline:3px solid #5d699f;outline-offset:3px}
+.sa-shell{position:absolute;inset:0;background:#eee1f3 url('assets/arcade-layered/shell.webp') center 52%/cover no-repeat;pointer-events:none}
+.sa-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,247,255,.2),transparent 21%,transparent 72%,rgba(79,54,96,.06));pointer-events:none}
+.sa-head{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:max(var(--arcade-pad),env(safe-area-inset-left));right:max(var(--arcade-pad),env(safe-area-inset-right));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.sa-back,.sa-wallet{border:1px solid #e7dea9;border-radius:17px;padding:10px 14px;background:rgba(255,253,244,.96);box-shadow:0 4px 12px #634a7118;color:#66527b;font-size:14px;font-weight:800;min-height:44px;white-space:nowrap}
+.sa-back{cursor:pointer}
+.sa-wallet{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.sa-wallet svg{width:21px;height:21px}
+.sa-name{display:flex;align-items:center;flex-direction:column;gap:1px;text-align:center;min-width:0;color:#65517c;text-shadow:0 1px #fff;filter:drop-shadow(0 0 8px #fff)}
+.sa-name small{font-size:11px;letter-spacing:.15em;font-weight:800}
+.sa-name h1{font-size:clamp(21px,4vw,36px);line-height:1.15;letter-spacing:-.04em;margin:0;font-weight:900;white-space:nowrap}
+.sa-star{color:#c29b64}
+.sa-machines{position:absolute;inset:14% 7% 15%;display:flex;justify-content:space-evenly;align-items:flex-end;gap:3%;z-index:2}
+.sa-cabinet{
+  appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  flex:0 1 31%;max-width:260px;min-width:0;height:100%;border:0;padding:0;background:none;cursor:pointer;color:#56436b;
+  transition:filter .19s,transform .19s;
+}
+.sa-cabinet::before{content:'';position:absolute;width:80%;height:8%;bottom:56px;left:10%;border-radius:50%;background:#674f7245;filter:blur(7px);z-index:-1;pointer-events:none}
+.sa-art{height:calc(100% - 70px);min-height:0;width:100%;display:block;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 5px 3px #6c527533);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.sa-cabinet:active{transform:translateY(2px) scale(.986)}
+.sa-cabinet:hover:not(.sa-locked){filter:brightness(1.045)}
+.sa-caption{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:8px 11px;background:#fffdf6f5;border-radius:14px;border:1.5px solid #c7b7d4;box-shadow:0 4px 0 #a99bb033,0 8px 12px #5e427d16;width:min(100%,195px);text-align:center;font-weight:800;line-height:1.09;z-index:3}
+.sa-caption strong{font-size:clamp(13px,2vw,19px);white-space:normal;word-break:keep-all}
+.sa-caption small{font-size:11px;line-height:1.2;color:#847298;white-space:normal}
+.sa-quiz .sa-caption{border-color:#a8cfc4;color:#477d71}
+.sa-candy .sa-caption{border-color:#e4aec1;color:#aa5f86}
+.sa-mahjong .sa-caption{border-color:#dfc48b;color:#986c42}
+.sa-locked .sa-art{filter:saturate(.62) brightness(.93) drop-shadow(2px 5px 3px #6c527533)}
+.sa-locked .sa-caption{background:#f6f0f0;box-shadow:0 3px 0 #a99bb033}
+.sa-cabinet .sa-lock{position:absolute;z-index:2;bottom:calc(58px + 14%);left:50%;transform:translateX(-50%);background:#fffaf2eb;border:1px solid #d4beaa;border-radius:20px;padding:6px 9px;box-shadow:0 3px 8px #6b4c7730;color:#765c72;font-size:10px;font-weight:900;white-space:nowrap;pointer-events:none}
+.sa-cabinet:not(.sa-locked) .sa-lock{display:none}
+.sa-lights{position:absolute;inset:9% 3% auto;display:flex;justify-content:space-around;pointer-events:none;z-index:1}
+.sa-lights i{position:relative;width:7px;height:7px;border-radius:50%;background:#ffd58b;box-shadow:0 0 11px 4px #fff2bb;animation:saTwinkle 3.5s ease-in-out infinite}
+.sa-lights i:nth-child(2n){animation-delay:1.2s;background:#f3bce2;box-shadow:0 0 10px 3px #ffe1f2}
+.sa-lights i:nth-child(3n){animation-delay:2s;background:#d1ece5;box-shadow:0 0 10px 3px #e5fff1}
+@keyframes saTwinkle{50%{opacity:.42;transform:scale(.8)}}
+.sa-note{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:6%;right:6%;z-index:5;text-align:center;color:#705d83;font-size:clamp(11px,1.8vw,14px);line-height:1.35;font-weight:750;word-break:keep-all;margin:0;text-shadow:0 1px 0 #fff;background:#fffaf2dc;padding:9px 10px;border-radius:14px;border:1px solid #e1d0df;box-shadow:0 3px 11px #7f668915}
+.sa-note:empty{display:none}
+@media (orientation:portrait){
+ #starlightArcade{--arcade-pad:10px}
+ .sa-shell{background-image:url('assets/arcade-layered/shell-portrait.webp');background-position:center}
+ .sa-head{gap:5px}
+ .sa-back,.sa-wallet{padding:9px;min-height:40px;font-size:12px}
+ .sa-name small{font-size:9px;letter-spacing:.12em}
+ .sa-name h1{font-size:clamp(19px,5.2vw,25px)}
+ .sa-machines{inset:34% 3% 10%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:0;align-items:end;justify-items:center}
+ .sa-cabinet{width:95%;max-width:190px;height:100%;min-height:0}
+ .sa-quiz{grid-column:1;grid-row:1}
+ .sa-candy{grid-column:2;grid-row:1}
+ .sa-mahjong{grid-column:1 / span 2;grid-row:2;width:47%;max-width:190px;margin-top:-4px}
+ .sa-caption{width:100%;padding:6px 4px;min-height:49px}
+ .sa-caption strong{font-size:15px}
+ .sa-caption small{font-size:11px}
+ .sa-art{height:calc(100% - 53px)}
+ .sa-cabinet::before{bottom:49px}
+ .sa-cabinet .sa-lock{bottom:calc(50px + 10%)}
+ .sa-note{bottom:max(13px,env(safe-area-inset-bottom));left:3%;right:3%;font-size:11px;padding:7px 8px}
+}
+@media (orientation:landscape) and (max-height:480px){
+ .sa-head{top:max(5px,env(safe-area-inset-top));gap:7px}
+ .sa-back,.sa-wallet{min-height:38px;padding:7px 10px;font-size:12px}
+ .sa-name h1{font-size:21px}
+ .sa-name small{display:none}
+ .sa-machines{inset:12% 10% 15%;gap:2%}
+ .sa-caption{min-height:44px;padding:6px 10px}
+ .sa-caption strong{font-size:15px}
+ .sa-caption small{font-size:10px}
+ .sa-art{height:calc(100% - 49px)}
+ .sa-cabinet::before{bottom:43px}
+ .sa-note{bottom:max(5px,env(safe-area-inset-bottom));font-size:11px;padding:6px}
+}
+@media (prefers-reduced-motion:reduce){.sa-lights i{animation:none}.sa-cabinet{transition:none}}
+/* Scene-first arcade: architecture and each playable cabinet are independent layers. */
+#starlightArcade .sa-shell{background-image:url('assets/arcade-layered/room-depth.webp');background-position:center;background-size:cover}
+#starlightArcade .sa-veil{background:linear-gradient(180deg,#3a254221,transparent 20%,transparent 90%,#51373416)}
+#starlightArcade .sa-head{top:max(6px,env(safe-area-inset-top));}
+#starlightArcade .sa-name small{display:none}
+#starlightArcade .sa-name h1{font-size:clamp(20px,2.3vw,30px);color:#795235;text-shadow:0 1px 3px #ffead0;background:#fff1d6ca;border:1px solid #dab98a;border-radius:16px;padding:4px 18px}
+#starlightArcade .sa-machines{display:block;inset:0;pointer-events:none}
+#starlightArcade .sa-cabinet{position:absolute;width:22%;height:54%;max-width:none;min-width:0;justify-content:flex-end;pointer-events:auto;isolation:isolate;transform:translateX(-50%);}
+#starlightArcade .sa-quiz{left:22%;bottom:16%;z-index:4}
+#starlightArcade .sa-quiz .sa-art{transform:scaleX(-1)}
+#starlightArcade .sa-candy{left:50%;bottom:28%;height:48%;width:19%;z-index:3}
+#starlightArcade .sa-mahjong{left:78%;bottom:16%;z-index:4;margin-top:0}
+#starlightArcade .sa-art{height:100%;width:100%;filter:drop-shadow(2px 4px 2px #6c472b52);object-fit:contain;object-position:center bottom}
+#starlightArcade .sa-cabinet::before{width:78%;height:6%;left:11%;bottom:-1%;background:#49302071;filter:blur(5px)}
+#starlightArcade .sa-caption{position:absolute;bottom:-7%;left:50%;transform:translateX(-50%);padding:5px 9px;min-height:24px;width:max-content;max-width:99%;border-radius:12px;box-shadow:0 2px 3px #714d3860;background:#fff5dcf0;border:1px solid #dcc096;gap:0}
+#starlightArcade .sa-caption strong{font-size:clamp(11px,1.4vw,17px);white-space:normal}
+#starlightArcade .sa-caption small{display:none}
+#starlightArcade .sa-locked .sa-art{filter:saturate(.62) brightness(.88) drop-shadow(2px 4px 2px #6c472b52)}
+#starlightArcade .sa-cabinet .sa-lock{bottom:35%;font-size:clamp(9px,1vw,12px)}
+#starlightArcade .sa-cabinet:active{transform:translate(-50%,2px) scale(.992)}
+#starlightArcade .sa-lights{inset:18% 13% auto;gap:24px;justify-content:space-evenly;opacity:.65}
+#starlightArcade .sa-lights i{width:clamp(3px,.4vw,6px);height:clamp(3px,.4vw,6px);box-shadow:0 0 8px 3px #fff0b4}
+#starlightArcade .sa-note:not([data-custom]){display:none}
+#starlightArcade .sa-note[data-custom]{left:20%;right:20%;bottom:2%;font-size:12px}
+@media (orientation:portrait){
+ #starlightArcade .sa-shell{background-position:center;background-size:auto 100%;background-image:url('assets/arcade-layered/room-depth.webp')}
+ #starlightArcade .sa-quiz{left:27%;bottom:38%;height:36%;width:42%}
+ #starlightArcade .sa-mahjong{left:74%;bottom:38%;height:36%;width:42%}
+ #starlightArcade .sa-candy{left:50%;bottom:9%;height:30%;width:42%;z-index:5}
+ #starlightArcade .sa-caption{bottom:-8%;max-width:100%;min-height:24px}
+ #starlightArcade .sa-note[data-custom]{left:5%;right:5%;bottom:1%}
+}

@@ -1,0 +1,54 @@
+/* PLAY_VENUE_ACTORS_V1 – scoped independent layer and chooser. */
+.pva-venue .pva-toolbar{position:relative;display:flex;flex:0 0 auto;justify-content:flex-end;align-items:center;gap:7px;padding:5px 10px max(5px,env(safe-area-inset-bottom));background:#fffaf4;border-top:1px solid #e9d8e5;z-index:8;min-height:44px;box-shadow:0 -2px 7px #75547811}
+.pva-venue .pva-toolbar .pva-tool{min-height:36px;display:flex;gap:5px;align-items:center;justify-content:center;padding:6px 13px;border:1px solid #ddc3d7;border-radius:13px;background:#f6dfed;color:#815e87;font:800 clamp(12px,2vw,14px) system-ui,sans-serif;white-space:nowrap;touch-action:manipulation;cursor:pointer}
+.pva-venue .pva-toolbar .pva-prop-button{background:#e4f0e6;border-color:#c2d9c7;color:#507c65}
+.pva-venue .pva-toolbar .pva-tool-symbol{font-size:16px;line-height:1;color:#b171a5}
+.pva-venue .pva-toolbar .pva-prop-button .pva-tool-symbol{color:#639071}
+.pva-venue .pva-toolbar .pva-tool small{font-size:10px;opacity:.75}
+.pva-venue .pva-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;isolation:isolate}
+.pva-venue .pva-layer .pva-actor{position:absolute;display:block;width:clamp(44px,11vmin,92px);height:auto;aspect-ratio:2/3;transform:translate(-50%,-100%);padding:0;border:0;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto;filter:drop-shadow(0 2px 1px #78614e22)}
+.pva-venue .pva-layer .pva-prop{width:clamp(33px,7vmin,61px);aspect-ratio:1}
+.pva-venue .pva-layer .pva-actor-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none;max-width:none;max-height:none}
+.pva-venue .pva-layer .pva-shadow{position:absolute;bottom:1px;left:15%;width:70%;height:7%;background:radial-gradient(ellipse,#82634e50,transparent 72%);border-radius:50%;pointer-events:none}
+.pva-venue .pva-layer .pva-actor.pva-dragging{cursor:grabbing;filter:drop-shadow(0 5px 4px #74536b44)}
+.pva-venue .pva-layer .pva-actor:focus-visible{outline:2px dotted #aa7fad;outline-offset:1px;border-radius:6px}
+.pva-venue .pva-picker{position:absolute;inset:0;z-index:95;display:grid;place-items:center;padding:12px;background:#47334d99;backdrop-filter:blur(2px);box-sizing:border-box}
+.pva-venue .pva-card{width:min(94vw,620px);max-height:92%;display:flex;flex-direction:column;background:#fffbf4;border:2px solid #d7b9d7;border-radius:20px;box-shadow:0 12px 35px #46324d55;padding:11px 12px;box-sizing:border-box;overflow:hidden;color:#6a536f}
+.pva-venue .pva-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.pva-venue .pva-picker-head h2{font:900 clamp(17px,3vw,21px) system-ui,sans-serif;color:#865e8c;margin:0}
+.pva-venue .pva-picker .pva-close{border:1px solid #d7bdd5;background:#f5e4ee;color:#825f88;padding:7px 14px;border-radius:11px;min-height:36px;cursor:pointer;font:800 13px system-ui,sans-serif}
+.pva-venue .pva-pick-count{font-size:13px;color:#98769e;margin:5px 0 8px}
+.pva-venue .pva-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.pva-venue .pva-grid .pva-option{padding:5px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #e5d1df;border-radius:13px;color:#795f80;background:#fff;cursor:pointer;font-family:inherit;touch-action:manipulation}
+.pva-venue .pva-grid .pva-option[aria-pressed=true]{background:#f0e0ee;border-color:#ca9fc5}
+.pva-venue .pva-grid .pva-option:disabled{opacity:.55;cursor:default}
+.pva-venue .pva-grid .pva-option img{height:70px;width:100%;object-fit:contain;pointer-events:none}
+.pva-venue .pva-grid .pva-option strong{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pva-venue .pva-grid .pva-option small{font-size:10px;font-weight:800;color:#62906f}
+.pva-venue .pva-grid .pva-option[aria-pressed=true] small{color:#a66a9a}
+.pva-venue .pva-pick-status{font-size:12px;color:#946b91;margin:8px 2px 0;flex:none;min-height:1.3em}
+.pva-venue .pva-empty{grid-column:1/-1;color:#9c789e;padding:15px 6px;text-align:center}
+.pva-capsule .capsuleMachine{z-index:7}.pva-capsule .capsuleShelf{z-index:3}
+.pva-capsule .capsuleResult{z-index:100}
+.pva-amusement .apPageNav,.pva-amusement .apPageIndicators{z-index:21}
+.pva-amusement .apRide,.pva-amusement .apParkBench,.pva-amusement .apCandyCart{z-index:6}
+.pva-zoo .zoo-stage .pva-layer .pva-character{width:clamp(35px,13% ,75px)}
+.pva-zoo .zoo-stage .pva-layer .pva-prop{width:clamp(28px,8%,48px)}
+.pva-arcade .pva-toolbar{position:absolute;left:0;right:0;bottom:0}
+.pva-arcade .sa-note{bottom:calc(48px + env(safe-area-inset-bottom));z-index:7}
+.pva-arcade .sa-machines{bottom:24%}
+.pva-arcade .pva-layer{z-index:3;bottom:9%}
+.pva-arcade .pva-layer .pva-character{width:clamp(45px,9vmin,75px)}
+@media(orientation:portrait){.pva-venue .pva-toolbar .pva-tool{padding:6px 10px}.pva-arcade .sa-machines{bottom:25%}.pva-arcade .pva-layer{bottom:7%}.pva-venue .pva-card{max-height:85%}.pva-venue .pva-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pva-venue .pva-grid .pva-option img{height:64px}}
+@media(orientation:landscape) and (max-height:480px){.pva-venue .pva-toolbar{min-height:34px;padding:3px 7px}.pva-venue .pva-toolbar .pva-tool{min-height:30px;font-size:12px;padding:3px 9px}.pva-arcade .sa-note{bottom:33px;z-index:7}.pva-arcade .sa-machines{bottom:28%}.pva-arcade .pva-layer{bottom:9%}.pva-capsule .pva-toolbar{position:absolute;left:1%;bottom:2%;width:auto;flex-direction:column;border:1px solid #e9d8e5;border-radius:12px;padding:4px}.pva-capsule .pva-toolbar .pva-tool{min-height:29px;padding:4px 6px}.pva-venue .pva-grid .pva-option img{height:53px}}
+/* Foreground dolls remain draggable over scenery; positioning avoids action labels. */
+.pva-amusement .pva-layer,.pva-capsule .pva-layer{z-index:8}
+.pva-amusement .apPageNav,.pva-amusement .apPageIndicators{z-index:21}
+@media(orientation:landscape) and (max-height:480px){.pva-capsule .pva-toolbar{top:51px;bottom:auto;left:1%}}
+/* Existing venue-wide button rules must not turn doll drags into browser scrolls. */
+.pva-venue .pva-layer .pva-actor{touch-action:none!important;-webkit-user-drag:none!important}
+.pva-venue .pva-fed-bubble{position:absolute;left:50%;bottom:95%;transform:translateX(-50%);padding:4px 8px;border-radius:12px;border:1px solid #e1b5d1;background:#fff6ee;color:#ab6998;font:800 12px system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:2;animation:pvaFeedFloat 1s ease-out}
+@keyframes pvaFeedFloat{from{opacity:0;translate:0 6px}20%{opacity:1}80%{opacity:1}to{opacity:0;translate:0 -12px}}
+
+/* Shared location pull controls occupy bottom right, including capsule on short landscape. */
+@media(orientation:landscape) and (max-height:480px){.pva-capsule .pva-toolbar{top:auto;left:auto;right:1%;bottom:2%;flex-direction:row;max-width:98%;padding:3px 5px}}

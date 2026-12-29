@@ -1,0 +1,33 @@
+#wConvenienceLayers{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.csBackground{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#wConvenienceLayers[data-time=night] .csFixtures img,#wConvenienceLayers[data-time=night] .csShelfItem img{filter:brightness(.91) saturate(.97)}
+.csStaff{position:absolute;left:75%;top:23%;width:15%;height:42%;border:0;background:transparent;padding:0;z-index:2;pointer-events:auto;cursor:pointer}
+.csStaff img{width:100%;height:100%;object-fit:contain;animation:csBreathe 4s ease-in-out infinite;pointer-events:none}
+@keyframes csBreathe{50%{transform:translateY(-1.5%)}}
+.csCounter{position:absolute;left:66.5%;top:38%;width:32%;height:31%;object-fit:fill;z-index:3}
+.csGreeting{position:absolute;left:67%;top:12%;background:#fff8ec;color:#9b6a65;border:2px solid #e1b899;border-radius:14px;padding:.5em;font-size:clamp(10px,1.3vw,16px);z-index:7;max-width:29%;box-shadow:0 3px 8px #855f4933}
+.csFixtures,.csShelf{position:absolute;inset:0;pointer-events:none}.csFixtures img{position:absolute;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}.csShelfItem{position:absolute;transform:translate(-50%,-100%);border:0;background:none;pointer-events:auto;z-index:1;touch-action:none;cursor:grab;padding:0;display:flex;align-items:flex-end;justify-content:center;overflow:visible}
+.csShelfItem img{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none;-webkit-user-drag:none}.csShelfItem[data-counter]{z-index:4}.csShelfItem:active img{filter:brightness(1.04)}.csShelfItem:focus-visible{outline:2px solid #d3a25a;border-radius:5px}.csShelfItem span,.csShelfItem i{display:none!important}
+.csShelfItem span{font-size:clamp(6px,.8vw,11px);font-weight:bold;color:#865f65;white-space:nowrap}
+.csShelfItem i{position:absolute;right:1px;top:1px;background:#ffe6a4;padding:1px 4px;border-radius:50%;color:#88552d;font-size:10px;font-style:normal}
+.csCart{position:absolute;left:69%;top:59%;width:27%;height:17%;z-index:5;border:2px solid #d6b486;border-radius:12px;background:#fff9e7ea;pointer-events:auto;display:grid;grid-template-rows:1fr auto auto;gap:2px;padding:3px;box-shadow:0 3px 8px #855f4933;text-align:center}
+.csCart.target{outline:4px dashed #f0b55a}
+.csCartItems{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;overflow:auto;color:#987b65;font-size:clamp(8px,1vw,13px);min-height:0}
+.csCartItem{position:relative;min-width:17%;width:17%;height:100%;min-height:17px;border:0;border-radius:4px;background:#fff;padding:0}
+.csCartItem img{height:100%;max-width:100%;object-fit:contain}.csCartItem b{position:absolute;right:0;top:0;font-size:10px;color:#a75252}
+.csCheckout{padding:3px;background:#83c4ad;color:#315b53;font-weight:800;font-size:clamp(9px,1.1vw,15px);border:1px solid #60a994;border-radius:7px;pointer-events:auto}
+.csCheckout:disabled{background:#e5ded0;color:#9d8f7c;border-color:#d0c4b0}
+.csBalance{color:#796657;font-size:clamp(7px,.85vw,11px)}
+.csGhost{position:fixed;z-index:100000;transform:translate(-50%,-50%);width:64px;height:64px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 3px #3334)}
+@media(prefers-reduced-motion:reduce){.csStaff img{animation:none}}
+.csCart{top:53%;height:23%;grid-template-rows:minmax(14px,1fr) auto auto minmax(10px,1fr) auto}
+.csPaid{display:flex;align-items:center;justify-content:center;gap:3px;overflow:auto;min-height:0}
+.csPaidItem{position:relative;flex:0 0 22%;height:100%;min-height:14px}.csPaidItem img{height:100%;max-width:100%;object-fit:contain}.csPaidItem b{position:absolute;bottom:0;left:0;right:0;background:#d5f2db;color:#33794f;font-size:clamp(5px,.66vw,10px);white-space:nowrap}
+.csStow{border:1px solid #8fb8b5;background:#e4f6ec;color:#3b7969;border-radius:7px;font-weight:800;font-size:clamp(8px,1vw,13px);padding:2px}.csStow:disabled{opacity:.46}
+/* Keep paid/unpaid illustrations legible on small landscape phones. */
+.csCart{top:52%;height:30%;grid-template-rows:minmax(22px,1.15fr) auto auto minmax(22px,1fr) auto}
+.csCartItems,.csPaid{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:safe center}
+.csPaidItem{flex-basis:24%;min-height:20px}.csPaidItem img{height:calc(100% - 7px)}.csPaidItem b{font-size:clamp(6px,.72vw,11px)}
+.csCartItem{min-width:20%;height:100%}.csShelfItem i{font-size:clamp(7px,.78vw,11px);border-radius:7px;padding:1px 2px}
+/* A real, unobstructed counter when empty. Only show transaction information after selection or payment. */
+.csCart[data-mode=empty]{display:none!important}.csCounter.target{filter:drop-shadow(0 0 5px #e6ad56)}.csCart[data-mode]{left:67.5%;top:67.0%;width:30.5%;height:19.5%;grid-template-rows:minmax(24px,1fr) auto auto;gap:2px;padding:3px;background:#fff7ecf5}.csCart[data-mode=both]{height:25%;grid-template-rows:minmax(20px,1fr) auto auto minmax(20px,1fr) auto}.csCart[data-mode=paid]{height:17%;grid-template-rows:auto minmax(24px,1fr) auto}.csCart [hidden]{display:none!important}.csCartItem{flex:0 0 max(54px,30%);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent}.csCartItem img{height:calc(100% - 11px);max-width:100%;min-height:13px}.csCartItem span{font-weight:700;color:#765a54;font-size:clamp(7px,.72vw,11px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.csCartItem b{font-size:11px}.csCartItems{justify-content:safe center}.csCart.target{outline:2px dashed #e6ad56}.csCart[data-mode=paid] .csPaid{grid-row:2}.csCart[data-mode=both] .csPaid{grid-row:4}

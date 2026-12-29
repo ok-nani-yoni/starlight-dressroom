@@ -1,0 +1,17 @@
+/* The image host has exactly the original map image transform; hit buttons remain in the existing interaction layer. */
+#wMapView .wMapBg .districtLayeredArt{position:absolute;overflow:hidden;isolation:isolate;pointer-events:none;z-index:1}
+#wMapView .wMapBg .districtLayer{position:absolute;display:block;object-fit:fill!important;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;visibility:visible}
+#wMapView .wMapBg[data-district-layered] > img{visibility:hidden!important}
+#wMapView .wMapBg .districtShadow{background:radial-gradient(ellipse,rgba(88,72,126,.6) 0,rgba(88,72,126,.2) 40%,transparent 72%);border-radius:50%}
+#wMapView .wMapBg .districtCloud{animation-name:districtCloudDrift;animation-timing-function:linear;animation-iteration-count:infinite;will-change:left}
+@keyframes districtCloudDrift{from{left:calc(-1 * var(--cloud-width))}to{left:100%}}
+@media(prefers-reduced-motion:reduce){#wMapView .wMapBg .districtCloud{animation:none!important;left:var(--cloud-start-x)!important}}
+#wMapView .wMapBg[data-district-layered]>.starXmasTree{z-index:2}
+#wMapView .districtLayeredArt[data-district-time=night] .districtLayer:not(.districtShadow){filter:brightness(.62) saturate(.77) hue-rotate(8deg)}
+#wMapView .districtLayeredArt[data-district-time=night] .districtLayer[data-group=sky]{filter:brightness(.22) saturate(1.35)}
+#wMapView .districtLayeredArt[data-district-time=night] .districtLayer[data-group=cloud]{filter:brightness(.43) saturate(.66)}
+#wMapView .districtLayeredArt[data-district-time=night] .districtLayer[data-group=building]{filter:brightness(.78) saturate(.86)}
+.districtNightStars{position:absolute;inset:0;display:none;pointer-events:none;z-index:1}
+.districtLayeredArt[data-district-time=night] .districtNightStars{display:block}
+.districtNightStars i{position:absolute;width:2px;height:2px;background:#fffae0;border-radius:50%;box-shadow:0 0 4px #fffce8;animation:districtTwinkle 4s ease-in-out infinite}
+@keyframes districtTwinkle{0%,100%{opacity:.35}50%{opacity:.9}}@media(prefers-reduced-motion:reduce){.districtNightStars i{animation:none}}
