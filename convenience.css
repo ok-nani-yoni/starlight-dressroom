@@ -50,3 +50,19 @@
 .csSeasonShade i:nth-child(2){left:56.8%;top:25.7%;width:6.8%;height:30.5%}
 .csSeasonShade i:nth-child(3){left:67.8%;top:19.1%;width:14.1%;height:19.7%;border-radius:33% 33% 2px 2px}
 #wConvenienceLayers[data-time=night] .csSeasonShade i{filter:brightness(.62) saturate(.8)}
+
+/* Physical return basket. The approved product art is picked up directly;
+   separate woven rim covers only the feet of the products inside. */
+.csReturnBasket{position:absolute;left:55.8%;top:69.5%;width:11.3%;height:14%;z-index:7;pointer-events:auto;user-select:none;touch-action:none}
+.csReturnBack,.csReturnFront{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.csReturnBack{z-index:0}.csReturnFront{z-index:2}
+.csReturnItems{position:absolute;left:8%;top:12%;width:84%;height:53%;display:flex;align-items:flex-end;justify-content:safe center;gap:0;overflow-x:auto;overflow-y:hidden;z-index:1;pointer-events:none}
+.csReturnItem{flex:0 0 32%;height:100%;padding:0;border:0;background:none;touch-action:none;pointer-events:auto;cursor:grab;min-width:0;position:relative;user-select:none}
+.csReturnItem img{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;-webkit-user-drag:none}
+.csReturnBasket.target{filter:drop-shadow(0 0 5px #f1b756);outline:2px dashed #e9b56c;border-radius:16px}
+.csReturnItem.dragging{opacity:.35}
+.csRestocker{position:absolute;left:82.5%;top:65%;width:15%;height:42%;object-fit:contain;transform:translate(-50%,-100%);pointer-events:none;z-index:7}
+.csRestocker[hidden]{display:none!important}
+#wConvenienceLayers[data-time=night] .csReturnBasket,#wConvenienceLayers[data-time=night] .csRestocker{filter:brightness(.9) saturate(.97)}
+/* Item heads remain large enough to grab even while their bottom is occluded by the basket rim. */
+.csReturnItems{top:-15%;height:67%;align-items:flex-end}

@@ -123,8 +123,13 @@ window.StarlightZoo=(()=>{
     const header=el('header','zoo-header');header.append(button('‹  맵','zoo-back',close));const title=el('h2','','별빛 동물원');title.id='zoo-title';const wallet=el('div','zoo-wallet'),buy=button('간식 사기 · 1코인','zoo-buy',buySnack);wallet.append(el('span','zoo-balance'),el('span','zoo-snackstock'),buy);header.append(title,wallet);overlay.append(header);
     const content=el('div','zoo-content');const map=el('div','zoo-map-area');const stage=el('div','zoo-stage');stage.setAttribute('aria-label','좌우로 밀어 다음 동물 친구들을 만나 보세요');
     const track=el('div','zoo-track');stage.append(track);
+    // The approved source paintings share 113 matching edge pixels of their
+    // 1500px originals. Reuse them as a single panoramic layer: independent
+    // animal/actor/page positions and all touch/payment logic remain unchanged.
+    const panorama=el('div','zoo-panorama');panorama.setAttribute('aria-hidden','true');
+    PAGES.forEach((section,i)=>panorama.append(art(section.bg,'zoo-background zoo-panorama-'+i)));track.append(panorama);
     PAGES.forEach((section,i)=>{
-      const panel=el('div','zoo-page');panel.dataset.page=String(i);panel.append(art(section.bg,'zoo-background'));
+      const panel=el('div','zoo-page');panel.dataset.page=String(i);
       if(section.sign){panel.append(art('zoo-sign','zoo-sign'))}
       for(const id of section.animals){const a=spec(id);const b=button('','zoo-animal',()=>choose(a.id));b.dataset.zooAnimal=a.id;b.style.setProperty('--x',a.x+'%');b.style.setProperty('--y',a.y+'%');b.style.setProperty('--w',a.w+'%');b.setAttribute('aria-label',a.name+' 만나기');b.setAttribute('aria-pressed','false');const shadow=el('span','zoo-shadow'),sprite=art(a.id,'zoo-sprite'),label=el('span','zoo-label',a.name),bubble=el('span','zoo-animal-msg');bubble.hidden=true;b.append(shadow,sprite,label,bubble);panel.append(b)}
       track.append(panel);

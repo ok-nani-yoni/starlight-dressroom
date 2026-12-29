@@ -14,10 +14,14 @@ const VenueDressing=(()=>{
  const keys=['top','bottom','socks','shoes','hat','accessory','doll'];
  const clothes=o=>Object.fromEntries(keys.map(k=>[k,o?.[k]||'off']));
  const sig=o=>JSON.stringify(clothes(o));
- const catalog=()=>[...Object.values(configs),boy].map(c=>({id:'venue:'+c.value,kind:'venue',value:c.value,name:c.name,category:'시설 의상',src:PATH+c.value+'.webp'}));
+ const wardrobeSrc=value=>value==='dance_practice'?PATH+'sets/dance_practice_set.webp':PATH+value+'.webp';
+ const catalog=()=>[...Object.values(configs),boy].map(c=>({id:'venue:'+c.value,kind:'venue',value:c.value,name:c.name,category:'시설 의상',src:wardrobeSrc(c.value)}));
  const owned=kind=>variants(kind).some(c=>ownValue(c.value));
  const state=sc=>{let d=sc.venueDressingV1;if(!d||d.v!==1||!d.worn||!d.restored||!d.outfits)d=sc.venueDressingV1={v:1,worn:{},outfits:{},restored:{}};return d};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const freshDrops=new WeakSet();
+ const topFolds=new Set(['white','cream','blue','uniform','hoodie','star','school_blazer']);
+ const bottomFolds=new Set(['shorts_white','shorts','skirt_uniform','shorts_hoodie','skirt_star','school_slacks']);
  const fit={dance:{art:[1221/16.64,285/9.36,204/16.64,306/9.36],bounds:[74.3,33.8,10.4,6.1],wear:[75.9,37.9],slots:[[78.7,37.8],[81.4,37.8],[84,37.8]],size:[2.65,5.0]},spa:{art:[1517/16.64,270/9.36,147/16.64,334/9.36],bounds:[93,32.9,6,21.5],wear:[96,37.5],slots:[[94.5,44.7],[98,44.7],[96,52.5]],size:[3.5,5.9]}};
  let artHost=null,artKey='';
  function fitArt(kind,o){
@@ -38,18 +42,24 @@ const VenueDressing=(()=>{
  function wear(kind,sc,cid,raw,x=48,y=84,value=configs[kind]?.value){
   if(!variants(kind).some(q=>q.value===value&&ownValue(value))||!cid||!raw||!raw.created)return false;
   const d=state(sc);if(d.worn[cid])return false;
-  d.worn[cid]=value;d.outfits[cid]={owner:cid,look:clothes(look(sc,cid,raw)),place:'floor',x:clamp(x+9,8,83),y:clamp(y,configs[kind].floor,91)};delete d.restored[cid];return true;
+  d.worn[cid]=value;d.outfits[cid]={owner:cid,look:clothes(look(sc,cid,raw)),place:'floor',x:clamp(x+9,8,83),y:clamp(y,configs[kind].floor,91)};freshDrops.add(d.outfits[cid]);delete d.restored[cid];return true;
  }
  function restore(kind,sc,cid,raw){
   const d=state(sc),o=d.outfits[cid];if(!d.worn[cid]||!o||!raw)return false;
   d.restored[cid]={look:{...o.look},globalSig:sig(raw)};delete d.worn[cid];delete d.outfits[cid];return true;
  }
  let host=null,current=null,drag=null;
- function dropDrag(){if(!drag)return;drag.ghost.remove();drag=null;}
+ function dropDrag(){if(!drag)return;drag.b.style.opacity='';drag.ghost.remove();drag=null;}
  function clear(){dropDrag();host?.remove();host=null;current=null;artHost?.remove();artHost=null;artKey='';}
- function outfitArt(o){if(o.look.top==='school_blazer'&&o.look.bottom==='school_slacks')return picture(PATH+boy.value+'.webp');const n=document.createElement('span');n.className='vd-stack';for(const k of ['bottom','top']){const id=o.look[k],i=document.createElement('img');i.src=FOLD+(['white','cream','blue','uniform','hoodie','star','shorts_white','overalls','shorts','skirt_uniform','shorts_hoodie','skirt_star'].includes(id)?id:k==='top'?'white':'shorts_white')+'.png';i.draggable=false;n.append(i)}return n}
+ function outfitArt(o){
+  // One physical folded bundle for a complete previous outfit. Overalls are
+  // one visible garment; the underlying top stays in saved look for restore.
+  const top=topFolds.has(o.look.top)?o.look.top:'white',bottom=o.look.bottom;
+  const src=bottom==='overalls'?FOLD+'overalls.png':PATH+'sets/'+top+'__'+(bottomFolds.has(bottom)?bottom:'shorts_white')+'.webp';
+  const art=picture(src);art.className='vd-folded-set';return art;
+ }
  function picture(src){const i=document.createElement('img');i.src=src;i.alt='';i.draggable=false;return i}
- function button(item,el,x,y,cls=''){const b=document.createElement('button');b.type='button';b.className='vd-item '+cls;b.dataset.vdId=item.owner||'wardrobe';if(item.value)b.dataset.vdValue=item.value;b.title=item.owner?current.name(item.owner)+' 원래 옷':variants(current.kind).find(q=>q.value===item.value)?.name||configs[current.kind].name;b.setAttribute('aria-label',b.title);b.style.left=x+'%';b.style.top=y+'%';b.append(el);if(item.owner){const label=document.createElement('span');label.className='vd-name';label.textContent=current.name(item.owner);b.append(label)}b.addEventListener('pointerdown',e=>start(e,item,b));b.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)apply(item,current.focus())});host.append(b);return b}
+ function button(item,el,x,y,cls=''){const b=document.createElement('button');b.type='button';b.className='vd-item '+cls;b.dataset.vdId=item.owner||'wardrobe';if(item.value)b.dataset.vdValue=item.value;b.title=item.owner?current.name(item.owner)+' 원래 옷':variants(current.kind).find(q=>q.value===item.value)?.name||configs[current.kind].name;b.setAttribute('aria-label',b.title);b.style.left=x+'%';b.style.top=y+'%';b.append(el);if(item.owner){b.dataset.bundle='true';if(cls==='vd-floor'&&freshDrops.has(item)){freshDrops.delete(item);b.classList.add('vd-fresh-drop')}const label=document.createElement('span');label.className='vd-name';label.textContent=current.name(item.owner);b.append(label)}b.addEventListener('pointerdown',e=>start(e,item,b));b.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)apply(item,current.focus())});host.append(b);return b}
  function show(kind,options){
   if(!configs[kind]||!options.stage){clear();return}
   if(drag)return;
@@ -58,10 +68,10 @@ const VenueDressing=(()=>{
   host.replaceChildren();if(kind==='school'&&!painted)return;if(!painted){const shelf=picture(PATH+'shelf.webp');shelf.className='vd-shelf';Object.assign(shelf.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'});host.append(shelf);}
   const available=variants(kind).filter(q=>ownValue(q.value));if(fit[kind]){
   const f=fit[kind],sz=(b)=>{b.style.width=f.size[0]+'%';b.style.height=f.size[1]+'%';b.querySelector('.vd-name')?.remove()};
-  if(available.length){const b=button({value:available[0].value},picture(PATH+available[0].value+'.webp'),...f.wear,'vd-wardrobe');sz(b)}
+  if(available.length){const b=button({value:available[0].value},picture(wardrobeSrc(available[0].value)),...f.wear,'vd-wardrobe');sz(b)}
   for(const o of Object.values(d.outfits)){const shelf=o.place==='shelf',pos=shelf?f.slots[o.slot||0]:[o.x,o.y];const b=button(o,outfitArt(o),...pos,shelf?'vd-stored':'vd-floor');if(shelf)sz(b)}
   return
- }if(available.length){available.forEach((q,i)=>{const b=button({value:q.value},picture(PATH+q.value+'.webp'),left+width*(available.length===1?.5:i===0?.25:.75),top+height*.20,'vd-wardrobe');if(available.length>1)b.classList.add('vd-choice');if(kind==='school'){b.style.width=Math.max(3,width*.41)+'%';b.style.height=Math.max(3,height*.45)+'%'}})}
+ }if(available.length){available.forEach((q,i)=>{const b=button({value:q.value},picture(wardrobeSrc(q.value)),left+width*(available.length===1?.5:i===0?.25:.75),top+height*.20,'vd-wardrobe');if(available.length>1)b.classList.add('vd-choice');if(kind==='school'){b.style.width=Math.max(3,width*.41)+'%';b.style.height=Math.max(3,height*.45)+'%'}})}
   else if(painted&&kind!=='school'){const lock=document.createElement('button');lock.className='hospital-wardrobe-locked';lock.type='button';lock.textContent='🔒';lock.title='캡슐에서 환자복 획득 후 사용할 수 있어요.';lock.setAttribute('aria-label',lock.title);lock.style.left=(left+width*.5)+'%';lock.style.top=(top+height*.2)+'%';lock.addEventListener('click',e=>{e.stopPropagation();current?.toast(lock.title)});host.append(lock)}
   else if(kind!=='school'){const label=document.createElement('span');label.className='vd-locked';label.textContent='캡슐 획득 후';label.style.left=(left+width*.5)+'%';label.style.top=(top+height*.15)+'%';host.append(label)}
   if(kind==='school'){for(const o of Object.values(d.outfits)){const shelf=o.place==='shelf',slot=o.slot||0,b=button(o,outfitArt(o),shelf?left+width*(.18+slot*.32):o.x,shelf?top+height*.82:o.y,shelf?'vd-stored':'vd-floor');if(shelf){b.style.width=Math.max(2.7,width*.34)+'%';b.style.height=Math.max(2.7,height*.42)+'%';b.querySelector('.vd-name')?.remove()}}}
@@ -79,12 +89,12 @@ const VenueDressing=(()=>{
   o.save();o.refresh(ce);update();return true;
  }
  function start(e,item,b){
-  if(!current||drag||e.button!==0)return;e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect(),ghost=b.cloneNode(true);ghost.classList.add('vd-ghost');Object.assign(ghost.style,{position:'fixed',left:r.left+r.width/2+'px',top:r.top+r.height/2+'px',width:r.width+'px',height:r.height+'px'});document.body.append(ghost);drag={item,b,ghost,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  if(!current||drag||e.button!==0)return;e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect(),ghost=b.cloneNode(true);ghost.classList.add('vd-ghost');Object.assign(ghost.style,{position:'fixed',left:r.left+r.width/2+'px',top:r.top+r.height/2+'px',width:r.width+'px',height:r.height+'px'});document.body.append(ghost);b.style.opacity='0';drag={item,b,ghost,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
  }
  function move(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();drag.moved||=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7;drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}
  function end(e,cancel=false){
   if(!drag||e.pointerId!==drag.id)return;const p=drag,o=current;dropDrag();if(cancel||!o)return;
-  if(!p.moved){apply(p.item,o.focus());return}
+  if(!p.moved)return;
   const target=[...o.stage.querySelectorAll('.wChar')].reverse().find(n=>{const r=n.getBoundingClientRect();return e.clientX>=r.left+r.width*.12&&e.clientX<=r.right-r.width*.12&&e.clientY>=r.top+r.height*.22&&e.clientY<=r.bottom});
   if(target){apply(p.item,o.sc.chars.find(c=>c.uid===target.dataset.uid));return}
   if(!p.item.owner)return;

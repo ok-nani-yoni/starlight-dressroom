@@ -104,3 +104,13 @@
 #starlight-zoo .zoo-stage .pva-layer .pva-character{width:clamp(64px,19vmin,100px)}
 @media(orientation:landscape) and (max-height:370px){#starlight-zoo .zoo-header h2{font-size:15px}#starlight-zoo .zoo-back,#starlight-zoo .zoo-buy{min-height:32px}#starlight-zoo .zoo-detail{bottom:5px}#starlight-zoo .zoo-pageinfo{top:40px}}
 @media(orientation:portrait){#starlight-zoo .zoo-header{grid-template-columns:auto 1fr auto}#starlight-zoo .zoo-header h2{font-size:14px}#starlight-zoo .zoo-wallet{max-width:145px}#starlight-zoo .zoo-buy{min-height:32px}#starlight-zoo .zoo-background{object-fit:fill}#starlight-zoo .zoo-detail{bottom:48px}#starlight-zoo .zoo-pageinfo{top:93px}}
+
+/* Seam-matched panorama: 1500+1500-113 = 2887 source pixels.
+   One continuous moving track with a 113px feathered shared edge. Art stays
+   at its original aspect on wide screens; foreground objects are untouched. */
+#starlight-zoo .zoo-panorama{position:absolute;left:0;top:0;width:200%;height:100%;overflow:hidden;isolation:isolate;pointer-events:none;z-index:0}
+#starlight-zoo .zoo-panorama .zoo-background{position:absolute;inset:auto;top:0;width:51.95704884%;height:100%;max-width:none;object-fit:cover;object-position:center center;pointer-events:none;user-select:none}
+#starlight-zoo .zoo-panorama .zoo-panorama-0{left:0}
+#starlight-zoo .zoo-panorama .zoo-panorama-1{right:0;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 7.53333333%,#000 100%);mask-image:linear-gradient(to right,transparent 0%,#000 7.53333333%,#000 100%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#starlight-zoo .zoo-page{z-index:1;background:transparent}
+@media(max-aspect-ratio:171/100){#starlight-zoo .zoo-panorama .zoo-background{object-fit:fill}}
