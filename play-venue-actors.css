@@ -52,3 +52,5 @@
 
 /* Shared location pull controls occupy bottom right, including capsule on short landscape. */
 @media(orientation:landscape) and (max-height:480px){.pva-capsule .pva-toolbar{top:auto;left:auto;right:1%;bottom:2%;flex-direction:row;max-width:98%;padding:3px 5px}}
+
+.pva-venue .pva-toolbar .pva-prop-button.pva-return-hover{outline:3px solid #73c5a0;background:#d6f4e5;color:#396e54}

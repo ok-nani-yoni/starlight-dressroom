@@ -2070,7 +2070,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 <link rel="stylesheet" href="wind-district.css?v=2.0.0">
 <script src="wind-district.js?v=2.0.0"></script>
 <script src="common-avatar-object-pose.js?v=2.0.0"></script>
-<link rel="stylesheet" href="convenience.css?v=return-basket-1"><script src="convenience.js?v=return-basket-1"></script><link rel="stylesheet" href="play-venue-actors.css?v=2.0.0"><link rel="stylesheet" href="station-train.css?v=2.0.0">
+<link rel="stylesheet" href="convenience.css?v=return-basket-1"><script src="convenience.js?v=return-basket-1"></script><link rel="stylesheet" href="play-venue-actors.css?v=pouch-return-1"><link rel="stylesheet" href="station-train.css?v=2.0.0">
 <script src="station-train.js?v=2.0.0"></script>
 <link rel="stylesheet" href="foliage-motion.css?v=2.0.0"><script src="foliage-motion.js?v=2.0.0"></script><link rel="stylesheet" href="park-foliage.css?v=2.0.0"><script src="park-foliage.js?v=2.0.0"></script><link rel="stylesheet" href="cafe-layered.css?v=2.0.0"><link rel="stylesheet" href="cafe-checkout.css?v=2.0.0"><script src="cafe-layered.js?v=2.0.0"></script><script src="cafe-checkout.js?v=2.0.0"></script><link rel="stylesheet" href="clothing-shop.css?v=2.0.0"><link rel="stylesheet" href="avatar-delete.css?v=2.0.0"><script src="avatar-delete.js?v=2.0.0"></script>
 <!-- POST_LAYER_CLOCK_V1 --><link rel="stylesheet" href="post-layered.css?v=2.0.0">
@@ -2106,7 +2106,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo_fast.webp" fetchpriority="high" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.3</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.4</span></footer>
 </div>
 
 <script>
@@ -2223,6 +2223,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 #wStageView #wFabs .wPull{width:auto;min-width:110px;height:44px;flex-direction:row;gap:4px;padding:6px 12px;border-radius:18px}
 #wStageView #wFabs .wPull .wUiImg{width:22px;height:22px;object-fit:contain}
 #wStageView #wFabs .wPull span{font-size:11px;letter-spacing:0}
+#wStageView .wPullProps.wReturnHover{outline:3px solid #73c5a0;background:#e4f8ed;color:#396e54}
 @media(max-height:450px){#wStageView #wFabs .wPull{height:40px;min-width:98px;padding:4px 9px}}
 </style>
 <script src="village-map.js?v=2.0.0"></script>
@@ -9655,6 +9656,11 @@ function danceBarreHTML(ce){
   }
 
   /* ---------------- 드래그·놓기·탭 ---------------- */
+  function propPouchAt(e){
+    const b=$w('wStageView')?.querySelector('.wPullProps'),r=b?.getBoundingClientRect();
+    return r&&r.width>0&&r.height>0&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom?b:null;
+  }
+  function propPouchHover(e=null){const b=$w('wStageView')?.querySelector('.wPullProps');if(b)b.classList.toggle('wReturnHover',!!e&&propPouchAt(e)===b)}
   function stageDown(e){
     if(e.pointerType==='mouse' && e.button!==0) return;
     const st=$w('wStage'); const t=e.target.closest('.wChar,.wProp,.wFurn'); if(!t) return;
@@ -9705,6 +9711,7 @@ function danceBarreHTML(ce){
       if(!(fd&&fd.flat)){ drag.item.z=nextZ(); drag.el.style.zIndex=drag.item.z; }
     }
     if(!drag.moved) return;
+    if(drag.type==='prop')propPouchHover(e);
     e.preventDefault();
     const r=drag.rect;
     let nx=((e.clientX-r.left)/r.width*100)-drag.dx;
@@ -9723,7 +9730,7 @@ function danceBarreHTML(ce){
   }
   function cancelWideDrag(){
     if(!drag) return;
-    const d=drag; drag=null;PlaygroundSwing.unhold(d.el);PlaygroundRides.unhold(d.el);
+    const d=drag; drag=null;propPouchHover();PlaygroundSwing.unhold(d.el);PlaygroundRides.unhold(d.el);
     window.removeEventListener('pointermove',stageMove);
     window.removeEventListener('pointerup',stageUp);
     window.removeEventListener('pointercancel',stageUp);
@@ -9741,7 +9748,7 @@ function danceBarreHTML(ce){
     window.removeEventListener('pointermove', stageMove);
     window.removeEventListener('pointerup', stageUp);
     window.removeEventListener('pointercancel', stageUp);
-    const d=drag; drag=null;PlaygroundSwing.unhold(d.el);PlaygroundRides.unhold(d.el);
+    const d=drag; drag=null;propPouchHover();PlaygroundSwing.unhold(d.el);PlaygroundRides.unhold(d.el);
     if(d.raf){ cancelAnimationFrame(d.raf); d.raf=0; }
     AvatarDrag.removeShadow($w('wChars'));
     if(e.type==='pointercancel'&&d.type==='prop'){Object.assign(d.item,d.start);renderProps();renderChars();return;}
@@ -9929,8 +9936,9 @@ function danceBarreHTML(ce){
   }
   function dropProp(d, e){
     const sc=W().scenes[scene]; const pe=d.item; const node=d.el; const r=d.rect; const pr=WPROP[pe.id];
-    const pouch=$w('wStageView')?.querySelector('.wPullProps')?.getBoundingClientRect();
-    if(ConvenienceStock.is(pr)&&pouch&&e.clientX>=pouch.left&&e.clientX<=pouch.right&&e.clientY>=pouch.top&&e.clientY<=pouch.bottom){removeProp(pe.uid);return;}
+    // Return any withdrawn prop to its pouch before considering a person or floor.
+    // removeProp already returns purchased food/drinks to finite inventory.
+    if(propPouchAt(e)){removeProp(pe.uid);if(!ConvenienceStock.is(pr)){sfx.tap();renderTray();toast('소품 주머니에 넣었어요!')}return;}
     if(e.clientY > r.bottom + 4){ removeProp(pe.uid); toast('소품을 정리했어요'); return; }
     const px=(e.clientX-r.left)/r.width*100, py=(e.clientY-r.top)/r.height*100;
     let hit=null;
@@ -11026,5 +11034,5 @@ window.addEventListener('pageshow',santaRefreshCalendar);
 <!-- ARCADE_LAYER_V1 -->
 <link rel="stylesheet" href="arcade-layered.css?v=2.0.0">
 <script src="arcade-layered.js?v=2.0.0"></script>
-<script src="play-venue-actors.js?v=2.0.0"></script><script src="clothing-shop.js?v=2.0.0"></script><script src="held-object-motion.js?v=2.0.0"></script><link rel="stylesheet" href="world-sports-motion.css?v=1"><script src="world-sports-motion.js?v=1"></script></body>
+<script src="play-venue-actors.js?v=pouch-return-1"></script><script src="clothing-shop.js?v=2.0.0"></script><script src="held-object-motion.js?v=2.0.0"></script><link rel="stylesheet" href="world-sports-motion.css?v=1"><script src="world-sports-motion.js?v=1"></script></body>
 </html>
