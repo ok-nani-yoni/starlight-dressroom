@@ -31,3 +31,22 @@
 .csCartItem{min-width:20%;height:100%}.csShelfItem i{font-size:clamp(7px,.78vw,11px);border-radius:7px;padding:1px 2px}
 /* A real, unobstructed counter when empty. Only show transaction information after selection or payment. */
 .csCart[data-mode=empty]{display:none!important}.csCounter.target{filter:drop-shadow(0 0 5px #e6ad56)}.csCart[data-mode]{left:67.5%;top:67.0%;width:30.5%;height:19.5%;grid-template-rows:minmax(24px,1fr) auto auto;gap:2px;padding:3px;background:#fff7ecf5}.csCart[data-mode=both]{height:25%;grid-template-rows:minmax(20px,1fr) auto auto minmax(20px,1fr) auto}.csCart[data-mode=paid]{height:17%;grid-template-rows:auto minmax(24px,1fr) auto}.csCart [hidden]{display:none!important}.csCartItem{flex:0 0 max(54px,30%);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent}.csCartItem img{height:calc(100% - 11px);max-width:100%;min-height:13px}.csCartItem span{font-weight:700;color:#765a54;font-size:clamp(7px,.72vw,11px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.csCartItem b{font-size:11px}.csCartItems{justify-content:safe center}.csCart.target{outline:2px dashed #e6ad56}.csCart[data-mode=paid] .csPaid{grid-row:2}.csCart[data-mode=both] .csPaid{grid-row:4}
+
+/* A sold/reserved slot remains transparent; there is no second copy of the product. */
+.csShelfSlot{position:absolute;transform:translate(-50%,-100%);z-index:1;padding:0;pointer-events:none}
+.csShelfSlot.csShelfItem{pointer-events:auto}
+.csShelfSlot.csEmpty{background:transparent}
+.csShelf.returnTarget .csEmpty{outline:1px dashed #e3c17c88;border-radius:5px}
+.csShelfItem.dragging,.csCartItem.dragging{opacity:.35}
+.csCartItem{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.csCartItem:active,.csShelfItem:active{cursor:grabbing}
+.csCartItem img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+.csGhost.csDragging{position:fixed;pointer-events:none;transform:translate(-50%,-50%);object-fit:contain;z-index:100000;filter:drop-shadow(0 4px 3px #3333);margin:0}
+.csCartItem.dragging span{visibility:hidden}
+.csSeasonShade{display:none;position:absolute;inset:0;pointer-events:none;z-index:0}
+#wConvenienceLayers:not([data-season=winter]) .csSeasonShade{display:block}
+.csSeasonShade i{position:absolute;background:repeating-linear-gradient(180deg,#eadac2 0,#eadac2 5px,#e4caab 6px,#ecdcc7 8px);border:1px solid #b88b70;box-shadow:inset 0 0 3px #87675544;border-radius:2px}
+.csSeasonShade i:nth-child(1){left:48%;top:25.7%;width:7%;height:30.5%}
+.csSeasonShade i:nth-child(2){left:56.8%;top:25.7%;width:6.8%;height:30.5%}
+.csSeasonShade i:nth-child(3){left:67.8%;top:19.1%;width:14.1%;height:19.7%;border-radius:33% 33% 2px 2px}
+#wConvenienceLayers[data-time=night] .csSeasonShade i{filter:brightness(.62) saturate(.8)}
