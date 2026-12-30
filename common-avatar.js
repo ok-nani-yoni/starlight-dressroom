@@ -7,18 +7,19 @@ const SharedAvatar=(()=>{
  const ctx=canvas.getContext('2d'),thumb=document.createElement('canvas');thumb.width=512;thumb.height=768;
  const tc=thumb.getContext('2d'),imgs={},propImgs={},tints={},cache=new Map();let rig=null,available=false,motion=null;
  const skinPalette={"ivory":{"name":"밝은 아이보리","hex":"#ffe2cc","delta":[9,18,18]},"peach":{"name":"복숭아 톤","hex":"#f5bd9d","delta":[0,0,0]},"sand":{"name":"모래 톤","hex":"#dcaa80","delta":[-25,-21,-29]},"golden":{"name":"금빛 톤","hex":"#d39a66","delta":[-31,-34,-47]},"tan":{"name":"햇살 톤","hex":"#ce9971","delta":[-39,-36,-54]},"olive":{"name":"올리브 톤","hex":"#b68560","delta":[-63,-54,-64]},"brown":{"name":"코코아 톤","hex":"#8f594b","delta":[-102,-101,-104]},"deep":{"name":"깊은 갈색","hex":"#5f382e","delta":[-143,-129,-120]}};
+ Object.assign(skinPalette,{"porcelain":{"name":"로즈 포슬린","hex":"#ffd5c8","delta":[10,24,43]},"cream":{"name":"크림 베이지","hex":"#f9d4af","delta":[4,23,18]},"pinkbeige":{"name":"로지 베이지","hex":"#e9b0a0","delta":[-12,-13,3]},"wheat":{"name":"밀빛 베이지","hex":"#e4b58d","delta":[-17,-8,-16]},"warmhoney":{"name":"허니 베이지","hex":"#d1a16b","delta":[-36,-28,-50]},"caramel":{"name":"따뜻한 캐러멜","hex":"#b67c46","delta":[-63,-65,-87]},"mutedolive":{"name":"올리브 브론즈","hex":"#b18a68","delta":[-68,-51,-53]},"rosewood":{"name":"웜 마호가니","hex":"#a66e50","delta":[-79,-79,-77]},"bronze":{"name":"딥 브론즈","hex":"#784c33","delta":[-125,-113,-106]},"ebony":{"name":"에보니","hex":"#4e3023","delta":[-167,-141,-122]}});
  const choices={
   skin:Object.entries(skinPalette).map(([id,v])=>[id,v.name]),
-  hair:[['on','단발'],['short','짧은 컷'],['classic','클래식 가르마'],['sport','스포츠컷'],['ponytail','포니테일'],['wave','긴 웨이브'],['curls','몽실 단발'],['braids','양갈래 땋은머리'],['bun','올림머리'],['off','머리 없음']],
-  hairColor:[['brown','갈색'],['black','검정'],['gold','금빛'],['pink','분홍']],
-  eyes:[['open','반짝 눈'],['closed','웃는 눈'],['round','동그란 눈'],['surprised','놀란 눈'],['sleepy2','편안한 눈'],['pout','삐진 눈'],['wink','윙크']],
-  brows:[['normal','기본 눈썹'],['worried','걱정 눈썹'],['surprised','놀란 눈썹'],['sleepy2','편안한 눈썹'],['pout','삐진 눈썹'],['wink','장난 눈썹']],
-  mouth:[['open','활짝'],['smile','미소'],['surprised','놀란 입'],['sleepy2','편안한 입'],['pout','삐진 입'],['wink','장난 입']],
-  blush:[['on','볼터치'],['off','없음']],
+  hair:[['on','단발'],['short','짧은 컷'],['classic','클래식 가르마'],['sport','스포츠컷'],['ponytail','포니테일'],['wave','긴 웨이브'],['curls','몽실 단발'],['braids','양갈래 땋은머리'],['bun','올림머리'],['off','머리 없음'],["mushroom","몽글 버섯컷"],["leaf","리프컷"],["wolf_layer","레이어드 울프컷"],["wispy_lob","시스루 미디엄"],["blunt_long","일자 앞머리 롱"],["halfup_long","반묶음 롱"],["high_twintail","하이 트윈테일"],["side_braid","사이드 한갈래 땋기"],["space_buns","트윈 번"],["braid_crown","브레이드 크라운"]],
+  hairColor:[['brown','갈색'],['black','검정'],['gold','금빛'],['pink','분홍'],["ashbrown","애쉬 브라운"],["milktea","밀크티 베이지"],["copper","코퍼 오렌지"],["auburn","체리 와인"],["platinum","플래티넘 블론드"],["silver","실버 그레이"],["lavender","소프트 라벤더"],["mint","세이지 민트"],["bluegray","블루 그레이"],["navy","딥 네이비"]],
+  eyes:[['open','반짝 눈'],['closed','웃는 눈'],['round','동그란 눈'],['surprised','놀란 눈'],['sleepy2','편안한 눈'],['pout','삐진 눈'],['wink','윙크'],["expr01","별빛 반짝 눈"],["expr02","깔깔 접힌 눈"],["expr03","동공 작아진 눈"],["expr04","눈물 맺힌 눈"],["expr05","날카로운 눈"],["expr06","곁눈질 눈"],["expr07","아래로 향한 눈"],["expr08","꾸벅 감긴 눈"],["expr09","비대칭 장난 눈"],["expr10","위로 굴린 눈"]],
+  brows:[['normal','기본 눈썹'],['worried','걱정 눈썹'],['surprised','놀란 눈썹'],['sleepy2','편안한 눈썹'],['pout','삐진 눈썹'],['wink','장난 눈썹'],["expr01","기쁨 아치"],["expr02","폭소 완만"],["expr03","대경실색"],["expr04","슬픔 八자"],["expr05","화남 V자"],["expr06","삐죽 비대칭"],["expr07","수줍은 완만"],["expr08","졸음 처진"],["expr09","개구진 들림"],["expr10","난감한 짝눈썹"]],
+  mouth:[['open','활짝'],['smile','미소'],['surprised','놀란 입'],['sleepy2','편안한 입'],['pout','삐진 입'],['wink','장난 입'],["expr01","치아 보이는 미소"],["expr02","큰 폭소"],["expr03","커다란 O자"],["expr04","떨리는 물결"],["expr05","이를 악문 입"],["expr06","한쪽 삐죽 입"],["expr07","작은 수줍 미소"],["expr08","하품 입"],["expr09","혀 내민 입"],["expr10","어색한 물결 입"]],
+  blush:[['on','볼터치'],['off','없음'],["expr01","윤기 장밋빛"],["expr02","웃음 빗금"],["expr03","창백 보랏빛"],["expr04","촉촉 분홍"],["expr05","발그레 열기"],["expr06","통통 볼홍조"],["expr07","부끄럼 사선"],["expr08","은은한 장밋빛"],["expr09","주근깨 볼"],["expr10","난감 땀방울"]],
   top:[['white','흰 반팔'],['cream','크림 반팔'],['blue','별빛 긴팔'],['uniform','세일러 블라우스'],['hoodie','하늘색 후드'],['star','별빛 리본 상의'],['school_blazer','별빛 교복 재킷']],
   bottom:[['shorts_white','흰 반바지'],['overalls','꽃 멜빵'],['shorts','카라멜 반바지'],['skirt_uniform','세일러 치마'],['shorts_hoodie','후드 반바지'],['skirt_star','별빛 별무늬 치마'],['school_slacks','별빛 교복 바지']],
-  socks:[['off','없음'],['cream','크림 양말'],['blue','파란 줄 양말']],
-  shoes:[['off','없음'],['brown','밤색 구두'],['pink','분홍 운동화']],hat:[['off','없음'],['beret','에스프레소 베레모'],['cap','네이비 볼캡'],['winter','세이지 비니']]
+  socks:[['off','없음'],['cream','크림 양말'],['blue','파란 줄 양말'],["mint_ankle","민트 발목양말"],["lavender_rib","라벤더 골지양말"],["strawberry_dot","딸기 도트양말"],["rabbit_ankle","토끼 발목양말"],["check_crew","체크 크루양말"],["choco_high","초코 하이삭스"],["green_sport","그린 스포츠 양말"],["moon_navy","달빛 네이비 니삭스"],["rainbow_roll","무지개 롤탑양말"],["charcoal_ankle","차콜 발목양말"]],
+  shoes:[['off','없음'],['brown','밤색 구두'],['pink','분홍 운동화'],["mint_canvas","민트 캔버스화"],["white_velcro","화이트 벨크로 운동화"],["black_maryjane","검정 메리제인"],["caramel_tassel","카라멜 태슬 로퍼"],["yellow_rainboot","노랑 레인부츠"],["beige_furboot","베이지 털부츠"],["sky_sandal","하늘색 스트랩 샌들"],["lavender_bowflat","라벤더 리본 플랫"],["cream_furslipper","크림 퍼 슬리퍼"],["navy_hightop","네이비 하이탑"]],hat:[['off','없음'],['beret','에스프레소 베레모'],['cap','네이비 볼캡'],['winter','세이지 비니']]
  };
  const labels={skin:'피부색',hair:'머리 모양',hairColor:'머리 색',eyes:'눈',brows:'눈썹',mouth:'입',blush:'볼',top:'상의',bottom:'하의',socks:'양말',shoes:'신발',hat:'모자'};
  const base={name:'',created:false,skin:'peach',hair:'on',hairColor:'brown',eyes:'open',brows:'normal',mouth:'open',blush:'on',top:'cream',bottom:'overalls',socks:'cream',shoes:'brown',hat:'off',accessory:'off',doll:'off',other:'off'};
@@ -35,7 +36,7 @@ const SharedAvatar=(()=>{
  function preloadCore(){
   if(corePromise)return corePromise;
   fetch('assets/common-avatar-motion/front-motion.json?v=dev16').then(r=>r.ok?r.json():null).then(m=>{motion=m?.motion||null}).catch(()=>{});
-  corePromise=fetch(folder+'rig_manifest.json?v=softwear24').then(r=>{if(!r.ok)throw Error('rig');return r.json()}).then(async r=>{rig=r;await Promise.all(Object.entries(r.parts).map(async ([k,q])=>imgs[k]=await image(folder+'parts/'+q.file)));available=true;return true}).catch(e=>{console.error('공통 캐릭터 파츠 로드 실패',e);corePromise=null;return false});return corePromise;
+  corePromise=fetch(folder+'rig_manifest.json?v=2.0.8').then(r=>{if(!r.ok)throw Error('rig');return r.json()}).then(async r=>{rig=r;await Promise.all(Object.entries(r.parts).map(async ([k,q])=>imgs[k]=await image(folder+'parts/'+q.file)));available=true;return true}).catch(e=>{console.error('공통 캐릭터 파츠 로드 실패',e);corePromise=null;return false});return corePromise;
  }
  function loadProp(id){
   const q=(typeof WPROP==='undefined'?{}:WPROP)[id];
@@ -71,17 +72,27 @@ const SharedAvatar=(()=>{
      // Preserve the star pin and its outline; tint only warm brown interior hair.
      if(r>185&&gg>145&&gg-b>40)continue;
      const w=Math.max(0,Math.min(1,(r-65)/50,(r-gg-6)/25));
-     const delta=o.hairColor==='black'?[-70,-35,+5]:o.hairColor==='gold'?[+58,+52,+22]:[+58,+15,+44];
+     const delta=({"ashbrown":[10,48,48],"milktea":[50,77,64],"copper":[43,22,-10],"auburn":[4,-31,-4],"platinum":[87,126,102],"silver":[36,90,112],"lavender":[34,66,124],"mint":[-13,88,82],"bluegray":[-36,42,79],"navy":[-81,-14,28]})[o.hairColor]|| (o.hairColor==='black'?[-70,-35,+5]:o.hairColor==='gold'?[+58,+52,+22]:[+58,+15,+44]);
      for(let j=0;j<3;j++)p[i+j]=clip(p[i+j]+delta[j]*w);
     }
   }g.putImageData(d,0,0);return tints[key]=c;
  }
+ // EXPRESSION_PARTS_208: new options use one registered transparent pair instead
+ // of two requests. Legacy per-side artwork and draw order are unchanged.
+ function facePairNames(kind,value,side){
+  if(/^expr(?:0[1-9]|10)$/.test(value))return side==='l'?[kind+'_'+value]:[];
+  return [kind+'_'+value+'_'+side];
+ }
+ function blushNames(value,side){
+  if(value==='on')return ['blush_'+side];
+  return /^expr(?:0[1-9]|10)$/.test(value)&&side==='l'?['blush_'+value]:[];
+ }
  function draw(n,o,pose='stand'){
-  const raw=rig.parts[n];if(!raw)return;const q=n==='acc_glasses_top'&&o.hair==='off'?{...raw,y:raw.y+47}:raw;
+  const raw=rig.parts[n];if(!raw)return;const q=['acc_glasses_top','acc_aviator_smoke_top','acc_sunnies_teal_top'].includes(n)&&o.hair==='off'?{...raw,y:raw.y+47}:raw;
   const dx=n==='arm_l'?6:n==='arm_r'?-6:0;
   const leg=/^(leg_|slacks_|socks_|shoes_)/.test(n);
   let y=q.y+(pose==='sit'&&leg?-170:0);const bend=leg&&typeof pose==='number'?Math.max(0,Math.min(1,pose)):0;if(bend&&!n.startsWith('leg_'))y-=90*bend;
-  ctx.save();if(rig.head_group_offset&&/^(hair_|hat_|acc_|head$|nose$|eyes_|brows_|blush_|mouth_)/.test(n))ctx.translate(rig.head_group_offset[0],rig.head_group_offset[1]);if(o.hat&&o.hat!=='off'&&n.startsWith('hair_bun_')){ctx.beginPath();ctx.rect(0,100,1033,1460);ctx.clip()}if(q.clipHeight){ctx.beginPath();ctx.rect(q.x,q.y,q.w,q.clipHeight);ctx.clip()}
+  ctx.save();if(rig.head_group_offset&&/^(hair_|hat_|acc_|head$|nose$|eyes_|brows_|blush_|mouth_)/.test(n))ctx.translate(rig.head_group_offset[0],rig.head_group_offset[1]);if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){ctx.beginPath();ctx.rect(0,100,1033,1460);ctx.clip()}if(q.clipHeight){ctx.beginPath();ctx.rect(q.x,q.y,q.w,q.clipHeight);ctx.clip()}
   const im=colored(n,o);if(bend&&n.startsWith('leg_')){const cut=Math.round(im.height*.52),upper=q.h*cut/im.height,lower=q.h-upper;ctx.drawImage(im,0,0,im.width,cut,q.x+dx,y,q.w,upper-90*bend);ctx.drawImage(im,0,cut,im.width,im.height-cut,q.x+dx,y+upper-90*bend,q.w,lower);}else ctx.drawImage(im,q.x+dx,y,q.w,q.h);ctx.restore();
  }
 const seamCache={};
@@ -175,9 +186,9 @@ function garment(top,shortHem=false){
    if(look.bottom==='overalls'){ctx.save();ctx.beginPath();ctx.rect(0,0,1033,1080);ctx.clip();draw('overalls',look,pose);ctx.restore()}
   }
   const fittedOther=!towel&&(!look.doll||look.doll==='off')&&propImgs[look.other]&&window.AvatarObjectPose?.hasOtherFit?.(look.other);if(fittedOther)drawCollectible(ctx,look);
-  draw('head',look,pose);for(const side of ['l','r']){draw('brows_'+look.brows+'_'+side,look,pose);draw('eyes_'+look.eyes+'_'+side,look,pose)}
-  if(look.blush==='on'){draw('blush_l',look,pose);draw('blush_r',look,pose)}
-  draw('nose',look,pose);draw('mouth_'+look.mouth,look,pose);if(look.hair!=='off')draw(look.hair==='on'?'hair_front':'hair_'+look.hair+'_front',look,pose);if(look.accessory&&look.accessory!=='off'&&look.accessory!=='glasses_top'&&(look.hair!=='off'||look.accessory==='band_lavender'))draw('acc_'+look.accessory,look,pose);if(look.hat&&look.hat!=='off')draw('hat_'+look.hat,look,pose);if(look.accessory==='glasses_top')draw('acc_glasses_top',look,pose);if(!towel&&!fittedOther)drawCollectible(ctx,look);
+  draw('head',look,pose);for(const side of ['l','r']){facePairNames('brows',look.brows,side).forEach(n=>draw(n,look,pose));facePairNames('eyes',look.eyes,side).forEach(n=>draw(n,look,pose))}
+  for(const side of ['l','r'])blushNames(look.blush,side).forEach(n=>draw(n,look,pose));
+  draw('nose',look,pose);draw('mouth_'+look.mouth,look,pose);if(look.hair!=='off')draw(look.hair==='on'?((look.hat&&!['off','beret','cap','winter'].includes(look.hat))||(look.accessory&&!['off','pin_star','bow_rose','band_lavender','glasses_top'].includes(look.accessory))?'hair_front_plain':'hair_front'):'hair_'+look.hair+'_front',look,pose);if(look.accessory&&look.accessory!=='off'&&!['glasses_top','aviator_smoke_top','sunnies_teal_top'].includes(look.accessory)&&(look.hair!=='off'||['band_lavender','round_cocoa','square_sky','aviator_smoke','sunnies_teal_eye'].includes(look.accessory)))draw('acc_'+look.accessory,look,pose);if(look.hat&&look.hat!=='off')draw('hat_'+look.hat,look,pose);if(['glasses_top','aviator_smoke_top','sunnies_teal_top'].includes(look.accessory))draw('acc_'+look.accessory,look,pose);if(!towel&&!fittedOther)drawCollectible(ctx,look);
   tc.clearRect(0,0,512,768);const w=512,h=1522*512/1033;tc.drawImage(canvas,0,(768-h)/2,w,h);
   const result=thumb.toDataURL('image/png');cache.set(key,result);if(cache.size>48)cache.delete(cache.keys().next().value);return result;
  }
@@ -292,8 +303,8 @@ function soleReference(shoes,side){
   const x=p.body_dx,y=p.body_dy,j=rig.joints;if(heldObjectPose){heldObjectPose.body_dx=x;heldObjectPose.body_dy=y;}
   function grouped(angle,pivot,dx,dy,action){g.save();g.translate(dx,dy);g.translate(pivot[0],pivot[1]);g.rotate(-angle*Math.PI/180);g.translate(-pivot[0],-pivot[1]);action();g.restore()}
   function piece(n,half=null,dx=0){
-   const raw=rig.parts[n],q=raw&&n==='acc_glasses_top'&&o.hair==='off'?{...raw,y:raw.y+47}:raw,im=colored(n,o);if(!q||!im)return;
-   g.save();if(o.hat&&o.hat!=='off'&&n.startsWith('hair_bun_')){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x+dx,q.y,q.w,q.clipHeight);g.clip()}
+   const raw=rig.parts[n],q=raw&&['acc_glasses_top','acc_aviator_smoke_top','acc_sunnies_teal_top'].includes(n)&&o.hair==='off'?{...raw,y:raw.y+47}:raw,im=colored(n,o);if(!q||!im)return;
+   g.save();if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x+dx,q.y,q.w,q.clipHeight);g.clip()}
    if(!half){if(n.startsWith('shirt_'))fittedShirt(g,im,q,o.bottom!=='overalls');else if(lateral&&(q.walk_cuff||q.walk_drape))fittedBottomMotion(g,n,im,q,o,direction,frame);else g.drawImage(im,q.x+dx,q.y,q.w,q.h);}
    else{const iw=im.width,cut=Math.floor(iw/2),start=half==='l'?0:cut,sw=half==='l'?cut:iw-cut;g.drawImage(im,start,0,sw,im.height,q.x+q.w*start/iw,q.y,q.w*sw/iw,q.h)}
    g.restore();
@@ -309,7 +320,7 @@ function soleReference(shoes,side){
   if(o.bottom==='overalls')grouped(0,j.neck,x,y,()=>{g.save();g.beginPath();g.rect(0,0,1033,1080);g.clip();piece('overalls');g.restore()});
   const fittedFront=heldObjectPose&&heldObjectPose.finish==='hold'&&window.AvatarObjectPose?.hasOtherFit?.(objectProp?.id);
   if(heldObjectPose&&!fittedFront)window.AvatarObjectPose.drawFront(g,heldObjectPose,o,j,piece,objectProp||{});
-  grouped(p.head_angle,j.neck,x+(rig.head_group_offset?.[0]||0),y+(rig.head_group_offset?.[1]||0),()=>{piece('head');for(const side of ['l','r']){piece('brows_'+o.brows+'_'+side);piece('eyes_'+o.eyes+'_'+side)}if(o.blush==='on'){piece('blush_l');piece('blush_r')}piece('nose');piece('mouth_'+o.mouth);if(o.hair!=='off')piece(o.hair==='on'?'hair_front':'hair_'+o.hair+'_front');if(o.accessory&&o.accessory!=='off'&&o.accessory!=='glasses_top'&&(o.hair!=='off'||o.accessory==='band_lavender'))piece('acc_'+o.accessory);if(o.hat&&o.hat!=='off')piece('hat_'+o.hat);if(o.accessory==='glasses_top')piece('acc_glasses_top')});
+  grouped(p.head_angle,j.neck,x+(rig.head_group_offset?.[0]||0),y+(rig.head_group_offset?.[1]||0),()=>{piece('head');for(const side of ['l','r']){facePairNames('brows',o.brows,side).forEach(n=>piece(n));facePairNames('eyes',o.eyes,side).forEach(n=>piece(n))}for(const side of ['l','r'])blushNames(o.blush,side).forEach(n=>piece(n));piece('nose');piece('mouth_'+o.mouth);if(o.hair!=='off')piece(o.hair==='on'?((o.hat&&!['off','beret','cap','winter'].includes(o.hat))||(o.accessory&&!['off','pin_star','bow_rose','band_lavender','glasses_top'].includes(o.accessory))?'hair_front_plain':'hair_front'):'hair_'+o.hair+'_front');if(o.accessory&&o.accessory!=='off'&&!['glasses_top','aviator_smoke_top','sunnies_teal_top'].includes(o.accessory)&&(o.hair!=='off'||['band_lavender','round_cocoa','square_sky','aviator_smoke','sunnies_teal_eye'].includes(o.accessory)))piece('acc_'+o.accessory);if(o.hat&&o.hat!=='off')piece('hat_'+o.hat);if(['glasses_top','aviator_smoke_top','sunnies_teal_top'].includes(o.accessory))piece('acc_'+o.accessory)});
   if(fittedFront)window.AvatarObjectPose.drawFront(g,heldObjectPose,o,j,piece,objectProp||{});
   if(!heldObjectPose)drawCollectible(g,o,x,y);g.setTransform(1,0,0,1,0,0);return true;
  }
@@ -353,11 +364,11 @@ function soleReference(shoes,side){
   function part(n,head=false){const q=rig.parts[n];if(!q)return;const im=colored(n,look);if(!im)return;g.drawImage(im,q.x+(head?(rig.head_group_offset?.[0]||0):0),q.y+(head?(rig.head_group_offset?.[1]||0):0),q.w,q.h)}
   function view(x,y,w,h){const z=Math.min(100/w,100/h);g.setTransform(z,0,0,z,(112-w*z)/2-x*z,(112-h*z)/2-y*z)}
   if(isHair||isFace){
-   if(isHair)view(100,30,833,775);else if(key==='eyes'||key==='brows')view(286,330,460,270);else if(key==='mouth')view(390,530,254,172);else view(275,500,483,162);
+   if(isHair){const n=look.hair==='on'?'hair_back':'hair_'+look.hair+'_back';const q=rig.parts[n];if(["mushroom", "leaf", "wolf_layer", "wispy_lob", "blunt_long", "halfup_long", "high_twintail", "side_braid", "space_buns", "braid_crown"].includes(look.hair)&&q){const x=Math.min(177,q.x),y=Math.min(75,q.y),right=Math.max(856,q.x+q.w),bottom=Math.max(730,q.y+q.h);view(x-20,y-20,right-x+40,bottom-y+40)}else view(100,30,833,775);}else if(key==='eyes'||key==='brows')view(286,330,460,270);else if(key==='mouth')view(390,530,254,172);else view(275,500,483,162);
    if(isHair&&look.hair!=='off')part(look.hair==='on'?'hair_back':'hair_'+look.hair+'_back',true);
-   part('head',true);for(const side of ['l','r']){part('brows_'+look.brows+'_'+side,true);part('eyes_'+look.eyes+'_'+side,true);if(look.blush==='on')part('blush_'+side,true)}
+   part('head',true);for(const side of ['l','r']){facePairNames('brows',look.brows,side).forEach(n=>part(n,true));facePairNames('eyes',look.eyes,side).forEach(n=>part(n,true));blushNames(look.blush,side).forEach(n=>part(n,true))}
    part('nose',true);part('mouth_'+look.mouth,true);
-   if(isHair&&look.hair!=='off')part(look.hair==='on'?'hair_front':'hair_'+look.hair+'_front',true);
+   if(isHair&&look.hair!=='off')part(look.hair==='on'?((look.hat&&!['off','beret','cap','winter'].includes(look.hat))||(look.accessory&&!['off','pin_star','bow_rose','band_lavender','glasses_top'].includes(look.accessory))?'hair_front_plain':'hair_front'):'hair_'+look.hair+'_front',true);
   }else if(key==='dress'&&value==='star'){
    /* ENTRY_DRESS_THUMB_V1: actual registered star top + bottom, not a second cosmetic. */
    const names=['skirt_star','shirt_star','sleeve_star_l','sleeve_star_r'];const qs=names.map(n=>rig.parts[n]);const x=Math.min(...qs.map(q=>q.x)),y=Math.min(...qs.map(q=>q.y)),w=Math.max(...qs.map(q=>q.x+q.w))-x,h=Math.max(...qs.map(q=>q.y+q.h))-y;view(x-8,y-8,w+16,h+16);

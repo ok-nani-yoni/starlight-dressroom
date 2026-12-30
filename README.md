@@ -28,3 +28,8 @@
 - v2.0.6: 놀이공원 탑승 좌석·소품 판정·벤치·중복 레이어 점검, 놀이터 미끄럼틀 전후 레이어, 병원 간호사 보행·말풍선 개선, 상식퀴즈 새 문제 2개와 복습 문제 1개 구성.
 
 - v2.0.7: 기타 착용 물품 22종의 실제 크기·손잡이·파츠 겹침 보정, 놀이공원 작은 화면 터치와 남은 탑승 레이어 추가 방어.
+
+### v2.0.8
+- Approved new hair styles, hair color, skin tone, face feature parts, socks, shoes, hats, accessories, dolls and props.
+- 22 existing other prop sprites redrawn and fit to the shared character rig.
+- Existing save identifiers, coins, characters, collected items and existing clothing preserved. No data migration/reset.

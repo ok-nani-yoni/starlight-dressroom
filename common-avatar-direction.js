@@ -6,12 +6,13 @@
  * The front renderer remains the sole renderer for existing front/sit/towel artwork. */
 const CommonAvatarDirection=(()=>{
  const skinPalette={"ivory":{"name":"밝은 아이보리","hex":"#ffe2cc","delta":[9,18,18]},"peach":{"name":"복숭아 톤","hex":"#f5bd9d","delta":[0,0,0]},"sand":{"name":"모래 톤","hex":"#dcaa80","delta":[-25,-21,-29]},"golden":{"name":"금빛 톤","hex":"#d39a66","delta":[-31,-34,-47]},"tan":{"name":"햇살 톤","hex":"#ce9971","delta":[-39,-36,-54]},"olive":{"name":"올리브 톤","hex":"#b68560","delta":[-63,-54,-64]},"brown":{"name":"코코아 톤","hex":"#8f594b","delta":[-102,-101,-104]},"deep":{"name":"깊은 갈색","hex":"#5f382e","delta":[-143,-129,-120]}};
+ Object.assign(skinPalette,{"porcelain":{"name":"로즈 포슬린","hex":"#ffd5c8","delta":[10,24,43]},"cream":{"name":"크림 베이지","hex":"#f9d4af","delta":[4,23,18]},"pinkbeige":{"name":"로지 베이지","hex":"#e9b0a0","delta":[-12,-13,3]},"wheat":{"name":"밀빛 베이지","hex":"#e4b58d","delta":[-17,-8,-16]},"warmhoney":{"name":"허니 베이지","hex":"#d1a16b","delta":[-36,-28,-50]},"caramel":{"name":"따뜻한 캐러멜","hex":"#b67c46","delta":[-63,-65,-87]},"mutedolive":{"name":"올리브 브론즈","hex":"#b18a68","delta":[-68,-51,-53]},"rosewood":{"name":"웜 마호가니","hex":"#a66e50","delta":[-79,-79,-77]},"bronze":{"name":"딥 브론즈","hex":"#784c33","delta":[-125,-113,-106]},"ebony":{"name":"에보니","hex":"#4e3023","delta":[-167,-141,-122]}});
  const root='assets/common-avatar-directions/',W=1033,H=1522,ground=1464, lateralStride=160;
  const dirs={left:'left',right:'right',up:'back',back:'back'};
  const data={},cache=new Map(),tints=new Map();
  function image(url){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error(url));i.src=url})}
  async function load(dir){
-  const base=root+dir+'/',r=await fetch(base+'rig_manifest.json?v=softwear24');if(!r.ok)throw Error(base);
+  const base=root+dir+'/',r=await fetch(base+'rig_manifest.json?v=2.0.8');if(!r.ok)throw Error(base);
   const m=await r.json(),parts={},masks={},edges={};
   await Promise.all(Object.entries(m.parts).map(async([name,q])=>{
    parts[name]=await image(base+'parts/'+q.file);
@@ -39,7 +40,7 @@ const CommonAvatarDirection=(()=>{
   const key=[dir,name,selection].join('|');if(tints.has(key))return tints.get(key);
   const c=document.createElement('canvas');c.width=source.width;c.height=source.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(source,0,0);
   const p=g.getImageData(0,0,c.width,c.height);g.clearRect(0,0,c.width,c.height);g.drawImage(mask,0,0,c.width,c.height);const a=g.getImageData(0,0,c.width,c.height).data;
-  const delta=skin?(skinPalette[selection]?.delta||[0,0,0]):(selection==='black'?[-70,-35,+5]:selection==='gold'?[+58,+52,+22]:[+58,+15,+44]);
+  const delta=skin?(skinPalette[selection]?.delta||[0,0,0]):(({"ashbrown":[10,48,48],"milktea":[50,77,64],"copper":[43,22,-10],"auburn":[4,-31,-4],"platinum":[87,126,102],"silver":[36,90,112],"lavender":[34,66,124],"mint":[-13,88,82],"bluegray":[-36,42,79],"navy":[-81,-14,28]})[selection]||(selection==='black'?[-70,-35,+5]:selection==='gold'?[+58,+52,+22]:[+58,+15,+44]));
   for(let i=0;i<p.data.length;i+=4){if(!p.data[i+3])continue;const w=a[i]/255;for(let j=0;j<3;j++)p.data[i+j]=Math.max(0,Math.min(255,p.data[i+j]+delta[j]*w))}
   g.putImageData(p,0,0);tints.set(key,c);return c;
  }
@@ -135,11 +136,13 @@ const SideCuffOpening=(()=>{
    const vx=x-j[0],vy=y-j[1],len=Math.hypot(vx,vy);
    const a=Math.asin(Math.max(-.98,Math.min(.98,(vx+dx)/len)))-Math.atan2(vx,vy);
    const ry=j[1]+Math.sin(-a)*vx+Math.cos(-a)*vy;
-   const dy=ground-lift-ry;
+   const boot=o.shoes!=='off'&&b.m.parts[foot]?.rotate_with_leg;
+   const low=boot?Math.max(...(b.edges[foot]||[]).map(([px,py])=>j[1]+Math.sin(-a)*(px-j[0])+Math.cos(-a)*(py-j[1]))):ry;
+   const dy=ground-lift-low;
    function part(n){const q=b.m.parts[n];if(q)g.drawImage(tinted('left',b,n,o),q.x,q.y,q.w,q.h)}
    g.save();g.translate(0,dy);g.translate(j[0],j[1]);g.rotate(-a);g.translate(-j[0],-j[1]);
-   part('leg_'+side);if(o.bottom==='school_slacks')part('slacks_'+side);part('socks_'+o.socks+'_'+side);g.restore();
-   if(o.shoes!=='off'){g.save();g.translate(dx,ground-lift-y);part(foot);g.restore();}
+   part('leg_'+side);if(o.bottom==='school_slacks')part('slacks_'+side);part('socks_'+o.socks+'_'+side);if(boot)part(foot);g.restore();
+   if(o.shoes!=='off'&&!boot){g.save();g.translate(dx,ground-lift-y);part(foot);g.restore();}
   }
   g.restore();return true;
  }
@@ -187,15 +190,15 @@ const SideCuffOpening=(()=>{
   g.setTransform(sx,0,0,sx,(out.width-W*sx)/2,(out.height-H*sx)/2);
   const shift=groundShift(b,o,p);g.translate(0,shift);
   const names=['base_torso','head','shirt_'+o.top,o.bottom];
-  if(o.bottom==='overalls')names.push('overalls_bib');if(o.accessory&&o.accessory!=='off'&&(o.hair!=='off'||o.accessory==='band_lavender'||o.accessory==='glasses_top'))names.push('acc_'+o.accessory);if(o.hat&&o.hat!=='off')names.push('hat_'+o.hat);
-  if(o.hair!=='off')names.push(...(o.hair==='on'?['hair_back','hair_front']:['hair_'+o.hair+'_back','hair_'+o.hair+'_front']));
+  if(o.bottom==='overalls')names.push('overalls_bib');if(o.accessory&&o.accessory!=='off'&&(o.hair!=='off'||['band_lavender','glasses_top','round_cocoa','square_sky','aviator_smoke','aviator_smoke_top','sunnies_teal_top','sunnies_teal_eye'].includes(o.accessory)))names.push('acc_'+o.accessory);if(o.hat&&o.hat!=='off')names.push('hat_'+o.hat);
+  if(o.hair!=='off')names.push(...(o.hair==='on'?['hair_back',((o.hat&&!['off','beret','cap','winter'].includes(o.hat))||(o.accessory&&!['off','pin_star','bow_rose','band_lavender','glasses_top'].includes(o.accessory)))&&parts.hair_front_plain?'hair_front_plain':'hair_front']:['hair_'+o.hair+'_back','hair_'+o.hair+'_front']));
   for(const s of ['l','r']){
    if(o.bottom==='school_slacks')names.push('slacks_'+s);names.push('leg_'+s,'socks_'+o.socks+'_'+s,'shoes_'+o.shoes+'_'+s,'arm_'+s,'sleeve_'+o.top+'_'+s);
    if(dir!=='back'){names.push('eyes_'+o.eyes+'_'+s,'brows_'+o.brows+'_'+s);if(o.blush==='on')names.push('blush_'+s)}
   }
   if(dir!=='back')names.push('nose','mouth_'+o.mouth);
   names.filter(n=>parts[n]&&b.parts[n]).sort((a,c)=>parts[a].z-parts[c].z).forEach(n=>{
-   const raw=parts[n],q=n==='acc_glasses_top'&&o.hair==='off'?{...raw,y:raw.y+47}:raw,im=tinted(dir,b,n,o),side=n.at(-1);g.save();
+   const raw=parts[n],q=['acc_glasses_top','acc_aviator_smoke_top','acc_sunnies_teal_top'].includes(n)&&o.hair==='off'?{...raw,y:raw.y+47}:raw,im=tinted(dir,b,n,o),side=n.at(-1);g.save();
    /* SCHOOL_SIT_V1: preserve rear upper art, foreshorten the seated legs independently; shoes stay separate. */
    if(schoolSit&&/^(leg_|slacks_|socks_)/.test(n)){g.translate(0,1088);g.scale(1,.65);g.translate(0,-1088);}
    else if(schoolSit&&n.startsWith('shoes_')){g.translate(0,1088+(q.y-1088)*.65);g.scale(1,.80);g.translate(0,-q.y);}
@@ -206,7 +209,7 @@ const SideCuffOpening=(()=>{
     if(leg)g.translate(0,-l.lift);g.translate(q.pivot[0],q.pivot[1]);g.rotate(-ang*Math.PI/180);g.translate(-q.pivot[0],-q.pivot[1]);
    }
    if(dir==='right'&&p.headAngle&&/^(hair_|hat_|acc_|head$|nose$|eyes_|brows_|blush_|mouth_)/.test(n)){const j=m.joints.neck;g.translate(j[0],j[1]);g.rotate(-p.headAngle*Math.PI/180);g.translate(-j[0],-j[1]);}
-   if(o.hat&&o.hat!=='off'&&n.startsWith('hair_bun_')){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x,q.y,q.w,q.clipHeight);g.clip()}
+   if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x,q.y,q.w,q.clipHeight);g.clip()}
    if(o.bottom==='overalls'&&n.startsWith('shirt_')){g.beginPath();g.rect(0,0,W,m.conditional_layers.overalls.shirt_clip_y);g.clip()}
    // Separate shorts should retain their full hem. Keep the painted collar and waistband.
    if(o.bottom!=='overalls'&&n.startsWith('shirt_')){
@@ -222,7 +225,7 @@ const SideCuffOpening=(()=>{
  const thumb=document.createElement('canvas');thumb.width=512;thumb.height=768;
  function render(o,d,mode='stand'){
   if(!can(d))return '';
-  const k=JSON.stringify([d,mode,o.skin,o.hair,o.hairColor,o.eyes,o.brows,o.mouth,o.blush,o.top,o.bottom,o.socks,o.shoes]);
+  const k=JSON.stringify([d,mode,o.skin,o.hair,o.hairColor,o.eyes,o.brows,o.mouth,o.blush,o.top,o.bottom,o.socks,o.shoes,o.hat,o.accessory]);
   if(cache.has(k)){const a=cache.get(k);cache.delete(k);cache.set(k,a);return a}
   if(!draw(thumb,o,d,mode,0))return '';const a=thumb.toDataURL('image/png');cache.set(k,a);if(cache.size>48)cache.delete(cache.keys().next().value);return a;
  }

@@ -13,28 +13,39 @@ window.AvatarObjectPose=(()=>{
  // On the six padded sport icons the dimensions refer to the artwork, not
  // its transparent 256x256 tile. The same fit drives preview, take, hold and hits.
  const otherFits={
-   starwand:[385,.28,.83,825,975,0],
-   p_moon_staff:[425,.21,.80,820,985,0],
-   p_pinwheel:[350,.21,.80,825,980,0],
-   p_sunflower:[350,.20,.78,825,990,0],
-   p_lollipop:[305,.20,.80,835,990,0],
-   p_microphone:[250,.20,.80,835,985,0],
-   p_umbrella:[430,.30,.84,820,1002,0],
-   p_star_balloon:[370,.17,.80,815,985,0],
-   p_butterfly_net:[380,.13,.80,805,995,0],
-   p_pennant:[350,.11,.80,805,995,0],
-   p_magnifier:[300,.18,.80,835,1000,0],
-   p_lantern:[340,.54,.065,835,947,0],
-   p_picnic_basket:[326,.50,.10,834,949,0],
-   p_heart_bag:[325,.50,.065,834,949,0],
-   p_watering_can:[330,.64,.085,835,951,0],
-   p_lunchbox:[275,.50,.10,835,951,0],
-   p_tennis_racket:[455,.50,.865,842,997,10,[71,10,184,246]],
-   p_badminton_racket:[485,.50,.865,842,1000,10,[79,10,177,246]],
-   p_table_tennis_paddle:[310,.50,.865,840,975,7,[57,10,198,246]],
-   p_lacrosse_stick:[485,.50,.89,840,1000,10,[83,10,173,246]],
-   p_foam_baseball_bat:[470,.50,.865,830,985,12,[110,10,146,246]],
-   p_floor_hockey_stick:[490,.096,.098,830,936,-5,[81,10,175,246]]
+   p_new_instant_camera:[260,0.17,0.54,820,970,0],
+   p_new_ukulele:[420,0.55,0.52,830,980,4],
+   p_new_tambourine:[275,0.49,0.86,830,972,0],
+   p_new_binoculars:[250,0.23,0.65,830,970,0],
+   p_new_toy_train:[235,0.26,0.68,830,972,0],
+   p_new_toy_airplane:[250,0.42,0.55,830,970,-5],
+   p_new_walkie_talkie:[340,0.23,0.59,830,960,0],
+   p_new_handheld_console:[235,0.17,0.52,830,975,0],
+   p_new_trumpet:[255,0.39,0.79,830,970,0],
+   p_new_paint_palette:[270,0.84,0.8,830,970,0],
+
+   starwand:[530, 0.48, 0.86, 825, 975, 0],
+   p_moon_staff:[545, 0.27, 0.89, 820, 985, 0],
+   p_pinwheel:[490, 0.36, 0.86, 825, 980, 0],
+   p_sunflower:[480, 0.35, 0.88, 825, 990, 0],
+   p_lollipop:[430, 0.29, 0.86, 835, 990, 0],
+   p_microphone:[385, 0.36, 0.86, 835, 985, 0],
+   p_umbrella:[580, 0.28, 0.82, 820, 1002, 0],
+   p_star_balloon:[540, 0.36, 0.86, 815, 985, 0],
+   p_butterfly_net:[540, 0.2, 0.84, 805, 995, 0],
+   p_pennant:[530, 0.19, 0.84, 805, 995, 0],
+   p_magnifier:[450, 0.23, 0.84, 835, 1000, 0],
+   p_lantern:[450, 0.5, 0.085, 835, 947, 0],
+   p_picnic_basket:[405, 0.5, 0.09, 834, 949, 0],
+   p_heart_bag:[405, 0.5, 0.09, 834, 949, 0],
+   p_watering_can:[410, 0.58, 0.08, 835, 951, 0],
+   p_lunchbox:[390, 0.5, 0.11, 835, 951, 0],
+   p_tennis_racket:[600, 0.32, 0.86, 842, 997, 0],
+   p_badminton_racket:[610, 0.5, 0.86, 842, 1000, 0],
+   p_table_tennis_paddle:[460, 0.5, 0.86, 840, 975, 0],
+   p_lacrosse_stick:[610, 0.5, 0.87, 840, 1000, 0],
+   p_foam_baseball_bat:[620, 0.33, 0.86, 830, 985, 0],
+   p_floor_hockey_stick:[560, 0.16, 0.1, 830, 936, 0]
  };
  function fitGeometry(prop={}){
    const f=otherFits[prop.id],{w,h}=imageSize(prop.image);
@@ -100,7 +111,7 @@ window.AvatarObjectPose=(()=>{
    const im=prop.image,{w,h}=imageSize(im);if(!w||!h)return null;
    const fit=p.finish==='hold'?fitGeometry(prop):null;
    if(fit){const scale=p.propScale??1,pw=fit.pw*scale,ph=fit.ph*scale,pivotX=p.grip.x,pivotY=p.grip.y;return {x:pivotX+fit.minX*scale,y:pivotY+fit.minY*scale,w:(fit.maxX-fit.minX)*scale,h:(fit.maxY-fit.minY)*scale,pivotX,pivotY,angle:fit.a,drawX:-pw*fit.gx,drawY:-ph*fit.gy,drawW:pw,drawH:ph,sx:fit.sx,sy:fit.sy,sw:fit.sw,sh:fit.sh}}
-   const hug=p.finish==='hug',maxW=prop.maxWidth??(hug?315:195),maxH=prop.maxHeight??(hug?335:310),z=Math.min(maxW/w,maxH/h)*p.propScale,pw=w*z,ph=h*z;
+   const hug=p.finish==='hug',maxW=prop.maxWidth??(hug?(prop.id?.startsWith('p_new_')?400:315):195),maxH=prop.maxHeight??(hug?(prop.id?.startsWith('p_new_')?370:335):310),z=Math.min(maxW/w,maxH/h)*p.propScale,pw=w*z,ph=h*z;
    if(hug)return {x:p.center.x-pw*.5,y:p.center.y-ph*.5,w:pw,h:ph};
    const anchor=grips[prop.id]||[.50,h/w>1.4?.72:.58],gx=prop.gripX??anchor[0],gy=prop.gripY??anchor[1];
    return {x:p.grip.x-pw*gx,y:p.grip.y-ph*gy,w:pw,h:ph};

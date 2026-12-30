@@ -2058,7 +2058,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 <script src="room-layered.js?v=2.0.0"></script>
 <link rel="stylesheet" href="room-interaction.css?v=2.0.0">
 <script src="room-interaction.js?v=2.0.0"></script>
-<link rel="stylesheet" href="playground-swing.css?v=2.0.0"><script src="playground-swing.js?v=2.0.0"></script>
+<link rel="stylesheet" href="outdoor-layers.css?v=2.0.8-pd2"><script src="outdoor-layers.js?v=2.0.8-pd2"></script><link rel="stylesheet" href="playground-swing.css?v=2.0.0"><script src="playground-swing.js?v=2.0.0"></script>
 <link rel="stylesheet" href="playground-rides.css?v=2.0.6"><script src="playground-rides.js?v=2.0.6"></script>
 <link rel="stylesheet" href="zoo-layered.css?v=zoo-food-2">
 <script src="zoo-layered.js?v=zoo-food-2" defer></script>
@@ -2069,7 +2069,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 <script src="petal-district.js?v=2.0.0"></script>
 <link rel="stylesheet" href="wind-district.css?v=2.0.0">
 <script src="wind-district.js?v=2.0.0"></script>
-<script src="common-avatar-object-pose.js?v=otherfit-1"></script>
+<script src="common-avatar-object-pose.js?v=2.0.8"></script>
 <link rel="stylesheet" href="convenience.css?v=return-basket-1"><script src="convenience.js?v=return-basket-1"></script><link rel="stylesheet" href="play-venue-actors.css?v=pouch-return-1"><link rel="stylesheet" href="station-train.css?v=2.0.0">
 <script src="station-train.js?v=2.0.0"></script>
 <link rel="stylesheet" href="foliage-motion.css?v=2.0.0"><script src="foliage-motion.js?v=2.0.0"></script><link rel="stylesheet" href="park-foliage.css?v=2.0.0"><script src="park-foliage.js?v=2.0.0"></script><link rel="stylesheet" href="cafe-layered.css?v=2.0.0"><link rel="stylesheet" href="cafe-checkout.css?v=2.0.0"><script src="cafe-layered.js?v=2.0.0"></script><script src="cafe-checkout.js?v=2.0.0"></script><link rel="stylesheet" href="clothing-shop.css?v=2.0.0"><link rel="stylesheet" href="avatar-delete.css?v=2.0.0"><script src="avatar-delete.js?v=2.0.0"></script>
@@ -2106,7 +2106,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo_fast.webp" fetchpriority="high" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.7</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.8</span></footer>
 </div>
 
 <script>
@@ -2200,13 +2200,13 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
  <div id="entryStatus" role="status">공통 몸체 · 헤어와 의상을 자유롭게 조합하세요.</div>
  <dialog id="avatarDeleteDialog" aria-labelledby="avatarDeleteTitle"><h3 id="avatarDeleteTitle">캐릭터 삭제</h3><p id="avatarDeleteText"></p><p>캐릭터 외형과 이름은 지워져요. 열린 자리, 코인, 획득한 파츠와 소품은 그대로 남아요.</p><div class="entryDeleteButtons"><button id="entryDeleteCancel" type="button" autofocus>취소</button><button id="entryDeleteConfirm" type="button">삭제하기</button></div></dialog>
 </section>
-<script src="common-avatar-direction.js?v=2.0.0"></script>
+<script src="common-avatar-direction.js?v=2.0.8"></script>
 <link rel="stylesheet" href="venue-dressing.css?v=venue-sets-v2"><script src="venue-dressing.js?v=venue-sets-v2"></script>
 <link rel="stylesheet" href="hospital-layered.css?v=chair-walk3"><script src="hospital-layered.js?v=chair-walk3"></script>
-<script src="common-avatar.js?v=otherfit-1"></script>
+<script src="common-avatar.js?v=2.0.8"></script>
 <link rel="stylesheet" href="plaza-sit.css?v=2.0.0"><script src="plaza-sit.js?v=2.0.0"></script>
 <link rel="stylesheet" href="capsule-gacha.css?v=2.0.0">
-<script src="capsule-gacha.js?v=2.0.0"></script>
+<script src="capsule-gacha.js?v=2.0.8"></script>
 <script src="play-street.js?v=2.0.0"></script>
 <script src="avatar-drag.js?v=2.0.0"></script>
 <link rel="stylesheet" href="avatar-slots.css?v=2.0.0">
@@ -3080,7 +3080,7 @@ const WPROPS = [
   {id:"p_cafe_berry_tart",name:"베리 타르트",kind:"food",pose:"hold",emoji:"🥧",price:1,src:"assets/world/props/p_cafe_berry_tart.webp",poseSrc:"assets/world/props/p_cafe_berry_tart.webp",say:"상큼한 베리가 톡톡!"},
 
   {id:'hugbear',  name:'포근 곰인형', kind:'toy', pose:'hug',  emoji:'🧸', price:20, src:'assets/world/props/teddy.png',     poseSrc:'assets/world/pose/hug_bear.png',  say:'곰인형이랑 꼭 안았어!'},
-  {id:'starwand', name:'별 지팡이',   kind:'toy', pose:'hold', emoji:'⭐', price:20, src:'assets/world/props/starwand.png',  poseSrc:'assets/world/pose/hold_wand.png', say:'반짝반짝 별 지팡이!'},
+  {id:'starwand', name:'별 지팡이',   kind:'toy', pose:'hold', emoji:'⭐', price:20, src:'assets/world/props/other-v208/starwand.png',  poseSrc:'assets/world/pose/hold_wand.png', say:'반짝반짝 별 지팡이!'},
   /* 소품 30종 (안기 15·들기 15) — 그림은 자세용 캔버스(1024×1536)에 맞춰져 있어요 */
   {id:'p_dodo', name:'스텔라의 도도', kind:'toy', pose:'hug', emoji:'🐰', price:20, src:'assets/world/props/p_dodo.png', poseSrc:'assets/hand/hand_dodo_hd.png', say:'애착인형 도도 꼭 안았어!'},
   {id:'p_ayla_blanket', name:'아일라 애착이불', kind:'toy', pose:'hug', emoji:'🤍', price:0, src:'assets/world/props/p_ayla_blanket.png', poseSrc:'assets/hand/hand_ayla_blanket_hd.png', say:'포근한 애착이불을 꼭 안았어!'},
@@ -3098,21 +3098,21 @@ const WPROPS = [
   {id:'p_heart_cushion', name:'하트 레이스 쿠션', kind:'toy', pose:'hug', emoji:'💗', price:20, src:'assets/world/props/p_heart_cushion.png', poseSrc:'assets/hand/hand_heart_cushion_hd.png', say:'하트 레이스 쿠션 꼭 안았어!'},
   {id:'p_star_plush', name:'별 인형', kind:'toy', pose:'hug', emoji:'⭐', price:20, src:'assets/world/props/p_star_plush.png', poseSrc:'assets/hand/hand_star_plush_hd.png', say:'별 인형 꼭 안았어!'},
   {id:'p_lamb', name:'양 인형', kind:'toy', pose:'hug', emoji:'🐑', price:20, src:'assets/world/props/p_lamb.png', poseSrc:'assets/hand/hand_lamb_hd.png', say:'양 인형 꼭 안았어!'},
-  {id:'p_moon_staff', name:'달빛 요술봉', kind:'toy', pose:'hold', emoji:'🌙', price:20, src:'assets/world/props/p_moon_staff.png', poseSrc:'assets/hand/hand_moon_staff_hd.png', say:'달빛 요술봉 들었어!'},
-  {id:'p_pinwheel', name:'파스텔 바람개비', kind:'toy', pose:'hold', emoji:'🌀', price:20, src:'assets/world/props/p_pinwheel.png', poseSrc:'assets/hand/hand_pinwheel_hd.png', say:'파스텔 바람개비 들었어!'},
-  {id:'p_sunflower', name:'해바라기', kind:'toy', pose:'hold', emoji:'🌻', price:20, src:'assets/world/props/p_sunflower.png', poseSrc:'assets/hand/hand_sunflower_hd.png', say:'해바라기 들었어!'},
-  {id:'p_lollipop', name:'딸기 롤리팝', kind:'toy', pose:'hold', emoji:'🍭', price:20, src:'assets/world/props/p_lollipop.png', poseSrc:'assets/hand/hand_lollipop_hd.png', say:'딸기 롤리팝 들었어!'},
-  {id:'p_microphone', name:'핑크 마이크', kind:'toy', pose:'hold', emoji:'🎤', price:20, src:'assets/world/props/p_microphone.png', poseSrc:'assets/hand/hand_microphone_hd.png', say:'핑크 마이크 들었어!'},
-  {id:'p_umbrella', name:'접은 핑크 우산', kind:'toy', pose:'hold', emoji:'☂️', price:20, src:'assets/world/props/p_umbrella.png', poseSrc:'assets/hand/hand_umbrella_hd.png', say:'접은 핑크 우산 들었어!'},
-  {id:'p_star_balloon', name:'별 풍선', kind:'toy', pose:'hold', emoji:'🎈', price:20, src:'assets/world/props/p_star_balloon.png', poseSrc:'assets/hand/hand_star_balloon_hd.png', say:'별 풍선 들었어!'},
-  {id:'p_butterfly_net', name:'나비채', kind:'toy', pose:'hold', emoji:'🦋', price:20, src:'assets/world/props/p_butterfly_net.png', poseSrc:'assets/hand/hand_butterfly_net_hd.png', say:'나비채 들었어!'},
-  {id:'p_pennant', name:'별빛 깃발', kind:'toy', pose:'hold', emoji:'🚩', price:20, src:'assets/world/props/p_pennant.png', poseSrc:'assets/hand/hand_pennant_hd.png', say:'별빛 깃발 들었어!'},
-  {id:'p_magnifier', name:'마법 돋보기', kind:'toy', pose:'hold', emoji:'🔍', price:20, src:'assets/world/props/p_magnifier.png', poseSrc:'assets/hand/hand_magnifier_hd.png', say:'마법 돋보기 들었어!'},
-  {id:'p_lantern', name:'황금 랜턴', kind:'toy', pose:'hold', emoji:'🏮', price:20, src:'assets/world/props/p_lantern.png', poseSrc:'assets/hand/hand_lantern_hd.png', say:'황금 랜턴 들었어!'},
-  {id:'p_picnic_basket', name:'피크닉 바구니', kind:'toy', pose:'hold', emoji:'🧺', price:20, src:'assets/world/props/p_picnic_basket.png', poseSrc:'assets/hand/hand_picnic_basket_hd.png', say:'피크닉 바구니 들었어!'},
-  {id:'p_heart_bag', name:'하트 핸드백', kind:'toy', pose:'hold', emoji:'👜', price:20, src:'assets/world/props/p_heart_bag.png', poseSrc:'assets/hand/hand_heart_bag_hd.png', say:'하트 핸드백 들었어!'},
-  {id:'p_watering_can', name:'민트 물뿌리개', kind:'toy', pose:'hold', emoji:'🪴', price:20, src:'assets/world/props/p_watering_can.png', poseSrc:'assets/hand/hand_watering_can_hd.png', say:'민트 물뿌리개 들었어!'},
-  {id:'p_lunchbox', name:'별빛 도시락', kind:'toy', pose:'hold', emoji:'🍱', price:20, src:'assets/world/props/p_lunchbox.png', poseSrc:'assets/hand/hand_lunchbox_hd.png', say:'별빛 도시락 들었어!'},
+  {id:'p_moon_staff', name:'달빛 요술봉', kind:'toy', pose:'hold', emoji:'🌙', price:20, src:'assets/world/props/other-v208/p_moon_staff.png', poseSrc:'assets/hand/hand_moon_staff_hd.png', say:'달빛 요술봉 들었어!'},
+  {id:'p_pinwheel', name:'파스텔 바람개비', kind:'toy', pose:'hold', emoji:'🌀', price:20, src:'assets/world/props/other-v208/p_pinwheel.png', poseSrc:'assets/hand/hand_pinwheel_hd.png', say:'파스텔 바람개비 들었어!'},
+  {id:'p_sunflower', name:'해바라기', kind:'toy', pose:'hold', emoji:'🌻', price:20, src:'assets/world/props/other-v208/p_sunflower.png', poseSrc:'assets/hand/hand_sunflower_hd.png', say:'해바라기 들었어!'},
+  {id:'p_lollipop', name:'딸기 롤리팝', kind:'toy', pose:'hold', emoji:'🍭', price:20, src:'assets/world/props/other-v208/p_lollipop.png', poseSrc:'assets/hand/hand_lollipop_hd.png', say:'딸기 롤리팝 들었어!'},
+  {id:'p_microphone', name:'핑크 마이크', kind:'toy', pose:'hold', emoji:'🎤', price:20, src:'assets/world/props/other-v208/p_microphone.png', poseSrc:'assets/hand/hand_microphone_hd.png', say:'핑크 마이크 들었어!'},
+  {id:'p_umbrella', name:'접은 핑크 우산', kind:'toy', pose:'hold', emoji:'☂️', price:20, src:'assets/world/props/other-v208/p_umbrella.png', poseSrc:'assets/hand/hand_umbrella_hd.png', say:'접은 핑크 우산 들었어!'},
+  {id:'p_star_balloon', name:'별 풍선', kind:'toy', pose:'hold', emoji:'🎈', price:20, src:'assets/world/props/other-v208/p_star_balloon.png', poseSrc:'assets/hand/hand_star_balloon_hd.png', say:'별 풍선 들었어!'},
+  {id:'p_butterfly_net', name:'나비채', kind:'toy', pose:'hold', emoji:'🦋', price:20, src:'assets/world/props/other-v208/p_butterfly_net.png', poseSrc:'assets/hand/hand_butterfly_net_hd.png', say:'나비채 들었어!'},
+  {id:'p_pennant', name:'별빛 깃발', kind:'toy', pose:'hold', emoji:'🚩', price:20, src:'assets/world/props/other-v208/p_pennant.png', poseSrc:'assets/hand/hand_pennant_hd.png', say:'별빛 깃발 들었어!'},
+  {id:'p_magnifier', name:'마법 돋보기', kind:'toy', pose:'hold', emoji:'🔍', price:20, src:'assets/world/props/other-v208/p_magnifier.png', poseSrc:'assets/hand/hand_magnifier_hd.png', say:'마법 돋보기 들었어!'},
+  {id:'p_lantern', name:'황금 랜턴', kind:'toy', pose:'hold', emoji:'🏮', price:20, src:'assets/world/props/other-v208/p_lantern.png', poseSrc:'assets/hand/hand_lantern_hd.png', say:'황금 랜턴 들었어!'},
+  {id:'p_picnic_basket', name:'피크닉 바구니', kind:'toy', pose:'hold', emoji:'🧺', price:20, src:'assets/world/props/other-v208/p_picnic_basket.png', poseSrc:'assets/hand/hand_picnic_basket_hd.png', say:'피크닉 바구니 들었어!'},
+  {id:'p_heart_bag', name:'하트 핸드백', kind:'toy', pose:'hold', emoji:'👜', price:20, src:'assets/world/props/other-v208/p_heart_bag.png', poseSrc:'assets/hand/hand_heart_bag_hd.png', say:'하트 핸드백 들었어!'},
+  {id:'p_watering_can', name:'민트 물뿌리개', kind:'toy', pose:'hold', emoji:'🪴', price:20, src:'assets/world/props/other-v208/p_watering_can.png', poseSrc:'assets/hand/hand_watering_can_hd.png', say:'민트 물뿌리개 들었어!'},
+  {id:'p_lunchbox', name:'별빛 도시락', kind:'toy', pose:'hold', emoji:'🍱', price:20, src:'assets/world/props/other-v208/p_lunchbox.png', poseSrc:'assets/hand/hand_lunchbox_hd.png', say:'별빛 도시락 들었어!'},
   /* New food, drinks, and held sport props */
   {id:"p_star_cookie", name:"별빛 쿠키", kind:"food", pose:"hold", emoji:"🍪", price:8, src:"assets/world/props/p_star_cookie.png", poseSrc:"assets/hand/hand_star_cookie_hd.png", say:"별처럼 반짝이는 쿠키, 냠!"},
   {id:"p_strawberry_roll", name:"딸기 롤케이크", kind:"food", pose:"hold", emoji:"🍰", price:12, src:"assets/world/props/p_strawberry_roll.png", poseSrc:"assets/hand/hand_strawberry_roll_hd.png", say:"딸기 크림이 포근해!"},
@@ -3120,11 +3120,11 @@ const WPROPS = [
   {id:"p_blueberry_cupcake", name:"블루베리 컵케이크", kind:"food", pose:"hold", emoji:"🧁", price:11, src:"assets/world/props/p_blueberry_cupcake.png", poseSrc:"assets/hand/hand_blueberry_cupcake_hd.png", say:"블루베리가 톡톡!"},
   {id:"p_peach_soda", name:"복숭아 소다", kind:"drink", pose:"hold", emoji:"🍑", price:10, src:"assets/world/props/p_peach_soda.png", poseSrc:"assets/hand/hand_peach_soda_hd.png", say:"복숭아 거품이 톡톡!"},
   {id:"p_fruit_sando", name:"과일 샌드위치", kind:"food", pose:"hold", emoji:"🥪", price:12, src:"assets/world/props/p_fruit_sando.png", poseSrc:"assets/hand/hand_fruit_sando_hd.png", say:"과일 샌드위치 냠냠!"},
-  {id:"p_tennis_racket", name:"테니스 라켓", kind:"toy", pose:"hold", emoji:"🎾", price:20, src:"assets/world/props/p_tennis_racket.png", poseSrc:"assets/hand/hand_tennis_racket_hd.png", say:"테니스 치러 가자!"},
-  {id:"p_badminton_racket", name:"배드민턴 라켓", kind:"toy", pose:"hold", emoji:"🏸", price:20, src:"assets/world/props/p_badminton_racket.png", poseSrc:"assets/hand/hand_badminton_racket_hd.png", say:"셔틀콕 받아라!"},
-  {id:"p_table_tennis_paddle", name:"탁구채", kind:"toy", pose:"hold", emoji:"🏓", price:17, src:"assets/world/props/p_table_tennis_paddle.png", poseSrc:"assets/hand/hand_table_tennis_paddle_hd.png", say:"탁구 한 판 어때?"},
-  {id:"p_lacrosse_stick", name:"라크로스 스틱", kind:"toy", pose:"hold", emoji:"🥍", price:20, src:"assets/world/props/p_lacrosse_stick.png", poseSrc:"assets/hand/hand_lacrosse_stick_hd.png", say:"라크로스 연습 중!"},
-  {id:"p_foam_baseball_bat", name:"야구 연습 배트", kind:"toy", pose:"hold", emoji:"⚾", price:17, src:"assets/world/props/p_foam_baseball_bat.png", poseSrc:"assets/hand/hand_foam_baseball_bat_hd.png", say:"홈런 연습해볼까?"},
+  {id:"p_tennis_racket", name:"테니스 라켓", kind:"toy", pose:"hold", emoji:"🎾", price:20, src:"assets/world/props/other-v208/p_tennis_racket.png", poseSrc:"assets/hand/hand_tennis_racket_hd.png", say:"테니스 치러 가자!"},
+  {id:"p_badminton_racket", name:"배드민턴 라켓", kind:"toy", pose:"hold", emoji:"🏸", price:20, src:"assets/world/props/other-v208/p_badminton_racket.png", poseSrc:"assets/hand/hand_badminton_racket_hd.png", say:"셔틀콕 받아라!"},
+  {id:"p_table_tennis_paddle", name:"탁구채", kind:"toy", pose:"hold", emoji:"🏓", price:17, src:"assets/world/props/other-v208/p_table_tennis_paddle.png", poseSrc:"assets/hand/hand_table_tennis_paddle_hd.png", say:"탁구 한 판 어때?"},
+  {id:"p_lacrosse_stick", name:"라크로스 스틱", kind:"toy", pose:"hold", emoji:"🥍", price:20, src:"assets/world/props/other-v208/p_lacrosse_stick.png", poseSrc:"assets/hand/hand_lacrosse_stick_hd.png", say:"라크로스 연습 중!"},
+  {id:"p_foam_baseball_bat", name:"야구 연습 배트", kind:"toy", pose:"hold", emoji:"⚾", price:17, src:"assets/world/props/other-v208/p_foam_baseball_bat.png", poseSrc:"assets/hand/hand_foam_baseball_bat_hd.png", say:"홈런 연습해볼까?"},
 
   /* 옆 마을 장소 소품: 그 장소 안에 놓여 있고, 친구에게 가져다 대면 맞는 동작을 해요 (지금은 임시 그림) */
   {id:'u_syringe', name:'장난감 주사기', kind:'use', place:'hospital', use:'syringe', emoji:'💉', price:0, src:'assets/world/props/place/u_syringe.png?v=pl2'},
@@ -3143,12 +3143,35 @@ const WPROPS = [
   {id:'u_bucket', name:'모래 놀이 세트', kind:'use', place:'playground', use:'bucket', emoji:'🪣', price:0, src:'assets/world/props/place/u_bucket.png?v=pl2'},
   {id:'u_ball', name:'통통 공', kind:'use', place:'playground', use:'ball', emoji:'⚽', price:0, src:'assets/world/props/place/u_ball.png?v=pl2'},
   {id:'u_chalk', name:'분필', kind:'use', place:'playground', use:'chalk', emoji:'🖍️', price:0, src:'assets/world/props/place/u_chalk.png?v=pl2'},
-  {id:"p_floor_hockey_stick", name:"플로어볼 스틱", kind:"toy", pose:"hold", emoji:"🏑", price:20, src:"assets/world/props/p_floor_hockey_stick.png", poseSrc:"assets/hand/hand_floor_hockey_stick_hd.png", say:"슛! 골이에요!"}
+  {id:"p_floor_hockey_stick", name:"플로어볼 스틱", kind:"toy", pose:"hold", emoji:"🏑", price:20, src:"assets/world/props/other-v208/p_floor_hockey_stick.png", poseSrc:"assets/hand/hand_floor_hockey_stick_hd.png", say:"슛! 골이에요!"},
+  /* Approved new additions only; leave existing props unchanged. */
+  {"id":"p_new_axolotl","name":"우파루파 인형","kind":"toy","pose":"hug","emoji":"🦎","price":20,"src":"assets/world/props/v208-new/p_new_axolotl.webp","poseSrc":"assets/world/props/v208-new/p_new_axolotl.webp","say":"우파루파 인형 꼭 안았어!"},
+  {"id":"p_new_crocodile","name":"아기 악어 인형","kind":"toy","pose":"hug","emoji":"🐊","price":20,"src":"assets/world/props/v208-new/p_new_crocodile.webp","poseSrc":"assets/world/props/v208-new/p_new_crocodile.webp","say":"아기 악어 인형 꼭 안았어!"},
+  {"id":"p_new_octopus","name":"보라 문어 인형","kind":"toy","pose":"hug","emoji":"🐙","price":20,"src":"assets/world/props/v208-new/p_new_octopus.webp","poseSrc":"assets/world/props/v208-new/p_new_octopus.webp","say":"보라 문어 인형 꼭 안았어!"},
+  {"id":"p_new_whale","name":"파랑 고래 인형","kind":"toy","pose":"hug","emoji":"🐳","price":20,"src":"assets/world/props/v208-new/p_new_whale.webp","poseSrc":"assets/world/props/v208-new/p_new_whale.webp","say":"파랑 고래 인형 꼭 안았어!"},
+  {"id":"p_new_sloth","name":"나무늘보 인형","kind":"toy","pose":"hug","emoji":"🦥","price":20,"src":"assets/world/props/v208-new/p_new_sloth.webp","poseSrc":"assets/world/props/v208-new/p_new_sloth.webp","say":"나무늘보 인형 꼭 안았어!"},
+  {"id":"p_new_seal","name":"아기 물범 인형","kind":"toy","pose":"hug","emoji":"🦭","price":20,"src":"assets/world/props/v208-new/p_new_seal.webp","poseSrc":"assets/world/props/v208-new/p_new_seal.webp","say":"아기 물범 인형 꼭 안았어!"},
+  {"id":"p_new_hedgehog","name":"고슴도치 인형","kind":"toy","pose":"hug","emoji":"🦔","price":20,"src":"assets/world/props/v208-new/p_new_hedgehog.webp","poseSrc":"assets/world/props/v208-new/p_new_hedgehog.webp","say":"고슴도치 인형 꼭 안았어!"},
+  {"id":"p_new_mushroom","name":"통통 버섯 인형","kind":"toy","pose":"hug","emoji":"🍄","price":20,"src":"assets/world/props/v208-new/p_new_mushroom.webp","poseSrc":"assets/world/props/v208-new/p_new_mushroom.webp","say":"통통 버섯 인형 꼭 안았어!"},
+  {"id":"p_new_toast","name":"식빵 쿠션","kind":"toy","pose":"hug","emoji":"🍞","price":20,"src":"assets/world/props/v208-new/p_new_toast.webp","poseSrc":"assets/world/props/v208-new/p_new_toast.webp","say":"식빵 쿠션 꼭 안았어!"},
+  {"id":"p_new_fabric_robot","name":"봉제 로봇 인형","kind":"toy","pose":"hug","emoji":"🤖","price":20,"src":"assets/world/props/v208-new/p_new_fabric_robot.webp","poseSrc":"assets/world/props/v208-new/p_new_fabric_robot.webp","say":"봉제 로봇 인형 꼭 안았어!"},
+  {"id":"p_new_instant_camera","name":"즉석카메라","kind":"toy","pose":"hold","emoji":"📷","price":20,"src":"assets/world/props/v208-new/p_new_instant_camera.webp","poseSrc":"assets/world/props/v208-new/p_new_instant_camera.webp","say":"즉석카메라 들었어!"},
+  {"id":"p_new_ukulele","name":"미니 우쿨렐레","kind":"toy","pose":"hold","emoji":"🎸","price":20,"src":"assets/world/props/v208-new/p_new_ukulele.webp","poseSrc":"assets/world/props/v208-new/p_new_ukulele.webp","say":"미니 우쿨렐레 들었어!"},
+  {"id":"p_new_tambourine","name":"탬버린","kind":"toy","pose":"hold","emoji":"🥁","price":20,"src":"assets/world/props/v208-new/p_new_tambourine.webp","poseSrc":"assets/world/props/v208-new/p_new_tambourine.webp","say":"탬버린 들었어!"},
+  {"id":"p_new_binoculars","name":"장난감 쌍안경","kind":"toy","pose":"hold","emoji":"🔭","price":20,"src":"assets/world/props/v208-new/p_new_binoculars.webp","poseSrc":"assets/world/props/v208-new/p_new_binoculars.webp","say":"장난감 쌍안경 들었어!"},
+  {"id":"p_new_toy_train","name":"장난감 기차","kind":"toy","pose":"hold","emoji":"🚂","price":20,"src":"assets/world/props/v208-new/p_new_toy_train.webp","poseSrc":"assets/world/props/v208-new/p_new_toy_train.webp","say":"장난감 기차 들었어!"},
+  {"id":"p_new_toy_airplane","name":"장난감 비행기","kind":"toy","pose":"hold","emoji":"✈️","price":20,"src":"assets/world/props/v208-new/p_new_toy_airplane.webp","poseSrc":"assets/world/props/v208-new/p_new_toy_airplane.webp","say":"장난감 비행기 들었어!"},
+  {"id":"p_new_walkie_talkie","name":"장난감 무전기","kind":"toy","pose":"hold","emoji":"📻","price":20,"src":"assets/world/props/v208-new/p_new_walkie_talkie.webp","poseSrc":"assets/world/props/v208-new/p_new_walkie_talkie.webp","say":"장난감 무전기 들었어!"},
+  {"id":"p_new_handheld_console","name":"휴대용 게임기","kind":"toy","pose":"hold","emoji":"🎮","price":20,"src":"assets/world/props/v208-new/p_new_handheld_console.webp","poseSrc":"assets/world/props/v208-new/p_new_handheld_console.webp","say":"휴대용 게임기 들었어!"},
+  {"id":"p_new_trumpet","name":"장난감 트럼펫","kind":"toy","pose":"hold","emoji":"🎺","price":20,"src":"assets/world/props/v208-new/p_new_trumpet.webp","poseSrc":"assets/world/props/v208-new/p_new_trumpet.webp","say":"장난감 트럼펫 들었어!"},
+  {"id":"p_new_paint_palette","name":"물감 팔레트","kind":"toy","pose":"hold","emoji":"🎨","price":20,"src":"assets/world/props/v208-new/p_new_paint_palette.webp","poseSrc":"assets/world/props/v208-new/p_new_paint_palette.webp","say":"물감 팔레트 들었어!"}
 ];
 const GIFT_PROPS = false; /* 선물 상자에서는 소품이 나오지 않아요(코인·열쇠만) */
 const WPROP = Object.fromEntries(WPROPS.map(p=>[p.id,p]));
 /* Independent world props can also be selected as character accessories. */
 SharedAvatar.choices.accessory=[['off','없음'],['pin_star','별빛 머리핀'],['bow_rose','장미 리본핀'],['band_lavender','스모크 선글라스'],['glasses_top','머리 위 선글라스']];
+SharedAvatar.choices.hat.push(...[["bucket_sage", "세이지 버킷햇"], ["newsboy_caramel", "카라멜 뉴스보이캡"], ["straw_cream", "크림 밀짚모자"], ["safari_olive", "올리브 사파리햇"], ["flat_cocoa", "코코아 플랫캡"], ["trapper_lilac", "라벤더 트래퍼햇"], ["fisher_cream", "아이보리 니트캡"], ["sailor_navy", "네이비 세일러캡"], ["ballcap_apricot", "살구 볼캡"], ["cloche_mint", "민트 클로슈"]]);
+SharedAvatar.choices.accessory.push(...[["clip_cherry", "체리 더블핀"], ["clip_mint", "민트 사각핀"], ["bow_butter", "버터 리본핀"], ["claw_ivory", "아이보리 집게핀"], ["flower_peach", "복숭아 꽃핀"], ["round_cocoa", "코코아 라운드 안경"], ["square_sky", "하늘색 사각 안경"], ["aviator_smoke", "스모크 에비에이터"], ["sunnies_teal_top", "청록 머리 위 선글라스"], ["clip_lilac", "라일락 듀오핀"], ["aviator_smoke_top", "스모크 에비에이터 (머리 위)"], ["sunnies_teal_eye", "청록 선글라스 (눈 위)"]]);
 SharedAvatar.choices.other=[['off','없음'],...WPROPS.filter(p=>!p.place&&p.kind==='toy'&&p.pose==='hold').map(p=>[p.id,p.name])];
 SharedAvatar.choices.doll=[['off','없음'],...WPROPS.filter(p=>!p.place&&p.kind==='toy'&&p.pose==='hug').map(p=>[p.id,p.name])];
 SharedAvatar.labels.accessory='액세서리';SharedAvatar.labels.doll='인형';SharedAvatar.labels.other='기타';
@@ -8455,7 +8478,7 @@ function danceBarreHTML(ce){
     ensure(); if(!ready) build();
     ConvenienceStaff.clear($w('wStage'));
     CafeCheckout.clear($w('wStage'));CafeLayered.clear($w('wStage'));
-    ParkFoliage.clear($w('wStage'));
+    ParkFoliage.clear($w('wStage'));OutdoorParkPlayground.clear($w('wStage'));ParkCampfire.clear();
     view='map'; $w('wStageView').hidden=true; $w('wMapView').hidden=false; root.querySelector('.wWrap').scrollTop=0;
     updateCoins();
     const mapView=$w('wMapView');
@@ -8633,7 +8656,7 @@ function danceBarreHTML(ce){
     const st=$w('wStage'),sv=$w('wStageView');if(!st||!sv)return;
     STAR_WIDE.cancel($w('wBgA'),true);STAR_WIDE.cancel($w('wBgB'),true);$w('wBgB').classList.remove('show');sv.style.removeProperty('--bd');
     delete sv.dataset.roomEntryReady;delete sv.dataset.roomEntryError;sv.dataset.roomEntryPending='1';$w('wStageOuter').inert=true;$w('wFabs').inert=true;
-    RoomInteraction.clear();RoomLayered.clear(st);ShopLayered.clear(st);CafeLayered.clear(st);HospitalLayered.clear(st);PostLayered.clear(st);SchoolClassroom.clear(st);ConvenienceStaff.clear(st);CafeCheckout.clear(st);ParkCampfire.clear();ParkFoliage.clear(st);PlaygroundSwing.clear();PlaygroundRides.clear();StationTrain.clear();VenueDressing.clear();
+    RoomInteraction.clear();RoomLayered.clear(st);ShopLayered.clear(st);CafeLayered.clear(st);HospitalLayered.clear(st);PostLayered.clear(st);SchoolClassroom.clear(st);ConvenienceStaff.clear(st);CafeCheckout.clear(st);ParkCampfire.clear();ParkFoliage.clear(st);OutdoorParkPlayground.clear(st);PlaygroundSwing.clear();PlaygroundRides.clear();StationTrain.clear();VenueDressing.clear();
   }
   function beginRoomEntry(){
     const sv=$w('wStageView'),key=roomEntrySignature();if(!sv)return;
@@ -8725,7 +8748,8 @@ function danceBarreHTML(ce){
   let roomLookToken=0;
   function applyRoomLook(fade){
     beginRoomEntry();
-    const layeredScene=['school','store'].includes(scene)||seasonNow()==='winter'&&['room','shop','cafe','hospital','post'].includes(scene);
+    const outdoorScene=STAR_WIDE.on()&&['park'].includes(scene);if(!outdoorScene)OutdoorParkPlayground.clear($w('wStage'));
+    const layeredScene=outdoorScene||['school','store'].includes(scene)||seasonNow()==='winter'&&['room','shop','cafe','hospital','post'].includes(scene);
     if(layeredScene){++bgTok;bgWanted='';STAR_WIDE.cancel($w('wBgA'),true);STAR_WIDE.cancel($w('wBgB'),true);$w('wStageView').style.removeProperty('--bd');if(STAR_WIDE.on())NATIVE_OFF.delete(scene)}
     if(scene!=='school')SchoolClassroom.clear($w('wStage'));
     if(scene!=='post')PostLayered.clear($w('wStage'));
@@ -8733,7 +8757,7 @@ function danceBarreHTML(ce){
     if(scene!=='station')StationTrain.clear();
     const w=W(),roomTok=++roomLookToken;if(scene!=='park')ParkCampfire.clear();
     if(scene!=='shop'||seasonNow()!=='winter')ShopLayered.clear($w('wStage'));
-    if(scene==='park')ParkFoliage.show($w('wStage'),{season:seasonNow(),wide:STAR_WIDE.on(),time:timeNow()});else ParkFoliage.clear($w('wStage'));
+    if(scene==='park'&&!outdoorScene)ParkFoliage.show($w('wStage'),{season:seasonNow(),wide:STAR_WIDE.on(),time:timeNow()});else ParkFoliage.clear($w('wStage'));
     if(scene!=='store')ConvenienceStaff.clear($w('wStage'));
     if(scene!=='cafe'){CafeCheckout.clear($w('wStage'));CafeLayered.clear($w('wStage'));}
     if(scene!=='playground'){PlaygroundSwing.clear();PlaygroundRides.clear();}
@@ -8751,6 +8775,7 @@ function danceBarreHTML(ce){
       $w('wMood').className='wMood'+(w.light?' on':'')+(night?' night':'');
     } else {
       RoomInteraction.clear();RoomLayered.clear($w('wStage'));if(!layeredScene)setBg(bgOf(scene), fade); updateQuilt();
+      if(outdoorScene){const id=scene, st=$w('wStage'),url=bgOf(id);if(id==='park')ParkCampfire.clear();OutdoorParkPlayground.activate(st,id,seasonNow(),timeNow()).then(async ready=>{if(!entryCurrent(roomTok,id))return;if(!ready){finishRoomEntry(roomTok,id,false);return}finishRoomLayer(roomTok,id,true,'.opp-art')}).catch(()=>finishRoomEntry(roomTok,id,false));}
       if(scene==='hospital'&&seasonNow()==='winter')HospitalLayered.show($w('wStage'),{season:seasonNow(),wide:STAR_WIDE.on(),time:timeNow(),patients:()=>W().scenes.hospital.chars.filter(c=>c.pose==='sit'&&seatsFor('hospital').some(p=>Math.abs(p.x-c.x)<1.6&&Math.abs(p.y-c.y)<1.6)),toast}).then(active=>{finishRoomLayer(roomTok,'hospital',active,'#wHospitalLayers');if(active&&roomTok===roomLookToken&&scene==='hospital'&&view==='stage')venueWardrobe();});
       if(scene==='shop'&&seasonNow()==='winter')ShopLayered.show($w('wStage'),{season:seasonNow(),wide:STAR_WIDE.on(),time:timeNow()}).then(active=>finishRoomLayer(roomTok,'shop',active,'#wShopLayers'));
       if(scene==='store')ConvenienceStaff.show($w('wStage'),{season:seasonNow(),wide:STAR_WIDE.on(),time:timeNow(),checkout:checkoutStore,balance:()=>ConvenienceStock.realBalance(S),paid:()=>W().storePaid||[],stow:stowStore}).then(active=>{if(layeredScene)finishRoomLayer(roomTok,'store',active,'#wConvenienceLayers')});

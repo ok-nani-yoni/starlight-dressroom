@@ -3,14 +3,14 @@
   single persisted transaction before animation. Existing outfits/items are never removed. */
 const CapsuleGacha=(()=>{
  const COST=5, SHOP_COST=30, KEY='capsuleV1';
- const free={skin:null,hair:['on','short','off'],hairColor:['brown','black'],eyes:['open'],brows:['normal'],mouth:['open','smile'],blush:null,top:['white'],bottom:['shorts_white'],socks:['off','cream'],shoes:['off','brown'],hat:['off'],accessory:['off']};
+ const free={skin:null,hair:['on','short','off'],hairColor:['brown','black'],eyes:['open'],brows:['normal'],mouth:['open','smile'],blush:['on','off'],top:['white'],bottom:['shorts_white'],socks:['off','cream'],shoes:['off','brown'],hat:['off'],accessory:['off']};
  const propFree=new Set(['p_ayla_blanket','p_dodo','hugbear','p_star_plush','p_star_gift']);
  const isFree=(k,v)=>free[k]===null||!Object.hasOwn(free,k)||free[k].includes(v);
  const trackedProp=p=>p&&!p.place&&p.kind==='toy'&&p.price>0&&!propFree.has(p.id);
- const id=(k,v)=>'part:'+k+':'+(k==='accessory'&&v==='glasses_top'?'band_lavender':v);
+ const id=(k,v)=>'part:'+k+':'+(k==='accessory'?({glasses_top:'band_lavender',aviator_smoke_top:'aviator_smoke',sunnies_teal_eye:'sunnies_teal_top'}[v]||v):v);
  function catalog(){
    const venues=typeof VenueDressing!=='undefined'?VenueDressing.catalog():[];
-   const parts=Object.entries(SharedAvatar.choices).filter(([k])=>!['other','doll'].includes(k)).flatMap(([k,values])=>values.filter(([v])=>!(k==='accessory'&&v==='glasses_top')&&!isFree(k,v)&&!(venues.some(q=>q.value==='school_uniform')&&((k==='top'&&v==='uniform')||(k==='bottom'&&v==='skirt_uniform')))&&!(venues.some(q=>q.value==='school_uniform_boy')&&((k==='top'&&v==='school_blazer')||(k==='bottom'&&v==='school_slacks')))).map(([v,name])=>({id:id(k,v),kind:'part',key:k,value:v,name,category:SharedAvatar.labels[k]})));
+   const parts=Object.entries(SharedAvatar.choices).filter(([k])=>!['other','doll'].includes(k)).flatMap(([k,values])=>values.filter(([v])=>!(k==='accessory'&&['glasses_top','aviator_smoke_top','sunnies_teal_eye'].includes(v))&&!isFree(k,v)&&!(venues.some(q=>q.value==='school_uniform')&&((k==='top'&&v==='uniform')||(k==='bottom'&&v==='skirt_uniform')))&&!(venues.some(q=>q.value==='school_uniform_boy')&&((k==='top'&&v==='school_blazer')||(k==='bottom'&&v==='school_slacks')))).map(([v,name])=>({id:id(k,v),kind:'part',key:k,value:v,name,category:SharedAvatar.labels[k]})));
    const props=WPROPS.filter(trackedProp).map(p=>({id:'prop:'+p.id,kind:'prop',value:p.id,name:p.name,category:p.kind==='toy'?(p.pose==='hug'?'인형':'기타'):p.kind==='food'?'간식':'소품',src:p.src}));
    const slots=typeof AvatarSlots!=='undefined'?Array.from({length:6},(_,i)=>({id:'slot:'+(i+5),kind:'slot',value:i+5,name:'캐릭터 슬롯 확장권',category:'특별 보상'})):[];
    return [...parts,...props,...slots,...venues];

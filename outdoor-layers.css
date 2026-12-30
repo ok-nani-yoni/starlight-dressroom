@@ -1,0 +1,29 @@
+#wStage[data-outdoor-separated] .wBg{visibility:hidden!important}
+#wStage[data-outdoor-separated] #parkCampfire,#wStage[data-outdoor-separated] #wParkFoliage{display:none!important}
+#wStage .opp-art{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1;isolation:isolate;background:#a9d5f4}
+.opp-art .opp-layer{position:absolute;display:block;object-fit:fill;user-select:none;pointer-events:none}
+.opp-sky{position:absolute;inset:0;background:linear-gradient(#7dbafb 0,#b8e2fa 35%,#f2e8e5 50%);z-index:-1}
+.opp-art[data-time=night] .opp-sky{background:linear-gradient(#182352 0,#354d90 35%,#737dab 52%)}
+.opp-cloud{z-index:0;animation:opp-drift var(--duration) linear infinite;animation-delay:var(--delay)}
+@keyframes opp-drift{0%{transform:translateX(-400%)}100%{transform:translateX(750%)}}
+.opp-distance,.opp-ground{z-index:1}
+.opp-fence{z-index:2}
+.opp-tree{z-index:3;transform-origin:50% 100%;animation:opp-sway 11s ease-in-out infinite}
+.opp-flower{z-index:4;transform-origin:50% 100%;animation:opp-sway 8s ease-in-out infinite}
+@keyframes opp-sway{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.7deg)}}
+.opp-furniture,.opp-lamp{z-index:5;filter:drop-shadow(2px 7px 3px #6f708551)}
+.opp-art[data-time=night] .opp-layer:not(.opp-lamp){filter:brightness(.64) saturate(.75) hue-rotate(13deg)}
+.opp-art[data-time=night] .opp-cloud{opacity:.56}
+.opp-art[data-time=night] .opp-lamp{filter:drop-shadow(0 0 6px #ffd398)}
+.opp-star{position:absolute;z-index:0;background:#ffe7c6;width:3px;height:3px;border-radius:50%;box-shadow:0 0 7px #ffefd5;animation:opp-twinkle 3s infinite alternate}
+@keyframes opp-twinkle{0%{opacity:.22;scale:.6}100%{opacity:1;scale:1.35}}
+.opp-moon{position:absolute;z-index:0;left:78%;top:4%;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 28%,#fff4cf,#d5d6f1);box-shadow:0 0 14px #d7defb99}
+.opp-rainbow{position:absolute;z-index:0;background:repeating-radial-gradient(ellipse 49% 96% at 50% 100%,transparent 0 67%,#bcb7ef99 68% 72%,#b8d9ed99 73% 77%,#cdeab499 78% 82%,#ffecac99 83% 87%,#fbc3b499 88% 92%,#f3acc699 93% 98%,transparent 99%);opacity:.85}
+.opp-fountain-water{position:absolute;z-index:6;pointer-events:none;opacity:.86}
+.opp-fountain-water svg{width:100%;height:100%}
+.opp-waterline{stroke-dasharray:5 2;animation:opp-flow .85s linear infinite}
+@keyframes opp-flow{to{stroke-dashoffset:-7}}
+.opp-ripple{animation:opp-twinkle .8s ease-in-out infinite}
+.opp-ice-glint{position:absolute;z-index:6;background:radial-gradient(circle,#fff,transparent 70%);animation:opp-twinkle 3s infinite}
+@media(prefers-reduced-motion:reduce){.opp-layer,.opp-star,.opp-ice-glint,.opp-waterline,.opp-ripple{animation:none!important}}
+#wStage .pgSwingLayers[data-pg-time=night],#wStage .pgRidesArt[data-time=night],#wStage .pgSlideDepthArt[data-time=night]{filter:brightness(.72) saturate(.85)}
