@@ -134,7 +134,18 @@ function garment(top,shortHem=false){
 
  // OBJECT_PROP_V1: resolve explicit world-prop override, or selected capsuled collectible.
  function objectPropFor(o,override=null){const doll=o.doll&&o.doll!=='off',id=override?.id||(doll?o.doll:o.other);const im=override?.image||propImgs[id];if(!im)return override||null;const mode=override?.mode||(doll?'hug':(typeof WPROP!=='undefined'&&WPROP[id]?.pose==='hug'?'hug':'hold'));return {...override,id,image:im,mode}}
- function drawCollectible(g,o,dx=0,dy=0){const doll=o.doll&&o.doll!=='off',id=doll?o.doll:o.other;const im=propImgs[id];if(!im)return;const maxW=doll?268:184,maxH=doll?290:310,s=Math.min(maxW/im.width,maxH/im.height),w=im.width*s,h=im.height*s;g.drawImage(im,(doll?516:729)+dx-w/2,(doll?1060:1080)+dy-h,w,h)}
+ function drawCollectible(g,o,dx=0,dy=0){const doll=o.doll&&o.doll!=='off',id=doll?o.doll:o.other;const im=propImgs[id];if(!im)return;
+  // The original seated body keeps its own planted pose. Fit the same object
+  // to the actual neutral wrist and redraw just the painted hand in front of it.
+  if(!doll&&window.AvatarObjectPose?.hasOtherFit?.(id)){
+   const grip=AvatarObjectPose.source.r;
+   if(AvatarObjectPose.drawProp(g,{finish:'hold',grip,propScale:1,body_dx:dx,body_dy:dy},{id,image:im,mode:'hold'})){
+    const q=rig.parts.arm_r,arm=colored('arm_r',o);
+    if(q&&arm){g.save();g.beginPath();g.ellipse(grip.x+dx,grip.y+dy,76,78,0,0,Math.PI*2);g.clip();g.drawImage(arm,q.x-6+dx,q.y+dy,q.w,q.h);g.restore()}
+    return
+   }
+  }
+  const maxW=doll?268:184,maxH=doll?290:310,s=Math.min(maxW/im.width,maxH/im.height),w=im.width*s,h=im.height*s;g.drawImage(im,(doll?516:729)+dx-w/2,(doll?1060:1080)+dy-h,w,h)}
  function render(o,expr='smile',pose='stand',towel=false,direction='down'){
   if(!available)return '';
   const look={...o};if(expr==='sleepy')look.eyes='closed';if(expr==='wow')look.mouth='open';if(expr==='happy')look.eyes='closed';
@@ -163,9 +174,10 @@ function garment(top,shortHem=false){
    else ctx.drawImage(garment(look.top,look.bottom!=='overalls'),0,0);
    if(look.bottom==='overalls'){ctx.save();ctx.beginPath();ctx.rect(0,0,1033,1080);ctx.clip();draw('overalls',look,pose);ctx.restore()}
   }
+  const fittedOther=!towel&&(!look.doll||look.doll==='off')&&propImgs[look.other]&&window.AvatarObjectPose?.hasOtherFit?.(look.other);if(fittedOther)drawCollectible(ctx,look);
   draw('head',look,pose);for(const side of ['l','r']){draw('brows_'+look.brows+'_'+side,look,pose);draw('eyes_'+look.eyes+'_'+side,look,pose)}
   if(look.blush==='on'){draw('blush_l',look,pose);draw('blush_r',look,pose)}
-  draw('nose',look,pose);draw('mouth_'+look.mouth,look,pose);if(look.hair!=='off')draw(look.hair==='on'?'hair_front':'hair_'+look.hair+'_front',look,pose);if(look.accessory&&look.accessory!=='off'&&look.accessory!=='glasses_top'&&(look.hair!=='off'||look.accessory==='band_lavender'))draw('acc_'+look.accessory,look,pose);if(look.hat&&look.hat!=='off')draw('hat_'+look.hat,look,pose);if(look.accessory==='glasses_top')draw('acc_glasses_top',look,pose);if(!towel)drawCollectible(ctx,look);
+  draw('nose',look,pose);draw('mouth_'+look.mouth,look,pose);if(look.hair!=='off')draw(look.hair==='on'?'hair_front':'hair_'+look.hair+'_front',look,pose);if(look.accessory&&look.accessory!=='off'&&look.accessory!=='glasses_top'&&(look.hair!=='off'||look.accessory==='band_lavender'))draw('acc_'+look.accessory,look,pose);if(look.hat&&look.hat!=='off')draw('hat_'+look.hat,look,pose);if(look.accessory==='glasses_top')draw('acc_glasses_top',look,pose);if(!towel&&!fittedOther)drawCollectible(ctx,look);
   tc.clearRect(0,0,512,768);const w=512,h=1522*512/1033;tc.drawImage(canvas,0,(768-h)/2,w,h);
   const result=thumb.toDataURL('image/png');cache.set(key,result);if(cache.size>48)cache.delete(cache.keys().next().value);return result;
  }
@@ -267,7 +279,7 @@ function soleReference(shoes,side){
   if(!available||!o)return false;
   objectProp=objectPropFor(o,objectProp);
   const directObjectPose=window.AvatarObjectPose?.recipe(mode,frame,objectProp||{});if(directObjectPose||(o._physicalHeld&&objectProp?.image&&(direction==='up'||direction==='back')))direction='down';
-  const heldObjectPose=directObjectPose||(((direction!=='up'&&direction!=='back')&&objectProp?.image&&['stand','walk','entry-idle','float','flutter','lift'].includes(mode))?window.AvatarObjectPose?.recipe(objectProp.mode||'hold',frame,objectProp):null);
+  const heldObjectPose=directObjectPose||(((direction!=='up'&&direction!=='back')&&objectProp?.image&&(['stand','walk','entry-idle','float','flutter','lift'].includes(mode)||(mode==='carousel-mount-body'&&window.AvatarObjectPose?.hasOtherFit?.(objectProp.id))))?window.AvatarObjectPose?.recipe(objectProp.mode||'hold',frame,objectProp):null);
   if(direction==='up'||direction==='back'){if(CommonAvatarDirection.can(direction))return CommonAvatarDirection.draw(out,o,direction,mode,frame);return false;}
   /* ENTRY_IDLE_V1: one gentle pose, creator-only; playfield remains unchanged. */
   const idle=mode==='entry-idle',mountedBody=mode==='carousel-mount-body';
@@ -295,8 +307,10 @@ function soleReference(shoes,side){
   for(const side of ['l','r'])if(!heldObjectPose?.front.includes(side))grouped(p['arm_'+side],j['shoulder_'+side],x,y,()=>piece('sleeve_'+o.top+'_'+side));
   if(['uniform','school_blazer'].includes(o.top))grouped(0,j.neck,x,y,()=>piece('shirt_'+o.top));
   if(o.bottom==='overalls')grouped(0,j.neck,x,y,()=>{g.save();g.beginPath();g.rect(0,0,1033,1080);g.clip();piece('overalls');g.restore()});
-  if(heldObjectPose)window.AvatarObjectPose.drawFront(g,heldObjectPose,o,j,piece,objectProp||{});
+  const fittedFront=heldObjectPose&&heldObjectPose.finish==='hold'&&window.AvatarObjectPose?.hasOtherFit?.(objectProp?.id);
+  if(heldObjectPose&&!fittedFront)window.AvatarObjectPose.drawFront(g,heldObjectPose,o,j,piece,objectProp||{});
   grouped(p.head_angle,j.neck,x+(rig.head_group_offset?.[0]||0),y+(rig.head_group_offset?.[1]||0),()=>{piece('head');for(const side of ['l','r']){piece('brows_'+o.brows+'_'+side);piece('eyes_'+o.eyes+'_'+side)}if(o.blush==='on'){piece('blush_l');piece('blush_r')}piece('nose');piece('mouth_'+o.mouth);if(o.hair!=='off')piece(o.hair==='on'?'hair_front':'hair_'+o.hair+'_front');if(o.accessory&&o.accessory!=='off'&&o.accessory!=='glasses_top'&&(o.hair!=='off'||o.accessory==='band_lavender'))piece('acc_'+o.accessory);if(o.hat&&o.hat!=='off')piece('hat_'+o.hat);if(o.accessory==='glasses_top')piece('acc_glasses_top')});
+  if(fittedFront)window.AvatarObjectPose.drawFront(g,heldObjectPose,o,j,piece,objectProp||{});
   if(!heldObjectPose)drawCollectible(g,o,x,y);g.setTransform(1,0,0,1,0,0);return true;
  }
  // Carousel uses the same painted clothing and skin pieces, but the hip is the
@@ -332,7 +346,7 @@ function soleReference(shoes,side){
  const optionThumbCache=new Map();
  // Render miniature thumbnails from the exact same registered game parts; no separate look-alike art.
  function optionThumbnail(o,key,value){
-  if(!available)return '';if(['other','doll'].includes(key)){if(value==='off')return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="31" fill="none" stroke="#ad93b4" stroke-width="6"/><path d="M28 72 72 28" stroke="#ad93b4" stroke-width="6" stroke-linecap="round"/></svg>');return WPROP[value]?.src||''}const look={...o,[key]:value};if(key==='hairColor'&&look.hair==='off')look.hair='on';const isHair=key==='hair'||key==='hairColor',isFace=['eyes','brows','mouth','blush'].includes(key);
+  if(!available)return '';if(['other','doll'].includes(key)){if(value==='off')return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="31" fill="none" stroke="#ad93b4" stroke-width="6"/><path d="M28 72 72 28" stroke="#ad93b4" stroke-width="6" stroke-linecap="round"/></svg>');if(key==='other'){const src=window.AvatarObjectPose?.optionImage?.({id:value,image:propImgs[value]});if(src)return src}return WPROP[value]?.src||''}const look={...o,[key]:value};if(key==='hairColor'&&look.hair==='off')look.hair='on';const isHair=key==='hair'||key==='hairColor',isFace=['eyes','brows','mouth','blush'].includes(key);
   const stock=[key,value,look.skin,isHair?look.hair:'',isHair?look.hairColor:'',isFace?[look.eyes,look.brows,look.mouth,look.blush].join(','):''].join('|');
   if(optionThumbCache.has(stock))return optionThumbCache.get(stock);
   const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d');

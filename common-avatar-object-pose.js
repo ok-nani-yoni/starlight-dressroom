@@ -8,6 +8,45 @@ window.AvatarObjectPose=(()=>{
  const reach={x:863,y:1036};
  const hugCenter={x:516,y:937};
  const grips={starwand:[.27,.77],p_star_wand:[.27,.77],p_heart_bag:[.5,.20],p_lantern:[.5,.25],p_butterfly_net:[.28,.78],p_pinwheel:[.35,.78],p_moon_staff:[.47,.78],p_tulip_bouquet:[.48,.79],p_sunflower:[.5,.76],p_tennis_racket:[.5,.79],p_badminton_racket:[.5,.79],p_floor_hockey_stick:[.45,.75],p_foam_baseball_bat:[.5,.78],p_lacrosse_stick:[.5,.78],p_table_tennis_paddle:[.5,.76]};
+ // OTHER_FIT_V2: individual measurements on the original painted prop art.
+ // [height, gripX, gripY, wristX, wristY, tiltDegrees, optional source alpha bounds]
+ // On the six padded sport icons the dimensions refer to the artwork, not
+ // its transparent 256x256 tile. The same fit drives preview, take, hold and hits.
+ const otherFits={
+   starwand:[385,.28,.83,825,975,0],
+   p_moon_staff:[425,.21,.80,820,985,0],
+   p_pinwheel:[350,.21,.80,825,980,0],
+   p_sunflower:[350,.20,.78,825,990,0],
+   p_lollipop:[305,.20,.80,835,990,0],
+   p_microphone:[250,.20,.80,835,985,0],
+   p_umbrella:[430,.30,.84,820,1002,0],
+   p_star_balloon:[370,.17,.80,815,985,0],
+   p_butterfly_net:[380,.13,.80,805,995,0],
+   p_pennant:[350,.11,.80,805,995,0],
+   p_magnifier:[300,.18,.80,835,1000,0],
+   p_lantern:[340,.54,.065,835,947,0],
+   p_picnic_basket:[326,.50,.10,834,949,0],
+   p_heart_bag:[325,.50,.065,834,949,0],
+   p_watering_can:[330,.64,.085,835,951,0],
+   p_lunchbox:[275,.50,.10,835,951,0],
+   p_tennis_racket:[455,.50,.865,842,997,10,[71,10,184,246]],
+   p_badminton_racket:[485,.50,.865,842,1000,10,[79,10,177,246]],
+   p_table_tennis_paddle:[310,.50,.865,840,975,7,[57,10,198,246]],
+   p_lacrosse_stick:[485,.50,.89,840,1000,10,[83,10,173,246]],
+   p_foam_baseball_bat:[470,.50,.865,830,985,12,[110,10,146,246]],
+   p_floor_hockey_stick:[490,.096,.098,830,936,-5,[81,10,175,246]]
+ };
+ function fitGeometry(prop={}){
+   const f=otherFits[prop.id],{w,h}=imageSize(prop.image);
+   if(!f||!w||!h)return null;
+   const [height,gx,gy,wx,wy,deg,crop]=f;
+   const [sx,sy,x2,y2]=crop||[0,0,w,h],sw=x2-sx,sh=y2-sy;
+   const ph=Math.min(height,prop.maxHeight??height,(prop.maxWidth??Infinity)*sh/sw),pw=ph*sw/sh,a=deg*Math.PI/180;
+   const points=[[-gx*pw,-gy*ph],[(1-gx)*pw,-gy*ph],[-gx*pw,(1-gy)*ph],[(1-gx)*pw,(1-gy)*ph]].map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]);
+   const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+   return {sx,sy,sw,sh,pw,ph,gx,gy,wx,wy,a,minX,maxX,minY,maxY};
+ }
+ function fitGrip(g,x,y){return {x:Math.max(12-g.minX,Math.min(1021-g.maxX,x)),y:Math.max(18-g.minY,Math.min(1494-g.maxY,y))}}
  const mix=(a,b,t)=>a+(b-a)*t;
  const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  const point=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)});
@@ -18,12 +57,13 @@ window.AvatarObjectPose=(()=>{
    if(mode==='sport-hoop'||mode==='sport-ball')return sportRecipe(mode,frame);
    const finish=mode==='take'?(prop.mode==='hug'?'hug':'hold'):mode;
    const index=mode==='take'?Math.max(0,Math.min(frameCount-1,Math.floor(frame))):((Math.floor(frame)%frameCount)+frameCount)%frameCount;
-   const target=endpoints[finish];
-   let l={...source.l},r={...source.r},grip={...reach},front=['r'];
+   const fit=finish==='hold'?fitGeometry(prop):null,contact=fit?fitGrip(fit,reach.x,reach.y):reach;
+   const target=fit?{l:source.l,r:fitGrip(fit,fit.wx,fit.wy)}:endpoints[finish];
+   let l={...source.l},r={...source.r},grip={...contact},front=['r'];
    let propMix=0,propScale=1;
    if(mode==='take'){
-     if(index<=4){const t=ease(index/4);r=point(source.r,reach,t);grip={...reach};if(finish==='hug')l=point(source.l,{x:345,y:1002},t)}
-     else {const t=ease((index-4)/7);r=point(reach,target.r,t);grip={...r};if(finish==='hug')l=point({x:345,y:1002},target.l,t);propMix=t}
+     if(index<=4){const t=ease(index/4);r=point(source.r,contact,t);grip={...contact};if(finish==='hug')l=point(source.l,{x:345,y:1002},t)}
+     else {const t=ease((index-4)/7);r=point(contact,target.r,t);grip={...r};if(finish==='hug')l=point({x:345,y:1002},target.l,t);propMix=t}
      if(finish==='hug')front=['l','r'];
    }else{
      const pulse=Math.sin(index/12*Math.PI*2)*2.2;
@@ -58,6 +98,8 @@ window.AvatarObjectPose=(()=>{
  function imageSize(im){return {w:im?.naturalWidth||im?.videoWidth||im?.width||0,h:im?.naturalHeight||im?.videoHeight||im?.height||0}}
  function propRect(p,prop={}){
    const im=prop.image,{w,h}=imageSize(im);if(!w||!h)return null;
+   const fit=p.finish==='hold'?fitGeometry(prop):null;
+   if(fit){const scale=p.propScale??1,pw=fit.pw*scale,ph=fit.ph*scale,pivotX=p.grip.x,pivotY=p.grip.y;return {x:pivotX+fit.minX*scale,y:pivotY+fit.minY*scale,w:(fit.maxX-fit.minX)*scale,h:(fit.maxY-fit.minY)*scale,pivotX,pivotY,angle:fit.a,drawX:-pw*fit.gx,drawY:-ph*fit.gy,drawW:pw,drawH:ph,sx:fit.sx,sy:fit.sy,sw:fit.sw,sh:fit.sh}}
    const hug=p.finish==='hug',maxW=prop.maxWidth??(hug?315:195),maxH=prop.maxHeight??(hug?335:310),z=Math.min(maxW/w,maxH/h)*p.propScale,pw=w*z,ph=h*z;
    if(hug)return {x:p.center.x-pw*.5,y:p.center.y-ph*.5,w:pw,h:ph};
    const anchor=grips[prop.id]||[.50,h/w>1.4?.72:.58],gx=prop.gripX??anchor[0],gy=prop.gripY??anchor[1];
@@ -71,7 +113,20 @@ window.AvatarObjectPose=(()=>{
    // width/outline/sleeve art intact, no generic regenerated pose image.
    g.rotate(b);g.scale(Math.max(.54,Math.min(1.2,ratio)),1);g.rotate(-a);g.translate(-shoulder[0],-shoulder[1]);
  }
- function drawProp(g,p,prop={}){const im=prop.image,rect=propRect(p,prop);if(!rect||!im)return false;g.drawImage(im,rect.x+p.body_dx,rect.y+p.body_dy,rect.w,rect.h);return true}
+ function drawProp(g,p,prop={}){const im=prop.image,rect=propRect(p,prop);if(!rect||!im)return false;
+  if(rect.sw){g.save();g.translate(rect.pivotX+p.body_dx,rect.pivotY+p.body_dy);g.rotate(rect.angle);g.drawImage(im,rect.sx,rect.sy,rect.sw,rect.sh,rect.drawX,rect.drawY,rect.drawW,rect.drawH);g.restore()}
+  else g.drawImage(im,rect.x+p.body_dx,rect.y+p.body_dy,rect.w,rect.h);return true}
+ function hasOtherFit(id){return !!otherFits[id]}
+ const otherThumbs=new Map();
+ function optionImage(prop={}){
+   const f=fitGeometry(prop);if(!f||!otherFits[prop.id]?.[6])return '';
+   if(otherThumbs.has(prop.id))return otherThumbs.get(prop.id);
+   const c=document.createElement('canvas');c.width=c.height=112;
+   const g=c.getContext('2d'),z=Math.min(104/f.sw,104/f.sh),w=f.sw*z,h=f.sh*z;
+   g.drawImage(prop.image,f.sx,f.sy,f.sw,f.sh,(112-w)/2,(112-h)/2,w,h);
+   const src=c.toDataURL('image/png');otherThumbs.set(prop.id,src);return src;
+ }
+
  function clipHand(g,side,shoulder,ratio){
    const src=source[side],vx=src.x-shoulder[0],vy=src.y-shoulder[1],len=Math.hypot(vx,vy),ux=vx/len,uy=vy/len;
    const sx=shoulder[0]+vx*ratio,sy=shoulder[1]+vy*ratio,W=240,L=300;
@@ -96,5 +151,5 @@ window.AvatarObjectPose=(()=>{
    for(const side of p.front)drawArm(side,false);
    if(drawProp(g,p,prop))for(const side of p.front)drawArm(side,true);
  }
- return {recipe,propRect,drawFront,drawSportRear,source,frameCount,modes};
+ return {recipe,propRect,drawFront,drawProp,drawSportRear,hasOtherFit,optionImage,source,frameCount,modes};
 })();

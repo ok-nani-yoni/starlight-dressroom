@@ -204,3 +204,9 @@
 #starlightAmusement .pva-layer .apRiding{display:none!important}
 #starlightAmusement .pva-layer .pva-actor{filter:none!important}
 #starlightAmusement .apTrack{transform:translateX(0%)}
+
+/* Never display independently composited far-leg/rider art outside its ride
+   view, even if a browser retains a cached layer during a page transition. */
+#starlightAmusement .apPage[inert] :is(.apCabinPassenger,.apHorsePassenger,.apHorseFarPassenger,.apBenchPassenger){display:none!important}
+#starlightAmusement:not([data-ride-view=carousel]) :is(.apHorsePassenger,.apHorseFarPassenger),
+#starlightAmusement:not([data-ride-view=wheel]) .apCabinPassenger{display:none!important}

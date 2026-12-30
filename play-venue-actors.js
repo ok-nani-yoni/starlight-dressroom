@@ -345,12 +345,29 @@ window.PlayVenueActors=(()=>{
   const card=html('div','pva-card'),header=html('header','pva-picker-head');
   const title=html('h2','',kind==='chars'?'캐릭터 꺼내기':'소품 꺼내기'),close=button('닫기','pva-close',()=>closePicker(e));header.append(title,close);
   card.append(header,html('p','pva-pick-count'),html('div','pva-grid'),html('p','pva-pick-status','원하는 친구나 소품을 눌러 꺼내고, 다시 누르면 보관해요.'));
-  p.append(card);p.addEventListener('click',ev=>{if(ev.target===p)closePicker(e)});e.picker=p;e.host.append(p);drawPicker(e);close.focus()
+  p.append(card);const openedAt=performance.now();p.addEventListener('click',ev=>{if(ev.target===p&&(e.venue!=='amusement'||performance.now()-openedAt>350))closePicker(e)});e.picker=p;e.host.append(p);drawPicker(e);close.focus()
+ }
+ // A native click can be suppressed immediately after touch-drag/consumption
+ // on a compact mobile screen. Handle a genuine toolbar tap on pointer up
+ // while keeping drag-to-pouch and the keyboard/mouse click path separate.
+ function amusementToolTap(e,node,kind){
+  let down=null;
+  node.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'&&ev.isPrimary){down={id:ev.pointerId,x:ev.clientX,y:ev.clientY};ev.stopPropagation()}});
+  node.addEventListener('pointercancel',()=>{down=null});
+  node.addEventListener('pointerup',ev=>{
+   const d=down;down=null;if(!d||d.id!==ev.pointerId||Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>12)return;
+   const r=node.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return;
+   ev.stopPropagation();
+   // Native click normally opens the picker. If a preceding drag suppresses
+   // that click, a short fallback opens it after pointer dispatch completes.
+   setTimeout(()=>{if(node.isConnected&&!e.picker)openPicker(e,kind)},90)
+  });
  }
  function makeToolbar(e){
   const t=html('div','pva-toolbar');
   const c=button('','pva-tool pva-char-button',()=>openPicker(e,'chars'));c.setAttribute('aria-label','캐릭터 꺼내기');c.append(html('span','pva-tool-symbol','☺'),html('span','','캐릭터 꺼내기'),html('small','','0/'+e.maxChars));
   const p=button('','pva-tool pva-prop-button',()=>openPicker(e,'props'));p.setAttribute('aria-label','소품 꺼내기');p.append(html('span','pva-tool-symbol','✦'),html('span','','소품 꺼내기'));
+  if(e.venue==='amusement'){amusementToolTap(e,c,'chars');amusementToolTap(e,p,'props')}
   t.append(c);if(e.venue==='capsule'){const b=button('','pva-tool pva-capsule-book',()=>CapsuleGacha.openBook());b.setAttribute('aria-label','수집 도감');b.title='수집 도감';b.append(html('span','pva-tool-symbol','📖'));t.append(b)}t.append(p);e.toolbar=t;
   e.host.append(t);updateToolbar(e)
  }
