@@ -100,3 +100,49 @@
 .stationTicketClerk{position:absolute;left:5.94%;top:43.58%;width:4.93%;height:9.03%;overflow:hidden;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 33%,55% 33%,55% 65%,31% 65%,31% 100%,0 100%);z-index:2}
 .stationTicketClerkFace{position:absolute;width:80%;height:auto;left:-1%;top:0%;object-fit:contain;filter:brightness(.85) saturate(.86);pointer-events:none;max-width:none}
 .stationTrainVisual[data-train-time="night"] .stationTicketClerkFace{filter:brightness(.78) saturate(.8)}
+
+/* Approved winter station v212: one exact whole-scene painting, no stretched
+   reconstruction. The original remains intact and visible in the dwell phase.
+   Only the railcar's previously hidden pixels, a tiny sky patch, and clock hands
+   are recovered. The railcar moves under the exact original fixed foreground. */
+.stationApprovedVisual .stationTrainMask{
+  -webkit-mask-image:url('assets/station-train/approved-v212/foreground-mask.png');
+  mask-image:url('assets/station-train/approved-v212/foreground-mask.png');
+}
+.stationApprovedVisual[data-train-phase="stopped"] :is(.stationApprovedTrackPatch,.stationTrainMask){visibility:hidden}
+.stationApprovedVisual .stationTrainBody{filter:none!important}
+.stationApprovedVisual .stationApprovedClockPlate{
+ position:absolute;left:50%;top:50%;width:82.142857%;height:82.142857%;
+ transform:translate(-50%,-50%);pointer-events:none;max-width:none;object-fit:fill;
+}
+.stationApprovedVisual .stationRealClock{
+ left:96.273923%;top:36.376196%;width:5.023923%;background:none!important;filter:none;
+}
+.stationApprovedVisual .stationClockHour{height:27%;width:7.5%}
+.stationApprovedVisual .stationClockMinute{height:36%;width:5.5%}
+.stationApprovedVisual .stationClockSecond{height:39%;width:2%}
+.stationApprovedVisual .stationClockHub{width:11%}
+.stationApprovedCloudSet{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.stationApprovedSkyClean,.stationApprovedCloud{position:absolute;display:block;max-width:none;object-fit:fill;pointer-events:none}
+.stationApprovedCloud{animation:stationApprovedCloudDrift var(--cloud-duration,44s) ease-in-out infinite}
+@keyframes stationApprovedCloudDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--cloud-shift,15%))}}
+.stationApprovedVisual .stationTicketClerk{
+ left:11.4%;top:42.8%;width:8.2%;height:12%;clip-path:none;overflow:hidden
+}
+.stationApprovedVisual .stationTicketClerkFace{width:103%;left:-1.5%;top:0%;filter:brightness(.88) saturate(.95)}
+.stationApprovedBooth{left:5%;top:34%;width:19.5%;height:23.5%}
+.stationApprovedBoardDoor{width:36.8%;height:24.6%}
+#wStage .wBg[data-bg-ready*="/approved-v212/"][src*="night=1"],.stationApprovedVisual[data-train-time="night"]{
+ filter:brightness(.57) saturate(.83) hue-rotate(8deg);
+}
+#wStageView:has(.stationApprovedVisual[data-train-time="night"])::before{filter:blur(18px) saturate(.83) brightness(.47) hue-rotate(8deg)}
+/* Glow is render-time lighting, not another pasted building. It stays fixed to existing lamps. */
+.stationApprovedVisual[data-train-time="night"]::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse 3.1% 6.1% at 31.2% 29.7%,#ffe7aa7a,transparent 96%),
+ radial-gradient(ellipse 3.1% 6.1% at 81.5% 29.7%,#ffe7aa7a,transparent 96%),
+ radial-gradient(ellipse 4.5% 5.2% at 10.6% 49.0%,#ffdea75a,transparent 97%);
+ mix-blend-mode:screen;
+}
+@media(prefers-reduced-motion:reduce){.stationApprovedCloud{animation:none!important}}

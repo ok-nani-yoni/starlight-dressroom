@@ -1870,14 +1870,14 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 <style id="spa-play-style">
 /* STAR_SPA_WRAP_V1 — scoped to hot spring only. */
 /* STAR_SPA_DRAG_V2 — only the visible immersed head/shoulders is interactive. */
-.wChar.wSpaBath .wSpaGrip{position:absolute;left:12%;right:12%;top:0;height:42%;padding:0;margin:0;background:transparent;border:0;box-shadow:none;outline:none;pointer-events:auto;cursor:grab;touch-action:none;z-index:5}
+.wChar.wSpaBath .wSpaGrip{position:absolute;left:12%;right:12%;top:0;height:var(--spa-grip,42%);padding:0;margin:0;background:transparent;border:0;box-shadow:none;outline:none;pointer-events:auto;cursor:grab;touch-action:none;z-index:5}
 .wChar:not(.wSpaBath) .wSpaGrip{display:none}
 .wChar.wSpaBath .wSpaGrip:focus-visible{outline:2px solid #d4fff3;border-radius:45%}
 .wChar.wSpaBath{pointer-events:none;cursor:default}
-.wChar.wSpaBath .wCharIn{clip-path:inset(-7% -2% 59% -2%);-webkit-clip-path:inset(-7% -2% 59% -2%);transform:none!important;animation:none!important;filter:none}
+.wChar.wSpaBath .wCharIn{clip-path:inset(-7% -2% var(--spa-cut,59%) -2%);-webkit-clip-path:inset(-7% -2% var(--spa-cut,59%) -2%);transform:none!important;animation:none!important;filter:none}
 .wChar.wSpaBath .wDress{transform:scale(1.08)!important;transform-origin:50% 100%!important}
 .wChar.wSpaBath .wProp.held,.wChar.wSpaBath .wZzz{display:none!important}
-.wChar.wSpaBath::after{content:"";position:absolute;left:19%;right:19%;top:calc(41% - 5px);height:11px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at center,#dbfbfa 0%,#b9f3ef 27%,#75d3d692 57%,#c8fbf80b 73%);box-shadow:0 1px 2px #fff6}
+.wChar.wSpaBath::after{content:"";position:absolute;left:19%;right:19%;top:calc(var(--spa-waterline,41%) - var(--spa-ring-offset,5px));height:var(--spa-ring-height,11px);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at center,#dbfbfa 0%,#b9f3ef 27%,#75d3d692 57%,#c8fbf80b 73%);box-shadow:0 1px 2px #fff6}
 
 
 </style>
@@ -2071,8 +2071,8 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 <link rel="stylesheet" href="wind-district.css?v=2.0.0">
 <script src="wind-district.js?v=2.0.8-pd4"></script>
 <script src="common-avatar-object-pose.js?v=2.0.8"></script>
-<link rel="stylesheet" href="convenience.css?v=return-basket-1"><script src="convenience.js?v=return-basket-1"></script><link rel="stylesheet" href="play-venue-actors.css?v=pouch-return-1"><link rel="stylesheet" href="station-train.css?v=2.0.0">
-<script src="station-train.js?v=2.0.0"></script>
+<link rel="stylesheet" href="convenience.css?v=return-basket-1"><script src="convenience.js?v=return-basket-1"></script><link rel="stylesheet" href="play-venue-actors.css?v=pouch-return-1"><link rel="stylesheet" href="station-train.css?v=2.0.12-approved">
+<script src="station-train.js?v=2.0.12-approved"></script>
 <link rel="stylesheet" href="foliage-motion.css?v=2.0.0"><script src="foliage-motion.js?v=2.0.0"></script><link rel="stylesheet" href="park-foliage.css?v=2.0.0"><script src="park-foliage.js?v=2.0.0"></script><link rel="stylesheet" href="cafe-layered.css?v=2.0.0"><link rel="stylesheet" href="cafe-checkout.css?v=2.0.0"><script src="cafe-layered.js?v=2.0.0"></script><script src="cafe-checkout.js?v=2.0.0"></script><link rel="stylesheet" href="clothing-shop.css?v=2.0.0"><link rel="stylesheet" href="avatar-delete.css?v=2.0.0"><script src="avatar-delete.js?v=2.0.0"></script>
 <!-- POST_LAYER_CLOCK_V1 --><link rel="stylesheet" href="post-layered.css?v=2.0.0">
 <script src="post-layered.js?v=2.0.0"></script>
@@ -2135,7 +2135,7 @@ window.StarTransition=(()=>{
     <img class="startLogo" src="assets/ui/start/starlight_title_logo_fast.webp" fetchpriority="high" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.11</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.12</span></footer>
 </div>
 
 <script>
@@ -2230,7 +2230,7 @@ window.StarTransition=(()=>{
  <dialog id="avatarDeleteDialog" aria-labelledby="avatarDeleteTitle"><h3 id="avatarDeleteTitle">캐릭터 삭제</h3><p id="avatarDeleteText"></p><p>캐릭터 외형과 이름은 지워져요. 열린 자리, 코인, 획득한 파츠와 소품은 그대로 남아요.</p><div class="entryDeleteButtons"><button id="entryDeleteCancel" type="button" autofocus>취소</button><button id="entryDeleteConfirm" type="button">삭제하기</button></div></dialog>
 </section>
 <script src="common-avatar-direction.js?v=2.0.10"></script>
-<link rel="stylesheet" href="venue-dressing.css?v=venue-sets-v2"><script src="venue-dressing.js?v=2.0.9"></script>
+<link rel="stylesheet" href="venue-dressing.css?v=venue-sets-v2"><link rel="stylesheet" href="spa-whole.css?v=212"><script src="spa-whole.js?v=212"></script><script src="venue-dressing.js?v=2.0.12-spa"></script>
 <link rel="stylesheet" href="hospital-layered.css?v=chair-walk3"><script src="hospital-layered.js?v=chair-walk3"></script>
 <script src="common-avatar.js?v=2.0.10"></script>
 <link rel="stylesheet" href="plaza-sit.css?v=2.0.0"><script src="plaza-sit.js?v=2.0.0"></script>
@@ -2956,10 +2956,12 @@ const NATIVE_RECT=r=> [NATIVE_X(r[0]),Number(r[1]),NATIVE_X(r[2]),Number(r[3])];
 const NATIVE_PATH='https://raw.githubusercontent.com/ok-nani-yoni/starlight-dressroom/d9526760e753a7b05835d78938bab98c3290fbd6/assets/world/bg/native/';
 // Immutable district assets: allow pre-upload without changing the old live map.
 const DISTRICT21_PATH='https://raw.githubusercontent.com/ok-nani-yoni/starlight-dressroom/d9526760e753a7b05835d78938bab98c3290fbd6/assets/world/bg/';
-const DISTRICT21_FILE=/district21_(map2|map3|dance|store|station|spa)_(spring|summer|autumn|winter)_(day|night)\.jpg(?:\?.*)?$/;
+const DISTRICT21_FILE=/district21_(map2|map3|dance|store|station|spa)_(spring|summer|autumn|winter)_(day|night)\.(?:jpg|webp)(?:\?.*)?$/;
 const district21URL=(id,season,time)=>DISTRICT21_PATH+'district21_'+id+'_'+season+'_'+time+'.jpg';
 const district21Match=url=>typeof url==='string'&&url.match(DISTRICT21_FILE);
 const NATIVE_VERSION='native-wide-v1';
+const STATION_APPROVED_VERSION='native-station-approved-v212';
+const STATION_APPROVED_GEO={...STAR_NATIVE.station,floor:[[0,100,70]],seats:[{x:31.9,y:64.5},{x:36.7,y:64.5},{x:82.0,y:64.5},{x:87.9,y:64.5}]};
 const NATIVE_OFF=new Set();
 const NATIVE_KEY=file=>district21Match(file)?.[1]||String(file).replace(/^.*\//,'').replace(/_quilt\.png$|\.jpg$|\.png$/,'').replace(/^cafe4$/,'cafe');
 /* Cafe geometry activates only after a four-seat image is actually decoded. */
@@ -2988,9 +2990,11 @@ const STAR_WIDE = (() => {
   function candidates(src,wide){
     if(!src)return [];
     if(wide){
+      if(SpaWhole.matches(src))return [src]; // never overlay new geometry on the legacy scene
       // Native failure may fall back to the same scene's existing wide artwork only.
       // Do not ever request a portrait fallback for a landscape presentation layer.
       if(nativeURL(src)&&STAR_DISTRICT_ART.has(NATIVE_KEY(src))){
+        if(NATIVE_KEY(src)==='station'&&StationTrain.isApproved(src))return [src];
         const reference=district21URL(NATIVE_KEY(src),'winter','day');
         return [...new Set([src,reference])];
       }
@@ -7789,10 +7793,12 @@ const WORLD = (()=>{
   const W = ()=>S.world;
   /* STAR_SPA_WRAP_V1: preserve the actual body, face and haircut. The towel is an
      ordinary opaque full-coverage garment; a waterline clips the complete doll. */
-  const SPA_SLOTS=Object.freeze([[30.5,55.2],[42.7,55.8],[55,55.6],[67,55.1]]);
+  const SPA_LEGACY_SLOTS=Object.freeze([[30.5,55.2],[42.7,55.8],[55,55.6],[67,55.1]]);
+  const spaWholeLayout=()=>nativeEnabled('spa')&&seasonNow()==='winter';
+  const spaSlots=()=>spaWholeLayout()?SpaWhole.slots:SPA_LEGACY_SLOTS;
   const spaCid=cid=>WCHALIAS[cid]||cid;
   let spaFocusUid=null; // ephemeral selection; does not alter saved clothing
-  const SPA_WATER=[[22,54],[27,51],[35,49.5],[65,49.5],[72,52],[76,55],[68,59.3],[58,60.5],[43,61],[29,59.4],[22,57]];
+  const SPA_LEGACY_WATER=[[22,54],[27,51],[35,49.5],[65,49.5],[72,52],[76,55],[68,59.3],[58,60.5],[43,61],[29,59.4],[22,57]];
   /* STAR_VENUE_DRESSING_V1 */
   const clothingScene=()=>Object.hasOwn(VenueDressing.configs,scene);
   const venueWorn=ce=>clothingScene()&&VenueDressing.active(scene,W().scenes[scene],spaCid(ce.id));
@@ -7814,14 +7820,14 @@ const WORLD = (()=>{
     const uids=new Set((sc.chars||[]).map(c=>c.uid)),used=new Set();
     for(const key of Object.keys(sc.spaBaths)){
       const i=sc.spaBaths[key];
-      if(!uids.has(key)||!Number.isInteger(i)||i<0||i>=SPA_SLOTS.length||used.has(i))delete sc.spaBaths[key];
+      if(!uids.has(key)||!Number.isInteger(i)||i<0||i>=spaSlots().length||used.has(i))delete sc.spaBaths[key];
       else used.add(i);
     }
     return sc;
   }
   function spaBathSlot(ce,sc=W().scenes.spa){
     if(!ce||!sc||!sc.spaBaths)return null;
-    const n=sc.spaBaths[ce.uid];return Number.isInteger(n)&&n>=0&&n<SPA_SLOTS.length?n:null;
+    const n=sc.spaBaths[ce.uid];return Number.isInteger(n)&&n>=0&&n<spaSlots().length?n:null;
   }
   function isSpaBath(ce){return scene==='spa'&&spaBathSlot(ce)!==null;}
   function spaTowelFor(cid,sc=W().scenes.spa){return !!sc&&VenueDressing.active('spa',sc,spaCid(cid));}
@@ -7829,7 +7835,7 @@ const WORLD = (()=>{
     spaState(sc);
     if(!ce||!sc.chars.includes(ce))return false;
     const used=new Set(Object.entries(sc.spaBaths).filter(([id])=>id!==ce.uid).map(([,n])=>n));
-    const open=SPA_SLOTS.map((p,i)=>({i,d:Math.abs(p[0]-preferredX)})).filter(v=>!used.has(v.i)).sort((a,b)=>a.d-b.d);
+    const open=spaSlots().map((p,i)=>({i,d:Math.abs(p[0]-preferredX)})).filter(v=>!used.has(v.i)).sort((a,b)=>a.d-b.d);
     if(!open.length)return false;
     if(!spaTowelFor(ce.id,sc)){
       if(!VenueDressing.wear('spa',sc,spaCid(ce.id),sharedLook(ce.id),FULL_X(ce.x),84)){toast('캡슐에서 온천 타월을 얻은 뒤 들어갈 수 있어요.');return false;}
@@ -7948,17 +7954,21 @@ function danceBarreHTML(ce){
 
   function spaPosition(ce,n){
     if(!isSpaBath(ce))return;
-    const [x,y]=SPA_SLOTS[spaBathSlot(ce)], w=wchOf(ce.id).w||32.5;
+    const [x,y]=spaSlots()[spaBathSlot(ce)], w=wchOf(ce.id).w||32.5;
     // Width in logical canvas = height in percent of the 2:3 stage.
     // Cut 41% from upper edge at the true waterline: never scale/crop the body asset itself.
-    n.style.left=NATIVE_X(x)+'%';n.style.top=(y+.59*w)+'%';n.style.zIndex=8;
+    const whole=spaWholeLayout(),cut=whole?.505:.59;
+    if(whole){n.style.setProperty('--spa-cut','50.5%');n.style.setProperty('--spa-waterline','49.5%');n.style.setProperty('--spa-grip','49.5%');n.style.setProperty('--spa-ring-offset','3px');n.style.setProperty('--spa-ring-height','clamp(4px,1.1vh,8px)');}
+    else for(const key of ['--spa-cut','--spa-waterline','--spa-grip','--spa-ring-offset','--spa-ring-height'])n.style.removeProperty(key);
+    n.style.left=NATIVE_X(x)+'%';n.style.top=(y+cut*w)+'%';n.style.zIndex=8;
   }
   function spaDropPoint(d,e){
     if(scene!=='spa'||!geo(scene))return null;
     const r=d.rect,x=FULL_X((e.clientX-r.left)/r.width*100),y=(e.clientY-r.top)/r.height*100;
     // Use the visible painted water polygon, not the doll's hidden feet or the surrounding stones.
-    let hit=false;for(let i=0,j=SPA_WATER.length-1;i<SPA_WATER.length;j=i++){
-      const [a,b]=SPA_WATER[i],[c,f]=SPA_WATER[j];if((b>y)!==(f>y)&&x<(c-a)*(y-b)/(f-b)+a)hit=!hit;
+    const water=spaWholeLayout()?SpaWhole.water:SPA_LEGACY_WATER;
+    let hit=false;for(let i=0,j=water.length-1;i<water.length;j=i++){
+      const [a,b]=water[i],[c,f]=water[j];if((b>y)!==(f>y)&&x<(c-a)*(y-b)/(f-b)+a)hit=!hit;
     }
     return hit?{x,y}:null;
   }
@@ -8090,11 +8100,11 @@ function danceBarreHTML(ce){
 
   // Manifest coordinates are full-art percentages; our save/render logical coordinates are the original central 37.5%.
   const LEGACY_GEO=JSON.parse(JSON.stringify({hot:WHOTS,floor:WFLOOR,desk:WDESK,sit:WSIT,side:WFLOOR_SIDE}));
-  function geo(id){if(id==="playground"&&STAR_WIDE.on()&&PlaygroundPages.active())return PlaygroundPages.geometry();return nativeEnabled(id)?nativeManifest(id):null;}
+  function geo(id){if(id==="spa"&&spaWholeLayout())return SpaWhole.geometry;if(id==="station"&&nativeEnabled(id)&&seasonNow()==="winter")return STATION_APPROVED_GEO;if(id==="playground"&&STAR_WIDE.on()&&PlaygroundPages.active())return PlaygroundPages.geometry();return nativeEnabled(id)?nativeManifest(id):null;}
   function hotList(id){
     const list=LEGACY_GEO.hot[id]||[], g=geo(id);
     if(id==='dance'&&g)return [{k:'danceWardrobe',label:'슈즈 옷장',ico:'🩰',x:NATIVE_X(73.5),y:30,w:12.1/.375,h:33},{k:'danceBarre',label:'발레 바',ico:'✨',x:NATIVE_X(24),y:46.5,w:48/.375,h:7.5}];
-    if(id==='spa'&&g)return [{k:'spaWardrobe',label:'온천 옷장 (타월 입기)',ico:'♨️',x:NATIVE_X(91.2),y:27,w:8.7/.375,h:34}];
+    if(id==='spa'&&g){const a=spaWholeLayout()?SpaWhole.fit.bounds:[91.2,27,8.7,34];return [{k:'spaWardrobe',label:'온천 옷장 (타월 입기)',ico:'♨️',x:NATIVE_X(a[0]),y:a[1],w:a[2]/.375,h:a[3]}];}
     if(id==='post'&&PostLayered.active)return list.map(h=>{const r=PostLayered.hotspot(h.k);return r?{...h,x:STAR_WIDE.on()?NATIVE_X(r[0]):r[0],y:r[1],w:STAR_WIDE.on()?r[2]/.375:r[2],h:r[3],label:h.k==='mail'?'편지 쓰기':h.label}:h;});
     if(!g)return list;
     return list.filter(h=>g.hotspots&&g.hotspots[h.k]).map(h=>{
@@ -8104,7 +8114,7 @@ function danceBarreHTML(ce){
   function seatsFor(id,native=!!geo(id),pgPage=null){
     if(id==='playground'&&native&&W().scenes.playground?.pgLayoutV2>=1)return PlaygroundPages.seatPositions(pgPage??PlaygroundPages.page());
     if(id==='school'&&SchoolClassroom.active())return SchoolClassroom.seatPositions(STAR_WIDE.on()).map(p=>({...p,x:STAR_WIDE.on()?NATIVE_X(p.x):p.x}));
-    const g=native&&nativeManifest(id);
+    const g=native&&(id==='spa'||id==='station'?geo(id):nativeManifest(id));
     if(!g)return LEGACY_GEO.sit[id]||[];
     return (g.seats||[]).map(s=>({...s,x:NATIVE_X(s.x),y:s.y}));
   }
@@ -8189,12 +8199,13 @@ function danceBarreHTML(ce){
   }
   function relocateScene(sn,w){
     if(sn==='cafe'){relocateCafe(w);return;}
-    const g=geo(sn), version=g?NATIVE_VERSION:'legacy';
+    const g=geo(sn), version=sn==='spa'&&spaWholeLayout()?SpaWhole.version:g?(sn==='station'&&g===STATION_APPROVED_GEO?STATION_APPROVED_VERSION:NATIVE_VERSION):'legacy';
     const prev=w.nativeLayout&&w.nativeLayout[sn];
     if(!w.nativeLayout)w.nativeLayout={};
     if(prev===version)return;
-    const oldWasNative=prev===NATIVE_VERSION;
-    const before=seatsFor(sn,oldWasNative), after=seatsFor(sn,!!g);
+    const oldWasNative=prev===NATIVE_VERSION||prev===SpaWhole.version||prev===STATION_APPROVED_VERSION;
+    const oldSpaGeo=prev===SpaWhole.version?SpaWhole.geometry:STAR_NATIVE.spa;
+    const before=sn==='spa'&&oldWasNative?oldSpaGeo.seats.map(q=>({...q,x:NATIVE_X(q.x)})):sn==='station'&&oldWasNative?(prev===STATION_APPROVED_VERSION?STATION_APPROVED_GEO:STAR_NATIVE.station).seats.map(q=>({...q,x:NATIVE_X(q.x)})):seatsFor(sn,oldWasNative), after=seatsFor(sn,!!g);
     const sc=w.scenes[sn]; if(!sc)return;
     sc.chars.forEach(c=>{
       if(c.pose==='lie'){
@@ -8735,13 +8746,13 @@ function danceBarreHTML(ce){
         const overlays=[];
         if(id==='park')overlays.push(ParkCampfire.sync($w('wStage'),res.url));else ParkCampfire.clear();
         if(id==='station')overlays.push(stationTrainSync(res.url));else StationTrain.clear();
-        if(id==='dance'||id==='spa')venueWardrobe();
+        if(id==='dance'||id==='spa'){venueWardrobe();if(id==='spa'&&SpaWhole.matches(res.url))overlays.push(VenueDressing.artReady());}
         if(id==='playground'){overlays.push(PlaygroundSwing.activate($w('wStage'),res.url).then(ok=>{if(ok&&tok===bgTok&&scene==='playground')applyRides();return ok}));overlays.push(PlaygroundRides.activate($w('wStage'),res.url).then(ok=>{if(ok&&tok===bgTok&&scene==='playground')applyRides();return ok}));}
         b.classList.remove('show');STAR_WIDE.cancel(b,true);
         try{await a.decode();const results=await Promise.all(overlays);if(!entryCurrent(entryTok,id)||tok!==bgTok)return;
          // The winter park/modern native playground and station include patched
          // fixtures; revealing their baked old imagery before the overlay is forbidden.
-         const mandatory=id==='park'&&seasonNow()==='winter'||id==='playground'&&/\/bg\/native\/winter\//.test(res.url)||id==='station'&&/district21_station_winter_/.test(res.url);
+         const mandatory=id==='spa'&&SpaWhole.matches(res.url)||id==='park'&&seasonNow()==='winter'||id==='playground'&&/\/bg\/native\/winter\//.test(res.url)||id==='station'&&/district21_station_winter_/.test(res.url);
          if(mandatory&&results.some(x=>!x)){finishRoomEntry(entryTok,id,false);return}
          sv.style.setProperty('--bd',`url("${res.url}")`);finishRoomEntry(entryTok,id,true)
         }catch(e){finishRoomEntry(entryTok,id,false)}
@@ -8767,6 +8778,8 @@ function danceBarreHTML(ce){
   function seasonRoot(){ return STAR_WIDE.on()?'https://raw.githubusercontent.com/ok-nani-yoni/starlight-dressroom/d9526760e753a7b05835d78938bab98c3290fbd6/assets/world/bg/landscape/':SEASON_DIR; }
   function seasonalSrc(file){
     const native=nativeEnabled(NATIVE_KEY(file));
+    if(native&&NATIVE_KEY(file)==='spa'&&spaWholeLayout())return SpaWhole.url(seasonNow(),timeNow());
+    if(native&&NATIVE_KEY(file)==='station'&&seasonNow()==='winter')return StationTrain.approvedURL(timeNow());
     if(native&&STAR_DISTRICT_ART.has(NATIVE_KEY(file)))return district21URL(NATIVE_KEY(file),seasonNow(),timeNow());
     const name=native&&file==='cafe.jpg'&&CAFE4_STATE!=='legacy'?'cafe4.png':file;
     return (native?NATIVE_PATH:seasonRoot())+seasonNow()+'/'+timeNow()+'/'+name;
@@ -9189,6 +9202,7 @@ function danceBarreHTML(ce){
       for(const q of (wide?[[52,61.5,44.5,100],[52,61.5,55.7,10.7],[52,61.5,63.8,7.6]]:[[61,79.5,39.8,100],[61,79.5,46.1,6],[61,79.5,51.2,4.7]]))push(...q);
     }
     for(const q of desksFor(scene))all.push({x1:q.x1,x2:q.x2,y:q.y});
+    if(scene==='spa'&&spaWholeLayout())for(const q of SpaWhole.surfaces)push(...q);
     if(scene==='school'&&SchoolClassroom.active()){
       const full=stage.getBoundingClientRect();
       for(const el of stage.querySelectorAll('[data-school-asset="desk"],[data-school-asset="teacher_desk"],[data-school-asset="craft_table"]')){

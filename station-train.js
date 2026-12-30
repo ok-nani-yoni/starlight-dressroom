@@ -3,6 +3,12 @@
    Existing station character, seats, floor, navigation and saves remain untouched. */
 const StationTrain=(()=>{
  const BASE='assets/station-train/winter/';
+ const APPROVED_BASE='assets/station-train/approved-v212/';
+ const APPROVED_FILES=['empty-track.webp','railcar.webp','foreground-mask.png','clock-hand-clear.webp',...Array.from({length:3},(_,i)=>['cloud-'+(i+1)+'.webp','sky-clean-'+(i+1)+'.webp']).flat()];
+ const APPROVED_W=1672,APPROVED_H=941,APPROVED_CAR={x:814,y:326,w:630,h:241};
+ // Keep the entire accepted winter painting at its natural 16:9 placement.
+ const approvedURL=(time='day')=>APPROVED_BASE+'district21_station_winter_day.jpg?v=212'+(time==='night'?'&night=1':'');
+ const isApproved=src=>typeof src==='string'&&src.includes('/approved-v212/district21_station_winter_day.jpg');
  const ASSET={day:'track-day.webp',night:'track-night.webp',mask:'track-mask.png',train:'train.webp',shell:'passenger-shell.webp',seat:'subway-bench-pair.webp',rack:'luggage-rack.svg',aisle:'aisle-runner.svg',number:'seat-number.svg'};
  // Provisional balance knob. The parent can change price without changing any logic or artwork.
  const CFG=Object.freeze({ticketCoins:2,arrivalMs:4500,stopMs:30000,departureMs:4500,waitingMs:11000,journeyMs:20000});
@@ -21,11 +27,21 @@ const StationTrain=(()=>{
  }
  const START_X=1700, STOP_X=712, EXIT_X=-670, TRAIN_W=612, TRAIN_H=243.36,TRAIN_Y=529-TRAIN_H;
  let station=null,overlay=null,ticketDialog=null,rideTimer=0,raf=0,epoch=0,loadPromise=null,loading=false,phaseCache='',clockSec=-1,uiSec=-1,lastAudioPhase='';
+ let approvedLoadPromise=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const el=(tag,cl,text)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(text!=null)n.textContent=text;return n};
  const button=(label,cl,fn)=>{const b=el('button',cl,label);b.type='button';b.addEventListener('click',fn);return b};
  const img=(asset,cl)=>{const n=el('img',cl);n.src=BASE+asset;n.alt='';n.draggable=false;return n};
  const pct=(x,units)=>x/units*100+'%';
+ const approvedImg=(asset,cl,box)=>{const n=el('img',cl);n.src=APPROVED_BASE+asset;n.alt='';n.draggable=false;if(box){Object.assign(n.style,{left:pct(box[0],APPROVED_W),top:pct(box[1],APPROVED_H),width:pct(box[2],APPROVED_W),height:pct(box[3],APPROVED_H)})}return n;};
+ function approvedLoad(){if(!approvedLoadPromise){const urls=[...APPROVED_FILES.map(f=>APPROVED_BASE+f),...['shell','seat','rack','aisle','number'].map(k=>BASE+ASSET[k])];approvedLoadPromise=Promise.all(urls.map(src=>new Promise((res,rej)=>{const i=new Image();i.onload=async()=>{try{await i.decode()}catch(_){if(!i.naturalWidth)return rej(Error(src))}res(true)};i.onerror=()=>rej(Error(src));i.src=src}))).then(()=>true).catch(e=>{console.warn('Approved station layer unavailable',e);approvedLoadPromise=null;return false})}return approvedLoadPromise;}
+ function approvedClouds(visual){
+   const cloudSet=el('div','stationApprovedCloudSet');
+   [[673,0,246,68],[1034,0,234,67],[1320,0,272,70]].forEach((box,i)=>{
+     cloudSet.append(approvedImg('sky-clean-'+(i+1)+'.webp','stationApprovedSkyClean',box));
+     const cloud=approvedImg('cloud-'+(i+1)+'.webp','stationApprovedCloud',box);cloud.style.setProperty('--cloud-shift',(i===0?13:i===1?18:12)+'%');cloud.style.setProperty('--cloud-duration',(39+i*9)+'s');cloudSet.append(cloud);
+   });visual.append(cloudSet);
+ }
  const load=()=>loadPromise||(loadPromise=Promise.all(Object.values(ASSET).map(f=>new Promise((res,rej)=>{const i=new Image();i.onload=res;i.onerror=()=>rej(Error(f));i.src=BASE+f}))).then(()=>true).catch(e=>{console.warn('Train artwork unavailable, original station preserved',e);loadPromise=null;return false}));
  function read(){
   const state=station?.deps.state;
@@ -97,8 +113,9 @@ const StationTrain=(()=>{
   const paint=()=>{if(!aperture.isConnected)return;const look={...SharedAvatar.defaults(0),skin:'sand',hair:'short',hairColor:'black',eyes:'open',mouth:'smile',blush:'on',top:'blue',bottom:'school_slacks',hat:'cap',shoes:'brown'};const uri=SharedAvatar.render(look,'smile','stand',false,'down');if(uri)clerk.src=uri};
   if(typeof SharedAvatar!=='undefined'){if(SharedAvatar.isReady())queueMicrotask(paint);else SharedAvatar.preloadCore().then(paint)}
  }
- function makeClock(){
+ function makeClock(approved=false){
   const face=el('div','stationRealClock');face.setAttribute('role','img');face.setAttribute('aria-label','현재 시각');
+  if(approved){const plate=approvedImg('clock-hand-clear.webp','stationApprovedClockPlate');face.append(plate)}
   const hour=el('span','stationClockHour'),minute=el('span','stationClockMinute'),second=el('span','stationClockSecond'),hub=el('i','stationClockHub');
   face.append(hour,minute,second,hub);return face
  }
@@ -124,11 +141,19 @@ const StationTrain=(()=>{
   station.door.setAttribute('aria-label',r.tickets?'정차한 기차 문으로 탑승':'승차권을 먼저 사 주세요');
   station.visual.dataset.trainPhase=p.name;
  }
+ function positionCar(p){
+  if(!station)return;let x=reduced.matches?(p.name==='stopped'?STOP_X:START_X):p.x;
+  if(station.approved){
+    const from=APPROVED_W+5,stop=APPROVED_CAR.x,exit=-APPROVED_CAR.w-5;
+    x=p.name==='stopped'?stop:p.name==='arriving'&&!reduced.matches?from+(stop-from)*(START_X-p.x)/(START_X-STOP_X):p.name==='departing'&&!reduced.matches?stop+(exit-stop)*(STOP_X-p.x)/(STOP_X-EXIT_X):from;
+    station.car.style.left=pct(x,APPROVED_W);
+  }else station.car.style.left=pct(x,1664);
+  station.visual.dataset.trainPhase=p.name;
+ }
  function tick(){
   if(!active()){clear();return;}
-  const p=phase();if(p.name!==lastAudioPhase){lastAudioPhase=p.name;if(!overlay&&typeof sfx!=='undefined'){if(p.name==='arriving'||p.name==='departing')sfx.trainRolling?.();if(p.name==='stopped')sfx.trainBell?.()}}const x=reduced.matches?(p.name==='stopped'?STOP_X:START_X):p.x;
-  // Actual car position is derived from one clock, matching the board gate and countdown.
-  station.car.style.left=pct(x,1664);station.visual.dataset.trainPhase=p.name;updateClock();refreshUi();
+  const p=phase();if(p.name!==lastAudioPhase){lastAudioPhase=p.name;if(!overlay&&typeof sfx!=='undefined'){if(p.name==='arriving'||p.name==='departing')sfx.trainRolling?.();if(p.name==='stopped')sfx.trainBell?.()}}// Actual car position is derived from one clock, matching the board gate and countdown.
+  positionCar(p);updateClock();refreshUi();
   raf=requestAnimationFrame(tick);
  }
  function ridePhase(now,j){return now<j.departureAt?'stationary':now<j.arrivalAt?'moving':'arrived'}
@@ -188,34 +213,34 @@ const StationTrain=(()=>{
  async function sync(stage,src,deps){
   const m=/district21_station_winter_(day|night)\.jpg(?:\?|$)/.exec(src||'');
   if(!m||!stage||!deps.isActive()){clear();return false;}
-  const night=m[1]==='night';
-  if(station?.stage===stage&&station.night===night&&station.visual.isConnected){station.deps=deps;return true;}
+  const approved=isApproved(src),night=approved?/[?&]night=1(?:&|$)/.test(src):m[1]==='night';
+  if(station?.stage===stage&&station.night===night&&station.approved===approved&&station.visual.isConnected){station.deps=deps;return true;}
   // Clear previous scene immediately; original image remains visible until all art loads.
-  clear();const t=++epoch;loading=true;if(!await load()||t!==epoch||!deps.isActive()){loading=false;return false}
+  clear();const t=++epoch;loading=true;if(!await (approved?approvedLoad():load())||t!==epoch||!deps.isActive()){loading=false;return false}
   loading=false;
-  const visual=el('div','stationTrainVisual');visual.dataset.trainTime=night?'night':'day';visual.setAttribute('aria-hidden','true');
-  const patch=img(night?ASSET.night:ASSET.day,'stationTrackPatch');visual.append(patch);
-  const mask=el('div','stationTrainMask'),car=el('div','stationTrainCar'),body=img(ASSET.train,'stationTrainBody');
-  Object.assign(car.style,{top:pct(TRAIN_Y,936),width:pct(TRAIN_W,1664),height:pct(TRAIN_H,936),left:pct(START_X,1664)});
+  const visual=el('div','stationTrainVisual'+(approved?' stationApprovedVisual':''));visual.dataset.trainTime=night?'night':'day';visual.setAttribute('aria-hidden','true');
+  const patch=approved?approvedImg('empty-track.webp','stationTrackPatch stationApprovedTrackPatch',[800,315,655,264]):img(night?ASSET.night:ASSET.day,'stationTrackPatch');visual.append(patch);
+  const mask=el('div','stationTrainMask'),car=el('div','stationTrainCar'),body=approved?approvedImg('railcar.webp','stationTrainBody'):img(ASSET.train,'stationTrainBody');
+  Object.assign(car.style,approved?{top:pct(APPROVED_CAR.y,APPROVED_H),width:pct(APPROVED_CAR.w,APPROVED_W),height:pct(APPROVED_CAR.h,APPROVED_H),left:pct(APPROVED_W+5,APPROVED_W)}:{top:pct(TRAIN_Y,936),width:pct(TRAIN_W,1664),height:pct(TRAIN_H,936),left:pct(START_X,1664)});
   car.append(body);
-  for(const x of [16.0,29.1,70.9,84.1]){const wheel=el('span','stationWheel');wheel.style.left=x+'%';car.append(wheel)}
-  for(let i=0;i<3;i++){const puff=el('span','stationPuff');puff.style.left=(17+i*28)+'%';puff.style.animationDelay=(-i*.58)+'s';car.append(puff)}
-  mask.append(car);visual.append(mask);ticketClerk(visual);const clock=makeClock();visual.append(clock);
+  if(!approved){for(const x of [16.0,29.1,70.9,84.1]){const wheel=el('span','stationWheel');wheel.style.left=x+'%';car.append(wheel)}
+   for(let i=0;i<3;i++){const puff=el('span','stationPuff');puff.style.left=(17+i*28)+'%';puff.style.animationDelay=(-i*.58)+'s';car.append(puff)}}
+  mask.append(car);visual.append(mask);if(approved)approvedClouds(visual);ticketClerk(visual);const clock=makeClock(approved);visual.append(clock);
   stage.append(visual);
   const view=stage.closest('#wStageView'),ui=el('div','stationTicketUi');
   const line=el('div','stationTicketLine'),status=el('b','stationDepartureStatus','열차 도착 준비 중'),ticketLabel=el('span','stationTicketCount','승차권 0장');
   line.append(status,ticketLabel);
   const actions=el('div','stationTicketActions'),buyBtn=button('','stationTicketBooth',openTicket),boardBtn=button('여행 이어가기','stationTrainBoard',board);
-  buyBtn.setAttribute('aria-label','왼쪽 매표소 승차권 구입');stage.append(buyBtn);
+  buyBtn.setAttribute('aria-label','왼쪽 매표소 승차권 구입');if(approved)buyBtn.classList.add('stationApprovedBooth');stage.append(buyBtn);
   boardBtn.hidden=true;boardBtn.disabled=true;actions.append(boardBtn);
   const msg=el('small','stationTicketNotice','정차한 기차에 표로 탑승해요. 표는 다음 열차까지 보관돼요.');msg.setAttribute('role','status');
   ui.append(line,actions,msg);view.append(ui);
-  const door=button('','stationBoardDoor',board);door.hidden=true;door.style.left=pct(STOP_X+TRAIN_W*.5,1664);door.style.top=pct(TRAIN_Y+TRAIN_H*.52,936);
+  const door=button('','stationBoardDoor',board);door.hidden=true;door.style.left=approved?pct(1128,APPROVED_W):pct(STOP_X+TRAIN_W*.5,1664);door.style.top=approved?pct(445,APPROVED_H):pct(TRAIN_Y+TRAIN_H*.52,936);if(approved)door.classList.add('stationApprovedBoardDoor');
   door.setAttribute('aria-label','정차한 기차 문으로 탑승');stage.append(door);
-  station={stage,night,deps,anchor:ensureAnchor(),visual,car,clock,ui,door,status,ticketLabel,buy:buyBtn,board:boardBtn,notice:msg};
-  refreshUi(true);updateClock();raf=requestAnimationFrame(tick);return true;
+  station={stage,night,approved,deps,anchor:ensureAnchor(),visual,car,clock,ui,door,status,ticketLabel,buy:buyBtn,board:boardBtn,notice:msg};
+  positionCar(phase());refreshUi(true);updateClock();raf=requestAnimationFrame(tick);return true;
  }
  function onVisibility(){if(station)updateClock()}
  document.addEventListener('visibilitychange',onVisibility);
- return Object.freeze({sync,clear,scheduleOffset,scheduleAt,period:PERIOD,config:CFG});
+ return Object.freeze({sync,clear,approvedURL,isApproved,scheduleOffset,scheduleAt,period:PERIOD,config:CFG});
 })();

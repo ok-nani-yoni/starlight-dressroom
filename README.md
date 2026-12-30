@@ -44,3 +44,7 @@
 - Existing-character part selection autosaves, new character creation remains explicit.
 - Hospital bed temporary sick face and slide depth corrections.
 - Loose props fall onto verified furniture surfaces or floor; held items, ownership and transactions preserved.
+
+### v2.0.12
+
+- 승인 원화 구도 고정: 겨울 노천탕·기차역 배경을 원화와 같은 비율 및 위치로 합성. 움직이는 구름·김·열차, 현시각 시계, 밤 조명만 독립화. 기존 환복·입욕·승차권·열차 시간과 저장 데이터 유지. 봄·여름·가을 기존 배경 유지.
