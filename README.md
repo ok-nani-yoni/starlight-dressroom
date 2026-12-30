@@ -38,3 +38,9 @@
 - 30 approved original-design garments, independent outfit and venue/wardrobe interactions.
 - Layered terrain for all connected districts, no separate curb overlay.
 - Selective avatar asset loading, existing save and coin state unchanged.
+
+### v2.0.11
+- Start/scene decode handoff gating to minimize flashing and stale artwork.
+- Existing-character part selection autosaves, new character creation remains explicit.
+- Hospital bed temporary sick face and slide depth corrections.
+- Loose props fall onto verified furniture surfaces or floor; held items, ownership and transactions preserved.

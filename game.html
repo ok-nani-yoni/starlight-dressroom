@@ -2059,11 +2059,11 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 <link rel="stylesheet" href="room-interaction.css?v=2.0.0">
 <script src="room-interaction.js?v=2.0.9"></script>
 <link rel="stylesheet" href="playground-pages.css?v=playground208"><script src="playground-pages.js?v=playground208"></script><link rel="stylesheet" href="outdoor-layers.css?v=2.0.8-pd2"><script src="outdoor-layers.js?v=2.0.9-pg4"></script><link rel="stylesheet" href="playground-swing.css?v=2.0.9-pg4"><script src="playground-swing.js?v=2.0.9-pg4"></script>
-<link rel="stylesheet" href="playground-rides.css?v=2.0.9-pg4"><script src="playground-rides.js?v=2.0.9-pg4"></script>
+<link rel="stylesheet" href="playground-rides.css?v=2.0.9-pg4"><script src="playground-rides.js?v=2.0.11"></script>
 <link rel="stylesheet" href="attraction-outdoor.css?v=2.0.10-attractions"><script src="attraction-outdoor.js?v=2.0.10-attractions"></script>
 <link rel="stylesheet" href="zoo-layered.css?v=2.0.10-zoo">
-<script src="zoo-layered.js?v=2.0.10-zoo" defer></script>
-<link rel="stylesheet" href="haunted-house.css?v=2.0.10-spooky2"><script src="haunted-house.js?v=2.0.10-spooky2"></script><link rel="stylesheet" href="amusement.css?v=2.0.10-left"><script src="amusement.js?v=2.0.10-left"></script><link rel="stylesheet" href="district-season.css?v=2.0.8-pd4"><script src="district-season.js?v=2.0.8-pd4"></script><link rel="stylesheet" href="district-layered.css?v=2.0.0">
+<script src="zoo-layered.js?v=2.0.11" defer></script>
+<link rel="stylesheet" href="haunted-house.css?v=2.0.10-spooky2"><script src="haunted-house.js?v=2.0.10-spooky2"></script><link rel="stylesheet" href="amusement.css?v=2.0.10-left"><script src="amusement.js?v=2.0.11"></script><link rel="stylesheet" href="district-season.css?v=2.0.8-pd4"><script src="district-season.js?v=2.0.8-pd4"></script><link rel="stylesheet" href="district-layered.css?v=2.0.0">
 <script src="district-layered.js?v=2.0.8-pd4"></script>
 <link rel="stylesheet" href="petal-district.css?v=2.0.0">
 <!-- PARK_CAMPFIRE_V1 --><link rel="stylesheet" href="park-campfire.css?v=2.0.0"><script src="park-campfire.js?v=2.0.0"></script>
@@ -2097,9 +2097,37 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 #home[data-mid-plaza]::before{background:none!important}
 @media(orientation:portrait){#home[data-mid-plaza-pending]{background-size:auto 100%}}
 </style>
+<style id="atomicTransitionCSS">
+/* Stable, opaque loading surfaces: never expose an earlier scene or half-painted art. */
+#wStageView:is([data-room-entry-pending],[data-room-entry-error]){background:linear-gradient(170deg,#a6c4e8,#dce9f9 53%,#f7f2f7)!important}
+#wStageView[data-room-entry-pending]::after{color:#76558c;background:#fff9fb;border-radius:18px;padding:12px 19px;box-shadow:0 5px 20px #807bad33}
+#avatarEntry:is([data-entry-pending],[data-entry-error]) .entrySlider,
+#avatarEntry:is([data-entry-pending],[data-entry-error]) .entryContent,
+#avatarEntry:is([data-entry-pending],[data-entry-error]) .entryHeadRight{visibility:hidden;pointer-events:none}
+#avatarEntry:is([data-entry-pending],[data-entry-error]) #entryStatus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:72%;white-space:normal;background:#fff9fb;border-radius:16px;padding:12px 19px;text-align:center;box-shadow:0 5px 20px #807bad33;color:#76558c;z-index:10}
+#startSplash[data-title-pending] .startInner{visibility:hidden}
+#startSplash[data-title-pending]::after{content:"게임 불러오는 중…";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#70528f;color:#fffaf0;padding:12px 24px;border-radius:99px;font:700 16px system-ui}
+#startSplash .startLogo.starTitleMissing{display:none}
+.starTitleFallback{color:#70528f;background:#fff9fb;border:3px solid #ddc6ef;border-radius:18px;padding:10px 25px;font:900 clamp(26px,5vw,64px) system-ui;box-shadow:0 5px 20px #807bad33}
+:is(.zoo-stage,.apStage)[data-art-pending],:is(.zoo-stage,.apStage)[data-art-error]{background:linear-gradient(170deg,#a6c4e8,#dce9f9 53%,#f7f2f7)!important}
+:is(.zoo-stage,.apStage):is([data-art-pending],[data-art-error])>*{visibility:hidden!important;pointer-events:none!important}
+:is(.zoo-stage,.apStage)[data-art-pending]::after,:is(.zoo-stage,.apStage)[data-art-error]::after{content:"풍경을 불러오는 중…";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 19px;border-radius:18px;background:#fff9fb;color:#76558c;box-shadow:0 5px 20px #807bad33;font:700 15px system-ui;white-space:nowrap;z-index:100;pointer-events:none}
+:is(.zoo-stage,.apStage)[data-art-error]::after{content:"풍경을 불러오지 못했어요. 맵으로 돌아가 다시 들어와 주세요.";white-space:normal;text-align:center;max-width:75%}
+</style>
+<script>
+/* Image decode + cancellable bounded wait. Late work cannot reveal a removed screen. */
+window.StarTransition=(()=>{
+ const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const bounded=(promise,ms=18000)=>new Promise(resolve=>{const t=setTimeout(()=>resolve(false),ms);Promise.resolve(promise).then(v=>{clearTimeout(t);resolve(v)},()=>{clearTimeout(t);resolve(false)})});
+ async function decoded(im){if(!im||!im.getAttribute('src'))return true;for(let n=0;n<3;n++){const src=im.getAttribute('src');let ok=false;try{await (im.decode?im.decode():new Promise((yes,no)=>{if(im.complete)return im.naturalWidth?yes():no();im.addEventListener('load',yes,{once:true});im.addEventListener('error',no,{once:true})}));ok=im.naturalWidth>0}catch(_){}if(src===im.getAttribute('src'))return ok||!!(im.complete&&im.naturalWidth);if(!im.getAttribute('src'))return true}return false}
+ async function all(root,selector='img[src]:not([src=""])'){const list=[...root.querySelectorAll(selector)];return (await Promise.all(list.map(decoded))).every(Boolean)}
+ async function hold(stage,selector){stage.dataset.artPending='1';stage.inert=true;delete stage.dataset.artError;const ok=await bounded(all(stage,selector));if(!stage.isConnected)return false;if(ok){await frame();if(!stage.isConnected)return false;delete stage.dataset.artPending;stage.inert=false;return true}delete stage.dataset.artPending;stage.dataset.artError='1';return false}
+ return {frame,bounded,decoded,all,hold};
+})();
+</script>
 </head>
 <body>
-<div id="startSplash" role="dialog" aria-modal="true" aria-label="별빛 드레스룸 시작">
+<div id="startSplash" data-title-pending="1" role="dialog" aria-modal="true" aria-label="별빛 드레스룸 시작">
   <img class="startBg" id="startBg" alt="" draggable="false">
   <div id="startPlaza" hidden aria-hidden="true"></div>
   <div class="startGlow" aria-hidden="true"></div>
@@ -2107,7 +2135,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
     <img class="startLogo" src="assets/ui/start/starlight_title_logo_fast.webp" fetchpriority="high" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.10</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.11</span></footer>
 </div>
 
 <script>
@@ -2217,7 +2245,7 @@ html[data-star-embedded]{--safe-t:0px;--safe-b:0px;--safe-l:0px;--safe-r:0px}
 <script src="avatar-slots.js?v=2.0.0"></script>
 <link rel="stylesheet" href="plaza-night-sky.css?v=2.0.0">
 <script src="plaza-night-sky.js?v=2.0.0"></script>
-<link rel="stylesheet" href="plaza-mid-layered.css?v=2.0.0"><script src="plaza-mid-layered.js?v=2.0.0"></script>
+<link rel="stylesheet" href="plaza-mid-layered.css?v=2.0.0"><script src="plaza-mid-layered.js?v=2.0.11"></script>
 <link rel="stylesheet" href="village-map.css?v=2.0.0">
 <style>#wMapView.legacySliding .wHouse{pointer-events:none!important}
 #wStageView #wFabs{left:auto;right:calc(8px + var(--safe-r,0px));bottom:calc(8px + var(--safe-b,0px));transform:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px - var(--safe-r,0px));gap:6px}
@@ -8513,8 +8541,8 @@ function danceBarreHTML(ce){
     const priorReady=mapArtKey===key&&!mv.dataset.sceneryPending&&!mv.dataset.sceneryError;
     const isCurrent=()=>token===mapArtToken&&id===currentDistrict().map&&view==='map'&&key===[mapPage,seasonNow(),timeNow(),STAR_WIDE.on()].join('|');
     const pending=()=>{if(priorReady)return;mv.dataset.sceneryPending='1';delete mv.dataset.sceneryError;mv.style.removeProperty('--bd');$w('wMapUnavailable').hidden=true;$w('wPins').querySelectorAll('.wHouse').forEach(b=>b.disabled=true)};
-    function finish(ok){
-      if(!isCurrent())return;
+    async function finish(ok){
+      if(!isCurrent())return;if(ok&&expected){ok=await StarTransition.bounded(StarTransition.all(isPlay?mv.querySelector('#playStreet')||bg:bg));if(!isCurrent())return;}
       delete mv.dataset.sceneryPending;
       if(ok){delete mv.dataset.sceneryError;mapArtKey=key;$w('wMapUnavailable').hidden=true;placeHouses();$w('wPins').querySelectorAll('.wHouse').forEach(b=>b.disabled=false)}
       else{mv.dataset.sceneryError='1';mapArtKey='';$w('wMapUnavailable').hidden=false;$w('wPins').querySelectorAll('.wHouse').forEach(b=>b.disabled=true)}
@@ -8523,7 +8551,7 @@ function danceBarreHTML(ce){
         Promise.all(targets.map(e=>e.animate([{translate:dir*100+'% 0'},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.22,.85,.28,1)'}).finished.catch(()=>{}))).then(()=>mv.classList.remove('legacySliding'))
       }}else if(!ok||isPlay)legacySlideDir=0;
     }
-    pending();
+    pending();if(!priorReady)setTimeout(()=>{if(isCurrent()&&mv.dataset.sceneryPending){delete mv.dataset.sceneryPending;mv.dataset.sceneryError='1';mapArtKey='';$w('wMapUnavailable').hidden=false}},24000);
     if(expected)mv.dataset.sceneryLayered='1';else delete mv.dataset.sceneryLayered;
     if(layer!==DistrictLayered)DistrictLayered.clear(bg);
     if(layer!==PetalDistrictLayered)PetalDistrictLayered.clear(bg);
@@ -8671,7 +8699,7 @@ function danceBarreHTML(ce){
   function finishRoomEntry(tok,id,ok){
     if(!entryCurrent(tok,id))return;
     const sv=$w('wStageView');clearTimeout(roomEntryTimer);delete sv.dataset.roomEntryPending;
-    if(ok){delete sv.dataset.roomEntryError;sv.dataset.roomEntryReady=roomEntryKey;$w('wStageUnavailable').hidden=true;$w('wStageOuter').inert=false;$w('wFabs').inert=false}
+    if(ok){repairLooseProps();delete sv.dataset.roomEntryError;sv.dataset.roomEntryReady=roomEntryKey;$w('wStageUnavailable').hidden=true;$w('wStageOuter').inert=false;$w('wFabs').inert=false}
     else{delete sv.dataset.roomEntryReady;sv.dataset.roomEntryError='1';$w('wStageUnavailable').hidden=false;sv.style.removeProperty('--bd')}
   }
   async function finishRoomLayer(tok,id,ok,selector){
@@ -8763,7 +8791,7 @@ function danceBarreHTML(ce){
     if(scene==='park'&&!outdoorScene)ParkFoliage.show($w('wStage'),{season:seasonNow(),wide:STAR_WIDE.on(),time:timeNow()});else ParkFoliage.clear($w('wStage'));
     if(scene!=='store')ConvenienceStaff.clear($w('wStage'));
     if(scene!=='cafe'){CafeCheckout.clear($w('wStage'));CafeLayered.clear($w('wStage'));}
-    if(scene!=='playground'){PlaygroundPages.clear();PlaygroundSwing.clear();PlaygroundRides.clear();}else if(PlaygroundPages.active()){PlaygroundPages.mount($w('wStage'),()=>{if(scene!=='playground'||view!=='stage')return;closePop();renderHotspots();renderProps();renderChars();renderTray();save();},()=>scene==='playground'&&view==='stage'&&!drag&&!PlaygroundRides.sliding());}
+    if(scene!=='playground'){PlaygroundPages.clear();PlaygroundSwing.clear();PlaygroundRides.clear();}else if(PlaygroundPages.active()){PlaygroundPages.mount($w('wStage'),()=>{if(scene!=='playground'||view!=='stage')return;closePop();renderHotspots();renderProps();repairLooseProps();renderChars();renderTray();save();},()=>scene==='playground'&&view==='stage'&&!drag&&!PlaygroundRides.sliding());}
     if(scene==='room'){
       const night = w.outside==='night';
       if(seasonNow()==='winter'){
@@ -8951,8 +8979,20 @@ function danceBarreHTML(ce){
     const prefetch=()=>{sitLoad(sel.body);if(sel.outfit)sitLoad(sel.outfit);if(sel.shoe)sitLoad(sel.shoe);};
     if(window.requestIdleCallback)requestIdleCallback(prefetch,{timeout:1200});else setTimeout(prefetch,250);
   }
+  // Hospital illness is an ephemeral render-only look, never a wardrobe/save change.
+  function hospitalPatientLook(look){return {...look,eyes:'expr04',brows:'expr04',mouth:'expr04',blush:'expr05'}}
   function queueSit(ce,node){
     if(!node)return;
+    if(scene==='hospital'&&ce.pose==='lie'&&SharedAvatar.isReady()&&!node._hospitalSickReady){
+      if(node._hospitalSickLoading)return;
+      node._hospitalSickLoading=true;
+      const original=venueLook(ce.id),look=clothingScene()?VenueDressing.appliedLook(scene,W().scenes[scene],spaCid(ce.id),original):original;
+      SharedAvatar.preloadForLooks([hospitalPatientLook(look)]).then(ok=>{
+        node._hospitalSickLoading=false;node._hospitalSickReady=ok?'ready':'fallback';
+        if(scene==='hospital'&&ce.pose==='lie'&&node.isConnected&&charNode(ce.uid)===node)queueSit(ce,node);
+      }).catch(()=>{node._hospitalSickLoading=false;node._hospitalSickReady='fallback';if(scene==='hospital'&&ce.pose==='lie'&&node.isConnected&&charNode(ce.uid)===node)queueSit(ce,node);});
+      return;
+    }
     const req=poseCacheKey(ce);
     if(node._poseCommitted===req.key&&node.querySelector('.wDress')&&!node._posePending)return;
     if(node._posePending===req.key)return;
@@ -9041,8 +9081,8 @@ function danceBarreHTML(ce){
     const physical=heldPoseProp(ce),base=venueLook(ce.id),uniform=venueWorn(ce)?scene:false,wet=scene==='spa'&&(isSpaBath(ce)||uniform==='spa');
     const actual=clothingScene()?VenueDressing.appliedLook(scene,W().scenes[scene],spaCid(ce.id),base):base;
     if(scene==='hospital'&&ce.pose==='lie'&&base&&SharedAvatar.isReady()){
-      const sick={...actual,eyes:'sleepy2',brows:'worried',mouth:'sleepy2'},art=SharedAvatar.html(sick,'smile','stand',uniform==='hospital'?'hospital':false,'down');
-      if(art)return art.replace('</div>','<img class="hospitalBedThermo" src="assets/world/props/place/u_thermo.png" alt="체온계" draggable="false"></div>');
+      const sick=hospitalPatientLook(actual),art=SharedAvatar.html(sick,'smile','stand',uniform==='hospital'?'hospital':false,'down');
+      if(art)return art.replace('<div class="wDress','<div data-hospital-patient="sick" class="wDress').replace('</div>','<img class="hospitalBedThermo" src="assets/world/props/place/u_thermo.png" alt="체온계" draggable="false"></div>');
     }
     if(physical&&base&&!wet&&(!uniform||uniform==='school')&&HeldObjectMotion.resolve(actual,physical)){
       const look=HeldObjectMotion.look(actual,physical),art=SharedAvatar.html(look,ce.face,'stand',false,'down');
@@ -9075,7 +9115,7 @@ function danceBarreHTML(ce){
     n.appendChild(inner); syncPosed(n); bedStyle(ce,n);
     if(isSpaBath(ce)){const grip=document.createElement('button');grip.type='button';grip.className='wSpaGrip';grip.setAttribute('aria-label',(wc.name||'친구')+' 온천에서 드래그하여 나오기');n.appendChild(grip);}
     const b=document.createElement('div'); b.className='wBubble'; n.appendChild(b);
-    if(ce.pose==='lie'&&!isSpaBath(ce)) n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
+    if(ce.pose==='lie'&&scene!=='hospital'&&!isSpaBath(ce)) n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
     $w('wChars').appendChild(n);
     queueSit(ce,n);
     return n;
@@ -9100,7 +9140,7 @@ function danceBarreHTML(ce){
       const bath=isSpaBath(ce);n.classList.toggle('wSpaBath',bath);n.classList.toggle('sit',!bath&&ce.pose==='sit');n.classList.toggle('lie',!bath&&ce.pose==='lie');n.classList.remove('dragging');
       spaPosition(ce,n);bedStyle(ce,n);
       const grip=n.querySelector('.wSpaGrip');if(bath&&!grip){const g=document.createElement('button');g.type='button';g.className='wSpaGrip';g.setAttribute('aria-label',(wchOf(ce.id).name||'친구')+' 온천에서 드래그하여 나오기');n.appendChild(g);}else if(!bath&&grip)grip.remove();
-      const zz=n.querySelector('.wZzz');if(ce.pose==='lie'&&!bath){if(!zz)n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');}else if(zz)zz.remove();
+      const zz=n.querySelector('.wZzz');if(ce.pose==='lie'&&scene!=='hospital'&&!bath){if(!zz)n.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');}else if(zz)zz.remove();
       queueSit(ce,n);
     }
     for(const pe of sc.props) if(pe.heldBy) attachHeld(pe);
@@ -9139,6 +9179,62 @@ function danceBarreHTML(ce){
   }
 
   /* ---------------- 소품·가구 그리기 ---------------- */
+  /* WORLD_PROP_GRAVITY_V1: a loose object's bottom anchor may rest only on
+     registered painted support surfaces or the existing walking floor. Full-art
+     % shelf coordinates map onto the same logical layer as world characters. */
+  function propSurfaces(){
+    const stage=$w('wStage'),wide=STAR_WIDE.on(),toX=x=>wide?NATIVE_X(x):x,all=[];
+    const push=(a,b,y,clearance=100)=>{if(b>a)all.push({x1:toX(a),x2:toX(b),y,clearance})};
+    if(scene==='room'&&stage.dataset.roomLayered){
+      for(const q of (wide?[[52,61.5,44.5,100],[52,61.5,55.7,10.7],[52,61.5,63.8,7.6]]:[[61,79.5,39.8,100],[61,79.5,46.1,6],[61,79.5,51.2,4.7]]))push(...q);
+    }
+    for(const q of desksFor(scene))all.push({x1:q.x1,x2:q.x2,y:q.y});
+    if(scene==='school'&&SchoolClassroom.active()){
+      const full=stage.getBoundingClientRect();
+      for(const el of stage.querySelectorAll('[data-school-asset="desk"],[data-school-asset="teacher_desk"],[data-school-asset="craft_table"]')){
+        const b=el.getBoundingClientRect();if(!b.width||!full.width)continue;
+        push((b.left+b.width*.12-full.left)/full.width*100,(b.right-b.width*.12-full.left)/full.width*100,(b.top+b.height*.14-full.top)/full.height*100);
+      }
+    }
+    // Only verified fixture IDs: tops of the painted hospital storage and
+    // post office gift shelf, not arbitrary decorative rectangles or stocked racks.
+    const full=stage.getBoundingClientRect();
+    const selectors=scene==='hospital'?'[data-hospital-id="cabinet"],[data-hospital-id="storage"],[data-hospital-id="wall_cabinet"],[data-hospital-id="wardrobe"]':scene==='post'?'#wPostLayers [data-id="gift_shelf"]':scene==='dance'||scene==='spa'?'.venueFitCabinet':'';
+    if(selectors&&full.width)for(const el of stage.querySelectorAll(selectors)){
+      const b=el.getBoundingClientRect();if(b.width&&b.height)push((b.left+b.width*.10-full.left)/full.width*100,(b.right-b.width*.10-full.left)/full.width*100,(b.top+b.height*.04-full.top)/full.height*100);
+    }
+    return all.sort((a,b)=>a.y-b.y);
+  }
+  function propLanding(pe,node,x=pe.x,y=pe.y,allowShelf=true){
+    const r=logicalRect(),stage=$w('wStage'),sc=W().scenes[scene],fw=node?.offsetWidth||r.width*.17,fh=node?.offsetHeight||fw,half=fw/Math.max(1,r.width)*50,visible=stage.getBoundingClientRect();
+    let lo=Math.max(PX[0],(visible.left-r.left)/Math.max(1,r.width)*100+half),hi=Math.min(PX[1],(visible.right-r.left)/Math.max(1,r.width)*100-half);
+    if(lo>hi){lo=PX[0];hi=PX[1]}x=clamp(Number.isFinite(x)?x:50,lo,hi);y=clamp(Number.isFinite(y)?y:84,0,96);
+    const fy=v=>clamp(Math.max(y,floorYAt(scene,v)),0,96);
+    const taken=(vx,vy)=>sc.props.some(q=>q!==pe&&!q.heldBy&&PlaygroundPages.show(q,scene)&&Math.abs(q.x-vx)<half*1.8&&Math.abs(q.y-vy)<3);
+    const overlap=(vx,vy,el)=>{const b=el.getBoundingClientRect(),xx=r.left+vx*r.width/100,yy=r.top+vy*r.height/100;return b.width>0&&b.height>0&&xx+fw*.45>b.left&&xx-fw*.45<b.right&&yy>b.top&&yy-fh*.90<b.bottom};
+    const toolbar=$w('wFabs'),blocked=(vx,vy)=>taken(vx,vy)||(toolbar&&!toolbar.hidden&&overlap(vx,vy,toolbar));
+    if(allowShelf){
+      for(const q of propSurfaces())if(x>=q.x1+half*.6&&x<=q.x2-half*.6&&y<=q.y+1.4&&q.y<fy(x)&&fh/r.height*100<=(q.clearance??100)&&!taken(x,q.y)){
+        const occupied=[...stage.querySelectorAll('.riObject,.vd-item')].some(el=>!el.hidden&&overlap(x,q.y,el));
+        if(!occupied)return {x,y:q.y};
+      }
+    }
+    let dest={x,y:fy(x)};
+    if(blocked(dest.x,dest.y))for(let i=1;i<=12;i++){let found=false;for(const sign of [1,-1]){const vx=clamp(x+sign*i*Math.max(half*2,4),lo,hi),vy=fy(vx);if(!blocked(vx,vy)){dest={x:vx,y:vy};found=true;break}}if(found)break;}
+    return dest;
+  }
+  function settleProp(pe,node,x=pe.x,y=pe.y,allowShelf=true,animate=true){
+    if(!pe||pe.heldBy)return;
+    const from={x,y},dest=propLanding(pe,node,x,y,allowShelf);pe.x=+dest.x.toFixed(2);pe.y=+dest.y.toFixed(2);
+    if(!node)return;node._propGravity?.cancel();node.style.left=pe.x+'%';node.style.top=pe.y+'%';
+    const r=logicalRect(),dy=(from.y-pe.y)*r.height/100,dx=(from.x-pe.x)*r.width/100;
+    if(animate&&dy<-1&&node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){node._propGravity=node.animate([{transform:'translate(-50%,-100%) translate('+dx+'px,'+dy+'px)'},{transform:'translate(-50%,-100%)'}],{duration:Math.min(600,Math.max(160,Math.sqrt(-dy)*29)),easing:'cubic-bezier(.50,0,.85,1)'});}
+  }
+  function repairLooseProps(){
+    const sc=W().scenes[scene];if(!sc)return;let changed=false;
+    for(const pe of sc.props){if(pe.heldBy||!PlaygroundPages.show(pe,scene))continue;const old=[pe.x,pe.y],n=propNode(pe.uid);if(!n)continue;if(Number.isFinite(pe.x)&&Number.isFinite(pe.y)&&pe.x>=PX[0]&&pe.x<=PX[1]&&pe.y>=floorYAt(scene,pe.x)&&pe.y<=96)continue;settleProp(pe,n,pe.x,pe.y,true,false);changed||=old[0]!==pe.x||old[1]!==pe.y;}
+    if(changed)save();
+  }
   function renderPropOne(pe){
     if(scene==='playground'&&PlaygroundPages.active()){if(pe.heldBy){const owner=W().scenes[scene].chars.find(c=>c.uid===pe.heldBy);if(owner)pe.pgPage=owner.pgPage;}PlaygroundPages.assign(pe);if(!PlaygroundPages.show(pe,scene))return null;}
     const pr=WPROP[pe.id]; if(!pr) return null;
@@ -9183,7 +9279,7 @@ function danceBarreHTML(ce){
     const w=W(),sc=w.scenes[scene],stock=ConvenienceStock.migrate(w),old=ConvenienceStock.count(id,w),oldZ=w.z;
     if(!old)return;
     const yy=78+Math.random()*10,pe={uid:uid(),id,x:clamp(freeSpotX(yy),PX[0],PX[1]),y:yy,z:nextZ()};
-    if(scene==='playground')PlaygroundPages.assign(pe);stock[id]=old-1;sc.props.push(pe);
+    if(scene==='playground')PlaygroundPages.assign(pe);settleProp(pe,null,pe.x,pe.y,false,false);stock[id]=old-1;sc.props.push(pe);
     if(!persistStore()){sc.props.pop();w.z=oldZ;stock[id]=old;return}
     renderPropOne(pe);renderTray();sPop();
   }
@@ -9192,7 +9288,7 @@ function danceBarreHTML(ce){
     if(!WPROP[id]) return null;
     const sc=W().scenes[scene];
     const pe={uid:uid(), id, x:clamp(x??50,PX[0],PX[1]), y:clamp(y??84,24,96), z:nextZ()};
-    if(scene==='playground')PlaygroundPages.assign(pe);sc.props.push(pe); save(); renderPropOne(pe);
+    if(scene==='playground')PlaygroundPages.assign(pe);settleProp(pe,null,pe.x,pe.y,false,false);sc.props.push(pe); save(); renderPropOne(pe);
     return pe;
   }
   function removeProp(uid_){
@@ -9722,13 +9818,13 @@ function danceBarreHTML(ce){
     const type=t.classList.contains('wChar')?'char':t.classList.contains('wProp')?'prop':'furn';
     const uid_=t.dataset.uid;
     const item = type==='char' ? sc.chars.find(c=>c.uid===uid_) : type==='prop' ? sc.props.find(p=>p.uid===uid_) : W().furn.find(f=>f.uid===uid_);
-    if(!item||t.classList.contains('falling')) return;
+    if(!item||t.classList.contains('falling')) return;const fallingRect=type==='prop'&&t._propGravity?.playState==='running'?t.getBoundingClientRect():null;if(type==='prop'&&t._propGravity)t._propGravity.cancel();
     const wasSpaBath=type==='char'&&isSpaBath(item);
     if(type==='char'&&scene==='spa')setSpaFocus(item);
     if(type==='char'&&scene==='dance')danceFocus(item);
     e.preventDefault();
     const wideDragStart={x:item.x,y:item.y,pose:item.pose,face:item.face,z:item.z,heldBy:item.heldBy,danceReturn:item.danceReturn,direction:item.direction};
-    const heldRect=type==='prop'&&item.heldBy?t.getBoundingClientRect():null;
+    const heldRect=type==='prop'?(fallingRect||(item.heldBy?t.getBoundingClientRect():null)):null;
     const rr=logicalRect(), ob=$w('wStageOuter').getBoundingClientRect();
     /* 화면 밖으로 잘린 부분이 있어도, 보이는 화면 아래로 끌어 내리면 정리돼요 */
     const rect={left:rr.left, top:rr.top, width:rr.width, height:rr.height, right:rr.right, bottom:ob.height>0?Math.min(rr.bottom, ob.bottom):rr.bottom};
@@ -9932,8 +10028,8 @@ function danceBarreHTML(ce){
     const z=node.querySelector('.wZzz'); if(z) z.remove();
     if(pose==='lie'){
       node.classList.add('lie'); ce.face='sleepy'; updateCharLook(ce,node);
-      node.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
-      bubble(node,'쿨쿨… 💤', 2300); sfx.switchChar();
+      if(scene!=='hospital')node.insertAdjacentHTML('beforeend','<div class="wZzz"><i>z</i><i>z</i><i>Z</i></div>');
+      bubble(node,scene==='hospital'?'으슬으슬… 몸이 아파요. 🤒':'쿨쿨… 💤', 2300); sfx.switchChar();
     } else if(pose==='sit'){
       node.classList.add('sit'); ce.face='smile'; updateCharLook(ce,node);
       const rd=rideOf(ce);
@@ -9980,7 +10076,7 @@ function danceBarreHTML(ce){
     const ce=sc.chars[i];
     if(scene==='spa')spaExit(sc,ce);
     sc.props.filter(p=>p.heldBy===uid_).forEach(p=>{
-      p.heldBy=null; p.x=clamp(ce.x+6,PX[0],PX[1]); p.y=clamp(Math.max(ce.y-4,84),84,95); const pn=propNode(p.uid); if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); pn.style.left=p.x+'%'; pn.style.top=p.y+'%'; pn.style.zIndex=p.z||14; }
+      p.heldBy=null; p.x=clamp(ce.x+6,PX[0],PX[1]); p.y=clamp(Math.max(ce.y-4,84),84,95); const pn=propNode(p.uid); if(pn){ pn.className='wProp'; pn.style.cssText=''; $w('wProps').appendChild(pn); pn.style.left=p.x+'%'; pn.style.top=p.y+'%'; pn.style.zIndex=p.z||14; }settleProp(p,pn,p.x,p.y,false,false);
     });
     sc.chars.splice(i,1);
     const n=charNode(uid_); if(n) n.remove();
@@ -9993,7 +10089,7 @@ function danceBarreHTML(ce){
     // Return any withdrawn prop to its pouch before considering a person or floor.
     // removeProp already returns purchased food/drinks to finite inventory.
     if(propPouchAt(e)){removeProp(pe.uid);if(!ConvenienceStock.is(pr)){sfx.tap();renderTray();toast('소품 주머니에 넣었어요!')}return;}
-    if(e.clientY > r.bottom + 4){ removeProp(pe.uid); toast('소품을 정리했어요'); return; }
+    // Off-stage release returns the object to the nearest floor; pouch is explicit.
     const px=(e.clientX-r.left)/r.width*100, py=(e.clientY-r.top)/r.height*100;
     let hit=null;
     const chars=[...sc.chars].sort((a,b)=>(b.z||0)-(a.z||0));
@@ -10025,7 +10121,7 @@ function danceBarreHTML(ce){
     if(pr.kind==='use'){ const uc=useTarget(sc, px, py, r); if(uc){ useProp(pe, uc, node); return; } hit=null; }
     if(hit && hit.how==='eat'){ eatProp(pe, hit.ce, node); return; }
     if(hit && hit.how==='hold'){ holdProp(pe, hit.ce, node); return; }
-    node.style.left=pe.x+'%'; node.style.top=pe.y+'%';
+    settleProp(pe,node);
     if(pr.kind==='food'||pr.kind==='drink') fxBubble(pr.kind==='drink'?'꿀꺽?':'냠냠?', pe.x, pe.y-12, 1100);
     save();
   }
@@ -10036,7 +10132,7 @@ function danceBarreHTML(ce){
       prev.heldBy=null; const pn=propNode(prev.uid);
       // Park the previously held object beside the opposite arm, not on top of the new grip.
       const side=ce.x-27>=PX[0]?-1:1;prev.x=clamp(ce.x+side*27,PX[0],PX[1]);prev.y=clamp(ce.y+1,24,95);
-      if(pn){pn.className='wProp';pn.style.cssText='';$w('wProps').appendChild(pn);pn.style.left=prev.x+'%';pn.style.top=prev.y+'%';pn.style.zIndex=prev.z||14;}
+      if(pn){pn.className='wProp';pn.style.cssText='';$w('wProps').appendChild(pn);pn.style.left=prev.x+'%';pn.style.top=prev.y+'%';pn.style.zIndex=prev.z||14;}settleProp(prev,pn,prev.x,prev.y,false,false);
     }
     pe.heldBy=ce.uid;
     const cn=charNode(ce.uid); if(!cn) return;
@@ -10132,10 +10228,10 @@ function danceBarreHTML(ce){
   }
   function useProp(pe, ce, node){
     const pr=WPROP[pe.id]; const U=WUSE[pr.use]; const cn=charNode(ce.uid);
-    if(!U || !cn){ node.style.left=pe.x+'%'; node.style.top=pe.y+'%'; save(); return; }
+    if(!U || !cn){ settleProp(pe,node); save(); return; }
     /* 소품은 친구 옆 바닥으로 돌아가 있고, 쓰는 동안만 친구 손·몸에 보여요 */
     pe.x=clamp(ce.x+(ce.x<50?15:-15),PX[0],PX[1]); pe.y=clamp(Math.max(ce.y-1, floorYAt(scene,pe.x)+4),24,97);
-    node.style.left=pe.x+'%'; node.style.top=pe.y+'%';
+    settleProp(pe,node,pe.x,pe.y,false,false);
     if(cn._using){ save(); return; }
     cn._using=true; node.classList.add('inUse');
     const host=cn.querySelector('.wCharIn')||cn;
@@ -10908,7 +11004,7 @@ function openWorldFromApp(){
 
 window.__STARLIGHT__={KNOWLEDGE,starKoreaWeekend,LAYERS,PARTS,PRICE,MISSIONS,CHARS,FACE_FIX,faceFixFor,faceThumbHTML,toggleMoreSheet,PZ,MJ,TILE_ART,CANDY_ART,openGameMenu,awardGame,WORLD,HOME,setView,openCharPicker,renderCharsView,getView:()=>curView,scoreMission:(mIdx=S.mission)=>{const m=MISSIONS[mIdx],tags=currentTags(),hit=m.tags.filter(t=>tags.has(t));return{hit:hit.length,stars:hit.length/m.tags.length>=.99?3:hit.length/m.tags.length>=.5?2:hit.length?1:0};},getState:()=>S};
 /* Common-avatar entry and runtime. Legacy item/scene saves are never deleted. */
-let entryReturn='title',entryIndex=0,entryDraft=null,entryCategory='body',entryPickerOpen=false,entryDrafts=new Map();
+let entryLoadToken=0;let entryReturn='title',entryIndex=0,entryDraft=null,entryCategory='body',entryPickerOpen=false,entryDrafts=new Map();
 /* ENTRY_RAIL_CATEGORIES_V1: separate independent parts, no gender restriction. */
 const entryCategories=[{id:'body',label:'몸체',icon:'sparkle',keys:['skin']},{id:'hair',label:'헤어',icon:'hair',keys:['hair','hairColor']},{id:'face',label:'얼굴',icon:'smile',keys:['eyes','brows','mouth','blush']},{id:'clothes',label:'의상',icon:'dress',keys:['top','bottom','dress']},{id:'socks',label:'양말',icon:'sock',keys:['socks']},{id:'shoes',label:'신발',icon:'shoe',keys:['shoes']},{id:'hat',label:'모자',icon:'crown',keys:['hat']},{id:'accessory',label:'액세서리',icon:'ribbon',keys:['accessory']},{id:'doll',label:'인형',icon:'doll',keys:['doll']},{id:'other',label:'기타',icon:'sparkle',keys:['other']}];
 function sharedSlots(){
@@ -10929,7 +11025,47 @@ function entrySaved(commit=false){
  if(!entryDraft)return true;
  const name=$('entryName').value.trim();
  if(name&&!SharedAvatar.validName(name)){$('entryStatus').textContent='이름은 한글, 영문, 숫자, 공백, - 또는 _ 중 1~12자로 입력해 주세요.';return false}
- entryDraft.name=name;entryDrafts.set(entryIndex,{...entryDraft});if(commit){sharedSlots()[CHARS[entryIndex].id]={...entryDraft};applySharedNames();save();}return true;
+ entryDraft.name=name;entryDrafts.set(entryIndex,{...entryDraft});if(commit){
+  const slots=sharedSlots(),id=CHARS[entryIndex].id,old=slots[id];
+  slots[id]={...entryDraft};
+  try{store.setItem(KEY,JSON.stringify(S));}catch(e){slots[id]=old;$('entryStatus').textContent='저장하지 못했어요. 다시 시도해 주세요.';return false}
+  applySharedNames();
+ }return true;
+}
+/* ENTRY_APPEARANCE_AUTOSAVE_V1: only existing, explicitly created slots.
+ * Names and new-slot drafts remain explicit. Validate changed parts (including
+ * mutually exclusive parts) against the live catalog/ownership before writing.
+ * A failed write reverts appearance and never reports a successful save. */
+function entrySaveAppearance(){
+ if(!entryDraft||!entryDraft.created)return true;
+ const id=CHARS[entryIndex]?.id,slots=sharedSlots(),old=slots[id];
+ if(!old?.created||entryIndex>=AvatarSlots.capacity())return false;
+ const next={...old};
+ for(const [key,values] of Object.entries(SharedAvatar.choices)){
+  const value=entryDraft[key];if(value===old[key])continue;
+  if(!values.some(q=>q[0]===value)||!CapsuleGacha.ownsPart(key,value)){
+   for(const k of Object.keys(SharedAvatar.choices))entryDraft[k]=old[k];
+   entryDrafts.set(entryIndex,{...entryDraft});return false;
+  }
+  next[key]=value;
+ }
+ if(Object.keys(SharedAvatar.choices).every(k=>next[k]===old[k]))return true;
+ slots[id]=next;
+ try{store.setItem(KEY,JSON.stringify(S));}catch(e){
+  slots[id]=old;
+  for(const k of Object.keys(SharedAvatar.choices))entryDraft[k]=old[k];
+  entryDrafts.set(entryIndex,{...entryDraft});return false;
+ }
+ entryDrafts.set(entryIndex,{...entryDraft});
+ CommonAvatarDirection.preloadForLooks([next]);
+ return true;
+}
+function entryApplyAppearance(){
+ entrySaved();
+ const ok=entrySaveAppearance();
+ entryRender();
+ if(!ok)$('entryStatus').textContent='외형을 저장하지 못했어요. 다시 선택해 주세요.';
+ return ok;
 }
 function entryCards(){
  const slots=sharedSlots(),host=$('entrySlots'),prior=host.scrollLeft;host.replaceChildren();
@@ -10974,28 +11110,28 @@ function entryRender(){
    const locked=!ownsDress();b.title='별빛 원피스'+(locked?' · 두 파츠를 캡슐 뽑기로 얻기':'');b.setAttribute('aria-label',b.title);if(locked)b.classList.add('capsuleLocked');
    const im=document.createElement('img');im.src=SharedAvatar.optionThumbnail(entryDraft,'dress','star');im.alt='';im.draggable=false;
    const caption=document.createElement('span');caption.className='entryPartName';caption.textContent='별빛 원피스';b.append(im,caption);
-   b.onclick=()=>{if(!ownsDress()){$('entryStatus').textContent='별빛 리본 상의와 별빛 별무늬 치마를 모두 캡슐 가게에서 얻어 주세요.';return}if(!entrySaved())return;entryDraft.top='star';entryDraft.bottom='skirt_star';entryDraft.dress='off';entrySaved();entryRender()};
+   b.onclick=()=>{if(!ownsDress()){$('entryStatus').textContent='별빛 리본 상의와 별빛 별무늬 치마를 모두 캡슐 가게에서 얻어 주세요.';return}if(!entrySaved())return;entryDraft.top='star';entryDraft.bottom='skirt_star';entryDraft.dress='off';entryApplyAppearance()};
    opts.append(b);row.append(title,opts);popupBody.append(row)
   }
  }
  Object.entries(SharedAvatar.choices).filter(([key])=>presentation.keys.includes(key)&&(presentation.id!=='face'||key===entryFaceKey)&&(presentation.id!=='clothes'||key===entryClothesKey)).forEach(([key,values])=>{
   const row=document.createElement('div');row.className='entryGroup';const title=document.createElement('strong');title.textContent=SharedAvatar.labels[key];const opts=document.createElement('div');opts.className='entryOptions';
-  for(const [value,label] of values){const b=document.createElement('button');b.type='button';if(key==='skin'){opts.classList.add('skinSwatches');b.classList.add('skinSwatch');b.setAttribute('aria-label',label);b.title=label;const swatch=document.createElement('span');swatch.style.setProperty('--tone',SharedAvatar.skinPalette[value].hex);b.append(swatch)}else{b.classList.add('entryThumb');b.setAttribute('aria-label',label);b.title=label;const im=document.createElement('img');im.src=SharedAvatar.optionThumbnail(entryDraft,key,value);im.alt='';im.draggable=false;const caption=document.createElement('span');caption.className='entryPartName';caption.textContent=label;b.append(im,caption)}b.dataset.key=key;b.dataset.val=value;b.setAttribute('aria-pressed',String(entryDraft[key]===value));const locked=!CapsuleGacha.ownsPart(key,value);if(locked){b.classList.add('capsuleLocked');b.title=label+' · 캡슐 뽑기로 얻기';b.setAttribute('aria-label',b.title)}b.onclick=()=>{if(locked){$('entryStatus').textContent='별빛 놀이거리 캡슐 가게에서 얻을 수 있어요.';return}if(!entrySaved())return;entryDraft[key]=value;if(key==='top'||key==='bottom')entryDraft.dress='off';if(value!=='off'&&key==='other')entryDraft.doll='off';else if(value!=='off'&&key==='doll')entryDraft.other='off';entrySaved();entryRender()};opts.append(b)}
+  for(const [value,label] of values){const b=document.createElement('button');b.type='button';if(key==='skin'){opts.classList.add('skinSwatches');b.classList.add('skinSwatch');b.setAttribute('aria-label',label);b.title=label;const swatch=document.createElement('span');swatch.style.setProperty('--tone',SharedAvatar.skinPalette[value].hex);b.append(swatch)}else{b.classList.add('entryThumb');b.setAttribute('aria-label',label);b.title=label;const im=document.createElement('img');im.src=SharedAvatar.optionThumbnail(entryDraft,key,value);im.alt='';im.draggable=false;const caption=document.createElement('span');caption.className='entryPartName';caption.textContent=label;b.append(im,caption)}b.dataset.key=key;b.dataset.val=value;b.setAttribute('aria-pressed',String(entryDraft[key]===value));const locked=!CapsuleGacha.ownsPart(key,value);if(locked){b.classList.add('capsuleLocked');b.title=label+' · 캡슐 뽑기로 얻기';b.setAttribute('aria-label',b.title)}b.onclick=()=>{if(locked){$('entryStatus').textContent='별빛 놀이거리 캡슐 가게에서 얻을 수 있어요.';return}if(!entrySaved())return;entryDraft[key]=value;if(key==='top'||key==='bottom')entryDraft.dress='off';if(value!=='off'&&key==='other')entryDraft.doll='off';else if(value!=='off'&&key==='doll')entryDraft.other='off';entryApplyAppearance()};opts.append(b)}
   row.append(title,opts);popupBody.append(row)
  });popupBody.scrollTop=priorScroll;
  }
- entryCards();$('entryDelete').hidden=!sharedSlots()[CHARS[entryIndex].id]?.created;$('entryCreate').textContent=entryDraft.created?'저장':'캐릭터 생성';$('entryStatus').textContent=entryDraft.created?'꾸민 뒤 저장을 누르면 적용됩니다.':'빈 자리입니다. 이름을 정하고 캐릭터 생성을 눌러 주세요.';
+ entryCards();$('entryDelete').hidden=!sharedSlots()[CHARS[entryIndex].id]?.created;$('entryCreate').textContent=entryDraft.created?'저장':'캐릭터 생성';$('entryStatus').textContent=entryDraft.created?'외형은 자동 저장됩니다. 이름을 바꾸려면 저장을 눌러 주세요.':'빈 자리입니다. 이름을 정하고 캐릭터 생성을 눌러 주세요.';
 }
 async function openAvatarEntry(from='game'){
  closeModal();toggleMoreSheet(false);if(WORLD.isOpen())WORLD.hide();HOME.stop();entryReturn=from;
- $('app').inert=true;$('avatarEntry').hidden=false;entryCategory='body';entryPickerOpen=false;entryFaceKey='eyes';entryClothesKey='top';$('avatarEntry').appendChild($('dock'));syncDock('chars');
+ const token=++entryLoadToken,entry=$('avatarEntry');entry.dataset.entryPending='1';delete entry.dataset.entryError;entryDraft=null;entryDrafts.clear();$('entryPortrait').removeAttribute('src');$('entrySlots').replaceChildren();$('entryRail').replaceChildren();$('entryControls').replaceChildren();$('entryControls').hidden=true;$('app').inert=true;entry.hidden=false;entryCategory='body';entryPickerOpen=false;entryFaceKey='eyes';entryClothesKey='top';$('avatarEntry').appendChild($('dock'));syncDock('chars');
  $('entryStatus').textContent='캐릭터 파츠 불러오는 중…';
- if(!await SharedAvatar.ready){$('entryStatus').textContent='파츠를 불러오지 못했어요. 화면을 새로고침해 주세요.';return}
+ const ok=await StarTransition.bounded(SharedAvatar.ready,24000);if(token!==entryLoadToken||entry.hidden)return;if(!ok){delete entry.dataset.entryPending;entry.dataset.entryError='1';$('entryStatus').textContent='파츠를 불러오지 못했어요. 광장으로 돌아간 뒤 다시 열어 주세요.';return}
  applySharedNames();entryIndex=Number.isInteger(S.cur)?Math.max(0,Math.min(AvatarSlots.capacity()-1,S.cur)):0;
- entryDrafts=new Map();entryDraft={...sharedSlots()[CHARS[entryIndex].id]};entryRender();$('entrySlots').querySelector('[data-slot="'+entryIndex+'"]')?.focus({preventScroll:true});
+ entryDrafts=new Map();entryDraft={...sharedSlots()[CHARS[entryIndex].id]};entryRender();await StarTransition.bounded(StarTransition.decoded($('entryPortrait')),4000);if(token!==entryLoadToken||entry.hidden)return;delete entry.dataset.entryPending;$('entrySlots').querySelector('[data-slot="'+entryIndex+'"]')?.focus({preventScroll:true});
 }
 function closeAvatarEntry(toGame){
- if(!entrySaved())return false;
+ if(!entrySaved())return false;++entryLoadToken;delete $('avatarEntry').dataset.entryPending;delete $('avatarEntry').dataset.entryError;
  const dirty=[...entryDrafts].some(([i,d])=>JSON.stringify(d)!==JSON.stringify(sharedSlots()[CHARS[i].id]));
  if(toGame){
   if(sharedSlots()[CHARS[entryIndex].id].created)S.cur=entryIndex;save();
@@ -11005,15 +11141,15 @@ function closeAvatarEntry(toGame){
  if(!toGame&&entryReturn==='title'){
   $('startSplash').hidden=false;$('startSplash').classList.remove('startFade');$('app').inert=true;$('startPlay').focus();return;
  }
- $('app').inert=false;setView('home',{force:true});$('dock').querySelector('[data-dock="home"]').focus({preventScroll:true});if(dirty)toast('확정하지 않은 꾸미기는 저장되지 않았어요.');return true;
+ $('app').inert=false;setView('home',{force:true});$('dock').querySelector('[data-dock="home"]').focus({preventScroll:true});if(dirty)toast('확정하지 않은 이름 또는 새 캐릭터는 저장되지 않았어요.');return true;
 }
 $('entryName').addEventListener('input',()=>{
- const name=$('entryName').value.trim();$('entryStatus').textContent=name&&!SharedAvatar.validName(name)?'이름에 사용할 수 없는 글자가 있어요.':'이름을 정하고 생성 또는 저장을 눌러 주세요.';
+ const name=$('entryName').value.trim();$('entryStatus').textContent=name&&!SharedAvatar.validName(name)?'이름에 사용할 수 없는 글자가 있어요.':(entryDraft?.created?'이름을 바꾸려면 저장을 눌러 주세요. 외형은 자동 저장됩니다.':'이름을 정하고 캐릭터 생성을 눌러 주세요.');
 });
 $('entryName').addEventListener('blur',()=>{entrySaved()});
 $('entryCreate').addEventListener('click',()=>{
  if(entryIndex>=AvatarSlots.capacity()||!entrySaved())return;if(!entryDraft.name){$('entryStatus').textContent='캐릭터 이름을 먼저 정해 주세요.';$('entryName').focus();return}
- const was=entryDraft.created;entryDraft.created=true;entrySaved(true);S.cur=entryIndex;save();CommonAvatarDirection.preloadForLooks([entryDraft]);closeAvatarEntry(true);toast(was?'외형 수정 완료!':'새 친구가 광장에 나타났어요!');
+ const was=entryDraft.created;entryDraft.created=true;if(!entrySaved(true)){entryDraft.created=was;entryDrafts.set(entryIndex,{...entryDraft});return}S.cur=entryIndex;save();CommonAvatarDirection.preloadForLooks([entryDraft]);closeAvatarEntry(true);toast(was?'외형 수정 완료!':'새 친구가 광장에 나타났어요!');
 });
 $('entryRandom').addEventListener('click',()=>{
  if(!entryDraft||!entrySaved())return;
@@ -11030,9 +11166,9 @@ $('entryRandom').addEventListener('click',()=>{
  // Always randomize an actual shoe, not only the sock, when multiple shoes exist.
  const shoes=SharedAvatar.choices.shoes.map(q=>q[0]).filter(v=>CapsuleGacha.ownsPart('shoes',v)&&v!=='off'&&v!==before.shoes);
  if(entryDraft.shoes===before.shoes&&shoes.length)entryDraft.shoes=pick(shoes);
- entrySaved();entryRender();$('entryStatus').textContent='새로운 랜덤 조합이에요! 마음에 들면 생성 또는 저장을 눌러 주세요.';
+ if(entryApplyAppearance())$('entryStatus').textContent=entryDraft.created?'새로운 랜덤 외형을 자동 저장했어요!':'새로운 랜덤 조합이에요! 마음에 들면 캐릭터 생성을 눌러 주세요.';
 });
-$('entryReset').addEventListener('click',()=>{if(!entrySaved())return;const name=entryDraft.name;entryDraft={...SharedAvatar.defaults(entryIndex),name,created:entryDraft.created};$('entryName').value=name;entrySaved();entryRender()});
+$('entryReset').addEventListener('click',()=>{if(!entrySaved())return;const name=entryDraft.name;entryDraft={...SharedAvatar.defaults(entryIndex),name,created:entryDraft.created};$('entryName').value=name;if(entryApplyAppearance()&&entryDraft.created)$('entryStatus').textContent='기본 외형으로 돌아갔어요. 자동 저장 완료!' });
 /* AVATAR_SLOT_DELETE_V1 — confirm stored name, never unsaved draft. */
 let entryDeleting=null;
 $('entryDelete').addEventListener('click',()=>{
@@ -11077,9 +11213,16 @@ window.addEventListener('pageshow',santaRefreshCalendar);
  b.focus({preventScroll:true});
  let opening=false;
  b.addEventListener('click',async()=>{if(opening)return;opening=true;b.disabled=true;b.textContent='불러오는 중…';
- const made=Object.values(sharedSlots()).filter(o=>o.created),loading=SharedAvatar.preloadForLooks(made);if(made.length)CommonAvatarDirection.preloadForLooks(made);await loading;applySharedNames();renderWallet();if(a)a.inert=false;setView('home',{force:true});s.classList.add('startFade');setTimeout(()=>{s.hidden=true;s.classList.remove('startFade');b.disabled=false;b.textContent='시작';opening=false;$('dock').querySelector('[data-dock=home]').focus({preventScroll:true})},260);
+ const made=Object.values(sharedSlots()).filter(o=>o.created),loading=SharedAvatar.preloadForLooks(made);if(made.length)CommonAvatarDirection.preloadForLooks(made);
+ const ok=await StarTransition.bounded(loading,24000);if(!ok){opening=false;b.disabled=false;b.textContent='다시 시작';return}
+ applySharedNames();renderWallet();if(a)a.inert=false;setView('home',{force:true});
+ // Wait for a decoded plaza, or the same decoded seasonal boot art under the foreground.
+ const hm=document.getElementById('home');if(hm?.dataset.midPlazaPending){await StarTransition.bounded(new Promise(resolve=>{const ob=new MutationObserver(()=>{if(!hm.dataset.midPlazaPending){ob.disconnect();resolve(true)}});ob.observe(hm,{attributes:true,attributeFilter:['data-mid-plaza-pending']});setTimeout(()=>{ob.disconnect();resolve(false)},5000)}),5100)}
+ if(hm?.dataset.midPlazaPending){const url=hm.style.getPropertyValue('--plaza-boot').match(/url\(["']?([^"')]+)/)?.[1];if(url){const boot=new Image();boot.src=url;await StarTransition.bounded(StarTransition.decoded(boot),5000)}}
+ await StarTransition.frame();s.classList.add('startFade');setTimeout(()=>{s.hidden=true;s.classList.remove('startFade');b.disabled=false;b.textContent='시작';opening=false;$('dock').querySelector('[data-dock=home]').focus({preventScroll:true})},260);
  });
- if(window.parent!==window)window.parent.postMessage('star-game-ready',location.origin);
+ const titleLogo=s.querySelector('.startLogo');
+ (async()=>{const [art,logo]=await Promise.all([StarTransition.bounded(StarTransition.decoded(bg),12000),StarTransition.bounded(StarTransition.decoded(titleLogo),12000)]);if(!logo){titleLogo.classList.add('starTitleMissing');const text=document.createElement('div');text.className='starTitleFallback';text.textContent=titleLogo.alt;titleLogo.after(text)}if(!art&&!s.querySelector('#startPlaza:not([hidden])'))s.style.background='linear-gradient(170deg,#a6c4e8,#f7e6ef)';delete s.dataset.titlePending;await StarTransition.frame();if(window.parent!==window)window.parent.postMessage('star-game-ready',location.origin)})();
  const warm=()=>{void SharedAvatar.preloadCore();};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1200});else setTimeout(warm,350);
 })();
@@ -11088,5 +11231,5 @@ window.addEventListener('pageshow',santaRefreshCalendar);
 <!-- ARCADE_LAYER_V1 -->
 <link rel="stylesheet" href="arcade-layered.css?v=2.0.0">
 <script src="arcade-layered.js?v=2.0.0"></script>
-<script src="play-venue-actors.js?v=2.0.10-ghostmotion"></script><script src="clothing-shop.js?v=2.0.9"></script><script src="held-object-motion.js?v=2.0.0"></script><link rel="stylesheet" href="world-sports-motion.css?v=1"><script src="world-sports-motion.js?v=1"></script></body>
+<script src="play-venue-actors.js?v=2.0.11"></script><script src="clothing-shop.js?v=2.0.9"></script><script src="held-object-motion.js?v=2.0.0"></script><link rel="stylesheet" href="world-sports-motion.css?v=1"><script src="world-sports-motion.js?v=1"></script></body>
 </html>

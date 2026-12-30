@@ -196,7 +196,7 @@ window.PlayVenueActors=(()=>{
  function dragActor(e,layer,node,item,stage,kind){
   let drag=null;
   node.addEventListener('pointerdown',ev=>{
-   if(!ev.isPrimary||ev.button!==0||e.picker||drag)return;ev.preventDefault();ev.stopPropagation();if(e.venue==='amusement')e.dragging=(e.dragging||0)+1;node.focus({preventScroll:true});
+   if(!ev.isPrimary||ev.button!==0||e.picker||drag)return;if(kind==='props')node._propGravity?.cancel();ev.preventDefault();ev.stopPropagation();if(e.venue==='amusement')e.dragging=(e.dragging||0)+1;node.focus({preventScroll:true});
    const r=layer.getBoundingClientRect(),n=node.getBoundingClientRect();
    drag={id:ev.pointerId,dx:ev.clientX-(n.left+n.width/2),dy:ev.clientY-n.bottom,r,last:{x:item.x,y:item.y},moved:false,sx:ev.clientX,sy:ev.clientY,heldBy:kind==='props'?item.heldBy:null};
    node.classList.add('pva-dragging');if(pvaAttractionMotion(e,kind)){drag.visual={x:item.x,y:item.y};drag.air=false;}try{node.setPointerCapture(ev.pointerId)}catch(_){}
@@ -209,6 +209,10 @@ window.PlayVenueActors=(()=>{
    if(e.venue==='train'&&kind==='chars'&&item.trainSeat!=null&&!drag.trainSeatMoved){drag.trainSeatMoved=true;const held=heldFor(pageSet(e.venue,layer.dataset.page),item.id),look=actorLook(item.id);if(look)node.querySelector('.pva-actor-img').src=SharedAvatar.render(HeldObjectMotion.look(look,getSpec(held?.id)),'smile','stand')}
    const r=layer.getBoundingClientRect(),x=(ev.clientX-drag.dx-r.left)/r.width*100,y=(ev.clientY-drag.dy-r.top)/r.height*100;
    drag.last=setActorPos(e,layer,node,item,stage,kind,x,y);
+   if(kind==='props'){
+    const vy=clamp(y,Math.max(5,node.offsetHeight/r.height*100),99);
+    drag.propVisual={x:drag.last.x,y:vy};node.style.left=drag.propVisual.x+'%';node.style.top=vy+'%';
+   }
    if(pvaAttractionMotion(e,kind)){const prev=drag.visual||drag.last;const floorAnchor=floor(e,stage,kind,x,y,node.getBoundingClientRect().width);drag.air=y<floorAnchor.y-.7;const visual={x:drag.last.x,y:drag.air?clamp(y,Math.max(5,node.offsetHeight/r.height*100),99):drag.last.y};drag.direction=AvatarDrag.contact(node,pvaAttractionLook(e,layer,item),drag.air,visual.x-prev.x,visual.y-prev.y);if(drag.air){node.style.left=visual.x+'%';node.style.top=visual.y+'%';AvatarDrag.shadow(layer,drag.last.x,drag.last.y,(drag.last.y-visual.y)*r.height/100);syncHeldHits(layer,item.id)}else AvatarDrag.removeShadow(layer);drag.visual=visual;}
   },{passive:false});
   const end=(ev,cancel=false)=>{
@@ -240,7 +244,15 @@ window.PlayVenueActors=(()=>{
       if(seat){item.trainSeat=seat.id;item.x=seat.x;item.y=seat.y;persist();refresh(e);return}
       delete item.trainSeat;
     }
-    item.x=d.last.x;item.y=d.last.y;if(motion&&d.direction)item.direction=d.direction;persist();if(motion&&d.air&&d.visual){setActorPos(e,layer,node,item,stage,kind);AvatarDrag.fall(node,(d.visual.x-d.last.x)*d.r.width/100,(d.visual.y-d.last.y)*d.r.height/100,pvaAttractionLook(e,layer,item),()=>syncHeldHits(layer,item.id))}
+    item.x=d.last.x;item.y=d.last.y;
+    if(kind==='props'){
+     const visual=d.propVisual;setActorPos(e,layer,node,item,stage,kind);
+     if(visual&&visual.y<item.y-.5&&node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const dy=(visual.y-item.y)*d.r.height/100;
+      node._propGravity?.cancel();node._propGravity=node.animate([{transform:'translate(-50%,-100%) translateY('+dy+'px)'},{transform:'translate(-50%,-100%)'}],{duration:Math.min(600,Math.max(160,Math.sqrt(-dy)*29)),easing:'cubic-bezier(.50,0,.85,1)'});
+     }
+    }
+    if(motion&&d.direction)item.direction=d.direction;persist();if(motion&&d.air&&d.visual){setActorPos(e,layer,node,item,stage,kind);AvatarDrag.fall(node,(d.visual.x-d.last.x)*d.r.width/100,(d.visual.y-d.last.y)*d.r.height/100,pvaAttractionLook(e,layer,item),()=>syncHeldHits(layer,item.id))}
    }else if(cancel&&d.trainSeatMoved){refresh(e)}else if(cancel&&d.heldBy){item.heldBy=d.heldBy;refresh(e)}else if(kind==='props'&&item.heldBy){placeHeldHit(layer,node,item)}else setActorPos(e,layer,node,item,stage,kind)
   };
   node.addEventListener('pointerup',ev=>end(ev));

@@ -16,7 +16,7 @@
 <meta name="x5-orientation" content="landscape">
 <title>별빛 드레스룸</title>
 <meta name="claude:search" content="아일라, 스텔라, 밴, 레오 네 친구에게 옷을 입히는 인형 꾸미기 게임이에요. 배경, 헤어, 표정, 의상을 골라 층층이 입히고 사진으로 저장해요. 테마 미션으로 별점과 코인을 모아 보물상자에서 희귀 아이템을 열어요. 2D 카툰풍 종이인형, 드레스업 게임.">
-<style>#starBoot{position:fixed;z-index:9999;left:0;top:0;transform-origin:0 0;visibility:hidden;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#a9cfe7,#f6dce7);font-family:system-ui,sans-serif;pointer-events:none}#starBoot[hidden]{display:none!important}#starBootBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#starBoot.night #starBootBg{filter:brightness(.58) saturate(.8)}#starBoot.nonwinter #starBootBg{display:none}.bootInner{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;height:100%}.bootLogo{display:block;max-width:min(73%,800px);max-height:51%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 6px 6px #634c5a55)}.bootInner span{color:#fffaf0;background:#70528f;border:2px solid #ffead1;border-radius:999px;font-size:clamp(14px,2.8vw,22px);padding:10px 30px;box-shadow:0 4px 8px #38244935}</style><script>
+<style>#starBoot{position:fixed;z-index:9999;left:0;top:0;transform-origin:0 0;visibility:hidden;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#a9cfe7,#f6dce7);font-family:system-ui,sans-serif;pointer-events:none}#starBootRetry{pointer-events:auto;color:#70528f;background:#fff9ef;border:2px solid #dfc8ea;border-radius:99px;padding:8px 16px;font:700 14px system-ui}#starBootRetry[hidden]{display:none!important}#starBoot[hidden]{display:none!important}#starBootBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#starBoot.night #starBootBg{filter:brightness(.58) saturate(.8)}#starBoot.nonwinter #starBootBg{display:none}.bootInner{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;height:100%}.bootLogo{display:block;max-width:min(73%,800px);max-height:51%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 6px 6px #634c5a55)}.bootInner span{color:#fffaf0;background:#70528f;border:2px solid #ffead1;border-radius:999px;font-size:clamp(14px,2.8vw,22px);padding:10px 30px;box-shadow:0 4px 8px #38244935}</style><script>
 /* STAR_VIEWPORT_STABLE_V1 — visual viewport fit without iframe reload or portrait fallback. */
 (function(){
   // iOS can ignore user-scalable=no for multitouch. Block accidental game zoom while preserving ordinary one-finger gestures.
@@ -25,18 +25,18 @@
   if(window.top!==window){document.documentElement.setAttribute('data-star-embedded','1');return;}
   if(/[?&]frame=1/.test(location.search)){const u=new URL('game.html',location.href);u.search=location.search;location.replace(u.href);return;}
   window.__STAR_SHELL__=true;
-  var BUILD='2.0.10';
+  var BUILD='2.0.11';
   var bd=new Date(),bm=bd.getMonth()+1,bh=bd.getHours(),bs=bm>=3&&bm<=5?'spring':bm>=6&&bm<=8?'summer':bm>=9&&bm<=11?'autumn':'winter',bt=bh<6||bh>=19?'night':'day',bx=bs==='winter'&&Date.now()>=Date.UTC(2026,11,23,15)&&Date.now()<Date.UTC(2026,11,31,15),bootSrc='assets/plaza-mid/boot_'+bs+'_'+bt+(bx?'_xmas':'')+'.webp';
   var url=new URL('game.html',location.href);url.search=location.search;url.searchParams.set('frame','1');url.searchParams.set('b',BUILD);
   document.write('<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#28223c;overscroll-behavior:none;touch-action:none}'
     +'#starFrame{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;visibility:hidden;background:#28223c;transform-origin:0 0;will-change:transform}'
     +'#starSafe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style>'
     +'<div id="starSafe"></div><iframe id="starFrame" title="별빛 드레스룸" allow="autoplay; fullscreen"></iframe>'
-    +'<div id="starBoot" role="status" aria-label="게임 불러오는 중"><img id="starBootBg" alt="" src="'+bootSrc+'"><div class="bootInner"><img class="bootLogo" src="assets/ui/start/starlight_title_logo_fast.webp" alt="별빛 드레스룸"><span>게임 불러오는 중…</span></div></div>');
+    +'<div id="starBoot" role="status" aria-label="게임 불러오는 중"><img id="starBootBg" alt="" src="'+bootSrc+'"><div class="bootInner"><img class="bootLogo" src="assets/ui/start/starlight_title_logo_fast.webp" alt="별빛 드레스룸"><span id="starBootStatus">게임 불러오는 중…</span><button id="starBootRetry" type="button" hidden>다시 불러오기</button></div></div>');
   var f=document.getElementById('starFrame'),sp=document.getElementById('starSafe'),boot=document.getElementById('starBoot');
   // The selected boot asset already contains its own seasonal lighting.
   window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===f.contentWindow&&e.data==='star-game-ready')boot.hidden=true;});
-  setTimeout(function(){boot.hidden=true;},20000);
+  var retry=document.getElementById('starBootRetry');retry.onclick=function(){retry.hidden=true;document.getElementById('starBootStatus').textContent='게임 불러오는 중…';f.src=url.href;watchBoot();};var bootTimer=0;function watchBoot(){clearTimeout(bootTimer);bootTimer=setTimeout(function(){if(!boot.hidden){document.getElementById('starBootStatus').textContent='연결이 조금 느려요…';retry.hidden=false;}},25000);}watchBoot();
   var raf=0,last=null,pending=null,streak=0,pendingSince=0,invalidSince=0,timers=[],shellBusy=false;
   function shellInputBusy(b){
     if(shellBusy===b)return;shellBusy=b;f.style.pointerEvents=b?'none':'auto';

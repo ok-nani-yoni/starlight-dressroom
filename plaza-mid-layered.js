@@ -7,7 +7,7 @@ const LayeredPlaza=(()=>{
  // Public view always uses approved layered plaza.
  function manifest(){return manifestP||(manifestP=fetch(root+'manifest.json?v=mid1').then(r=>{if(!r.ok)throw Error('plaza manifest');return r.json()}).catch(e=>{manifestP=null;throw e}))}
  const src=q=>root+q;
- function preload(q){if(!loaded.has(q))loaded.set(q,new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=src(q)}).catch(e=>{loaded.delete(q);throw e}));return loaded.get(q)}
+ function preload(q){if(!loaded.has(q))loaded.set(q,new Promise((ok,no)=>{const im=new Image();im.onload=()=>{if(im.decode)im.decode().then(ok,no);else ok()};im.onerror=no;im.src=src(q)}).catch(e=>{loaded.delete(q);throw e}));return loaded.get(q)}
  function clear(){document.querySelectorAll('#homeChars .plazaObject').forEach(n=>n.remove());const title=document.getElementById('startPlaza');if(title){title.replaceChildren();title.hidden=true;title.removeAttribute('data-mid-plaza')}const home=document.getElementById('home');home?.removeAttribute('data-plaza-layered');home?.removeAttribute('data-mid-plaza');home?.removeAttribute('data-mid-plaza-pending');home?.style.removeProperty('--plaza-boot');lastKey=''}
  const percent=(x,n)=>(x/n*100).toFixed(5)+'%';
  function toggleButton(valid){const el=document.getElementById('plazaMode');if(!el)return;el.hidden=!valid;el.textContent=enabled?'입체 광장 ON':'입체 광장 OFF';el.setAttribute('aria-pressed',String(enabled))}
@@ -47,13 +47,13 @@ const LayeredPlaza=(()=>{
      const [sw,sh]=q.waterSize,fit=Math.min(p.w/sw,p.h/sh),dw=sw*fit,dh=sh*fit;
      const water=document.createElement('div');water.className='plazaObject plazaMidWater';water.dataset.layer='fountain_water';water.dataset.group='back';
      Object.assign(water.style,{left:percent(p.x+(p.w-dw)/2,w),top:percent(p.y+(p.h-dh)/2,h),width:percent(dw,w),height:percent(dh,h),zIndex:String(z)});
-     frag.append(water);preload(q.water[time]).then(()=>{if(water.isConnected)water.style.backgroundImage='url("'+src(q.water[time])+'")'}).catch(()=>{});
+     frag.append(water);preload(q.water[time]).then(()=>{const activate=()=>{if(water.isConnected)water.style.backgroundImage='url("'+src(q.water[time])+'")'};if(water.isConnected)activate();else water.addEventListener('star-plaza-mounted',activate,{once:true})}).catch(()=>{});
    }
    // Use staged art sprite-sheet only when this pack actually includes it, never old-style foliage.
    if(q?.atlas&&!reduced.matches){
     const atlas=q.atlas[time]||q.atlas.day;
     if(atlas){const hash=[...p.id].reduce((v,c)=>(v*33+c.charCodeAt(0))>>>0,5381),period=5.7+(hash%290)/100,phase=-((hash>>>9)%1000)/1000*period;
-      preload(atlas).then(()=>{if(!im.isConnected||reduced.matches)return;im.dataset.foliageFrames='5';im.style.backgroundImage='url("'+src(atlas)+'")';im.style.setProperty('--foliage-period',period.toFixed(2)+'s');im.style.setProperty('--foliage-phase',phase.toFixed(3)+'s');im.classList.add('foliageFrames');im.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='})
+      preload(atlas).then(()=>{const activate=()=>{if(!im.isConnected||reduced.matches)return;im.dataset.foliageFrames='5';im.style.backgroundImage='url("'+src(atlas)+'")';im.style.setProperty('--foliage-period',period.toFixed(2)+'s');im.style.setProperty('--foliage-phase',phase.toFixed(3)+'s');im.classList.add('foliageFrames');im.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};if(im.isConnected)activate();else im.addEventListener('star-plaza-mounted',activate,{once:true})})
     }
    }
    if(p.id==='sky'&&time==='night')frag.append(PlazaNightSky.make(kind));
@@ -78,9 +78,12 @@ const LayeredPlaza=(()=>{
   try{
     const m=await manifest();if(!m.seasons[season]){if(token===epoch)clear();return}await Promise.all(assetsFor(m,season,kind,time,christmas).map(preload));
     if(token!==epoch||!enabled)return;
-    clear();host.prepend(makeLayers(m,season,time,kind,christmas));home.dataset.plazaLayered=kind;home.dataset.plazaTime=time;home.dataset.midPlaza=season;
-    if(title){title.hidden=false;title.dataset.plazaTime=time;title.dataset.midPlaza=season;title.replaceChildren(makeLayers(m,season,time,kind,christmas));title.style.setProperty('--plaza-travel',title.clientWidth+'px')}
-    lastKey=key;toggleButton(true);
+    const next=makeLayers(m,season,time,kind,christmas),nextTitle=title?makeLayers(m,season,time,kind,christmas):null;
+    const ready=async frag=>Promise.all([...frag.querySelectorAll('img[src]')].map(im=>im.decode?im.decode():Promise.resolve()));
+    await Promise.all([ready(next),nextTitle?ready(nextTitle):Promise.resolve()]);if(token!==epoch||!enabled||!host.isConnected)return;
+    clear();host.prepend(next);home.dataset.plazaLayered=kind;home.dataset.plazaTime=time;home.dataset.midPlaza=season;
+    if(title){title.dataset.plazaTime=time;title.dataset.midPlaza=season;title.replaceChildren(nextTitle);title.hidden=false;title.style.setProperty('--plaza-travel',title.clientWidth+'px')}
+    for(const n of [...host.querySelectorAll('.plazaObject'),...(title?.querySelectorAll('.plazaObject')||[])])n.dispatchEvent(new Event('star-plaza-mounted'));lastKey=key;toggleButton(true);
   }catch(e){if(token===epoch){console.warn('입체 광장: 새 풍경 재시도 전 새 미리보기 유지',e);}}
  }
  const wants=want=>enabled&&/(spring|summer|autumn|winter)\/(day|night)\/home\.jpg(?:\?|$)/.test(want||'');

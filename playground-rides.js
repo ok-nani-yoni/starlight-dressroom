@@ -26,7 +26,37 @@ const PlaygroundRides=(()=>{
     saved z values are tap order, not spatial depth, so use a visual-only rank.
     The front contact line comes from the original ladder feet (y=642) and
     the end of the slide (y=659) in the 1664×936 native painting. */
- function slideFootLine(fullX){if(typeof PlaygroundPages!=='undefined'&&PlaygroundPages.active())return 83.0;const t=Math.max(0,Math.min(1,(fullX-56.1)/(73.8-56.1)));return (642+(659-642)*t)/H*100}
+ // The two-page image is one approved transparent asset; retain art as drawn.
+ // Ground contact follows the physical feet, support columns and chute toe,
+ // rather than a single horizontal plane across the entire slide.
+ const slideFootprint=[[5.7,81.5],[10,81.7],[16,82.7],[21,80.1],[25.5,78.1],[30,79.0],[35,81.5],[40,82.7],[47.8,81.3]];
+ function slideFootLine(fullX){
+  if(typeof PlaygroundPages!=='undefined'&&PlaygroundPages.active()){
+   if(fullX<slideFootprint[0][0]||fullX>slideFootprint.at(-1)[0])return -Infinity;
+   for(let i=1;i<slideFootprint.length;i++){const a=slideFootprint[i-1],b=slideFootprint[i];if(fullX<=b[0])return a[1]+(b[1]-a[1])*(fullX-a[0])/(b[0]-a[0])-1.2}
+   return 81.3;
+  }
+  const t=Math.max(0,Math.min(1,(fullX-56.1)/(73.8-56.1)));return (642+(659-642)*t)/H*100;
+ }
+ // 28x18 alpha occupancy, extracted from the original approved warm/winter
+ // raster sprites (alpha >=175 area average). No network, canvas readback,
+ // or extra image request. If a rear doll's face would be entirely obscured,
+ // pull that doll to the foreground so it remains accessible.
+ const slideOpaque={
+  warm:['0000000000000000000000000000','0000000111111111000000000000','0000001111111111000000000000','0000011111111111000000000000','0000111111111111000000000000','0000111111111111110000000000','0001111111111111110000000000','0011111111111111111000000000','0011111111111111111000000000','0111111111111111111100000000','0111111111111111111100000000','0111111111111111111110000000','0111111111111100111111000000','0111111111111100111111100000','0111111110100100011111111110','0111111000100100001111111111','1100001000100000000111111111','0000001000000000000001100000'],
+  winter:['0000000000000001000000000000','0000000111111111000000000000','0000001111111111000000000000','0000011111111111000000000000','0000111111111111000000000000','0000111111111111100000000000','0001111111111111110000000000','0011111111111111111000000000','0011111111111111111000000000','0111111111111111111100000000','0111111111111111111100000000','0111111111111111111110000000','0111111111111100111111000000','0111111111111100111111100000','0111111110100100011111111110','0111111000100000001111111111','1100001000100000000111111111','0000001000000000000001000000']
+ };
+ function hiddenFace(n,fullX,y){
+  if(typeof PlaygroundPages==='undefined'||!PlaygroundPages.active()||!stage?.clientWidth||!stage.clientHeight)return false;
+  const a=slideOpaque[seasonArt]||slideOpaque.warm,halfWidth=n.offsetWidth/stage.clientWidth*100*.23,bodyH=n.offsetHeight/stage.clientHeight*100*1.08;
+  if(!bodyH||!halfWidth)return false;
+  let opaque=0;
+  for(const dx of [-halfWidth,0,halfWidth])for(const h of [.13,.23,.33]){
+   const px=((fullX+dx)/100*W-95)/700,py=((y-bodyH*(1-h))/100*H-330)/447;
+   if(px>=0&&py>=0&&px<1&&py<1&&a[Math.floor(py*18)]?.[Math.floor(px*28)]==='1')opaque++;
+  }
+  return opaque>=6;
+ }
  function syncSlideDepth(){
   if(typeof PlaygroundPages!=='undefined'&&PlaygroundPages.active()&&PlaygroundPages.page()!==1){if(depthHost){if(depthHost.classList.contains('pgSlideDepthLayer'))depthHost.classList.remove('pgSlideDepthLayer');for(const n of depthHost.querySelectorAll(':scope > .wChar')){if(n.dataset.pgSlideDepth)delete n.dataset.pgSlideDepth;if(n.style.getPropertyValue('--pg-slide-z'))n.style.removeProperty('--pg-slide-z')}}return;}
   if(!depthHost||!slideArt||!depthHost.isConnected)return;
@@ -36,8 +66,8 @@ const PlaygroundRides=(()=>{
   const wide=stage?.dataset.wideGrid==='1';
   dolls.forEach((n,i)=>{
    const x=parseFloat(n.style.left),y=parseFloat(n.style.top);if(!Number.isFinite(x)||!Number.isFinite(y))return;
-   const fullX=wide?31.25+.375*x:x,near=y>=slideFootLine(fullX),side=n.classList.contains('pgSliding')?'riding':near?'front':'back';
-   const z=(side==='riding'?90:near?30:10)+i;
+   const fullX=wide?31.25+.375*x:x,held=n.classList.contains('dragging')||n.classList.contains('falling')||n.classList.contains('drag-motion'),near=y>=slideFootLine(fullX)||hiddenFace(n,fullX,y),side=n.classList.contains('pgSliding')?'riding':held?'held':near?'front':'back';
+   const z=(side==='riding'?90:side==='held'?120:near?30:10)+i;
    if(n.dataset.pgSlideDepth!==side)n.dataset.pgSlideDepth=side;
    if(n.style.getPropertyValue('--pg-slide-z')!==String(z))n.style.setProperty('--pg-slide-z',String(z));
   });
@@ -78,7 +108,7 @@ const PlaygroundRides=(()=>{
    // when no ride animation is running. The observer never changes save data.
    depthObs=new MutationObserver(rs=>{if(rs.some(r=>r.target===depthHost||r.target===stage||r.target.matches?.('.wChar')))syncSlideDepth()});
    depthObs.observe(depthHost,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
-   depthObs.observe(stage,{attributes:true,attributeFilter:['data-wide-grid']});
+   depthObs.observe(stage,{attributes:true,attributeFilter:['data-wide-grid','data-pg-page']});
   }else{image(art,d,'pgSlideLadder',ladder);image(art,d,'pgSlidePlatform',platform);image(art,d,'pgSlideChute',chute)}
   // Beam centre overlapped by the pivot in the original painting: continue the original beam's own texture under the restored axle.
   beam=svg('g',{'data-pg-ride-part':'seesaw-moving'},art);

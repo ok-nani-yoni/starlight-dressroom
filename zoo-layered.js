@@ -406,7 +406,7 @@ window.StarlightZoo=(()=>{
     const pager=el('nav','zoo-pager');pager.setAttribute('aria-label','동물원 산책길 이동');const prev=button('‹','zoo-prev',()=>go(page-1));prev.setAttribute('aria-label','이전 산책길');
     const middle=el('div','zoo-pageinfo'),dots=el('div','zoo-dots');PAGES.forEach((p,i)=>{const b=button('','zoo-dot',()=>go(i));b.dataset.toPage=String(i);b.setAttribute('aria-label',p.name);dots.append(b)});middle.append(el('span','zoo-pathname'),dots);middle.setAttribute('aria-live','polite');
     const next=button('›','zoo-next',()=>go(page+1));next.setAttribute('aria-label','다음 산책길');pager.append(prev,middle,next);map.append(pager);content.append(map);
-    overlay.append(content);document.body.append(overlay);
+    overlay.append(content);document.body.append(overlay);window.StarTransition?.hold(stage,'img[src]:not([src=""]):not(.zoo-pose):not(.zoo-active-frame):not(.zoo-behavior-frame):not(.zoo-croc-frame)');
     renderSnacks();ZooActivity.start(overlay);
     position();updatePanel();refreshSnack();document.addEventListener('keydown',onKey,true);overlay.querySelector('.zoo-back').focus({preventScroll:true});
   }
