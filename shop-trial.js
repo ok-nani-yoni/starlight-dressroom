@@ -31,7 +31,7 @@ const ShopTrial=(()=>{
  function stockDay(){return Math.floor((Date.now()+9*3600000)/86400000)}
  function omitted(date=Date.now()){return groups[Math.floor((Number(date)+9*3600000)/86400000)%groups.length]}
  function row(cid){return trials.get(canon(cid))||{}}
- function look(cid,base){if(!base)return base;const t=row(cid);return {...base,...Object.fromEntries(Object.entries(t).map(([key,slot])=>[key,slot.value]))}}
+ function look(cid,base){if(!base)return base;const t=row(cid);return {...base,...(t.top||t.bottom?{dress:'off'}:{}),...Object.fromEntries(Object.entries(t).map(([key,slot])=>[key,slot.value]))}}
  function validReward(id){return id&&CapsuleGacha.catalog().find(p=>p.id===id)}
  function pending(){const ids=new Set(cart.keys());for(const t of trials.values())for(const v of Object.values(t))if(v.reward)ids.add(v.reward);return [...ids].filter(id=>validReward(id)&&!CapsuleGacha.isOwnedReward(id))}
  function mount(s,h,m,k){

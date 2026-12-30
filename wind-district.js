@@ -53,13 +53,13 @@ const WindDistrictLayered=(()=>{
       const puff=document.createElement('i');puff.style.left=x+'%';puff.style.top=y+'%';puff.style.animationDelay=(-i*1.8)+'s';el.append(puff);
    }return el
  }
- const supports=season=>season==='winter';
+ const supports=season=>['spring','summer','autumn','winter'].includes(season);
  function load(){
    if(loading)return loading;
    loading=fetch(dir+'wind_manifest.json?v=middle-style-1').then(r=>{if(!r.ok)throw Error('wind manifest');return r.json()}).then(async data=>{
     const assets=new Set(Object.values(data.layouts).flatMap(l=>l.layers.filter(q=>q.asset).map(q=>q.asset)));
     const decode=src=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=()=>no(Error(src));im.src=src});
-    await Promise.all([...assets].map(key=>decode(dir+data.assets[key].src)));
+    
     manifest=data;return data
    }).catch(e=>{console.warn('Wind street art unavailable; keeping original map',e);loading=null;return null});
    return loading
@@ -74,15 +74,15 @@ const WindDistrictLayered=(()=>{
      Object.assign(host.style,{left:(parent.clientWidth-dw)/2+'px',top:(parent.clientHeight-dh)*.34+'px',width:dw+'px',height:dh+'px'});
    }
  }
- async function show(parent,wide,time){
+ async function show(parent,wide,time,season='winter'){
    if(!parent)return false;
    const layout=wide?'landscape':'portrait';
-   if(host&&kind===layout&&host.parentNode===parent){host.dataset.time=time;place(parent,wide);return true}
+   if(host&&kind===layout&&host.dataset.season===season&&host.parentNode===parent){host.dataset.time=time;place(parent,wide);return true}
    const t=++token;pending={parent,layout,time};
    const data=manifest||await load();
    if(!data||t!==token||!parent.isConnected)return false;
-   const spec=data.layouts[layout],[w,h]=spec.canvas,next=document.createElement('div');
-   next.className='windDistrictArt';next.setAttribute('aria-hidden','true');next.dataset.time=time;
+   const spec=data.layouts[layout];if(!await DistrictSeasonArt.preload(spec.layers.filter(q=>q.asset).map(q=>DistrictSeasonArt.resolve('wind',season,q.asset,dir+data.assets[q.asset].src)))||t!==token)return false;const [w,h]=spec.canvas,next=document.createElement('div');
+   next.className='windDistrictArt';next.setAttribute('aria-hidden','true');next.dataset.time=time;next.dataset.season=season;
    // Night sky is a separate light layer: stars never sit over the architecture.
    const stars=document.createElement('div');stars.className='windStars';stars.style.zIndex='1';
    for(let k=0;k<36;k++){
@@ -96,7 +96,7 @@ const WindDistrictLayered=(()=>{
      if(q.kind==='shadow'){
        el=document.createElement('span');el.className='windLayer windShadow';el.style.opacity=q.opacity
      }else{
-       el=document.createElement('img');el.className='windLayer';el.src=dir+data.assets[q.asset].src;el.alt='';el.draggable=false;el.dataset.bgReady='layered'
+       el=document.createElement('img');el.className='windLayer';el.src=DistrictSeasonArt.resolve('wind',season,q.asset,dir+data.assets[q.asset].src);el.alt='';el.draggable=false;el.dataset.bgReady='layered'
      }
      el.dataset.layer=q.id;el.dataset.group=q.group||'shadow';
      Object.assign(el.style,{left:q.x/w*100+'%',top:q.y/h*100+'%',width:q.w/w*100+'%',height:q.h/h*100+'%',zIndex:String(q.z)});
@@ -105,9 +105,10 @@ const WindDistrictLayered=(()=>{
        const dur=q.duration||420,phase=(q.x+q.w)/(w+q.w);
        el.style.animationDuration=dur+'s';el.style.animationDelay=(-Math.max(0,Math.min(1,phase))*dur)+'s'
      }
-     next.append(el);if(el.tagName==='IMG'){if(q.asset==='fir'||q.asset==='shared_fir')animateFir(el);else FoliageMotion.attach(el)}
+     next.append(el);if(el.tagName==='IMG'){if(season==='winter'&&(q.asset==='fir'||q.asset==='shared_fir'))animateFir(el);else DistrictSeasonArt.animate(el,season,q.asset)}
    }
    const train=trainLayer(spec,w,h),steam=spaSteam(spec,w,h);if(train)next.append(train);if(steam)next.append(steam);
+   try{await Promise.all([...next.querySelectorAll('img[src*="/unified/"]')].map(n=>n.decode()))}catch(_){return false}if(t!==token||!parent.isConnected)return false;
    host?.remove();host=next;kind=layout;pending=null;parent.append(next);parent.dataset.windDistrict=layout;place(parent,wide);return true
  }
  function buttonRect(id,pins){

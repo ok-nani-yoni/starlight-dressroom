@@ -21,22 +21,66 @@ const SharedAvatar=(()=>{
   socks:[['off','없음'],['cream','크림 양말'],['blue','파란 줄 양말'],["mint_ankle","민트 발목양말"],["lavender_rib","라벤더 골지양말"],["strawberry_dot","딸기 도트양말"],["rabbit_ankle","토끼 발목양말"],["check_crew","체크 크루양말"],["choco_high","초코 하이삭스"],["green_sport","그린 스포츠 양말"],["moon_navy","달빛 네이비 니삭스"],["rainbow_roll","무지개 롤탑양말"],["charcoal_ankle","차콜 발목양말"]],
   shoes:[['off','없음'],['brown','밤색 구두'],['pink','분홍 운동화'],["mint_canvas","민트 캔버스화"],["white_velcro","화이트 벨크로 운동화"],["black_maryjane","검정 메리제인"],["caramel_tassel","카라멜 태슬 로퍼"],["yellow_rainboot","노랑 레인부츠"],["beige_furboot","베이지 털부츠"],["sky_sandal","하늘색 스트랩 샌들"],["lavender_bowflat","라벤더 리본 플랫"],["cream_furslipper","크림 퍼 슬리퍼"],["navy_hightop","네이비 하이탑"]],hat:[['off','없음'],['beret','에스프레소 베레모'],['cap','네이비 볼캡'],['winter','세이지 비니']]
  };
- const labels={skin:'피부색',hair:'머리 모양',hairColor:'머리 색',eyes:'눈',brows:'눈썹',mouth:'입',blush:'볼',top:'상의',bottom:'하의',socks:'양말',shoes:'신발',hat:'모자'};
- const base={name:'',created:false,skin:'peach',hair:'on',hairColor:'brown',eyes:'open',brows:'normal',mouth:'open',blush:'on',top:'cream',bottom:'overalls',socks:'cream',shoes:'brown',hat:'off',accessory:'off',doll:'off',other:'off'};
+ choices.top.push(...[["marine_tee","마린 줄무늬 티"],["sage_knit","세이지 꽈배기 니트"],["peach_cardigan","복숭아 가디건"],["denim_crop","크롭 데님 재킷"],["forest_rugby","포레스트 럭비 셔츠"],["mustard_linen","머스터드 린넨 셔츠"],["red_varsity","레드 바시티 재킷"],["lilac_puff","라일락 퍼프 맨투맨"],["navy_plaid","네이비 체크 셔츠"],["yellow_rain","옐로 레인 재킷"]]);
+ choices.bottom.push(...[["denim_rollup","롤업 데님 팬츠"],["olive_cargo","올리브 카고 조거"],["navy_pleat","네이비 주름 반바지"],["mustard_long","머스터드 코듀로이 스커트"],["pink_balloon","핑크 벌룬 쇼츠"],["charcoal_wide","차콜 와이드 팬츠"],["cherry_gingham","체리 깅엄 스커트"],["grey_sport","그레이 스포츠 쇼츠"],["lilac_taper","라일락 테이퍼드 팬츠"],["cream_scallop","크림 물결 스커트"]]);
+ choices.dress=[["off","원피스 벗기"],["dress_gingham","레드 깅엄 멜빵 드레스"],["dress_mint","민트 티어드 원피스"],["dress_navy","네이비 라운드칼라 원피스"],["dress_peach","피치 리본 원피스"],["dress_denim","데님 점퍼스커트"],["dress_ballet","라일락 발레 드레스"],["dress_flower","옐로 플라워 원피스"],["dress_coat","하늘색 후드 코트 원피스"],["dress_burgundy","버건디 스모크 원피스"],["dress_stripe","블루 스트라이프 셔츠 원피스"]];
+ const fittedLongs=["denim_rollup","charcoal_wide","olive_cargo","lilac_taper"];
+ const longPart=o=>fittedLongs.includes(o.bottom)?o.bottom:o.bottom==='school_slacks'?'slacks':null;
+ const effectiveDress=o=>o?.dress?.startsWith('dress_')?{...o,top:o.dress,bottom:'skirt_'+o.dress}:o;
+  const labels={skin:'피부색',hair:'머리 모양',hairColor:'머리 색',eyes:'눈',brows:'눈썹',mouth:'입',blush:'볼',top:'상의',bottom:'하의',dress:'원피스',socks:'양말',shoes:'신발',hat:'모자'};
+ const base={name:'',created:false,skin:'peach',hair:'on',hairColor:'brown',eyes:'open',brows:'normal',mouth:'open',blush:'on',top:'cream',bottom:'overalls',dress:'off',socks:'cream',shoes:'brown',hat:'off',accessory:'off',doll:'off',other:'off'};
  const presets=[{}, {hairColor:'gold',top:'blue',shoes:'pink',mouth:'smile'}, {skin:'tan',hairColor:'black',bottom:'shorts',eyes:'round'}, {skin:'brown',hairColor:'pink',top:'blue',bottom:'shorts',socks:'blue',shoes:'pink'}];
  function defaults(i){return {...base,top:'white',bottom:'shorts_white',socks:'off',shoes:'off'}}
  function legacyDefaults(i){return {...base,...presets[i%presets.length]}}
  const validName=n=>/^[\p{L}\p{N} _-]{1,12}$/u.test(n);
  function sanitize(v,i){const out=defaults(i);if(v&&typeof v==='object'){if(validName(String(v.name||'').trim()))out.name=String(v.name).trim();out.created=typeof v.created==='boolean'?v.created:!!out.name;for(const k of Object.keys(choices))if(choices[k].some(q=>q[0]===v[k]))out[k]=v[k];if(!v.other&&choices.other?.some(q=>q[0]===v.accessory)&&v.accessory!=='off')out.other=v.accessory}return out}
  function image(src){return new Promise((ok,no)=>{const im=new Image;im.onload=()=>ok(im);im.onerror=()=>no(Error(src));im.src=src})}
- // Only core avatar bitmaps and collectibles of created characters block startup.
- // The editor and existing SharedAvatar.ready callers still await every collectible.
+
+ // PERF_STARTUP_V1 — old/core art and existing saved looks first, new optional art on demand.
+ // Keep the full ready API for creator/room, so synchronous render and thumbnails never see partial art.
+ const legacyPartKeys=new Set(["hair_front_plain","hair_back","head","hair_front","base_torso","arm_l","arm_r","leg_l","leg_r","eyes_open_l","eyes_closed_l","eyes_round_l","brows_normal_l","brows_worried_l","eyes_open_r","eyes_closed_r","eyes_round_r","brows_normal_r","brows_worried_r","blush_l","blush_r","nose","mouth_open","mouth_smile","shirt_cream","sleeve_cream_l","sleeve_cream_r","overalls","shirt_blue","sleeve_blue_l","sleeve_blue_r","shorts","socks_cream","socks_blue","shoes_brown","shoes_pink","hair_short_back","hair_short_front","hair_wave_back","hair_wave_front","hair_classic_back","hair_classic_front","hair_sport_back","hair_sport_front","hair_ponytail_back","hair_ponytail_front","shirt_white","sleeve_white_l","sleeve_white_r","shorts_white","hair_curls_back","hair_curls_front","hair_braids_back","hair_braids_front","hair_bun_back","hair_bun_front","shirt_uniform","sleeve_uniform_l","sleeve_uniform_r","skirt_uniform","shirt_hoodie","sleeve_hoodie_l","sleeve_hoodie_r","shorts_hoodie","shirt_star","sleeve_star_l","sleeve_star_r","skirt_star","eyes_surprised_l","eyes_surprised_r","brows_surprised_l","brows_surprised_r","mouth_surprised","eyes_sleepy2_l","eyes_sleepy2_r","brows_sleepy2_l","brows_sleepy2_r","mouth_sleepy2","eyes_pout_l","eyes_pout_r","brows_pout_l","brows_pout_r","mouth_pout","eyes_wink_l","eyes_wink_r","brows_wink_l","brows_wink_r","mouth_wink","hat_beret","hat_cap","shirt_school_blazer","sleeve_school_blazer_l","sleeve_school_blazer_r","school_slacks","slacks_l","slacks_r","hat_winter","acc_pin_star","acc_bow_rose","acc_band_lavender","acc_glasses_top"]);
  let corePromise=null,readyPromise=null;
- const propPromises=new Map();
+ const propPromises=new Map(),partPromises=new Map();
+ function loadPart(n){
+  const q=rig?.parts[n];if(!q||imgs[n])return Promise.resolve();
+  if(partPromises.has(n))return partPromises.get(n);
+  const job=image(folder+'parts/'+q.file).then(im=>{imgs[n]=im}).finally(()=>partPromises.delete(n));partPromises.set(n,job);return job;
+ }
+ function clothesPartNames(o={}){
+  const n=[o.bottom,'shirt_'+o.top,'sleeve_'+o.top+'_l','sleeve_'+o.top+'_r'];
+  const limb=longPart(o);if(limb)n.push(limb+'_l',limb+'_r');
+  return n;
+ }
+ function namesForLook(raw={}){
+  const o=effectiveDress(raw);
+  // Load worn dress AND saved separate clothes underneath: shop trial/wardrobe may take dress off.
+  const n=['head','base_torso','arm_l','arm_r','leg_l','leg_r','nose',...clothesPartNames(raw),...clothesPartNames(o),'socks_'+o.socks,'shoes_'+o.shoes,'mouth_'+o.mouth,'hat_'+o.hat,'hat_under_'+o.hat,'acc_'+o.accessory];
+  if(o.hair&&o.hair!=='off'){if(o.hair==='on')n.push('hair_back','hair_front','hair_front_plain');else n.push('hair_'+o.hair+'_back','hair_'+o.hair+'_front')}
+  for(const side of ['l','r']){
+   n.push(...facePairNames('eyes',o.eyes,side),...facePairNames('brows',o.brows,side),...blushNames(o.blush,side));
+  }
+  n.push('eyes_closed_l','eyes_closed_r','mouth_open');
+  return [...new Set(n)].filter(x=>x&&rig?.parts[x]);
+ }
+ function namesForOption(o,key,value){
+  let look={...o,[key]:value};if(key==='hairColor'&&look.hair==='off')look.hair='on';
+  const n=namesForLook(look);
+  // optionThumbnail(top/bottom) renders the requested independent garment even when a dress is active.
+  if(key==='top')n.push('shirt_'+value,'sleeve_'+value+'_l','sleeve_'+value+'_r');
+  if(key==='bottom'){n.push(value);const limb=longPart({bottom:value});if(limb)n.push(limb+'_l',limb+'_r')}
+  if(key==='dress'&&value==='star')n.push('skirt_star','shirt_star','sleeve_star_l','sleeve_star_r');
+  else if(key==='dress'&&value.startsWith('dress_'))n.push('skirt_'+value,'shirt_'+value,'sleeve_'+value+'_l','sleeve_'+value+'_r');
+  if(key==='hat')n.push('hat_'+value,'hat_under_'+value);
+  return [...new Set(n)].filter(x=>x&&rig?.parts[x]);
+ }
  function preloadCore(){
   if(corePromise)return corePromise;
   fetch('assets/common-avatar-motion/front-motion.json?v=dev16').then(r=>r.ok?r.json():null).then(m=>{motion=m?.motion||null}).catch(()=>{});
-  corePromise=fetch(folder+'rig_manifest.json?v=2.0.8').then(r=>{if(!r.ok)throw Error('rig');return r.json()}).then(async r=>{rig=r;await Promise.all(Object.entries(r.parts).map(async ([k,q])=>imgs[k]=await image(folder+'parts/'+q.file)));available=true;return true}).catch(e=>{console.error('공통 캐릭터 파츠 로드 실패',e);corePromise=null;return false});return corePromise;
+  corePromise=fetch(folder+'rig_manifest.json?v=2.0.9').then(r=>{if(!r.ok)throw Error('rig');return r.json()}).then(async r=>{rig=r;await Promise.all([...legacyPartKeys].filter(n=>rig.parts[n]).map(loadPart));available=true;return true}).catch(e=>{console.error('공통 캐릭터 파츠 로드 실패',e);corePromise=null;return false});return corePromise;
+ }
+ async function preloadOption(o,key,value){
+  if(!await preloadCore())return false;
+  try{await Promise.all(namesForOption(o,key,value).map(loadPart));if(key==='other'||key==='doll')await loadProp(value);return true}catch(e){console.error('선택 파츠 로드 실패',e);return false}
  }
  function loadProp(id){
   const q=(typeof WPROP==='undefined'?{}:WPROP)[id];
@@ -47,11 +91,11 @@ const SharedAvatar=(()=>{
  async function preloadForLooks(looks){
   if(!await preloadCore())return false;
   const ids=new Set((looks||[]).flatMap(o=>[o?.doll,o?.other||o?.accessory]).filter(id=>id&&id!=='off'));
-  await Promise.all([...ids].map(loadProp));return true;
+  try{await Promise.all([...new Set((looks||[]).flatMap(namesForLook))].map(loadPart));await Promise.all([...ids].map(loadProp));return true}catch(e){console.error('저장 캐릭터 파츠 로드 실패',e);return false}
  }
  function preload(){
   if(readyPromise)return readyPromise;
-  readyPromise=preloadCore().then(async ok=>{if(!ok){readyPromise=null;return false}await Promise.all(Object.values(typeof WPROP==='undefined'?{}:WPROP).filter(q=>!q.place&&q.kind==='toy').map(q=>loadProp(q.id)));return true});return readyPromise;
+  readyPromise=preloadCore().then(async ok=>{if(!ok){readyPromise=null;return false}try{await Promise.all(Object.keys(rig.parts).map(loadPart));await Promise.all(Object.values(typeof WPROP==='undefined'?{}:WPROP).filter(q=>!q.place&&q.kind==='toy').map(q=>loadProp(q.id)));return true}catch(e){console.error('전체 캐릭터 파츠 로드 실패',e);readyPromise=null;return false}});return readyPromise;
  }
  const skinSet=new Set(['head','base_torso','arm_l','arm_r','leg_l','leg_r']);
  const clip=v=>Math.max(0,Math.min(255,v));
@@ -88,18 +132,18 @@ const SharedAvatar=(()=>{
   return /^expr(?:0[1-9]|10)$/.test(value)&&side==='l'?['blush_'+value]:[];
  }
  function draw(n,o,pose='stand'){
-  const raw=rig.parts[n];if(!raw)return;const q=['acc_glasses_top','acc_aviator_smoke_top','acc_sunnies_teal_top'].includes(n)&&o.hair==='off'?{...raw,y:raw.y+47}:raw;
-  const dx=n==='arm_l'?6:n==='arm_r'?-6:0;
-  const leg=/^(leg_|slacks_|socks_|shoes_)/.test(n);
+  const raw=rig.parts[n];if(!raw)return;let q=['acc_glasses_top','acc_aviator_smoke_top','acc_sunnies_teal_top'].includes(n)&&o.hair==='off'?{...raw,y:raw.y+47}:raw;
+  if(pose==='sit'&&q.walk_drape&&(o.bottom.startsWith('skirt_dress_')||['mustard_long','cream_scallop','cherry_gingham'].includes(o.bottom)))q={...q,h:Math.max(q.h*.52,q.h-132)};const dx=n==='arm_l'?6:n==='arm_r'?-6:0;
+  const leg=/^(leg_|slacks_|denim_rollup_|charcoal_wide_|olive_cargo_|lilac_taper_|socks_|shoes_)/.test(n);
   let y=q.y+(pose==='sit'&&leg?-170:0);const bend=leg&&typeof pose==='number'?Math.max(0,Math.min(1,pose)):0;if(bend&&!n.startsWith('leg_'))y-=90*bend;
   ctx.save();if(rig.head_group_offset&&/^(hair_|hat_|acc_|head$|nose$|eyes_|brows_|blush_|mouth_)/.test(n))ctx.translate(rig.head_group_offset[0],rig.head_group_offset[1]);if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){ctx.beginPath();ctx.rect(0,100,1033,1460);ctx.clip()}if(q.clipHeight){ctx.beginPath();ctx.rect(q.x,q.y,q.w,q.clipHeight);ctx.clip()}
-  const im=colored(n,o);if(bend&&n.startsWith('leg_')){const cut=Math.round(im.height*.52),upper=q.h*cut/im.height,lower=q.h-upper;ctx.drawImage(im,0,0,im.width,cut,q.x+dx,y,q.w,upper-90*bend);ctx.drawImage(im,0,cut,im.width,im.height-cut,q.x+dx,y+upper-90*bend,q.w,lower);}else ctx.drawImage(im,q.x+dx,y,q.w,q.h);ctx.restore();
+  if(/^leg_[lr]$/.test(n)&&fittedLongs.includes(o.bottom)){const cp=rig.parts[o.bottom+'_'+n.at(-1)];ctx.beginPath();ctx.rect(0,cp.y+cp.h-14+(pose==='sit'?-170:0),1033,1522);ctx.clip()}const im=colored(n,o);if(bend&&n.startsWith('leg_')){const cut=Math.round(im.height*.52),upper=q.h*cut/im.height,lower=q.h-upper;ctx.drawImage(im,0,0,im.width,cut,q.x+dx,y,q.w,upper-90*bend);ctx.drawImage(im,0,cut,im.width,im.height-cut,q.x+dx,y+upper-90*bend,q.w,lower);}else ctx.drawImage(im,q.x+dx,y,q.w,q.h);ctx.restore();
  }
 const seamCache={};
 // Register a shorter shirt hem for separate trousers, preserving the painted collar and lower trim.
 // The upper chest remains at the original coordinates; only the plain middle cloth is compressed.
 function fittedShirt(g,im,q,shortHem=false){
- if(!shortHem){g.drawImage(im,q.x,q.y,q.w,q.h);return}
+ if(!shortHem||q.exactHem){g.drawImage(im,q.x,q.y,q.w,q.h);return}
  const top=Math.round(im.height*.52),bottom=Math.round(im.height*.10),middle=im.height-top-bottom;
  const th=q.h*top/im.height,bh=q.h*bottom/im.height,targetH=q.h-66,mh=targetH-th-bh;
  g.drawImage(im,0,0,im.width,top,q.x,q.y,q.w,th);
@@ -159,7 +203,7 @@ function garment(top,shortHem=false){
   const maxW=doll?268:184,maxH=doll?290:310,s=Math.min(maxW/im.width,maxH/im.height),w=im.width*s,h=im.height*s;g.drawImage(im,(doll?516:729)+dx-w/2,(doll?1060:1080)+dy-h,w,h)}
  function render(o,expr='smile',pose='stand',towel=false,direction='down'){
   if(!available)return '';
-  const look={...o};if(expr==='sleepy')look.eyes='closed';if(expr==='wow')look.mouth='open';if(expr==='happy')look.eyes='closed';
+  const look=effectiveDress({...o});if(expr==='sleepy')look.eyes='closed';if(expr==='wow')look.mouth='open';if(expr==='happy')look.eyes='closed';if(namesForLook(look).some(n=>!imgs[n]))return '';
   if(o._physicalHeld&&pose==='stand'&&!towel&&objectPropFor(look)?.image)direction='down';
   if(pose==='stand'&&!towel&&(direction==='up'||direction==='back')&&CommonAvatarDirection.can(direction)){const directional=CommonAvatarDirection.render(look,direction);if(directional)return directional;}
   const key=JSON.stringify([Object.keys(choices).map(k=>look[k]),pose,towel]);if(cache.has(key)){const x=cache.get(key);cache.delete(key);cache.set(key,x);return x}
@@ -168,7 +212,7 @@ function garment(top,shortHem=false){
   }
   ctx.clearRect(0,0,canvas.width,canvas.height);
   if(look.hair!=='off')draw(look.hair==='on'?'hair_back':'hair_'+look.hair+'_back',look,pose);
-  draw('leg_l',look,pose);draw('leg_r',look,pose);if(!towel&&look.bottom==='school_slacks'){draw('slacks_l',look,pose);draw('slacks_r',look,pose)}
+  draw('leg_l',look,pose);draw('leg_r',look,pose);if(!towel&&longPart(look)){draw(longPart(look)+'_l',look,pose);draw(longPart(look)+'_r',look,pose)}
   if(!towel){draw('socks_'+look.socks,look,pose);draw('shoes_'+look.shoes,look,pose)}
   if(!towel){if(look.bottom==='overalls'){ctx.save();ctx.beginPath();ctx.rect(0,1080,1033,442);ctx.clip();draw('overalls',look,pose);ctx.restore()}else draw(look.bottom,look,pose)}
   draw('arm_l',look,pose);draw('arm_r',look,pose);
@@ -287,8 +331,8 @@ function soleReference(shoes,side){
    const unit=q.w/W;g.drawImage(c,q.x-pad*unit,q.y,q.w+2*pad*unit,q.h);
  }
  function drawMotion(out,o,mode,frame,direction='down',objectProp=null){
-  if(!available||!o)return false;
-  objectProp=objectPropFor(o,objectProp);
+  if(!available||!o||namesForLook(o).some(n=>!imgs[n]))return false;
+  o=effectiveDress(o);objectProp=objectPropFor(o,objectProp);
   const directObjectPose=window.AvatarObjectPose?.recipe(mode,frame,objectProp||{});if(directObjectPose||(o._physicalHeld&&objectProp?.image&&(direction==='up'||direction==='back')))direction='down';
   const heldObjectPose=directObjectPose||(((direction!=='up'&&direction!=='back')&&objectProp?.image&&(['stand','walk','entry-idle','float','flutter','lift'].includes(mode)||(mode==='carousel-mount-body'&&window.AvatarObjectPose?.hasOtherFit?.(objectProp.id))))?window.AvatarObjectPose?.recipe(objectProp.mode||'hold',frame,objectProp):null);
   if(direction==='up'||direction==='back'){if(CommonAvatarDirection.can(direction))return CommonAvatarDirection.draw(out,o,direction,mode,frame);return false;}
@@ -304,14 +348,14 @@ function soleReference(shoes,side){
   function grouped(angle,pivot,dx,dy,action){g.save();g.translate(dx,dy);g.translate(pivot[0],pivot[1]);g.rotate(-angle*Math.PI/180);g.translate(-pivot[0],-pivot[1]);action();g.restore()}
   function piece(n,half=null,dx=0){
    const raw=rig.parts[n],q=raw&&['acc_glasses_top','acc_aviator_smoke_top','acc_sunnies_teal_top'].includes(n)&&o.hair==='off'?{...raw,y:raw.y+47}:raw,im=colored(n,o);if(!q||!im)return;
-   g.save();if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x+dx,q.y,q.w,q.clipHeight);g.clip()}
-   if(!half){if(n.startsWith('shirt_'))fittedShirt(g,im,q,o.bottom!=='overalls');else if(lateral&&(q.walk_cuff||q.walk_drape))fittedBottomMotion(g,n,im,q,o,direction,frame);else g.drawImage(im,q.x+dx,q.y,q.w,q.h);}
+   g.save();if(/^leg_[lr]$/.test(n)&&fittedLongs.includes(o.bottom)){const cp=rig.parts[o.bottom+'_'+n.at(-1)];g.beginPath();g.rect(0,cp.y+cp.h-14,1033,1522);g.clip()}if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x+dx,q.y,q.w,q.clipHeight);g.clip()}
+   if(!half){if(n.startsWith('shirt_'))fittedShirt(g,im,q,o.bottom!=='overalls');else if(mode==='carousel-mount-body'&&q.walk_drape&&(o.bottom.startsWith('skirt_dress_')||['mustard_long','cream_scallop','cherry_gingham'].includes(o.bottom)))g.drawImage(im,q.x,q.y,q.w,Math.max(q.h*.52,q.h-132));else if((lateral&&(q.walk_cuff||q.walk_drape))||(mode==='walk'&&q.walk_drape))fittedBottomMotion(g,n,im,q,o,direction,lateral?frame:frame*6);else g.drawImage(im,q.x+dx,q.y,q.w,q.h);}
    else{const iw=im.width,cut=Math.floor(iw/2),start=half==='l'?0:cut,sw=half==='l'?cut:iw-cut;g.drawImage(im,start,0,sw,im.height,q.x+q.w*start/iw,q.y,q.w*sw/iw,q.h)}
    g.restore();
   }
   if(heldObjectPose)window.AvatarObjectPose.drawSportRear?.(g,heldObjectPose,objectProp||{});
   grouped(p.head_angle,j.neck,x+(rig.head_group_offset?.[0]||0),y+(rig.head_group_offset?.[1]||0),()=>{if(o.hair!=='off')piece(o.hair==='on'?'hair_back':'hair_'+o.hair+'_back')});
-  if(!mountedBody&&!(lateral&&CommonAvatarDirection.drawLateralLegs(g,o,direction,frame)))for(const side of ['l','r'].sort((a,b)=>p.legs[b].swing-p.legs[a].swing)){const l=p.legs[side];if(lateral){grouped(l.angle,j['hip_'+side],l.dx,l.dy,()=>{piece('leg_'+side);if(o.bottom==='school_slacks')piece('slacks_'+side);piece('socks_'+o.socks,side)});grouped(0,j['hip_'+side],l.shoe_dx,l.shoe_dy,()=>piece('shoes_'+o.shoes,side));}else grouped(l.angle,j['hip_'+side],l.dx,l.dy,()=>{piece('leg_'+side);if(o.bottom==='school_slacks')piece('slacks_'+side);piece('socks_'+o.socks,side);piece('shoes_'+o.shoes,side)})}
+  if(!mountedBody&&!(lateral&&CommonAvatarDirection.drawLateralLegs(g,o,direction,frame)))for(const side of ['l','r'].sort((a,b)=>p.legs[b].swing-p.legs[a].swing)){const l=p.legs[side];if(lateral){grouped(l.angle,j['hip_'+side],l.dx,l.dy,()=>{piece('leg_'+side);if(longPart(o))piece(longPart(o)+'_'+side);piece('socks_'+o.socks,side)});grouped(0,j['hip_'+side],l.shoe_dx,l.shoe_dy,()=>piece('shoes_'+o.shoes,side));}else grouped(l.angle,j['hip_'+side],l.dx,l.dy,()=>{piece('leg_'+side);if(longPart(o))piece(longPart(o)+'_'+side);piece('socks_'+o.socks,side);piece('shoes_'+o.shoes,side)})}
   grouped(0,j.neck,x,y,()=>{if(o.bottom==='overalls'){g.save();g.beginPath();g.rect(0,1080,1033,442);g.clip();piece('overalls');g.restore()}else piece(o.bottom)});
   for(const side of ['l','r'])if(!heldObjectPose?.front.includes(side))grouped(p['arm_'+side],j['shoulder_'+side],x,y,()=>piece('arm_'+side,null,side==='l'?6:-6));
   grouped(0,j.neck,x,y,()=>{piece('base_torso');if(!['uniform','school_blazer'].includes(o.top))piece('shirt_'+o.top)});
@@ -329,15 +373,15 @@ function soleReference(shoes,side){
  const mountedCache=new Map();
  function renderMounted(o,direction='left'){
   if(!available||!o)return null;
-  const dir=direction==='right'?'right':'left',key=JSON.stringify([Object.keys(choices).map(k=>o[k]),o.doll,o.accessory,dir]);
+  o=effectiveDress(o);const dir=direction==='right'?'right':'left',key=JSON.stringify([Object.keys(choices).map(k=>o[k]),o.doll,o.accessory,dir]);
   if(mountedCache.has(key))return mountedCache.get(key);
   const body=document.createElement('canvas'),front=document.createElement('canvas'),far=document.createElement('canvas');
   for(const c of [body,front,far]){c.width=512;c.height=768}
   if(!drawMotion(body,o,'carousel-mount-body',0,'down'))return null;
   function bent(c,side,near){
    const src=document.createElement('canvas');src.width=1033;src.height=1522;const sg=src.getContext('2d');
-   function raw(n,half=false){const q=rig.parts[n];if(!q)return;const im=colored(n,o);if(!im)return;if(half){const cut=Math.floor(im.width/2),x=side==='l'?0:cut,w=side==='l'?cut:im.width-cut;sg.drawImage(im,x,0,w,im.height,q.x+q.w*x/im.width,q.y,q.w*w/im.width,q.h)}else sg.drawImage(im,q.x,q.y,q.w,q.h)}
-   raw('leg_'+side);if(o.bottom==='school_slacks')raw('slacks_'+side);raw('socks_'+o.socks,true);raw('shoes_'+o.shoes,true);
+   function raw(n,half=false){const q=rig.parts[n];if(!q)return;const im=colored(n,o);if(!im)return;sg.save();if(/^leg_[lr]$/.test(n)&&fittedLongs.includes(o.bottom)){const cp=rig.parts[o.bottom+'_'+side];sg.beginPath();sg.rect(0,cp.y+cp.h-14,1033,1522);sg.clip()}if(half){const cut=Math.floor(im.width/2),x=side==='l'?0:cut,w=side==='l'?cut:im.width-cut;sg.drawImage(im,x,0,w,im.height,q.x+q.w*x/im.width,q.y,q.w*w/im.width,q.h)}else sg.drawImage(im,q.x,q.y,q.w,q.h);sg.restore()}
+   raw('leg_'+side);if(longPart(o))raw(longPart(o)+'_'+side);raw('socks_'+o.socks,true);raw('shoes_'+o.shoes,true);
    const hip=rig.joints['hip_'+side],sgn=dir==='left'?-1:1,dx=near?sgn*106:-sgn*71,dy=near?106:90,dx2=near?-sgn*47:sgn*24,dy2=near?154:145;
    const g=c.getContext('2d'),z=Math.min(c.width/1033,c.height/1522),offx=(c.width-1033*z)/2,offy=(c.height-1522*z)/2;
    const x0=side==='l'?310:515,w=side==='l'?208:207;
@@ -358,6 +402,7 @@ function soleReference(shoes,side){
  // Render miniature thumbnails from the exact same registered game parts; no separate look-alike art.
  function optionThumbnail(o,key,value){
   if(!available)return '';if(['other','doll'].includes(key)){if(value==='off')return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="31" fill="none" stroke="#ad93b4" stroke-width="6"/><path d="M28 72 72 28" stroke="#ad93b4" stroke-width="6" stroke-linecap="round"/></svg>');if(key==='other'){const src=window.AvatarObjectPose?.optionImage?.({id:value,image:propImgs[value]});if(src)return src}return WPROP[value]?.src||''}const look={...o,[key]:value};if(key==='hairColor'&&look.hair==='off')look.hair='on';const isHair=key==='hair'||key==='hairColor',isFace=['eyes','brows','mouth','blush'].includes(key);
+  if(namesForOption(o,key,value).some(n=>!imgs[n]))return '';
   const stock=[key,value,look.skin,isHair?look.hair:'',isHair?look.hairColor:'',isFace?[look.eyes,look.brows,look.mouth,look.blush].join(','):''].join('|');
   if(optionThumbCache.has(stock))return optionThumbCache.get(stock);
   const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d');
@@ -369,6 +414,10 @@ function soleReference(shoes,side){
    part('head',true);for(const side of ['l','r']){facePairNames('brows',look.brows,side).forEach(n=>part(n,true));facePairNames('eyes',look.eyes,side).forEach(n=>part(n,true));blushNames(look.blush,side).forEach(n=>part(n,true))}
    part('nose',true);part('mouth_'+look.mouth,true);
    if(isHair&&look.hair!=='off')part(look.hair==='on'?((look.hat&&!['off','beret','cap','winter'].includes(look.hat))||(look.accessory&&!['off','pin_star','bow_rose','band_lavender','glasses_top'].includes(look.accessory))?'hair_front_plain':'hair_front'):'hair_'+look.hair+'_front',true);
+  }else if(key==='dress'&&value==='off'){
+   g.strokeStyle='#a98ab8';g.lineWidth=6;g.beginPath();g.arc(56,56,34,0,2*Math.PI);g.moveTo(32,80);g.lineTo(80,32);g.stroke();
+  }else if(key==='dress'&&value.startsWith('dress_')){
+   const names=['skirt_'+value,'shirt_'+value,'sleeve_'+value+'_l','sleeve_'+value+'_r'];const qs=names.map(n=>rig.parts[n]).filter(Boolean);const x=Math.min(...qs.map(q=>q.x)),y=Math.min(...qs.map(q=>q.y)),w=Math.max(...qs.map(q=>q.x+q.w))-x,h=Math.max(...qs.map(q=>q.y+q.h))-y;view(x-8,y-8,w+16,h+16);names.forEach(n=>part(n));
   }else if(key==='dress'&&value==='star'){
    /* ENTRY_DRESS_THUMB_V1: actual registered star top + bottom, not a second cosmetic. */
    const names=['skirt_star','shirt_star','sleeve_star_l','sleeve_star_r'];const qs=names.map(n=>rig.parts[n]);const x=Math.min(...qs.map(q=>q.x)),y=Math.min(...qs.map(q=>q.y)),w=Math.max(...qs.map(q=>q.x+q.w))-x,h=Math.max(...qs.map(q=>q.y+q.h))-y;view(x-8,y-8,w+16,h+16);
@@ -379,7 +428,7 @@ function soleReference(shoes,side){
   }else if(key==='bottom'||key==='socks'||key==='shoes'){
    if(value==='off'){
     g.strokeStyle='#a98ab8';g.lineWidth=6;g.beginPath();g.arc(56,56,34,0,2*Math.PI);g.moveTo(32,80);g.lineTo(80,32);g.stroke();
-   }else if(key==='bottom'&&value==='school_slacks'){view(300,950,430,480);part('slacks_l');part('slacks_r');part('school_slacks')}else{const n=key==='bottom'?value:key+'_'+value,q=rig.parts[n];if(q){view(q.x-12,q.y-12,q.w+24,q.h+24);part(n)}}
+   }else if(key==='bottom'&&longPart({bottom:value})){const lid=longPart({bottom:value});view(295,950,445,500);part(lid+'_l');part(lid+'_r');part(value)}else{const n=key==='bottom'?value:key+'_'+value,q=rig.parts[n];if(q){view(q.x-12,q.y-12,q.w+24,q.h+24);part(n)}}
   }
   const out=c.toDataURL('image/png');optionThumbCache.set(stock,out);if(optionThumbCache.size>96)optionThumbCache.delete(optionThumbCache.keys().next().value);return out;
  }
@@ -388,5 +437,5 @@ function soleReference(shoes,side){
   const motionAllowed=pose==='stand'&&!towel,dir=motionAllowed&&(['left','right'].includes(direction)||CommonAvatarDirection.can(direction))?direction:'down';
   return src?`<div class="wDress commonAvatar" data-common-avatar="1" data-avatar-direction="${dir}" data-avatar-motion="${motionAllowed?'enabled':'disabled'}"><img class="wLayer wCommonBody" src="${src}" alt="" draggable="false"></div>`:'';
  }
- return {lateralStride,choices,labels,skinPalette,defaults,legacyDefaults,sanitize,validName,optionThumbnail,get ready(){return preload()},preload,preloadCore,preloadForLooks,isReady:()=>available,render,renderMounted,html,drawMotion,objectPropFor};
+ return {lateralStride,choices,labels,skinPalette,defaults,legacyDefaults,sanitize,validName,optionThumbnail,get ready(){return preload()},preload,preloadCore,preloadForLooks,preloadOption,isReady:()=>available,render,renderMounted,html,drawMotion,objectPropFor};
 })();

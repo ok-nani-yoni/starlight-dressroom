@@ -3,7 +3,7 @@
   single persisted transaction before animation. Existing outfits/items are never removed. */
 const CapsuleGacha=(()=>{
  const COST=5, SHOP_COST=30, KEY='capsuleV1';
- const free={skin:null,hair:['on','short','off'],hairColor:['brown','black'],eyes:['open'],brows:['normal'],mouth:['open','smile'],blush:['on','off'],top:['white'],bottom:['shorts_white'],socks:['off','cream'],shoes:['off','brown'],hat:['off'],accessory:['off']};
+ const free={skin:null,hair:['on','short','off'],hairColor:['brown','black'],eyes:['open'],brows:['normal'],mouth:['open','smile'],blush:['on','off'],top:['white'],bottom:['shorts_white'],dress:['off'],socks:['off','cream'],shoes:['off','brown'],hat:['off'],accessory:['off']};
  const propFree=new Set(['p_ayla_blanket','p_dodo','hugbear','p_star_plush','p_star_gift']);
  const isFree=(k,v)=>free[k]===null||!Object.hasOwn(free,k)||free[k].includes(v);
  const trackedProp=p=>p&&!p.place&&p.kind==='toy'&&p.price>0&&!propFree.has(p.id);
@@ -55,7 +55,7 @@ const CapsuleGacha=(()=>{
  const isOwnedReward=rid=>{const p=find(rid);return !!p&&rewardOwned(p)};
  function purchaseWearables(ids,cost=SHOP_COST){
   if(!Array.isArray(ids)||ids.length<1||ids.length>12||new Set(ids).size!==ids.length||cost!==SHOP_COST)return {error:'invalid'};
-  const rewards=ids.map(find);if(rewards.some(p=>!p||!(p.kind==='venue'||(p.kind==='part'&&['top','bottom','shoes','socks','hat'].includes(p.key)))||rewardOwned(p)))return {error:'owned-or-invalid'};
+  const rewards=ids.map(find);if(rewards.some(p=>!p||!(p.kind==='venue'||(p.kind==='part'&&['top','bottom','dress','shoes','socks','hat'].includes(p.key)))||rewardOwned(p)))return {error:'owned-or-invalid'};
   const amount=realBalance(),due=SHOP_COST*rewards.length;if(amount<due)return {error:'insufficient'};
   const g=state(),old=JSON.stringify(g);setBalance(amount-due);for(const reward of rewards){grant(g,reward);g.history.push({id:reward.id,at:Date.now(),source:'shop',cost:SHOP_COST})}
   try{store.setItem(KEY_SAVE(),JSON.stringify(S))}catch(e){S[KEY]=JSON.parse(old);setBalance(amount);return {error:'storage'}}
@@ -65,6 +65,11 @@ const CapsuleGacha=(()=>{
  function markSeen(){const g=state();g.pending=null;save()}
  const find=rid=>catalog().find(p=>p.id===rid);
  function thumbnail(p){if(p.kind==='slot')return 'assets/capsule/slot-ticket.svg';return ['prop','venue'].includes(p.kind)?p.src:SharedAvatar.optionThumbnail(SharedAvatar.defaults(0),p.key,p.value)}
+ function assignThumb(im,p){if(p.kind!=='part'){im.src=thumbnail(p);return}
+  im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="18" fill="#ddcbe6"/><path d="M50 32v36M32 50h36" stroke="#9274ad" stroke-width="6"/></svg>');
+  SharedAvatar.preloadOption(SharedAvatar.defaults(0),p.key,p.value).then(ok=>{if(ok&&im.isConnected){const src=thumbnail(p);if(src)im.src=src}})
+ }
+
  let overlay=null,armed=false,turning=false,leave=null,reveal=false,timer=0,pointer=null,paying=false;
  const html=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
  function mkButton(label,cls,fn){const b=html('button',cls,label);b.type='button';b.onclick=fn;return b}
@@ -96,7 +101,7 @@ const CapsuleGacha=(()=>{
    const staff=html('div','capShopStaff');const staffPic=html('img');staffPic.alt='';staffPic.draggable=false;staff.append(staffPic);room.append(staff);
    // Same modular avatar renderer as the other shops; positioned behind the counter.
    const staffLook={...SharedAvatar.defaults(0),name:'캡슐 가게 직원',hair:'bun',hairColor:'brown',eyes:'open',mouth:'smile',top:'cream',bottom:'shorts',socks:'cream',shoes:'brown'};
-   SharedAvatar.ready.then(ok=>{if(ok&&staff.isConnected)staffPic.src=SharedAvatar.render(staffLook,'smile','stand',false,'down')});
+   SharedAvatar.preloadForLooks([staffLook]).then(ok=>{if(ok&&staff.isConnected)staffPic.src=SharedAvatar.render(staffLook,'smile','stand',false,'down')});
    const desk=html('div','capGiftCounter');art(desk,'capFixtureBase',sh+'counter.webp');
    art(desk,'capDeskItem capRegister',sh+'register.webp');art(desk,'capDeskItem capDeskGift',WPROP.p_star_gift.src);
    art(desk,'capDeskItem capDeskPlant',sh+'succulent.webp');room.append(desk);
@@ -174,11 +179,11 @@ const CapsuleGacha=(()=>{
  }
  function showPrize(){
    if(!overlay||turning||reveal||!state().pending||state().pending.phase==='armed')return;const p=find(state().pending.id);if(!p){markSeen();draw();return}
-   reveal=true;const panel=html('div','capsuleResult');const card=html('div','capsulePrizeCard');const fx=html('div','capBurst');for(let i=0;i<24;i++){const sp=html('i','',i%3===0?'★':'✦');const ang=i*Math.PI/12,rad=i%2===0?1:.7;sp.style.setProperty('--k',i);sp.style.setProperty('--dx',(Math.cos(ang)*146*rad)+'px');sp.style.setProperty('--dy',(Math.sin(ang)*130*rad)+'px');sp.style.setProperty('--sparkColor',['#dca64c','#d895be','#83c7b1','#edc075'][i%4]);fx.append(sp)}card.append(fx);card.append(html('span','capsuleNew','새 수집품!'),html('h3','','짜잔!'));const img=html('img','capsulePrizeImage');img.src=thumbnail(p);img.alt=p.name;card.append(img,html('h3','',p.name));if(p.kind==='slot')card.append(html('p','','캐릭터 '+p.value+'칸'));if(p.kind==='venue')card.append(html('p','','모든 캐릭터 착용 가능'));card.append(mkButton('수집 완료','capsuleRoll',()=>{markSeen();reveal=false;draw()}));panel.append(card);overlay.append(panel);(sfx.capsuleCrack||sfx.fan)();
+   reveal=true;const panel=html('div','capsuleResult');const card=html('div','capsulePrizeCard');const fx=html('div','capBurst');for(let i=0;i<24;i++){const sp=html('i','',i%3===0?'★':'✦');const ang=i*Math.PI/12,rad=i%2===0?1:.7;sp.style.setProperty('--k',i);sp.style.setProperty('--dx',(Math.cos(ang)*146*rad)+'px');sp.style.setProperty('--dy',(Math.sin(ang)*130*rad)+'px');sp.style.setProperty('--sparkColor',['#dca64c','#d895be','#83c7b1','#edc075'][i%4]);fx.append(sp)}card.append(fx);card.append(html('span','capsuleNew','새 수집품!'),html('h3','','짜잔!'));const img=html('img','capsulePrizeImage');assignThumb(img,p);img.alt=p.name;card.append(img,html('h3','',p.name));if(p.kind==='slot')card.append(html('p','','캐릭터 '+p.value+'칸'));if(p.kind==='venue')card.append(html('p','','모든 캐릭터 착용 가능'));card.append(mkButton('수집 완료','capsuleRoll',()=>{markSeen();reveal=false;draw()}));panel.append(card);overlay.append(panel);(sfx.capsuleCrack||sfx.fan)();
  }
  function book(){
   if(!overlay||turning||overlay.querySelector('.capsuleResult,.capsuleCoinPopup'))return;const panel=html('div','capsuleResult');const card=html('div','capsulePrizeCard capsuleBookCard');card.append(html('h3','','캡슐 수집 도감'));
-  const g=html('div','capsuleBookGrid');const bookObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){const p=find(e.target.dataset.reward);if(p)e.target.src=thumbnail(p);bookObserver.unobserve(e.target)}}),{root:g,rootMargin:'80px'});for(const p of catalog()){const own=rewardOwned(p)&&!(state().pending?.phase==='armed'&&state().pending?.id===p.id);const t=html('div','capsuleBookItem'+(!own?' locked':''));const im=html('img');im.loading='lazy';im.alt='';if(p.kind==='part'){im.dataset.reward=p.id;bookObserver.observe(im)}else im.src=thumbnail(p);t.append(im,html('span','',p.name),html('small','',own?'획득':'미획득'));g.append(t)}card.append(g,mkButton('닫기','capsuleRoll',()=>{bookObserver.disconnect();panel.remove()}));panel.append(card);overlay.append(panel);
+  const g=html('div','capsuleBookGrid');const bookObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){const p=find(e.target.dataset.reward);if(p)assignThumb(e.target,p);bookObserver.unobserve(e.target)}}),{root:g,rootMargin:'80px'});for(const p of catalog()){const own=rewardOwned(p)&&!(state().pending?.phase==='armed'&&state().pending?.id===p.id);const t=html('div','capsuleBookItem'+(!own?' locked':''));const im=html('img');im.loading='lazy';im.alt='';if(p.kind==='part'){im.dataset.reward=p.id;bookObserver.observe(im)}else im.src=thumbnail(p);t.append(im,html('span','',p.name),html('small','',own?'획득':'미획득'));g.append(t)}card.append(g,mkButton('닫기','capsuleRoll',()=>{bookObserver.disconnect();panel.remove()}));panel.append(card);overlay.append(panel);
  }
  window.addEventListener('resize',()=>{if(overlay&&!turning)layoutBalls(overlay.querySelector('.capsuleBalls'),false)});
  return {COST,SHOP_COST,open,close,openBook:book,state,catalog,remaining,ownsPart,ownsProp,ownsVenue,isOwnedReward,purchaseWearables,purchaseWearable,trackedProp,realBalance,acquire,markSeen};

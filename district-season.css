@@ -1,0 +1,7 @@
+@keyframes seasonFoliageSway{0%,100%{transform:rotate(-.45deg)}50%{transform:rotate(.55deg)}}
+.season-foliage{transform-origin:50% 100%;animation:seasonFoliageSway 5.7s ease-in-out infinite}
+@keyframes seasonFoliageFrames{0%,100%{background-position:0% 0}25%{background-position:25% 0}50%{background-position:100% 0}75%{background-position:25% 0}}
+.season-foliage-atlas{background-repeat:no-repeat;animation:seasonFoliageFrames 5.8s steps(1,end) infinite}
+[data-season=autumn] .districtLayer[data-group=terrain],[data-season=autumn] .petalLayer[data-group=terrain],[data-season=autumn] .windLayer[data-group=terrain],[data-season=autumn] .playStreetLayer[data-layer=terrain]{filter:sepia(.28) hue-rotate(-12deg) saturate(1.12)}
+[data-season=summer] .districtLayer[data-group=terrain],[data-season=summer] .petalLayer[data-group=terrain],[data-season=summer] .windLayer[data-group=terrain],[data-season=summer] .playStreetLayer[data-layer=terrain]{filter:saturate(1.2)}
+@media(prefers-reduced-motion:reduce){.season-foliage,.season-foliage-atlas{animation:none}}

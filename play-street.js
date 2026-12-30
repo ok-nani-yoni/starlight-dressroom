@@ -6,6 +6,8 @@ const PlayStreet=(()=>{
  // season-specific transparent art pack is available.
  const shared='assets/district-mid-shared/', mid='assets/playstreet-mid/winter/';
  const seasonPacks={winter:{...manifest.assets,sky:shared+'sky.webp',hills:shared+'hills.webp',cloud1:shared+'cloud_1.webp',cloud2:shared+'cloud_2.webp',cloud3:shared+'cloud_3.webp',fir:shared+'fir.webp',tree:shared+'tree.webp',flower:shared+'flowerBush.webp',lamp:shared+'lamp.webp',capsule:mid+'capsule.webp',arcade:mid+'arcade.webp',zoo:mid+'zoo.webp',amusement:mid+'amusement_gate.webp',ferris:mid+'ferris.webp',carousel:mid+'carousel.webp',landscape:mid+'terrain-landscape.webp',portrait:mid+'terrain-portrait.webp',spur:mid+'access-spur.webp'}};
+ for(const k of ['landscape','portrait','spur'])seasonPacks.winter[k]=DistrictSeasonArt.resolve('play','winter',k,seasonPacks.winter[k]);
+ for(const season of ['spring','summer','autumn'])seasonPacks[season]=Object.fromEntries(Object.entries(seasonPacks.winter).map(([key,url])=>[key,DistrictSeasonArt.resolve('play',season,key,url)]));
  let host=null,kind=null,enter=null,mode='legacy',currentSeason='winter',token=0;
  const prepared=new Map();
  function prepare(season){
@@ -79,7 +81,7 @@ const PlayStreet=(()=>{
    if(foliage){
     n.classList.add('playStreetFoliageSlot');n.dataset.ratio=foliageAssets[p.asset];
     const im=document.createElement('img');im.src=art()[p.asset];im.alt='';im.draggable=false;im.dataset.layer=p.id;n.append(im);
-    if(typeof FoliageMotion!=='undefined')FoliageMotion.attach(im);
+    if(typeof FoliageMotion!=='undefined')DistrictSeasonArt.animate(im,currentSeason,p.asset);
    }else{n.src=art()[p.asset];n.alt='';n.draggable=false;}
    if(p.type==='cloud'){n.style.setProperty('--cloud-duration',p.duration+'s');n.style.setProperty('--cloud-delay',p.delay+'s')}
   }
@@ -99,7 +101,7 @@ const PlayStreet=(()=>{
   if(!keep)host.hidden=true;
   const ok=await prepare(season);
   if(!ok||request!==token||!host||!host.isConnected)return false;
-  currentSeason=season;mode=target;host.classList.toggle('night',night);refresh();host.hidden=false;fitFoliage();
+  currentSeason=season;mode=target;host.classList.toggle('night',night);refresh();try{await Promise.all([...host.querySelectorAll('img[src*="/unified/"]')].map(n=>n.decode()))}catch(_){return false}if(request!==token||!host?.isConnected)return false;host.hidden=false;fitFoliage();
   if(slideDir&&!matchMedia('(prefers-reduced-motion: reduce)').matches)host.animate([{translate:slideDir*100+'% 0'},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.22,.85,.28,1)'});
   return true;
  }

@@ -11,7 +11,7 @@ const RoomInteraction=(()=>{
   portrait:{shelf:{x:58,y:38.8,w:26,h:14.2},surfaces:[{x1:61,x2:79.5,y:39.8},{x1:61,x2:79.5,y:46.1},{x1:61,x2:79.5,y:51.2}],wardrobe:{x:8.5,y:35.3,w:27,h:39.8},storage:{x:14.7,y:42.6,w:14.4,h:18.2},floor:94,sz:10.5}
  };
  function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
- function ensureOwnedStock(st){for(const key of ['top','bottom'])for(const [value] of SharedAvatar.choices[key]||[]){if(typeof CapsuleGacha!=='undefined'&&!CapsuleGacha.ownsPart(key,value))continue;const k=key+':'+value;if(!st.known.includes(k))st.known.push(k);if(!st.items.some(i=>i.kind==='clothing'&&i.key===key&&i.value===value&&i.place==='wardrobe'))st.items.push({id:id(),kind:'clothing',key,value,place:'wardrobe'});}}
+ function ensureOwnedStock(st){for(const key of ['top','bottom','dress'])for(const [value] of SharedAvatar.choices[key]||[]){if(value==='off')continue;if(typeof CapsuleGacha!=='undefined'&&!CapsuleGacha.ownsPart(key,value))continue;const k=key+':'+value;if(!st.known.includes(k))st.known.push(k);if(!st.items.some(i=>i.kind==='clothing'&&i.key===key&&i.value===value&&i.place==='wardrobe'))st.items.push({id:id(),kind:'clothing',key,value,place:'wardrobe'});}}
  function safeState(w){
   if(!w[stateKey]||typeof w[stateKey]!=='object')w[stateKey]={known:[],items:[],initialized:false};const st=w[stateKey];
   st.known=Array.isArray(st.known)?st.known:[];st.items=Array.isArray(st.items)?st.items:[];
@@ -25,6 +25,7 @@ const RoomInteraction=(()=>{
  }
  // FOLDED_WARDROBE_V2: one independent painted cloth sprite per garment.
  const foldedAssets=new Set(['white','cream','blue','uniform','hoodie','star','shorts_white','overalls','shorts','skirt_uniform','shorts_hoodie','skirt_star']);
+ for(const key of ["denim_rollup","olive_cargo","navy_pleat","mustard_long","pink_balloon","charcoal_wide","cherry_gingham","grey_sport","lilac_taper","cream_scallop","dress_gingham","dress_mint","dress_navy","dress_peach","dress_denim","dress_ballet","dress_flower","dress_coat","dress_burgundy","dress_stripe","marine_tee","sage_knit","peach_cardigan","denim_crop","forest_rugby","mustard_linen","red_varsity","lilac_puff","navy_plaid","yellow_rain"])foldedAssets.add(key);
  const palettes={white:['#f7f3e8','#c3b9b0'],cream:['#eaddb9','#b99e7c'],blue:['#91aad0','#587295'],shorts_white:['#f8f4e7','#c1b8ab'],overalls:['#97a477','#637054'],shorts:['#ceab82','#916e50']};
  function svgFold(value){const [c,s]=palettes[value]||['#c6a5ce','#8a719b'];const motif=value==='blue'?'<path d="M49 34l3-7 3 7 7 1-5 4 2 7-7-4-6 4 1-7-5-4z" fill="#ffe5a4"/>':value==='overalls'?'<g fill="#fff3ce"><circle cx="52" cy="34" r="3"/><circle cx="57" cy="39" r="3"/><circle cx="52" cy="43" r="3"/><circle cx="47" cy="39" r="3"/><circle cx="52" cy="39" r="2" fill="#e7ba67"/></g>':'';
  return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 64"><ellipse cx="50" cy="56" rx="43" ry="5" fill="#725646" opacity=".16"/><path d="M11 38l9-17q2-5 12-6h48l12 10-4 26q-1 5-8 5H19Q7 53 8 46z" fill="'+s+'" stroke="#795f59" stroke-width="2"/><path d="M17 31l6-13 51-5 17 10-5 24q-3 5-9 5H21Q9 49 11 43z" fill="'+c+'" stroke="#795f59" stroke-width="2"/><path d="M24 18l-2 22q0 5 9 5h48M17 41q9 8 23 8M74 14l-4 7 13 6" fill="none" stroke="'+s+'" stroke-width="2" stroke-linecap="round"/>'+motif+'</svg>');
@@ -126,9 +127,9 @@ const RoomInteraction=(()=>{
    stockPage=Math.max(0,Math.ceil(ss.state.items.filter(o=>o.place==='wardrobe').length/6)-1);ss.save();render();return;
   }
   const target=it.kind==='clothing'?targetChar(e,it):null;
-  if(target&&target.look[it.key]!==it.value){
-   const old=target.look[it.key];if(ss.equip(target.uid,it.key,it.value)){const box=target.node.getBoundingClientRect(),sr=ss.stage.getBoundingClientRect(),x=(box.left+box.width/2-sr.left)*100/sr.width,y=(box.bottom-sr.top)*100/sr.height;
-    ss.state.items=ss.state.items.filter(x=>x.id!==it.id);const previous={id:id(),kind:'clothing',key:it.key,value:old};Object.assign(previous,landing({x:Math.min(95,x+ss.l.sz),y},previous));ss.state.items.push(previous);ensureOwnedStock(ss.state);ss.save();render();animateFall(previous,{x,y:p.y});return;}
+  if(target&&(target.look[it.key]!==it.value||((it.key==='top'||it.key==='bottom')&&target.look.dress&&target.look.dress!=='off'))){
+   const previousParts=target.look.dress&&target.look.dress!=='off'?[['dress',target.look.dress]]:it.key==='dress'?[['top',target.look.top],['bottom',target.look.bottom]]:[[it.key,target.look[it.key]]];if(ss.equip(target.uid,it.key,it.value)){const box=target.node.getBoundingClientRect(),sr=ss.stage.getBoundingClientRect(),x=(box.left+box.width/2-sr.left)*100/sr.width,y=(box.bottom-sr.top)*100/sr.height;
+    ss.state.items=ss.state.items.filter(x=>x.id!==it.id);const previous=previousParts.filter(([key,value])=>value&&value!=='off').map(([key,value],i)=>{const item={id:id(),kind:'clothing',key,value};Object.assign(item,landing({x:Math.min(95,Math.max(5,x+(i? -1:1)*ss.l.sz)),y},item));ss.state.items.push(item);return item});ensureOwnedStock(ss.state);ss.save();render();for(const item of previous)animateFall(item,{x,y:p.y});return;}
   }else if(target){render();return}
   Object.assign(it,landing(p,it));ss.save();render();animateFall(it,p);
  }

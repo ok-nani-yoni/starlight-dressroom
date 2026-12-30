@@ -11,9 +11,10 @@ const VenueDressing=(()=>{
  const boy={value:'school_uniform_boy',name:'남자 교복'};
  const variants=kind=>kind==='school'?[{...configs.school,name:'여자 교복'},boy]:configs[kind]?[configs[kind]]:[];
  const ownValue=value=>typeof CapsuleGacha!=='undefined'&&typeof CapsuleGacha.ownsVenue==='function'&&CapsuleGacha.ownsVenue(value);
- const keys=['top','bottom','socks','shoes','hat','accessory','doll'];
+ const keys=['top','bottom','socks','shoes','hat','accessory','doll','dress'];
  const clothes=o=>Object.fromEntries(keys.map(k=>[k,o?.[k]||'off']));
  const sig=o=>JSON.stringify(clothes(o));
+ const legacySig=o=>JSON.stringify(Object.fromEntries(keys.filter(k=>k!=='dress').map(k=>[k,o?.[k]||'off'])));
  const wardrobeSrc=value=>value==='dance_practice'?PATH+'sets/dance_practice_set.webp':PATH+value+'.webp';
  const catalog=()=>[...Object.values(configs),boy].map(c=>({id:'venue:'+c.value,kind:'venue',value:c.value,name:c.name,category:'시설 의상',src:wardrobeSrc(c.value)}));
  const owned=kind=>variants(kind).some(c=>ownValue(c.value));
@@ -22,6 +23,7 @@ const VenueDressing=(()=>{
  const freshDrops=new WeakSet();
  const topFolds=new Set(['white','cream','blue','uniform','hoodie','star','school_blazer']);
  const bottomFolds=new Set(['shorts_white','shorts','skirt_uniform','shorts_hoodie','skirt_star','school_slacks']);
+ const newTopFolds=new Set(["marine_tee","sage_knit","peach_cardigan","denim_crop","forest_rugby","mustard_linen","red_varsity","lilac_puff","navy_plaid","yellow_rain"]),newBottomFolds=new Set(["denim_rollup","olive_cargo","navy_pleat","mustard_long","pink_balloon","charcoal_wide","cherry_gingham","grey_sport","lilac_taper","cream_scallop"]),newDressFolds=new Set(["dress_gingham","dress_mint","dress_navy","dress_peach","dress_denim","dress_ballet","dress_flower","dress_coat","dress_burgundy","dress_stripe"]);
  const fit={dance:{art:[1221/16.64,285/9.36,204/16.64,306/9.36],bounds:[74.3,33.8,10.4,6.1],wear:[75.9,37.9],slots:[[78.7,37.8],[81.4,37.8],[84,37.8]],size:[2.65,5.0]},spa:{art:[1517/16.64,270/9.36,147/16.64,334/9.36],bounds:[93,32.9,6,21.5],wear:[96,37.5],slots:[[94.5,44.7],[98,44.7],[96,52.5]],size:[3.5,5.9]}};
  let artHost=null,artKey='';
  function fitArt(kind,o){
@@ -37,8 +39,8 @@ const VenueDressing=(()=>{
  const bounds=(kind,stage)=>fit[kind]?.bounds||kind==='school'&&SchoolClassroom.wardrobe(stage)||kind==='hospital'&&typeof HospitalLayered!=='undefined'&&HospitalLayered.wardrobe(stage)||configs[kind].bounds;
  const variant=(kind,sc,cid)=>{const w=state(sc).worn[cid];return w===true?configs[kind]?.value:w};
  const active=(kind,sc,cid)=>variants(kind).some(q=>q.value===variant(kind,sc,cid)&&ownValue(q.value));
- const appliedLook=(kind,sc,cid,raw)=>{if(!raw||kind!=='school'||!active(kind,sc,cid))return raw;return {...raw,top:variant(kind,sc,cid)===boy.value?'school_blazer':'uniform',bottom:variant(kind,sc,cid)===boy.value?'school_slacks':'skirt_uniform'}};
- const look=(sc,cid,raw)=>{if(!raw)return raw;const d=state(sc),r=d.restored[cid];return r&&r.globalSig===sig(raw)?{...raw,...r.look}:raw};
+ const appliedLook=(kind,sc,cid,raw)=>{if(!raw||!configs[kind]||!active(kind,sc,cid))return raw;const next={...raw,dress:'off'};if(kind==='school')Object.assign(next,{top:variant(kind,sc,cid)===boy.value?'school_blazer':'uniform',bottom:variant(kind,sc,cid)===boy.value?'school_slacks':'skirt_uniform'});return next};
+ const look=(sc,cid,raw)=>{if(!raw)return raw;const d=state(sc),r=d.restored[cid];return r&&(r.globalSig===sig(raw)||(!raw.dress||raw.dress==='off')&&r.globalSig===legacySig(raw))?{...raw,...r.look}:raw};
  function wear(kind,sc,cid,raw,x=48,y=84,value=configs[kind]?.value){
   if(!variants(kind).some(q=>q.value===value&&ownValue(value))||!cid||!raw||!raw.created)return false;
   const d=state(sc);if(d.worn[cid])return false;
@@ -46,7 +48,7 @@ const VenueDressing=(()=>{
  }
  function restore(kind,sc,cid,raw){
   const d=state(sc),o=d.outfits[cid];if(!d.worn[cid]||!o||!raw)return false;
-  d.restored[cid]={look:{...o.look},globalSig:sig(raw)};delete d.worn[cid];delete d.outfits[cid];return true;
+  d.restored[cid]={look:{dress:'off',...o.look},globalSig:sig(raw)};delete d.worn[cid];delete d.outfits[cid];return true;
  }
  let host=null,current=null,drag=null;
  function dropDrag(){if(!drag)return;drag.b.style.opacity='';drag.ghost.remove();drag=null;}
@@ -54,6 +56,16 @@ const VenueDressing=(()=>{
  function outfitArt(o){
   // One physical folded bundle for a complete previous outfit. Overalls are
   // one visible garment; the underlying top stays in saved look for restore.
+  if(newDressFolds.has(o.look.dress)){const art=picture(FOLD+o.look.dress+'.png');art.className='vd-folded-set';return art}
+  if(o.look.bottom==='overalls'){const art=picture(FOLD+'overalls.png');art.className='vd-folded-set';return art}
+  // New exact-fabric folded assets remain one draggable physical bundle.
+  if(newTopFolds.has(o.look.top)||newBottomFolds.has(o.look.bottom)){
+   const bundle=document.createElement('span');bundle.className='vd-folded-set';Object.assign(bundle.style,{display:'inline-block',position:'relative',width:'100%',height:'100%',pointerEvents:'none'});
+   const top=picture(FOLD+(newTopFolds.has(o.look.top)||topFolds.has(o.look.top)?o.look.top:'white')+'.png');
+   const bottom=picture(FOLD+(newBottomFolds.has(o.look.bottom)||bottomFolds.has(o.look.bottom)?o.look.bottom:'shorts_white')+'.png');
+   Object.assign(bottom.style,{position:'absolute',left:'10%',top:'35%',width:'80%',height:'62%',objectFit:'contain'});Object.assign(top.style,{position:'absolute',left:'9%',top:'1%',width:'82%',height:'62%',objectFit:'contain'});
+   bundle.append(bottom,top);return bundle;
+  }
   const top=topFolds.has(o.look.top)?o.look.top:'white',bottom=o.look.bottom;
   const src=bottom==='overalls'?FOLD+'overalls.png':PATH+'sets/'+top+'__'+(bottomFolds.has(bottom)?bottom:'shorts_white')+'.webp';
   const art=picture(src);art.className='vd-folded-set';return art;

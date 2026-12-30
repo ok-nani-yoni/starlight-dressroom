@@ -33,3 +33,8 @@
 - Approved new hair styles, hair color, skin tone, face feature parts, socks, shoes, hats, accessories, dolls and props.
 - 22 existing other prop sprites redrawn and fit to the shared character rig.
 - Existing save identifiers, coins, characters, collected items and existing clothing preserved. No data migration/reset.
+
+### v2.0.9
+- 30 approved original-design garments, independent outfit and venue/wardrobe interactions.
+- Layered terrain for all connected districts, no separate curb overlay.
+- Selective avatar asset loading, existing save and coin state unchanged.

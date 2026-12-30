@@ -1,0 +1,26 @@
+/* Two landscape views use one continuous 200%-wide image-and-layer panorama. */
+#wStage[data-pg-page] {--pg-page-offset:0%;--pg-next-offset:100%;--pg-pan-offset:0%;--pg-pan-drag:0px;overflow:hidden}
+#wStage[data-pg-page="1"]{--pg-page-offset:-100%;--pg-next-offset:0%;--pg-pan-offset:-50%}
+#wStage[data-pg-page] .opp-art[data-scene=playground]{width:200%;transform:translateX(calc(var(--pg-pan-offset) + var(--pg-pan-drag)));transition:transform .32s cubic-bezier(.22,.7,.3,1)}
+#wStage[data-pg-page] :is(.pgSwingLayers,.pgSwingFront,.pgSandOnly){transform:translateX(calc(var(--pg-page-offset) + var(--pg-pan-drag)));transition:transform .32s cubic-bezier(.22,.7,.3,1)}
+#wStage[data-pg-page] :is(.pgRidesArt,.pgRidesFront,.pgSlideDepthArt){transform:translateX(calc(var(--pg-next-offset) + var(--pg-pan-drag)));transition:transform .32s cubic-bezier(.22,.7,.3,1)}
+#wStage.pgDragging :is(.opp-art,.pgSwingLayers,.pgSwingFront,.pgSandOnly,.pgRidesArt,.pgRidesFront,.pgSlideDepthArt){transition:none!important}
+#wStage[data-pg-transition] :is(.wChar,.wProp,.wHot),#wStage.pgDragging :is(.wChar,.wProp,.wHot){opacity:0!important;pointer-events:none!important}
+#wStage[data-pg-page] .pgSandOnly{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;overflow:visible}
+#wStage .pgPageNav{position:absolute;inset:0;z-index:100;pointer-events:none}
+#wStage .pgPageNav button{pointer-events:auto;position:absolute;display:grid;place-items:center;background:#fffaf1e8;border:1px solid #d7c7e1;box-shadow:0 2px 8px #6b4e7b35;color:#8b6ba0;border-radius:999px;cursor:pointer;touch-action:manipulation;font:900 clamp(22px,3vw,33px) system-ui,sans-serif;width:44px;height:44px;top:50%;transform:translateY(-50%)}
+#wStage .pgPageNav button:disabled{opacity:.3;pointer-events:none}
+#wStage .pgPageNav [data-pg-prev]{left:8px}
+#wStage .pgPageNav [data-pg-next]{right:8px}
+#wStage .pgPageDots{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:10px;padding:8px 12px;border-radius:22px;background:#fff9efbd;pointer-events:auto}
+#wStage .pgPageDots button{position:relative;width:11px;height:11px;top:auto;transform:none;background:#d2bdda;border:0;padding:0;box-shadow:none}
+#wStage .pgPageDots button[aria-current=page]{background:#a47ab8}
+@media(max-height:480px){#wStage .pgPageNav button{width:34px;height:34px}#wStage .pgPageDots{top:4px;padding:5px 10px}#wStage .pgPageDots button{width:10px;height:10px}}
+@media(prefers-reduced-motion:reduce){#wStage[data-pg-page] :is(.opp-art,.pgSwingLayers,.pgSwingFront,.pgSandOnly,.pgRidesArt,.pgRidesFront,.pgSlideDepthArt){transition:none!important}}
+#wStageView #wStage[data-pg-page]{overflow:hidden!important}
+/* Only distant scenery has a gentle optical lag. Floor/fence/equipment and
+   actor coordinates remain locked to the actual page. Overscan prevents edge gaps. */
+#wStage[data-pg-page]{--pg-distance-shift:0%}
+#wStage[data-pg-page="1"]{--pg-distance-shift:4%}
+#wStage[data-pg-page] .opp-art[data-scene=playground] :is(.opp-distance,.opp-cloud){translate:calc(var(--pg-distance-shift) - var(--pg-pan-drag)*.08) 0;transition:translate .32s cubic-bezier(.22,.7,.3,1)}
+#wStage.pgDragging .opp-art[data-scene=playground] :is(.opp-distance,.opp-cloud){transition:none!important}

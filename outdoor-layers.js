@@ -11,17 +11,17 @@ const OutdoorParkPlayground=(()=>{
  async function activate(st,scene,season,time){const k=[scene,season,time].join('/');if(host?.isConnected&&key===k)return true;const id=++epoch;
   let a=document.createElement('div');a.className='opp-art';a.dataset.season=season;a.dataset.time=time;a.dataset.scene=scene;a.setAttribute('aria-hidden','true');
   const sky=document.createElement('div');sky.className='opp-sky';a.append(sky);if(time==='night')star(a);
-  const clouds=[[-12,4,20,15],[34,10,16,12],[73,1,21,16]];clouds.forEach((r,i)=>{const im=image('cloud',r,'opp-cloud',a);im.style.setProperty('--delay',(-i*112)+'s');im.style.setProperty('--duration',(280+i*60)+'s')});
-  image('distance_'+season,[-1,20,102,25],'opp-distance',a);
+  const duo=scene==='playground'&&typeof PlaygroundPages!=='undefined'&&PlaygroundPages.active();const clouds=duo?[[-5,5,10,15],[15,10,9,12],[32,2,10,16],[49,7,9,14],[71,4,10,15],[86,1,8,13]]:[[-12,4,20,15],[34,10,16,12],[73,1,21,16]];clouds.forEach((r,i)=>{const im=image('cloud',r,'opp-cloud',a);im.style.setProperty('--delay',(-i*112)+'s');im.style.setProperty('--duration',(280+i*60)+'s')});
+  image('distance_'+season,duo?[-6,20,112,25]:[-1,20,102,25],'opp-distance',a);
   image(scene+'_ground_'+season,[0,43,100,57],'opp-ground',a);
-  for(let i=0;i<7;i++)image(season==='winter'?'fence':'fence_warm',[i*15.2-2,38,16,10],'opp-fence',a);
-  const trees=scene==='park'?[[-6,9,32,48],[79,14,28,43],[65,27,13,22]]:[[-5,5,30,43],[21,25,14,22],[67,20,22,29],[86,10,21,37]];
+  for(let i=0;i<(duo?14:7);i++)image(season==='winter'?'fence':'fence_warm',[i*(duo?7.6:15.2)-(duo?1:2),38,duo?8:16,10],'opp-fence',a);
+  const trees=duo?[[-2,5,15,43],[10,25,7,22],[33,20,11,29],[43,10,10.5,37],[54,11,12,41],[66,27,7,22],[83,17,11,30],[93,10,11,37]]:scene==='park'?[[-6,9,32,48],[79,14,28,43],[65,27,13,22]]:[[-5,5,30,43],[21,25,14,22],[67,20,22,29],[86,10,21,37]];
   trees.forEach((r,i)=>{let p=image((i%2?'tree_b_':'tree_a_')+season,r,'opp-tree',a);p.style.animationDelay=(-i*2.6)+'s'});
-  const flowers=scene==='park'?[[0,48,16,13],[17,47,13,11],[45,43,12,9],[84,48,16,14],[-4,91,18,12],[87,91,17,12]]:[[0,43,12,7],[17,43,13,8],[41,43,12,8],[73,43,12,8],[90,43,13,8],[-3,93,17,12],[87,93,17,12]];
+  const flowers=duo?[[0,43,6,7],[8.5,43,6.5,8],[20.5,43,6,8],[36.5,43,6,8],[45,43,6.5,8],[51,43,6,7],[58,43,6.5,8],[70,43,6,8],[87,43,6,8],[95,43,6.5,8],[-1.5,93,8.5,12],[46,93,8.5,12],[92,93,8.5,12]]:scene==='park'?[[0,48,16,13],[17,47,13,11],[45,43,12,9],[84,48,16,14],[-4,91,18,12],[87,91,17,12]]:[[0,43,12,7],[17,43,13,8],[41,43,12,8],[73,43,12,8],[90,43,13,8],[-3,93,17,12],[87,93,17,12]];
   flowers.forEach((r,i)=>{let p=image('flowers_'+season,r,'opp-flower',a);p.style.animationDelay=(-i*1.4)+'s'});
   if(scene==='park'){image('bench',[10.5,65,17.4,21],'opp-furniture',a);image('bench',[73.5,67,17,20],'opp-furniture',a);image(season==='winter'?'ice':'fountain_warm',[28.6,29,21,40],'opp-furniture',a);if(season!=='winter')water(a);else{let s=document.createElement('i');s.className='opp-ice-glint';rect(s,[37,40,2.5,4]);a.append(s)} }
-  if(scene==='playground'){const r=document.createElement('div');r.className='opp-rainbow';rect(r,[35,10,30,27]);a.append(r)}
-  for(let x of scene==='park'?[4,89]:[0,96]){image(season==='winter'?'lamp':'lamp_warm',[x,28,6,21],'opp-lamp',a)}
+  if(scene==='playground'){const r=document.createElement('div');r.className='opp-rainbow';rect(r,duo?[19,10,16,27]:[35,10,30,27]);a.append(r)}
+  for(let x of scene==='park'?[4,89]:duo?[0,47.5,96.5]:[0,96]){image(season==='winter'?'lamp':'lamp_warm',[x,28,duo?3:6,21],'opp-lamp',a)}
   try{await Promise.all([...a.querySelectorAll('img')].map(i=>i.decode()))}catch(_){return false}
   if(id!==epoch||!st.isConnected)return false;host?.remove();host=a;key=k;st.prepend(a);st.dataset.outdoorSeparated=scene;return true
  }
