@@ -156,3 +156,18 @@
 #starlightAmusement[data-ride-view] .apHorsePassenger,#starlightAmusement[data-ride-view] .apHorseFarPassenger{width:62%}
 #starlightAmusement[data-ride-view] .apCabinPassenger{width:70%;height:65%;left:15%;bottom:11%}
 @media(orientation:portrait){#starlightAmusement[data-ride-view=wheel] .apWheel{height:min(79%,98vw);bottom:27%}#starlightAmusement[data-ride-view=carousel] .apCarousel{height:min(79%,91vw);bottom:28%}}
+/* v2.0.5: one visible representation per seated friend, including all nested
+   floor art/held hit targets. Keep their logical position available on exit. */
+#starlightAmusement .pva-layer .apRiding,
+#starlightAmusement .pva-layer .apRiding *{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#starlightAmusement :is(.apBenchPassenger,.apCabinPassenger,.apHorsePassenger,.apHorseFarPassenger)[hidden]{display:none!important}
+#starlightAmusement .apPortraitFrame{width:27px;height:27px;position:relative;overflow:hidden;border-radius:50%;background:#fffbf5;flex:none}
+#starlightAmusement .apPortraitFrame .apFriendPortrait{position:absolute;object-fit:contain;width:34px;height:51px;left:50%;top:-3px;transform:translateX(-50%);max-width:none;max-height:none}
+/* Native 411×339 seat registration and safe paving, away from the front flower bed. */
+#starlightAmusement .apParkBench{right:17%;bottom:27%;width:clamp(100px,25vmin,190px);height:auto;aspect-ratio:411/339;isolation:isolate}
+#starlightAmusement .apBenchArt{inset:0;object-fit:fill;z-index:1}
+#starlightAmusement .apBenchPassenger{width:57%;height:auto;aspect-ratio:2/3;left:43%;top:54%;bottom:auto;transform:translate(-50%,-72%);object-fit:contain;z-index:2}
+#starlightAmusement .apParkBench .apRideTag{bottom:-20%;font-size:12px;min-height:30px;padding:4px 12px}
+@media(orientation:portrait){#starlightAmusement .apParkBench{right:23%;bottom:26%;width:clamp(100px,31vw,135px);height:auto}}
+/* Portrait: keep the cart on the paving and out of the carousel entrance hitbox. */
+@media(orientation:portrait){#starlightAmusement .apCandyCart{right:22%;bottom:16%;width:clamp(105px,34vw,145px);height:auto;aspect-ratio:639/700}#starlightAmusement .apCarousel{z-index:7}}

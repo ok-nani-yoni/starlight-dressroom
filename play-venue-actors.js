@@ -185,7 +185,10 @@ window.PlayVenueActors=(()=>{
    if(!cancel&&d.moved){
     const pouch=kind==='chars'&&e.toolbar?.querySelector('.pva-char-button')?.getBoundingClientRect();
     if(pouch&&ev.clientX>=pouch.left&&ev.clientX<=pouch.right&&ev.clientY>=pouch.top&&ev.clientY<=pouch.bottom){
-     const page=pageSet(e.venue,layer.dataset.page);if(page&&Array.isArray(page.chars)){page.chars=page.chars.filter(o=>o!==item);for(const p of page.props||[])if(p.heldBy===item.uid||p.heldBy===item.id){p.heldBy=null;p.x=clamp(item.x+6,8,92);p.y=clamp(item.y,84,95)}persist();refresh(e);return}
+     const page=pageSet(e.venue,layer.dataset.page);if(page&&Array.isArray(page.chars)){
+      if(e.venue==='amusement'){for(const [,p] of pageRecords(e.venue)){releaseHeld(p,item.id);if(Array.isArray(p.chars))p.chars=p.chars.filter(o=>o.id!==item.id)}}
+      else{page.chars=page.chars.filter(o=>o!==item);for(const p of page.props||[])if(p.heldBy===item.uid||p.heldBy===item.id){p.heldBy=null;p.x=clamp(item.x+6,8,92);p.y=clamp(item.y,84,95)}}
+      persist();refresh(e);return}
     }
     if(kind==='props'&&propPouch(e,ev)){
      const page=pageSet(e.venue,layer.dataset.page);if(page&&Array.isArray(page.props)&&page.props.includes(item)){
@@ -213,6 +216,12 @@ window.PlayVenueActors=(()=>{
    if(!dirs[ev.key])return;ev.preventDefault();ev.stopImmediatePropagation();if(kind==='props'&&item.heldBy){const cid=item.heldBy;item.heldBy=null;node.classList.remove('pva-held-hit');node.style.removeProperty('width');node.style.removeProperty('height');updateCharImage(layer,cid)}if(e.venue==='train'&&kind==='chars'&&item.trainSeat!=null){delete item.trainSeat;const look=actorLook(item.id);if(look)node.querySelector('.pva-actor-img').src=SharedAvatar.render(look,'smile','stand')}const [dx,dy]=dirs[ev.key],p=setActorPos(e,layer,node,item,stage,kind,item.x+dx,item.y+dy);item.x=p.x;item.y=p.y;persist()
   };
  }
+ // Older saved layouts may contain the same character on both amusement pages.
+ // Select one canonical placement for rendering only; the save is not cleaned or rewritten.
+ function amusementPlacement(e,id){if(e.venue!=='amusement')return null;
+  for(const s of stageList(e.host,e.venue)){if(pageSet(e.venue,s.key)?.chars?.some(q=>q.id===id))return s.key}
+  return null
+ }
  function renderPage(e,stageRec){
   const {node:stage,key}=stageRec;let layer=e.layers.get(stage);
   if(!layer||!layer.isConnected){layer=html('div','pva-layer');layer.dataset.page=key;layer.dataset.venue=e.venue;layer.setAttribute('aria-label','꺼내 놓은 캐릭터와 소품');stage.append(layer);e.layers.set(stage,layer)}
@@ -223,7 +232,7 @@ window.PlayVenueActors=(()=>{
    const list=kind==='chars'?chars:props,items=Array.isArray(p[kind])?p[kind]:[];
    const shown=new Set();
    for(const item of items){
-    const data=list.get(item.id);if(!data||shown.has(item.id)||(kind==='chars'&&shown.size>=e.maxChars))continue;shown.add(item.id);
+    const data=list.get(item.id);if(!data||shown.has(item.id)||(kind==='chars'&&(shown.size>=e.maxChars||(e.venue==='amusement'&&amusementPlacement(e,item.id)!==key))))continue;shown.add(item.id);
     const n=html('button','pva-actor '+(kind==='chars'?'pva-character':'pva-prop'));n.type='button';n.dataset.actorId=item.id;n.dataset.actorKind=kind;
     n.setAttribute('aria-label',data.name+' 움직이기');n.title=data.name;
     const im=html('img','pva-actor-img');
@@ -248,7 +257,7 @@ window.PlayVenueActors=(()=>{
  async function moveOrToggle(e,kind,id){
   const active=activeStage(e);if(!active)return;
   const list=kind==='chars'?slotList():propList(e.venue);const data=list.find(o=>o.id===id);if(!data||e.busy||!e.picker)return;
-  const placed=allPlaced(e.venue,kind),prev=placed.find(o=>o.id===id);
+  const placed=allPlaced(e.venue,kind),canonical=kind==='chars'?amusementPlacement(e,id):null,prev=placed.find(o=>o.id===id&&(!canonical||o.page===canonical));
   const here=prev?.page===active.key;const finite=kind==='props'&&data.finite;
   // Only preload the toy actually selected, never the full catalogue at startup.
   // No inventory or placement changes occur until the existing transaction below.
@@ -267,7 +276,9 @@ window.PlayVenueActors=(()=>{
    if(finite&&here&&prev.stockPaid){if(!stock()?.put(id)){showNotice(e,'소품을 보관하지 못했어요. 다시 눌러 주세요.');return}}
    // Carry the currently held physical object when the friend is moved to another page.
    const transfers=[];
-   if(kind==='chars'&&prev){const oldPage=pageSet(e.venue,prev.page);if(oldPage){if(here)releaseHeld(oldPage,id);else{for(const q of oldPage.props||[])if(q.heldBy===id)transfers.push(q);oldPage.props=(oldPage.props||[]).filter(q=>!transfers.includes(q))}}}
+   if(kind==='chars'&&prev){const oldPage=pageSet(e.venue,prev.page);if(oldPage){if(here)releaseHeld(oldPage,id);else{for(const q of oldPage.props||[])if(q.heldBy===id)transfers.push(q);oldPage.props=(oldPage.props||[]).filter(q=>!transfers.includes(q))}}
+    if(e.venue==='amusement')for(const [key,p] of pageRecords(e.venue))if(key!==prev.page&&p.chars?.some(q=>q.id===id))releaseHeld(p,id);
+   }
    // Each physical object exists at most once across this venue's pages.
    for(const [,p] of pageRecords(e.venue)){if(Array.isArray(p[kind]))p[kind]=p[kind].filter(o=>o.id!==id)}
    if(!here){const spot=newPos(e,active.node,kind,dst[kind].length);const next={id,x:spot.x,y:spot.y};if(finite)next.stockPaid=prev?!!prev.stockPaid:true;dst[kind].push(next);if(kind==='chars')for(const q of transfers){q.x=spot.x;q.y=spot.y;dst.props.push(q)}}
@@ -281,7 +292,7 @@ window.PlayVenueActors=(()=>{
   p.replaceChildren();const list=kind==='chars'?slotList():propList(e.venue),placed=allPlaced(e.venue,kind);
   const count=new Set(placed.filter(o=>list.some(x=>x.id===o.id)).map(o=>o.id)).size;
   for(const data of list){
-   const item=placed.find(o=>o.id===data.id),here=item?.page===active.key,locked=kind==='chars'&&!item&&count>=e.maxChars;
+   const canonical=kind==='chars'?amusementPlacement(e,data.id):null,item=placed.find(o=>o.id===data.id&&(!canonical||o.page===canonical)),here=item?.page===active.key,locked=kind==='chars'&&!item&&count>=e.maxChars;
    const b=button('','pva-option',()=>moveOrToggle(e,kind,data.id));b.dataset.pickId=data.id;
    b.setAttribute('aria-label',data.name+' '+(here?'보관':item?'이리로 이동':'꺼내기'));b.setAttribute('aria-pressed',String(here));b.disabled=locked;
    const im=html('img');im.src=data.src;im.alt='';im.draggable=false;

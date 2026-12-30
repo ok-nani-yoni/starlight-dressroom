@@ -114,3 +114,52 @@
 #starlight-zoo .zoo-panorama .zoo-panorama-1{right:0;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 7.53333333%,#000 100%);mask-image:linear-gradient(to right,transparent 0%,#000 7.53333333%,#000 100%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 #starlight-zoo .zoo-page{z-index:1;background:transparent}
 @media(max-aspect-ratio:171/100){#starlight-zoo .zoo-panorama .zoo-background{object-fit:fill}}
+
+/* Individual independently drawn idle and eating frames, held to the same foot
+   anchor. Only the currently visible panorama page runs animal animation. */
+#starlight-zoo .zoo-art-stack{display:block;position:relative;width:100%;height:calc(100% - 22px);transform-origin:50% 100%;pointer-events:none;flex:none;--cycle:7s;--delay:-.4s;--step:1.8%;animation:zooAnimalBody var(--cycle) ease-in-out infinite;animation-delay:var(--delay)}
+#starlight-zoo .zoo-art-stack .zoo-sprite,#starlight-zoo .zoo-art-stack .zoo-pose{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom;pointer-events:none;transform:none;filter:drop-shadow(0 2px 1px #675c3920);animation:none;opacity:1}
+#starlight-zoo .zoo-art-stack .zoo-pose{opacity:0}
+#starlight-zoo .zoo-animal[data-zoo-animal=panda] .zoo-art-stack{height:72%;--cycle:6.1s;--delay:-1.8s;--step:3%}
+#starlight-zoo .zoo-animal[data-zoo-animal=elephant] .zoo-art-stack{height:82%;--cycle:7.8s;--delay:-3.2s;--step:.8%}
+#starlight-zoo .zoo-animal[data-zoo-animal=lion] .zoo-art-stack{height:77%;--cycle:5.9s;--delay:-1.1s;--step:4%}
+#starlight-zoo .zoo-animal[data-zoo-animal=monkey] .zoo-art-stack{height:78%;--cycle:4.8s;--delay:-.5s;--step:1%}
+#starlight-zoo .zoo-animal[data-zoo-animal=giraffe] .zoo-art-stack{--cycle:8.5s;--delay:-4.1s;--step:1.1%}
+/* All poses use the same sized feet/body, and the bent giraffe is deliberately
+   lower, not a whole animal shrunk during breathing. */
+#starlight-zoo .zoo-animal[data-zoo-animal=giraffe] .zoo-art-stack .zoo-pose{width:100%;height:78%;top:auto;bottom:0}
+#starlight-zoo .zoo-animal[data-zoo-animal=panda] .zoo-art-stack .zoo-eat-pose{height:91%;top:auto}
+#starlight-zoo .zoo-art-stack.zoo-idle-ready .zoo-sprite{animation:zooOriginalPose var(--cycle) steps(1,end) infinite;animation-delay:var(--delay)}
+#starlight-zoo .zoo-art-stack.zoo-idle-ready .zoo-idle-pose{animation:zooAlternatePose var(--cycle) steps(1,end) infinite;animation-delay:var(--delay)}
+@keyframes zooOriginalPose{0%,42%,74%,100%{opacity:1}46%,63%{opacity:0}}
+@keyframes zooAlternatePose{0%,42%,74%,100%{opacity:0}46%,63%{opacity:1}}
+@keyframes zooAnimalBody{0%,25%,100%{transform:translateX(0) rotate(0)}42%{transform:translateX(calc(var(--step)*-.2)) rotate(-.8deg)}51%{transform:translateX(var(--step)) rotate(1.5deg)}65%{transform:translateX(var(--step)) rotate(.2deg)}79%{transform:translateX(0) rotate(0)}}
+#starlight-zoo .zoo-react .zoo-art-stack{animation:zooHello .7s ease}
+@keyframes zooHello{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-3%) rotate(-2deg)}65%{transform:translateY(-1%) rotate(1deg)}}
+#starlight-zoo .zoo-fed .zoo-art-stack{animation:zooChew 1.65s ease-in-out}
+#starlight-zoo .zoo-fed .zoo-art-stack.zoo-eat-ready .zoo-sprite,#starlight-zoo .zoo-fed .zoo-art-stack.zoo-eat-ready .zoo-idle-pose{animation:none;opacity:0}
+#starlight-zoo .zoo-fed .zoo-art-stack.zoo-eat-ready .zoo-eat-pose{animation:none;opacity:1}
+@keyframes zooChew{0%,100%{transform:rotate(0)}15%,45%,75%{transform:translateY(0) rotate(-1.7deg)}30%,60%,90%{transform:translateY(-1.5%) rotate(1deg)}}
+#starlight-zoo .zoo-page[aria-hidden=true] .zoo-art-stack,#starlight-zoo .zoo-page[aria-hidden=true] .zoo-art-stack img{animation-play-state:paused!important}
+#starlight-zoo .zoo-food-hover .zoo-art-stack{filter:drop-shadow(0 0 6px #ffefaa)}
+/* Snack is a physical, persistent ground object, not a feed button. */
+#starlight-zoo .zoo-take{min-height:38px;padding:5px 10px;background:#fff3dc;color:#806347;border:1px solid #dfcbab;border-radius:15px;font:800 clamp(11px,1.7vmin,14px) system-ui;white-space:nowrap}
+#starlight-zoo .zoo-take:disabled{opacity:.6;cursor:default}
+#starlight-zoo .zoo-take.zoo-snack-return{outline:3px solid #f9e19f;background:#dcebbf;opacity:1}
+#starlight-zoo .zoo-loose-snack{position:absolute;display:block;width:clamp(35px,7.5vmin,64px);height:auto;aspect-ratio:1;transform:translate(-50%,-100%);background:transparent;border:0;padding:0;z-index:7;touch-action:none!important;cursor:grab;filter:drop-shadow(0 2px 2px #816a5240)}
+#starlight-zoo .zoo-loose-snack img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+#starlight-zoo .zoo-loose-snack.zoo-snack-dragging{z-index:30;cursor:grabbing;filter:drop-shadow(0 5px 4px #7a5b5755)}
+@media (orientation:landscape) and (max-height:370px){#starlight-zoo .zoo-take{min-height:32px}}
+@media (orientation:portrait){#starlight-zoo .zoo-take{min-height:32px}#starlight-zoo .zoo-wallet{max-width:190px}}
+@media (prefers-reduced-motion:reduce){#starlight-zoo .zoo-art-stack.zoo-idle-ready .zoo-sprite{opacity:1}#starlight-zoo .zoo-art-stack .zoo-idle-pose{opacity:0}}
+/* Earlier species-specific sprite heights applied to the original img only;
+   the stack now owns height, so each frame shares its bottom contact line. */
+#starlight-zoo .zoo-animal .zoo-art-stack .zoo-sprite{height:100%;top:0;bottom:0;animation-delay:var(--delay)}
+#starlight-zoo .pva-prop-button.zoo-snack-return{outline:3px solid #f9e19f;background:#dcebbf;opacity:1}
+/* Three small monkeys share their enclosure but have separate movement clocks,
+   hit targets and feeding reactions. The back pair is smaller for perspective. */
+#starlight-zoo .zoo-animal[data-zoo-species=monkey]{height:34%}
+#starlight-zoo .zoo-animal[data-zoo-species=monkey] .zoo-art-stack{height:calc(100% - 22px);--cycle:4.8s;--delay:-.5s;--step:3%}
+#starlight-zoo .zoo-animal[data-zoo-animal=monkey2] .zoo-art-stack{--cycle:5.6s;--delay:-2.6s;--step:1.6%}
+#starlight-zoo .zoo-animal[data-zoo-animal=monkey3] .zoo-art-stack{--cycle:6.2s;--delay:-4.3s;--step:-2%}
+#starlight-zoo .zoo-quiet-label{visibility:hidden}

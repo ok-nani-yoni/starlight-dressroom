@@ -18,52 +18,58 @@ const StarlightAmusement=(()=>{
  // The ride view occupies the existing saved overview page, not a duplicate
  // inventory/page. Only physically pulled actors may board; maximum four.
  const rideName=which=>which==='wheel'?'관람차':'회전목마';
- function physicalActors(){return refs?[...refs.pages[activePage].querySelectorAll('.pva-layer .pva-character')].map(n=>({id:n.dataset.actorId,node:n})).filter(q=>q.id):[]}
+ function physicalActors(){if(!refs)return [];const seen=new Set();return [...refs.pages[activePage].querySelectorAll('.pva-layer .pva-character')].map(n=>({id:n.dataset.actorId,node:n})).filter(q=>{if(!q.id||seen.has(q.id))return false;seen.add(q.id);return true})}
+ function visibleMountedIds(){const ids=new Set();if(!refs)return ids;
+  if(rideView==='wheel')for(const g of refs.gondolas){const n=g.querySelector('.apCabinPassenger');if(!n.hidden&&n.dataset.rider)ids.add(n.dataset.rider)}
+  if(rideView==='carousel')for(const h of refs.horses){const n=h.querySelector('.apHorsePassenger');if(!n.hidden&&n.dataset.rider)ids.add(n.dataset.rider)}
+  if(!rideView&&benchSeated&&!refs.benchPassenger.hidden&&refs.benchPassenger.dataset.rider)ids.add(refs.benchPassenger.dataset.rider);
+  return ids
+ }
  function actorLook(id){
   const base=(typeof sharedSlots==='function'?sharedSlots():S.commonAvatars)?.[id];if(!base?.created)return null;
   const data=S.world?.playVenuesV1?.amusement?.pages?.[PAGE_SPECS[activePage].id],held=data?.props?.find(q=>q.heldBy===id);
   return held&&typeof HeldObjectMotion!=='undefined'?HeldObjectMotion.look(base,WPROP[held.id]):base;
  }
  function applyRidingVisibility(){
-  if(!refs)return;const ids=new Set(rideView?seatIds:benchSeated&&friend?[friend]:[]);
-  for(const node of host.querySelectorAll('.pva-character')){const hidden=ids.has(node.dataset.actorId)&&refs.pages[activePage].contains(node);node.classList.toggle('apRiding',hidden);node.tabIndex=hidden?-1:0}
+  if(!refs)return;const ids=visibleMountedIds();
+  for(const node of host.querySelectorAll('.pva-character')){const hidden=ids.has(node.dataset.actorId)&&refs.pages[activePage].contains(node);node.classList.toggle('apRiding',hidden);node.tabIndex=hidden?-1:0;if(hidden)node.setAttribute('aria-hidden','true');else node.removeAttribute('aria-hidden')}
   const data=S.world?.playVenuesV1?.amusement?.pages?.[PAGE_SPECS[activePage].id],held=new Set((data?.props||[]).filter(p=>ids.has(p.heldBy)).map(p=>p.id));
-  for(const node of host.querySelectorAll('.pva-prop')){const hidden=held.has(node.dataset.actorId)&&refs.pages[activePage].contains(node);node.classList.toggle('apRiding',hidden);node.tabIndex=hidden?-1:0}
+  for(const node of host.querySelectorAll('.pva-prop')){const hidden=held.has(node.dataset.actorId)&&refs.pages[activePage].contains(node);node.classList.toggle('apRiding',hidden);node.tabIndex=hidden?-1:0;if(hidden)node.setAttribute('aria-hidden','true');else node.removeAttribute('aria-hidden')}
  }
  function updateMounted(){
   if(!refs)return;
   refs.horses.forEach((h,i)=>{
    const p=h.querySelector('.apHorsePassenger'),f=h.querySelector('.apHorseFarPassenger'),id=rideView==='carousel'?seatIds[i]:null;
-   if(!id){p.hidden=f.hidden=true;delete h.dataset.mountKey;return}
+   if(!id){p.hidden=f.hidden=true;delete h.dataset.mountKey;delete p.dataset.rider;delete f.dataset.rider;return}
    const d=h.classList.contains('lookRight')?'right':'left',k=id+'|'+d;
-   if(h.dataset.mountKey!==k){const look=actorLook(id),images=look&&SharedAvatar.renderMounted(look,d);if(!images){p.hidden=f.hidden=true;return}h.dataset.mountKey=k;p.src=images.front;f.src=images.far;h.dataset.mountDirection=d}
-   p.hidden=f.hidden=false;p.dataset.rider=id;f.dataset.rider=id;
+   if(h.dataset.mountKey!==k){const look=actorLook(id),images=look&&SharedAvatar.renderMounted(look,d);if(!images){p.hidden=f.hidden=true;delete p.dataset.rider;delete f.dataset.rider;return}h.dataset.mountKey=k;p.src=images.front;f.src=images.far;h.dataset.mountDirection=d}
+   p.hidden=f.hidden=false;p.dataset.rider=id;f.dataset.rider=id;f.setAttribute('aria-hidden','true');
   });
  }
  function seats(){
   if(!refs)return;
   const chosen=[0,2,4,6];refs.gondolas.forEach((g,i)=>{
    const p=g.querySelector('.apCabinPassenger'),idx=chosen.indexOf(i),id=rideView==='wheel'&&idx!==-1?seatIds[idx]:null;
-   p.hidden=!id;if(id){const look=actorLook(id),src=look&&SharedAvatar.render(look,'smile','sit');if(src){if(p.dataset.rider!==id||p.getAttribute('src')!==src)p.src=src;p.dataset.rider=id}else p.hidden=true}else delete p.dataset.rider;
+   p.hidden=!id;if(id){const look=actorLook(id),src=look&&SharedAvatar.render(look,'smile','sit');if(src){if(p.dataset.rider!==id||p.getAttribute('src')!==src)p.src=src;p.dataset.rider=id}else{p.hidden=true;delete p.dataset.rider}}else delete p.dataset.rider;
   });
-  const p=refs.benchPassenger,look=benchSeated&&friend?actorLook(friend):null;p.hidden=!look;if(look){p.src=SharedAvatar.render(look,'smile','sit');p.dataset.rider=friend}
+  const p=refs.benchPassenger,look=benchSeated&&friend?actorLook(friend):null,src=look&&SharedAvatar.render(look,'smile','sit');p.hidden=!src;if(src){if(p.dataset.rider!==friend||p.getAttribute('src')!==src)p.src=src;p.dataset.rider=friend}else delete p.dataset.rider;
   updateMounted();applyRidingVisibility();
  }
  function friendsRow(){const row=$('div','apFriends'),wrap=$('div','apFriendList');row.append(wrap);return row}
  function syncRoster(){
   if(!refs||!rideView)return;const ids=physicalActors().map(q=>q.id).slice(0,4),present=new Set(ids);
-  seatIds=seatIds.filter(id=>present.has(id));for(const id of ids)if(!knownIds.has(id)&&seatIds.length<4)seatIds.push(id);knownIds=present;
+  seatIds=[...new Set(seatIds.filter(id=>present.has(id)))];for(const id of ids)if(!knownIds.has(id)&&!seatIds.includes(id)&&seatIds.length<4)seatIds.push(id);knownIds=present;
   const sig=rideView+'|'+ids.join(',')+'|'+seatIds.join(',');
   if(sig!==rosterSig){rosterSig=sig;const wrap=refs.friends.querySelector('.apFriendList');wrap.replaceChildren();
    for(const id of ids){const look=actorLook(id);if(!look)continue;const seated=seatIds.includes(id),b=btn('','apFriend',()=>{
     if(seatIds.includes(id))seatIds=seatIds.filter(q=>q!==id);else if(seatIds.length<4)seatIds.push(id);syncRoster();
-   });b.dataset.friend=id;b.setAttribute('aria-pressed',String(seated));b.setAttribute('aria-label',(look.name||'친구')+(seated?' 내리기':' 태우기'));const im=$('img');im.src=SharedAvatar.render(look,'smile','sit');im.alt='';im.draggable=false;b.append(im,$('span','',look.name||'친구'));wrap.append(b)}
+   });b.dataset.friend=id;b.setAttribute('aria-pressed',String(seated));b.setAttribute('aria-label',(look.name||'친구')+(seated?' 내리기':' 태우기'));const im=$('img','apFriendPortrait');im.src=SharedAvatar.render(look,'smile','stand');im.alt='';im.draggable=false;const portrait=$('span','apPortraitFrame');portrait.setAttribute('aria-hidden','true');portrait.append(im);b.append(portrait,$('span','',look.name||'친구'));wrap.append(b)}
    seats();
   }else applyRidingVisibility();
  }
  function enterRide(which){
   if(!refs||rideView||performance.now()<suppressUntil||PAGE_SPECS[activePage].ride!==which)return;
-  benchSeated=false;friend=null;activeRide=rideView=which;seatIds=[];knownIds=new Set();rosterSig='';host.dataset.rideView=which;refs.back.textContent='‹ 놀이공원';refs.title.textContent='별빛 '+rideName(which);host.setAttribute('aria-label','별빛 '+rideName(which));
+  benchSeated=false;friend=null;refs.benchButton.textContent='벤치에 앉기';activeRide=rideView=which;seatIds=[];knownIds=new Set();rosterSig='';host.dataset.rideView=which;refs.back.textContent='‹ 놀이공원';refs.title.textContent='별빛 '+rideName(which);host.setAttribute('aria-label','별빛 '+rideName(which));
   refs[which+'Ride'].querySelector('.apRideTag').textContent='출발';refs[which+'Ride'].querySelector('.apRideTag').setAttribute('aria-label',rideName(which)+' 출발');syncRoster();place();
  }
  function exitRide(){
@@ -111,7 +117,7 @@ const StarlightAmusement=(()=>{
  function setPage(index){
   if(!refs||rideView)return;
   const n=Math.max(0,Math.min(PAGE_SPECS.length-1,index));if(n===activePage)return;
-  benchSeated=false;friend=null;activeRide=null;seats();activePage=n;host.dataset.page=PAGE_SPECS[n].id;refs.track.style.transform='translate3d('+(-n*100)+'%,0,0)';
+  benchSeated=false;friend=null;refs.benchButton.textContent='벤치에 앉기';activeRide=null;seats();activePage=n;host.dataset.page=PAGE_SPECS[n].id;refs.track.style.transform='translate3d('+(-n*100)+'%,0,0)';
   refs.pages.forEach((p,i)=>{p.inert=i!==n;p.setAttribute('aria-hidden',String(i!==n))});
   refs.wheelButton.hidden=PAGE_SPECS[n].ride!=='wheel';refs.carouselButton.hidden=PAGE_SPECS[n].ride!=='carousel';
   refs.pageName.textContent=PAGE_SPECS[n].title;refs.pageIndex.textContent=(n+1)+' / '+PAGE_SPECS.length;
