@@ -3,7 +3,7 @@
    Existing world scenes, slot records, inventory and coins are never replaced. */
 window.PlayVenueActors=(()=>{
  const SAVED='playVenuesV1',MAX=4,entries=new WeakMap(),live=new Set();
- const validVenues=new Set(['capsule','arcade','zoo','amusement','train']);
+ const validVenues=new Set(['capsule','arcade','zoo','amusement','train','haunted']);
  const html=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
  const button=(text,cls,fn)=>{const b=html('button',cls,text);b.type='button';b.onclick=fn;return b};
  const runtime=()=>{try{return typeof S!=='undefined'?S:window.__STARLIGHT__?.getState?.()}catch(_){return null}};
@@ -44,6 +44,7 @@ window.PlayVenueActors=(()=>{
   if(v==='capsule'){const s=host.querySelector('.capsuleInterior');return s?[{node:s,key:'main'}]:[]}
   if(v==='arcade')return [{node:host,key:'main'}];
   if(v==='train'){const s=host.querySelector('.trainInteriorStage');return s?[{node:s,key:'main'}]:[]}
+  if(v==='haunted'){const s=host.querySelector('.hauntedStage');return s?[{node:s,key:'main'}]:[]}
   const selector=v==='zoo'?'.zoo-page':'.apPage';
   const stage=v==='zoo'?'.zoo-stage':'.apStage';
   const pages=[...host.querySelectorAll(selector)];
@@ -66,6 +67,8 @@ window.PlayVenueActors=(()=>{
    yMin=83;yMax=97;
   }else if(e.venue==='train'){
    yMin=77;yMax=96;
+  }else if(e.venue==='haunted'){
+   yMin=75;yMax=89;xMin=Math.max(margin,12);xMax=100-xMin;
   }else if(e.venue==='amusement'){
    // The painted foreground flower beds occupy both lower corners; avoid
    // placing feet in them. The central walkway remains freely draggable.
@@ -74,19 +77,19 @@ window.PlayVenueActors=(()=>{
   }
   return {x:clamp(pos(x),xMin,xMax),y:clamp(pos(y),yMin,yMax)}
  }
- function amusementFootprints(stage){return [...stage.querySelectorAll('.apWheel,.apCarousel,.apParkBench,.apCandyCart')].map(n=>{const b=n.getBoundingClientRect(),start=n.classList.contains('apCarousel') ? .79 : n.classList.contains('apWheel') ? .92 : .77;return {left:b.left+b.width*.07,right:b.right-b.width*.07,top:b.top+b.height*start,bottom:b.bottom+2,width:b.width,height:b.height}}).filter(b=>b.width&&b.height)}
+ function amusementFootprints(stage){return [...stage.querySelectorAll('.apWheel,.apCarousel,.apParkBench,.apCandyCart,.apHauntedHouse')].map(n=>{const b=n.getBoundingClientRect(),start=n.classList.contains('apHauntedHouse') ? .82 : n.classList.contains('apCarousel') ? .79 : n.classList.contains('apWheel') ? .92 : .77;return {left:b.left+b.width*.07,right:b.right-b.width*.07,top:b.top+b.height*start,bottom:b.bottom+2,width:b.width,height:b.height}}).filter(b=>b.width&&b.height)}
  function newPos(e,stage,type,index){
   const portrait=matchMedia('(orientation:portrait)').matches,short=!portrait&&innerHeight<480;
   let slots=[13,37,63,87];
   if(e.venue==='capsule')slots=short?[9,17,25,30]:portrait?[14,86,17,83]:[16,84,26,74];
-  if(e.venue==='amusement')slots=[30,43,57,70];if(e.venue==='arcade')slots=[10,31,69,90];if(e.venue==='train')slots=[25,49,74,50];
+  if(e.venue==='haunted')slots=[23,41,59,77];if(e.venue==='amusement')slots=[30,43,57,70];if(e.venue==='arcade')slots=[10,31,69,90];if(e.venue==='train')slots=[25,49,74,50];
   if(type==='props'){slots=e.venue==='capsule'?(short?[22,28,15,30]:portrait?[24,78,10,90]:[29,71,10,90]):[25,51,76,40];}
-  const y=(type==='props'?(short&&e.venue==='arcade'?84:89):(e.venue==='train'?88:94))-Math.floor(index/slots.length)*4;
+  const y=(type==='props'?(short&&e.venue==='arcade'?84:89):(e.venue==='train'||e.venue==='haunted'?88:94))-Math.floor(index/slots.length)*4;
   const desired=floor(e,stage,type,slots[index%slots.length],y);
   if(e.venue!=='amusement')return desired;
   const layer=stage.querySelector('.pva-layer'),r=layer?.getBoundingClientRect();
   if(!layer||!r?.width||!r?.height)return desired;
-  const vw=Math.min(innerWidth,innerHeight),aw=type==='props'?clamp(vw*.07,33,61):clamp(vw*.11,44,92),ah=type==='props'?aw:aw*1.5;
+  const vw=Math.min(innerWidth,innerHeight),aw=type==='props'?clamp(vw*.07,33,61):r.width*(matchMedia('(orientation:portrait)').matches?.325:.121875),ah=type==='props'?aw:aw*1.5;
   const placed=[...layer.querySelectorAll('.pva-actor:not(.apRiding)')].filter(n=>!n.hidden&&getComputedStyle(n).visibility==='visible').map(n=>n.getBoundingClientRect()).filter(b=>b.width&&b.height);
   const footprints=amusementFootprints(stage),labels=[...stage.querySelectorAll('.apRideTag')].map(n=>n.getBoundingClientRect()).filter(b=>b.width&&b.height);
   let best=null,score=Infinity;
@@ -188,13 +191,15 @@ window.PlayVenueActors=(()=>{
   return r&&r.width>0&&r.height>0&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom?b:null;
  }
  function highlightPouch(e,ev=null){const b=e.toolbar?.querySelector('.pva-prop-button');if(b)b.classList.toggle('pva-return-hover',!!ev&&propPouch(e,ev)===b)}
+ function pvaAttractionMotion(e,kind){return kind==='chars'&&['amusement','haunted'].includes(e.venue)&&typeof AvatarDrag!=='undefined'}
+ function pvaAttractionLook(e,layer,item){const look=actorLook(item.id),held=heldFor(pageSet(e.venue,layer.dataset.page),item.id);return look&&held?HeldObjectMotion.look(look,getSpec(held.id)):look}
  function dragActor(e,layer,node,item,stage,kind){
   let drag=null;
   node.addEventListener('pointerdown',ev=>{
    if(!ev.isPrimary||ev.button!==0||e.picker||drag)return;ev.preventDefault();ev.stopPropagation();if(e.venue==='amusement')e.dragging=(e.dragging||0)+1;node.focus({preventScroll:true});
    const r=layer.getBoundingClientRect(),n=node.getBoundingClientRect();
    drag={id:ev.pointerId,dx:ev.clientX-(n.left+n.width/2),dy:ev.clientY-n.bottom,r,last:{x:item.x,y:item.y},moved:false,sx:ev.clientX,sy:ev.clientY,heldBy:kind==='props'?item.heldBy:null};
-   node.classList.add('pva-dragging');try{node.setPointerCapture(ev.pointerId)}catch(_){}
+   node.classList.add('pva-dragging');if(pvaAttractionMotion(e,kind)){drag.visual={x:item.x,y:item.y};drag.air=false;}try{node.setPointerCapture(ev.pointerId)}catch(_){}
   });
   node.addEventListener('pointermove',ev=>{
    if(!drag||drag.id!==ev.pointerId)return;ev.preventDefault();ev.stopPropagation();
@@ -203,10 +208,11 @@ window.PlayVenueActors=(()=>{
    if(kind==='props')highlightPouch(e,ev);
    if(e.venue==='train'&&kind==='chars'&&item.trainSeat!=null&&!drag.trainSeatMoved){drag.trainSeatMoved=true;const held=heldFor(pageSet(e.venue,layer.dataset.page),item.id),look=actorLook(item.id);if(look)node.querySelector('.pva-actor-img').src=SharedAvatar.render(HeldObjectMotion.look(look,getSpec(held?.id)),'smile','stand')}
    const r=layer.getBoundingClientRect(),x=(ev.clientX-drag.dx-r.left)/r.width*100,y=(ev.clientY-drag.dy-r.top)/r.height*100;
-   drag.last=setActorPos(e,layer,node,item,stage,kind,x,y)
+   drag.last=setActorPos(e,layer,node,item,stage,kind,x,y);
+   if(pvaAttractionMotion(e,kind)){const prev=drag.visual||drag.last;const floorAnchor=floor(e,stage,kind,x,y,node.getBoundingClientRect().width);drag.air=y<floorAnchor.y-.7;const visual={x:drag.last.x,y:drag.air?clamp(y,Math.max(5,node.offsetHeight/r.height*100),99):drag.last.y};drag.direction=AvatarDrag.contact(node,pvaAttractionLook(e,layer,item),drag.air,visual.x-prev.x,visual.y-prev.y);if(drag.air){node.style.left=visual.x+'%';node.style.top=visual.y+'%';AvatarDrag.shadow(layer,drag.last.x,drag.last.y,(drag.last.y-visual.y)*r.height/100);syncHeldHits(layer,item.id)}else AvatarDrag.removeShadow(layer);drag.visual=visual;}
   },{passive:false});
   const end=(ev,cancel=false)=>{
-   if(!drag||drag.id!==ev.pointerId)return;ev.preventDefault();ev.stopPropagation();const d=drag;drag=null;if(e.venue==='amusement'){e.dragging=Math.max(0,(e.dragging||1)-1);if(!e.dragging&&e.refreshPending)queueMicrotask(()=>{if(e.refreshPending&&!e.dragging)refresh(e)})}highlightPouch(e);node.classList.remove('pva-dragging');
+   if(!drag||drag.id!==ev.pointerId)return;ev.preventDefault();ev.stopPropagation();const d=drag;drag=null;if(e.venue==='amusement'){e.dragging=Math.max(0,(e.dragging||1)-1);if(!e.dragging&&e.refreshPending)queueMicrotask(()=>{if(e.refreshPending&&!e.dragging)refresh(e)})}highlightPouch(e);node.classList.remove('pva-dragging');const motion=pvaAttractionMotion(e,kind);if(motion){AvatarDrag.removeShadow(layer);AvatarDrag.finishMotion(node);node.classList.remove('drag-air','drag-ground')}
    if(node.hasPointerCapture?.(ev.pointerId))try{node.releasePointerCapture(ev.pointerId)}catch(_){}
    if(!cancel&&d.moved){
     const pouch=kind==='chars'&&e.toolbar?.querySelector('.pva-char-button')?.getBoundingClientRect();
@@ -234,7 +240,7 @@ window.PlayVenueActors=(()=>{
       if(seat){item.trainSeat=seat.id;item.x=seat.x;item.y=seat.y;persist();refresh(e);return}
       delete item.trainSeat;
     }
-    item.x=d.last.x;item.y=d.last.y;persist()
+    item.x=d.last.x;item.y=d.last.y;if(motion&&d.direction)item.direction=d.direction;persist();if(motion&&d.air&&d.visual){setActorPos(e,layer,node,item,stage,kind);AvatarDrag.fall(node,(d.visual.x-d.last.x)*d.r.width/100,(d.visual.y-d.last.y)*d.r.height/100,pvaAttractionLook(e,layer,item),()=>syncHeldHits(layer,item.id))}
    }else if(cancel&&d.trainSeatMoved){refresh(e)}else if(cancel&&d.heldBy){item.heldBy=d.heldBy;refresh(e)}else if(kind==='props'&&item.heldBy){placeHeldHit(layer,node,item)}else setActorPos(e,layer,node,item,stage,kind)
   };
   node.addEventListener('pointerup',ev=>end(ev));
@@ -274,7 +280,7 @@ window.PlayVenueActors=(()=>{
     const im=html('img','pva-actor-img');
     const held=kind==='chars'?heldFor(p,item.id):null,heldSpec=getSpec(held?.id);
     im.src=e.venue==='train'&&kind==='chars'&&item.trainSeat!=null?SharedAvatar.render(data.o,'smile','sit'):held&&HeldObjectMotion.resolve(data.o,heldSpec)?SharedAvatar.render(HeldObjectMotion.look(data.o,heldSpec),'smile','stand'):data.src;
-    im.alt=data.name;im.draggable=false;n.append(html('span','pva-shadow'),im);layer.append(n);
+    im.alt=data.name;im.draggable=false;if(pvaAttractionMotion(e,kind)){const dress=html('span','commonAvatar');im.classList.add('wCommonBody');n.dataset.dragDirection=item.direction||'down';const look=pvaAttractionLook(e,layer,item);if(look&&item.direction)im.src=SharedAvatar.render(look,'smile','stand',false,item.direction)||im.src;dress.append(im);n.append(html('span','pva-shadow'),dress)}else n.append(html('span','pva-shadow'),im);layer.append(n);
     if(kind==='props'&&item.heldBy&&placeHeldHit(layer,n,item)){n.setAttribute('aria-label',data.name+' 손에서 내려놓기');}
     else setActorPos(e,layer,n,item,stage,kind);dragActor(e,layer,n,item,stage,kind)
    }

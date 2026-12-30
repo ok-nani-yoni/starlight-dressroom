@@ -32,7 +32,7 @@ const fittedLongs=["denim_rollup","charcoal_wide","olive_cargo","lilac_taper"];
  async function manifest(dir){
   if(loads[dir])return loads[dir];
   const base=root+dir+'/';
-  loads[dir]=fetch(base+'rig_manifest.json?v=2.0.9').then(r=>{if(!r.ok)throw Error(base);return r.json()}).then(m=>({m,parts:{},masks:{},edges:{}})).catch(e=>{delete loads[dir];throw e});
+  loads[dir]=fetch(base+'rig_manifest.json?v=2.0.10').then(r=>{if(!r.ok)throw Error(base);return r.json()}).then(m=>({m,parts:{},masks:{},edges:{}})).catch(e=>{delete loads[dir];throw e});
   return loads[dir];
  }
  async function part(dir,b,name){
@@ -240,7 +240,7 @@ const SideCuffOpening=(()=>{
    }
    if(n.startsWith('leg_')&&fittedLongs.includes(o.bottom)){const cp=parts[o.bottom+'_'+side];g.beginPath();g.rect(0,cp.y+cp.h-14,W,H);g.clip()}
    if(dir==='right'&&p.headAngle&&/^(hair_|hat_|acc_|head$|nose$|eyes_|brows_|blush_|mouth_)/.test(n)){const j=m.joints.neck;g.translate(j[0],j[1]);g.rotate(-p.headAngle*Math.PI/180);g.translate(-j[0],-j[1]);}
-   if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x,q.y,q.w,q.clipHeight);g.clip()}
+   if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(n.startsWith('hair_')&&!['high_twintail','space_buns'].includes(o.hair)&&parts['hat_'+o.hat]?.worn_hair_clip){g.beginPath();g.rect(0,parts['hat_'+o.hat].worn_hair_clip,1033,1522);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x,q.y,q.w,q.clipHeight);g.clip()}
    if(o.bottom==='overalls'&&n.startsWith('shirt_')){g.beginPath();g.rect(0,0,W,m.conditional_layers.overalls.shirt_clip_y);g.clip()}
    // Separate shorts should retain their full hem. Keep the painted collar and waistband.
    if(o.bottom!=='overalls'&&n.startsWith('shirt_')&&!q.exactHem){

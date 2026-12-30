@@ -76,7 +76,7 @@ const SharedAvatar=(()=>{
  function preloadCore(){
   if(corePromise)return corePromise;
   fetch('assets/common-avatar-motion/front-motion.json?v=dev16').then(r=>r.ok?r.json():null).then(m=>{motion=m?.motion||null}).catch(()=>{});
-  corePromise=fetch(folder+'rig_manifest.json?v=2.0.9').then(r=>{if(!r.ok)throw Error('rig');return r.json()}).then(async r=>{rig=r;await Promise.all([...legacyPartKeys].filter(n=>rig.parts[n]).map(loadPart));available=true;return true}).catch(e=>{console.error('공통 캐릭터 파츠 로드 실패',e);corePromise=null;return false});return corePromise;
+  corePromise=fetch(folder+'rig_manifest.json?v=2.0.10').then(r=>{if(!r.ok)throw Error('rig');return r.json()}).then(async r=>{rig=r;await Promise.all([...legacyPartKeys].filter(n=>rig.parts[n]).map(loadPart));available=true;return true}).catch(e=>{console.error('공통 캐릭터 파츠 로드 실패',e);corePromise=null;return false});return corePromise;
  }
  async function preloadOption(o,key,value){
   if(!await preloadCore())return false;
@@ -136,7 +136,7 @@ const SharedAvatar=(()=>{
   if(pose==='sit'&&q.walk_drape&&(o.bottom.startsWith('skirt_dress_')||['mustard_long','cream_scallop','cherry_gingham'].includes(o.bottom)))q={...q,h:Math.max(q.h*.52,q.h-132)};const dx=n==='arm_l'?6:n==='arm_r'?-6:0;
   const leg=/^(leg_|slacks_|denim_rollup_|charcoal_wide_|olive_cargo_|lilac_taper_|socks_|shoes_)/.test(n);
   let y=q.y+(pose==='sit'&&leg?-170:0);const bend=leg&&typeof pose==='number'?Math.max(0,Math.min(1,pose)):0;if(bend&&!n.startsWith('leg_'))y-=90*bend;
-  ctx.save();if(rig.head_group_offset&&/^(hair_|hat_|acc_|head$|nose$|eyes_|brows_|blush_|mouth_)/.test(n))ctx.translate(rig.head_group_offset[0],rig.head_group_offset[1]);if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){ctx.beginPath();ctx.rect(0,100,1033,1460);ctx.clip()}if(q.clipHeight){ctx.beginPath();ctx.rect(q.x,q.y,q.w,q.clipHeight);ctx.clip()}
+  ctx.save();if(rig.head_group_offset&&/^(hair_|hat_|acc_|head$|nose$|eyes_|brows_|blush_|mouth_)/.test(n))ctx.translate(rig.head_group_offset[0],rig.head_group_offset[1]);if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){ctx.beginPath();ctx.rect(0,100,1033,1460);ctx.clip()}if(n.startsWith('hair_')&&!['high_twintail','space_buns'].includes(o.hair)&&rig.parts['hat_'+o.hat]?.worn_hair_clip){ctx.beginPath();ctx.rect(0,rig.parts['hat_'+o.hat].worn_hair_clip,1033,1522);ctx.clip()}if(q.clipHeight){ctx.beginPath();ctx.rect(q.x,q.y,q.w,q.clipHeight);ctx.clip()}
   if(/^leg_[lr]$/.test(n)&&fittedLongs.includes(o.bottom)){const cp=rig.parts[o.bottom+'_'+n.at(-1)];ctx.beginPath();ctx.rect(0,cp.y+cp.h-14+(pose==='sit'?-170:0),1033,1522);ctx.clip()}const im=colored(n,o);if(bend&&n.startsWith('leg_')){const cut=Math.round(im.height*.52),upper=q.h*cut/im.height,lower=q.h-upper;ctx.drawImage(im,0,0,im.width,cut,q.x+dx,y,q.w,upper-90*bend);ctx.drawImage(im,0,cut,im.width,im.height-cut,q.x+dx,y+upper-90*bend,q.w,lower);}else ctx.drawImage(im,q.x+dx,y,q.w,q.h);ctx.restore();
  }
 const seamCache={};
@@ -348,7 +348,7 @@ function soleReference(shoes,side){
   function grouped(angle,pivot,dx,dy,action){g.save();g.translate(dx,dy);g.translate(pivot[0],pivot[1]);g.rotate(-angle*Math.PI/180);g.translate(-pivot[0],-pivot[1]);action();g.restore()}
   function piece(n,half=null,dx=0){
    const raw=rig.parts[n],q=raw&&['acc_glasses_top','acc_aviator_smoke_top','acc_sunnies_teal_top'].includes(n)&&o.hair==='off'?{...raw,y:raw.y+47}:raw,im=colored(n,o);if(!q||!im)return;
-   g.save();if(/^leg_[lr]$/.test(n)&&fittedLongs.includes(o.bottom)){const cp=rig.parts[o.bottom+'_'+n.at(-1)];g.beginPath();g.rect(0,cp.y+cp.h-14,1033,1522);g.clip()}if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x+dx,q.y,q.w,q.clipHeight);g.clip()}
+   g.save();if(/^leg_[lr]$/.test(n)&&fittedLongs.includes(o.bottom)){const cp=rig.parts[o.bottom+'_'+n.at(-1)];g.beginPath();g.rect(0,cp.y+cp.h-14,1033,1522);g.clip()}if(o.hat&&o.hat!=='off'&&/^(hair_bun_|hair_halfup_long_)/.test(n)){g.beginPath();g.rect(0,100,1033,1460);g.clip()}if(n.startsWith('hair_')&&!['high_twintail','space_buns'].includes(o.hair)&&rig.parts['hat_'+o.hat]?.worn_hair_clip){g.beginPath();g.rect(0,rig.parts['hat_'+o.hat].worn_hair_clip,1033,1522);g.clip()}if(q.clipHeight){g.beginPath();g.rect(q.x+dx,q.y,q.w,q.clipHeight);g.clip()}
    if(!half){if(n.startsWith('shirt_'))fittedShirt(g,im,q,o.bottom!=='overalls');else if(mode==='carousel-mount-body'&&q.walk_drape&&(o.bottom.startsWith('skirt_dress_')||['mustard_long','cream_scallop','cherry_gingham'].includes(o.bottom)))g.drawImage(im,q.x,q.y,q.w,Math.max(q.h*.52,q.h-132));else if((lateral&&(q.walk_cuff||q.walk_drape))||(mode==='walk'&&q.walk_drape))fittedBottomMotion(g,n,im,q,o,direction,lateral?frame:frame*6);else g.drawImage(im,q.x+dx,q.y,q.w,q.h);}
    else{const iw=im.width,cut=Math.floor(iw/2),start=half==='l'?0:cut,sw=half==='l'?cut:iw-cut;g.drawImage(im,start,0,sw,im.height,q.x+q.w*start/iw,q.y,q.w*sw/iw,q.h)}
    g.restore();

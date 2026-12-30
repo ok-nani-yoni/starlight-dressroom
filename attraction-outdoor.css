@@ -1,0 +1,53 @@
+/* All visual-only elements live behind the original interactive pages. */
+:is(#starlight-zoo,#starlightAmusement) .attraction-panorama{position:absolute;inset:0 auto 0 0;width:200%;height:100%;pointer-events:none;isolation:isolate;overflow:hidden;z-index:0;background:#92c7f1}
+:is(#starlight-zoo,#starlightAmusement) .attraction-panorama *{pointer-events:none;user-select:none}
+#starlightAmusement .apPage,#starlight-zoo .zoo-page{background:transparent;z-index:1}
+.attraction-panorama .attraction-sky{position:absolute;inset:0 0 52%;z-index:0;background:linear-gradient(180deg,#83bdf2 0%,#a5d7f5 78%,#c6e3f4 100%)}
+.attraction-panorama[data-season=spring] .attraction-sky{background:linear-gradient(#8acdf3,#ddebe9)}
+.attraction-panorama[data-season=summer] .attraction-sky{background:linear-gradient(#68c0ed,#c2f0f2)}
+.attraction-panorama[data-season=autumn] .attraction-sky{background:linear-gradient(#90c4ec,#ffe5c5)}
+.attraction-panorama .attraction-far,.attraction-panorama .attraction-clouds,.attraction-panorama .attraction-nature{position:absolute;inset:0;overflow:hidden;isolation:auto}
+.attraction-panorama .attraction-far{z-index:1;overflow:visible;transform:translateX(var(--parallax,0));transition:transform .4s cubic-bezier(.22,.85,.28,1)}
+.attraction-panorama.attraction-dragging .attraction-far{transition:none}
+.attraction-panorama .attraction-clouds{z-index:2}
+.attraction-panorama .attraction-layer{position:absolute;display:block;max-width:none;object-fit:fill}
+.attraction-panorama .attraction-cloud{opacity:.9;object-fit:contain;animation:attraction-cloud-flow var(--duration,80s) linear var(--delay,0s) infinite}
+@keyframes attraction-cloud-flow{from{left:-12%}to{left:112%}}
+.attraction-panorama .attraction-ground{z-index:3}
+.attraction-panorama .attraction-nature{z-index:4}
+.attraction-panorama .attraction-decoration{object-fit:contain;object-position:bottom center;transform-origin:center bottom;transform:translate(-50%,-100%);filter:drop-shadow(0 2px 2px #56547222)}
+.attraction-panorama .attraction-decoration[data-decoration=fence]{object-fit:fill;filter:none}
+.attraction-panorama .attraction-sway{animation:attraction-sway var(--duration,7s) ease-in-out var(--delay,0s) infinite}
+@keyframes attraction-sway{0%,100%{transform:translate(-50%,-100%) rotate(.6deg)}50%{transform:translate(-50%,-100%) rotate(-.9deg)}}
+.attraction-stars,.attraction-moon{display:none}
+.attraction-panorama[data-time=night] .attraction-sky{background:linear-gradient(#16284c,#415376 90%);z-index:0}
+.attraction-panorama[data-time=night] .attraction-layer{filter:brightness(.62) saturate(.8)}
+.attraction-panorama[data-time=night] .attraction-cloud{filter:brightness(.39) saturate(.78);opacity:.7}
+.attraction-panorama[data-time=night] .attraction-stars{display:block;position:absolute;inset:0}
+.attraction-star{position:absolute;width:var(--sz);height:var(--sz);border-radius:50%;background:#fff4d2;box-shadow:0 0 5px #fff4d2;opacity:.6;animation:attraction-twinkle 3.7s linear var(--delay) infinite}
+@keyframes attraction-twinkle{0%,100%{opacity:.36}55%{opacity:.95}}
+.attraction-panorama[data-time=night] .attraction-moon{display:block;position:absolute;left:12%;top:13%;height:12%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 35%,#fff9e1,#dfd5ae);box-shadow:0 0 24px #f9edb83c;animation:attraction-moon-drift 2300s linear infinite}
+@keyframes attraction-moon-drift{to{left:88%;top:5%}}
+.attraction-panorama:not([data-season=winter]) .attraction-ridge{filter:saturate(.68) hue-rotate(-13deg)}
+.attraction-panorama[data-season=autumn] .attraction-ground{filter:saturate(.93)}
+.attraction-panorama[data-season=summer] .attraction-ground{filter:saturate(1.08)}
+.attraction-panorama[data-time=night]:not([data-season=winter]) .attraction-ridge{filter:brightness(.58) saturate(.66) hue-rotate(-13deg)}
+.attraction-panorama[data-time=night] .attraction-ground{filter:brightness(.64) saturate(.76)}
+#starlightAmusement[data-ride-view] .attraction-panorama .attraction-nature{opacity:.92}
+@media(prefers-reduced-motion:reduce){.attraction-layer,.attraction-star,.attraction-moon{animation:none!important;transition:none!important}}
+#starlightAmusement .apHauntedHouse{position:absolute;left:28%;bottom:24%;width:auto;aspect-ratio:814/960;max-width:48%;height:69%;transform:translateX(-50%);z-index:5;cursor:pointer;filter:drop-shadow(0 5px 3px #5f496b33)}
+#starlightAmusement .apHauntedHouseArt{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+#starlightAmusement .apHauntedEntry.apRideTag{bottom:-4%;transform:translateX(-50%);min-width:100px;background:#fff9f1;z-index:20;color:#685577}
+#starlightAmusement .attraction-panorama[data-time=night] ~ .apPage .apHauntedHouseArt{filter:brightness(.85) saturate(.85) drop-shadow(0 0 8px #edb96c44)}
+/* Common world actor canvas width: 32.5% of 37.5%-wide logical grid. Actual painted body scale is 1.08. */
+:is(#starlightAmusement,#starlightHauntedHouse) .pva-layer .pva-character{width:12.1875%!important;height:auto;aspect-ratio:2/3;min-width:0;max-width:none}
+:is(#starlightAmusement,#starlightHauntedHouse) .pva-character .pva-actor-img{transform:scale(1.08);transform-origin:50% 100%}
+:is(#starlightAmusement,#starlightHauntedHouse) .pva-character .commonAvatar{position:absolute;inset:0;transform-origin:50% 100%;pointer-events:none}
+:is(#starlightAmusement,#starlightHauntedHouse) .pva-character .wDragMotion{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.08);transform-origin:50% 100%;pointer-events:none}
+:is(#starlightAmusement,#starlightHauntedHouse) .pva-character.drag-motion .pva-actor-img{visibility:hidden}
+:is(#starlightAmusement,#starlightHauntedHouse) .pva-character.falling{pointer-events:none}
+@media(orientation:portrait){#starlightAmusement .apHauntedHouse{left:31%;width:auto;max-width:59%;height:min(49%,68vw);bottom:31%}:is(#starlightAmusement,#starlightHauntedHouse) .pva-layer .pva-character{width:32.5%!important}}
+/* Some special room overlays fill the viewport while the ordinary stage leaves the rail.
+   Match the ordinary stage's physical canvas width even when the overlay is wider. */
+@media(orientation:landscape){:is(#starlightAmusement,#starlightHauntedHouse) .pva-layer .pva-character{width:min(12.1875%,calc((100vw - var(--rail,0px) - var(--safe-l,0px) - var(--safe-r,0px)) * .121875),21.6666667vh)!important}}
+#starlight-zoo .attraction-panorama[data-time=night] ~ .zoo-page :is(.zoo-art-stack,.zoo-sign){filter:brightness(.82) saturate(.92)}

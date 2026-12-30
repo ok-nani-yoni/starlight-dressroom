@@ -1,0 +1,115 @@
+/* Scoped independent haunted-house artwork — no modification of existing world panels. */
+#starlightHauntedHouse,#hauntedPayment{position:fixed;inset:0;z-index:100011;box-sizing:border-box;isolation:isolate;color:#674868;font-family:inherit;overflow:hidden;overscroll-behavior:contain}
+#starlightHauntedHouse{background:#4b3559;touch-action:none}
+#starlightHauntedHouse *,#hauntedPayment *{box-sizing:border-box}
+#starlightHauntedHouse button,#hauntedPayment button{cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#starlightHauntedHouse .hauntedStage{position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:none}
+#starlightHauntedHouse .hauntedWall,#starlightHauntedHouse .hauntedFloor{position:absolute;left:0;width:100%;pointer-events:none;user-select:none;object-fit:fill}
+#starlightHauntedHouse .hauntedWall{top:0;height:61.743%;z-index:0}
+#starlightHauntedHouse .hauntedFloor{top:61.743%;height:38.257%;z-index:1}
+#starlightHauntedHouse .hauntedAtmosphere{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 48% 42%,transparent 30%,#3c21432d 100%);mix-blend-mode:multiply}
+#starlightHauntedHouse .hauntedStars{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 37% 32%,#fff6c5 0 1px,transparent 3px),radial-gradient(circle at 66% 21%,#fff6df 0 1px,transparent 3px),radial-gradient(circle at 52% 47%,#fff2c9 0 1px,transparent 3px);animation:hauntedStars 3s ease-in-out infinite}
+#starlightHauntedHouse :is(.hauntedObject,.hauntedCreature){position:absolute;display:block;background:none;border:0;padding:0;aspect-ratio:1;transform:translateX(-50%);touch-action:manipulation;filter:drop-shadow(0 3px 3px #3e204b33);pointer-events:auto;z-index:4}
+#starlightHauntedHouse :is(.hauntedObject,.hauntedCreature) img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+#starlightHauntedHouse .hauntedClock{left:9%;top:30%;width:10%;height:35%}
+#starlightHauntedHouse .hauntedMirror{left:87%;top:22%;width:12%;height:30%}
+#starlightHauntedHouse .hauntedLantern{left:73%;top:12%;width:9%;height:24%}
+#starlightHauntedHouse .hauntedLightGlow{position:absolute;z-index:-1;inset:24% -30% 0;background:radial-gradient(ellipse,#ffe7a887,transparent 67%);animation:hauntedLamp 2.2s ease-in-out infinite;pointer-events:none}
+#starlightHauntedHouse .hauntedLampOff .hauntedLightGlow{visibility:hidden}
+#starlightHauntedHouse .hauntedLampOff img{filter:brightness(.6) saturate(.6)}
+#starlightHauntedHouse .hauntedPumpkin{left:19%;top:57%;width:9%;height:14%}
+#starlightHauntedHouse .hauntedChest{left:91%;top:57%;width:11%;height:15%}
+#starlightHauntedHouse .hauntedGhostCream{left:38%;top:32%;width:15%;height:26%;animation:hauntedFloat 4.6s ease-in-out infinite}
+#starlightHauntedHouse .hauntedGhostLavender{left:64%;top:40%;width:11%;height:21%;animation:hauntedFloat 3.9s ease-in-out infinite reverse}
+#starlightHauntedHouse .hauntedBat{left:53%;top:12%;width:10%;height:14%;animation:hauntedBat 3.3s ease-in-out infinite}
+#starlightHauntedHouse .hauntedReact img{animation:hauntedReact .72s ease both}
+#starlightHauntedHouse .hauntedHeader{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));z-index:10;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#starlightHauntedHouse .hauntedHeader h2{font-size:clamp(17px,2.6vw,25px);font-weight:900;color:#fff6e6;text-shadow:0 2px 5px #3d2549;margin:0}
+#starlightHauntedHouse .hauntedHeader button,#starlightHauntedHouse .hauntedCoins{border:1px solid #e9cce3;border-radius:999px;background:#fff6e8ed;color:#67496e;min-height:36px;padding:6px 14px;font-size:clamp(12px,1.6vw,15px);font-weight:800;display:grid;place-items:center;pointer-events:auto}
+#starlightHauntedHouse .pva-toolbar{position:absolute;left:auto;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:12;min-height:0;padding:4px 6px;background:#fff7ecce;border:1px solid #e0bfd7;border-radius:16px;box-shadow:none}
+#starlightHauntedHouse .pva-layer{z-index:5;bottom:0}
+#starlightHauntedHouse .pva-layer .pva-character{width:12.1875%}
+#starlightHauntedHouse .pva-layer .pva-character .pva-actor-img{transform:scale(1.08);transform-origin:center bottom}
+#starlightHauntedHouse .hauntedSpeech{position:absolute;z-index:14;transform:translate(-50%,-105%);color:#74456c;background:#fff7e9;border:1px solid #e8c4db;border-radius:16px;box-shadow:0 2px 6px #4b2f6033;padding:6px 10px;font-size:clamp(12px,1.7vw,16px);font-weight:800;white-space:nowrap;pointer-events:none;animation:hauntedBubble 1.35s ease both}
+#hauntedPayment{display:grid;place-items:center;background:#3f2958a8;padding:8px;z-index:100012}
+#hauntedPayment .hauntedPaymentCard{width:min(92vw,340px);max-height:95%;overflow:auto;border:2px solid #dcc0df;border-radius:23px;background:#fff8ed;color:#76527f;text-align:center;padding:13px 15px;box-shadow:0 12px 30px #35233b66}
+#hauntedPayment .hauntedPaymentGhost{height:clamp(45px,16vh,95px);margin:0 auto 3px;width:90px}
+#hauntedPayment .hauntedPaymentGhost img{width:100%;height:100%;object-fit:contain}
+#hauntedPayment h2{font-size:24px;margin:3px 0 5px;font-weight:900}
+#hauntedPayment p{margin:4px 0;color:#876789;font-size:14px}
+#hauntedPayment .hauntedPrice{color:#9d6537;font-weight:900;font-size:18px}
+#hauntedPayment .hauntedStatus{min-height:19px;color:#a15b74;font-weight:800;font-size:12px}
+#hauntedPayment .hauntedCardActions{display:flex;gap:8px;margin:10px 0 0}
+#hauntedPayment button{flex:1;min-height:44px;border-radius:14px;font-weight:800;font-size:14px;border:1px solid #dec4df;color:#79517c;background:#fae8f0}
+#hauntedPayment .hauntedConfirm{flex:1.6;background:#946fa4;color:white;border-color:#946fa4}
+#hauntedPayment .hauntedConfirm:disabled{opacity:.5;cursor:default}
+.hauntedExteriorPaused *{animation-play-state:paused!important}
+@keyframes hauntedFloat{0%,100%{transform:translate(-50%,0) rotate(-4deg)}50%{transform:translate(-50%,-12%) rotate(4deg)}}
+@keyframes hauntedBat{0%,100%{transform:translate(-50%,0) rotate(-4deg)}50%{transform:translate(-45%,-12%) rotate(5deg)}}
+@keyframes hauntedLamp{0%,100%{opacity:.45}50%{opacity:.9}}
+@keyframes hauntedStars{0%,100%{opacity:.18}50%{opacity:.9}}
+@keyframes hauntedReact{0%,100%{transform:scale(1)}45%{transform:translateY(-8%) scale(1.12,.94)}70%{transform:scale(.96,1.04)}}
+@keyframes hauntedBubble{0%{opacity:0;transform:translate(-50%,-80%)}15%,70%{opacity:1}100%{opacity:0;transform:translate(-50%,-145%)}}
+@media(orientation:portrait){#starlightHauntedHouse .pva-layer .pva-character{width:32.5%}#starlightHauntedHouse .hauntedClock{left:10%;width:13%}#starlightHauntedHouse .hauntedChest{width:14%}}
+@media(orientation:landscape) and (max-height:480px){#starlightHauntedHouse .hauntedHeader button,#starlightHauntedHouse .hauntedCoins{min-height:32px;padding:4px 10px}#starlightHauntedHouse .pva-toolbar{padding:3px 5px}}
+@media(prefers-reduced-motion:reduce){#starlightHauntedHouse *{animation:none!important}}
+/* Final independently painted wall/floor layout: openings remain architectural. */
+#starlightHauntedHouse .hauntedDoor{left:34%;top:26%;width:13%;height:37%;z-index:5}
+#starlightHauntedHouse .hauntedClock{left:7%;top:26%;width:10%;height:39%}
+#starlightHauntedHouse .hauntedMirror{left:66%;top:20%;width:11%;height:32%}
+#starlightHauntedHouse .hauntedLantern{left:93%;top:19%;width:8%;height:25%}
+#starlightHauntedHouse .hauntedGhostCream{left:44%;top:35%;width:13%;height:26%}
+#starlightHauntedHouse .hauntedGhostLavender{left:72%;top:42%;width:10%;height:21%}
+#starlightHauntedHouse .hauntedPumpkin{left:15%;top:56%;width:9%;height:14%}
+#starlightHauntedHouse .hauntedChest{left:87%;top:56%;width:11%;height:16%}
+/* Stable generous touch target: float only the painted child, not the button. */
+#starlightHauntedHouse .hauntedCreature{animation:none!important}
+#starlightHauntedHouse .hauntedGhostCream img{animation:hauntedSpriteFloat 4.6s ease-in-out infinite}
+#starlightHauntedHouse .hauntedGhostLavender img{animation:hauntedSpriteFloat 3.9s ease-in-out infinite reverse}
+#starlightHauntedHouse .hauntedBat img{animation:hauntedSpriteFloat 3.3s ease-in-out infinite}
+#starlightHauntedHouse .hauntedCreature.hauntedReact img{animation:hauntedReact .72s ease both}
+@keyframes hauntedSpriteFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9%) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){#starlightHauntedHouse .hauntedCreature img{animation:none!important}}
+/* Spooky v2: gently eerie, no sudden jumps, no threatening content. Drift is
+   carried by the visual sprite within a stable region; visible pixels alone receive taps. */
+#starlightHauntedHouse .hauntedAtmosphere{background:radial-gradient(ellipse at 50% 47%,transparent 29%,#1b112f58 100%);mix-blend-mode:multiply}
+#starlightHauntedHouse .hauntedWall{filter:brightness(.88) saturate(.88)}
+#starlightHauntedHouse .hauntedFloor{filter:brightness(.93) saturate(.88)}
+#starlightHauntedHouse .hauntedStars{opacity:.22;animation:hauntedStars 4s ease-in-out infinite}
+#starlightHauntedHouse .hauntedLightGlow{background:radial-gradient(ellipse,#ffe2a56f,transparent 70%);animation:hauntedLampMurmur 3.7s ease-in-out infinite}
+@keyframes hauntedLampMurmur{0%,100%{opacity:.52}20%{opacity:.82}42%{opacity:.56}63%{opacity:.74}80%{opacity:.37}}
+#starlightHauntedHouse .hauntedWanderingGhost{position:absolute;left:50%;top:13%;width:72%;height:48%;aspect-ratio:auto;pointer-events:none;z-index:4;filter:none;animation:none!important}
+#starlightHauntedHouse .hauntedWanderingGhost img{position:absolute;width:21%;height:78%;object-fit:contain;pointer-events:auto;filter:drop-shadow(0 0 9px #d7ddf360);transform-origin:center;will-change:transform,opacity;animation:hauntedDriftA 11.8s ease-in-out infinite!important}
+#starlightHauntedHouse .hauntedGhostLavender img{width:19%;height:74%;animation:hauntedDriftB 13.7s ease-in-out -4.2s infinite!important;filter:drop-shadow(0 0 10px #9eb9e862)}
+#starlightHauntedHouse .hauntedWanderingGhost:hover img,#starlightHauntedHouse .hauntedWanderingGhost.hauntedGhostTouch img{animation-play-state:paused!important}
+#starlightHauntedHouse .hauntedWanderingGhost.hauntedReact img{filter:drop-shadow(0 0 13px #fff1cda0) brightness(1.13)}
+@keyframes hauntedDriftA{0%,100%{left:4%;top:30%;opacity:.18;transform:translateY(4%) scale(.86) rotate(-5deg)}14%{left:16%;top:21%;opacity:.65;transform:scale(.96) rotate(2deg)}38%{left:50%;top:2%;opacity:.86;transform:scale(1.05) rotate(3deg)}55%{left:62%;top:12%;opacity:.7;transform:scale(.96) rotate(-3deg)}75%{left:34%;top:37%;opacity:.56;transform:scale(.98) rotate(-4deg)}90%{left:12%;top:30%;opacity:.3;transform:scale(.91) rotate(-2deg)}}
+@keyframes hauntedDriftB{0%,100%{left:77%;top:13%;opacity:.14;transform:scale(.81) rotate(5deg)}18%{left:65%;top:28%;opacity:.52;transform:scale(.94) rotate(-3deg)}42%{left:30%;top:42%;opacity:.84;transform:scale(1.02) rotate(-5deg)}60%{left:18%;top:32%;opacity:.66;transform:scale(.93) rotate(4deg)}82%{left:56%;top:8%;opacity:.42;transform:scale(.92) rotate(2deg)}}
+#starlightHauntedHouse .hauntedBat{left:50%;top:9%;width:26%;height:22%;filter:none;pointer-events:none}
+#starlightHauntedHouse .hauntedBat img{position:absolute;left:0;top:0;width:31%;height:100%;object-fit:contain;pointer-events:auto;animation:hauntedBatPath 7.4s ease-in-out infinite,hauntedBatFirst .37s steps(1,end) infinite!important}
+#starlightHauntedHouse .hauntedBat .hauntedBatAlternate{animation:hauntedBatPath 7.4s ease-in-out infinite,hauntedBatSecond .37s steps(1,end) infinite!important}
+#starlightHauntedHouse .hauntedBat:hover img{animation-play-state:paused!important}
+@keyframes hauntedBatFirst{0%{opacity:1}50%{opacity:0}}
+@keyframes hauntedBatSecond{0%{opacity:0}50%{opacity:1}}
+@keyframes hauntedBatPath{0%,100%{left:2%;top:8%;transform:rotate(-8deg) scaleX(1)}28%{left:62%;top:-8%;transform:rotate(7deg) scaleX(1)}49%{left:69%;top:36%;transform:rotate(-6deg) scaleX(-1)}77%{left:24%;top:24%;transform:rotate(6deg) scaleX(-1)}}
+#starlightHauntedHouse .hauntedNpc{position:absolute;display:block;width:8.8%;aspect-ratio:2/3;top:74.5%;transform:translate(-50%,-100%);pointer-events:none;z-index:4;filter:drop-shadow(0 3px 2px #28193743)}
+#starlightHauntedHouse .hauntedNpc::after{content:'';position:absolute;left:24%;right:24%;height:6%;bottom:0;z-index:-1;background:radial-gradient(ellipse,#2c173a65,transparent 72%);border-radius:50%}
+#starlightHauntedHouse .hauntedNpcSprite{position:absolute;inset:0;background-repeat:no-repeat;background-size:400% 100%;background-position:0% 0;transform-origin:center bottom}
+#starlightHauntedHouse .hauntedNpc-monster{animation:hauntedMonsterPatrol 15s linear infinite;left:22%}
+#starlightHauntedHouse .hauntedNpc-monster .hauntedNpcSprite{animation:hauntedNpcWalk .88s steps(4,end) infinite,hauntedMonsterFacing 15s steps(1,end) infinite}
+#starlightHauntedHouse .hauntedNpc-zombie{top:79%;width:8.2%;left:83%;animation:hauntedZombiePatrol 19s linear -3s infinite}
+#starlightHauntedHouse .hauntedNpc-zombie .hauntedNpcSprite{animation:hauntedNpcWalk 1.20s steps(4,end) infinite,hauntedZombieFacing 19s steps(1,end) -3s infinite}
+@keyframes hauntedMonsterPatrol{0%,100%{left:21%;top:72%}48%,52%{left:80%;top:72%}}
+@keyframes hauntedZombiePatrol{0%,100%{left:82%;top:80%}48%,52%{left:17%;top:77%}}
+@keyframes hauntedMonsterFacing{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes hauntedZombieFacing{0%{transform:scaleX(-1)}50%{transform:scaleX(1)}}
+@keyframes hauntedNpcWalk{from{background-position:0% 0}to{background-position:133.333333% 0}}
+@media(orientation:portrait){#starlightHauntedHouse .hauntedNpc{width:19%;top:77%}#starlightHauntedHouse .hauntedNpc-zombie{width:17%;top:80%}}
+@media(prefers-reduced-motion:reduce){
+ #starlightHauntedHouse .hauntedWanderingGhost img{animation:none!important;opacity:.68}
+ #starlightHauntedHouse .hauntedGhostCream img{left:24%;top:13%}
+ #starlightHauntedHouse .hauntedGhostLavender img{left:65%;top:32%}
+ #starlightHauntedHouse .hauntedBat img{animation:none!important;left:38%}
+ #starlightHauntedHouse .hauntedBatAlternate{display:none!important}
+ #starlightHauntedHouse .hauntedNpc,#starlightHauntedHouse .hauntedNpcSprite{animation:none!important}
+}

@@ -101,7 +101,11 @@
 #starlight-zoo .pva-toolbar{position:absolute;bottom:max(5px,env(safe-area-inset-bottom));right:max(6px,env(safe-area-inset-right));left:auto;width:auto;display:flex;gap:6px;background:transparent;border:0;padding:0;box-shadow:none;z-index:12}
 #starlight-zoo .pva-toolbar .pva-tool{min-height:38px;border-radius:14px;background:#fff9eeed;box-shadow:0 2px 6px #977a8e42}
 #starlight-zoo .zoo-stage .pva-layer{bottom:43px}
-#starlight-zoo .zoo-stage .pva-layer .pva-character{width:clamp(64px,19vmin,100px)}
+/* Same common avatar canvas and body scale as the ordinary world. */
+#starlight-zoo .zoo-stage .pva-layer .pva-character{width:12.1875%!important;height:auto;aspect-ratio:2/3;min-width:0;max-width:none}
+#starlight-zoo .zoo-stage .pva-layer .pva-character .pva-actor-img{transform:scale(1.08);transform-origin:50% 100%}
+@media(orientation:portrait){#starlight-zoo .zoo-stage .pva-layer .pva-character{width:32.5%!important}}
+@media(orientation:landscape){#starlight-zoo .zoo-stage .pva-layer .pva-character{width:min(12.1875%,calc((100vw - var(--rail,0px) - var(--safe-l,0px) - var(--safe-r,0px)) * .121875),21.6666667vh)!important}}
 @media(orientation:landscape) and (max-height:370px){#starlight-zoo .zoo-header h2{font-size:15px}#starlight-zoo .zoo-back,#starlight-zoo .zoo-buy{min-height:32px}#starlight-zoo .zoo-detail{bottom:5px}#starlight-zoo .zoo-pageinfo{top:40px}}
 @media(orientation:portrait){#starlight-zoo .zoo-header{grid-template-columns:auto 1fr auto}#starlight-zoo .zoo-header h2{font-size:14px}#starlight-zoo .zoo-wallet{max-width:145px}#starlight-zoo .zoo-buy{min-height:32px}#starlight-zoo .zoo-background{object-fit:fill}#starlight-zoo .zoo-detail{bottom:48px}#starlight-zoo .zoo-pageinfo{top:93px}}
 
@@ -163,3 +167,53 @@
 #starlight-zoo .zoo-animal[data-zoo-animal=monkey2] .zoo-art-stack{--cycle:5.6s;--delay:-2.6s;--step:1.6%}
 #starlight-zoo .zoo-animal[data-zoo-animal=monkey3] .zoo-art-stack{--cycle:6.2s;--delay:-4.3s;--step:-2%}
 #starlight-zoo .zoo-quiet-label{visibility:hidden}
+/* Zoo activity — independently painted accessible pens, fixed grip and true
+   separate locomotion cels. Rear/side structures behind animals; front rail
+   over animal feet. The front rail never captures pointer input. */
+#starlight-zoo .zoo-pen-side,#starlight-zoo .zoo-monkey-tree{position:absolute;z-index:1;pointer-events:none;user-select:none;object-fit:fill;object-position:bottom}
+#starlight-zoo .zoo-pen-right{transform:scaleX(-1)}
+#starlight-zoo .zoo-monkey-tree{object-fit:contain;object-position:center bottom;z-index:2}
+#starlight-zoo .zoo-pen-front{position:absolute;z-index:5;display:flex;align-items:stretch;justify-content:center;pointer-events:none;user-select:none}
+#starlight-zoo .zoo-pen-front .zoo-pen-rail{display:block;flex:1 1 0;width:0;min-width:0;height:100%;object-fit:fill;pointer-events:none}
+#starlight-zoo .zoo-pen-name{position:absolute;left:50%;bottom:-6%;transform:translate(-50%,25%);background:#fff8dfed;color:#765a45;border:1px solid #d9b894;border-radius:9px;font-size:clamp(10px,1.5vmin,14px);font-weight:800;padding:1px 9px;white-space:nowrap;box-shadow:0 1px 2px #664d3d44}
+#starlight-zoo .zoo-page[data-zoo-activity] .zoo-animal{z-index:3}
+#starlight-zoo .zoo-page[data-zoo-activity] .zoo-label{visibility:hidden}
+#starlight-zoo .zoo-art-stack .zoo-active-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;pointer-events:none;animation:none;filter:drop-shadow(0 2px 1px #675c3920)}
+#starlight-zoo .zoo-activity-walk .zoo-art-stack{animation:none!important;transform:none}
+#starlight-zoo .zoo-activity-walk .zoo-art-stack :is(.zoo-sprite,.zoo-idle-pose,.zoo-eat-pose){opacity:0!important;animation:none!important}
+#starlight-zoo .zoo-activity-walk .zoo-active-frame[data-pose-on]{opacity:1}
+#starlight-zoo .zoo-face-left .zoo-art-stack img{transform:scaleX(-1)!important}
+#starlight-zoo .zoo-animal.zoo-hanging{z-index:4;transform:translate(-50%,0);height:20%;width:9%;align-items:center;justify-content:flex-start}
+#starlight-zoo .zoo-hanging .zoo-art-stack{height:100%!important;transform-origin:50% 0%;animation:none!important;transform:rotate(var(--hang-angle,0deg))}
+#starlight-zoo .zoo-hanging .zoo-shadow,#starlight-zoo .zoo-hanging .zoo-label{visibility:hidden}
+#starlight-zoo .zoo-hanging-ready .zoo-art-stack :is(.zoo-sprite,.zoo-idle-pose,.zoo-eat-pose){opacity:0!important;animation:none!important}
+#starlight-zoo .zoo-hanging-ready .zoo-active-frame{object-position:center top}
+#starlight-zoo .zoo-hanging-ready .zoo-active-frame[data-pose-on]{opacity:1}
+#starlight-zoo .zoo-hanging-ready.zoo-fed .zoo-art-stack{transform:rotate(var(--hang-angle,0deg));animation:none!important}
+#starlight-zoo .attraction-panorama[data-time=night] ~ .zoo-page :is(.zoo-pen-front,.zoo-pen-side,.zoo-monkey-tree){filter:brightness(.65) saturate(.85)}
+/* Wildlife behavior cels: intermittent, independently painted, ground anchored.
+   Idle and user-initiated feeding remain the original registered frames. */
+#starlight-zoo .zoo-habitat-fixture{position:absolute;z-index:2;transform:translate(-50%,-100%);object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none}
+#starlight-zoo .zoo-art-stack .zoo-behavior-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;pointer-events:none;animation:none;filter:drop-shadow(0 2px 1px #675c3920)}
+#starlight-zoo .zoo-activity-behavior .zoo-art-stack{animation:none!important;transform:none}
+#starlight-zoo .zoo-activity-behavior .zoo-art-stack :is(.zoo-sprite,.zoo-idle-pose,.zoo-eat-pose,.zoo-active-frame){opacity:0!important;animation:none!important}
+#starlight-zoo .zoo-activity-behavior .zoo-behavior-frame[data-behavior-on]{opacity:1}
+#starlight-zoo .attraction-panorama[data-time=night] ~ .zoo-page .zoo-habitat-fixture{filter:brightness(.65) saturate(.85)}
+#starlight-zoo .zoo-habitat-fixture[data-fixture=browse-feeder]{transform:translate(-50%,-100%) scaleX(-1)}
+/* Crocodile's dry basking bank and its separate pond surface and foreground.
+   In water, the lower body is concealed under a soft waterline; the upper
+   eyes and snout stay above the surface. Ripples are individual visual nodes. */
+#starlight-zoo .zoo-habitat-fixture[data-fixture=croc-water]{z-index:0;object-fit:fill}
+#starlight-zoo .zoo-habitat-fixture[data-fixture=croc-bank]{z-index:1;object-fit:fill}
+#starlight-zoo .zoo-habitat-fixture[data-fixture=croc-rim]{z-index:4;object-fit:fill}
+#starlight-zoo .zoo-animal.zoo-croc{width:23%;height:auto;aspect-ratio:600/260;display:block;z-index:3}
+#starlight-zoo .zoo-croc .zoo-art-stack{height:100%!important;width:100%;animation:none!important;transform:none}
+#starlight-zoo .zoo-croc .zoo-label,#starlight-zoo .zoo-croc .zoo-shadow{display:none}
+#starlight-zoo .zoo-croc-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;pointer-events:none;animation:none}
+#starlight-zoo .zoo-croc-ready .zoo-art-stack :is(.zoo-sprite,.zoo-idle-pose,.zoo-eat-pose){opacity:0!important;animation:none!important}
+#starlight-zoo .zoo-croc-ready .zoo-croc-frame[data-croc-on]{opacity:1}
+#starlight-zoo .zoo-croc-swimming .zoo-croc-frame{mask-image:linear-gradient(to bottom,#000 0%,#000 57%,#0009 63%,transparent 72%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 57%,#0009 63%,transparent 72%)}
+#starlight-zoo .zoo-croc-ripple{display:none;position:absolute;left:50%;top:56%;width:86%;height:27%;border:1.5px solid #e7fbf977;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+#starlight-zoo .zoo-croc-swimming .zoo-croc-ripple{display:block;animation:zoo-croc-ripple 1.6s ease-out var(--ripple-delay,0s) infinite}
+@keyframes zoo-croc-ripple{0%{transform:translate(-50%,-50%) scale(.65);opacity:.7}100%{transform:translate(-50%,-50%) scale(1.18);opacity:0}}
+@media(prefers-reduced-motion:reduce){#starlight-zoo .zoo-croc-ripple{animation:none}}
