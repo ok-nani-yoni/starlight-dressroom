@@ -4,13 +4,37 @@
 const PlaygroundRides=(()=>{
  const NS='http://www.w3.org/2000/svg',A='assets/playground-rides/',W=1664,H=936,reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let stage=null,art=null,front=null,beam=null,frontBeam=null,shadow=null,tm='',raf=0,epoch=0,t0=0,phase=0,angle=0,slots=[null,null],slide=null,obs=null;
+ let slideArt=null,depthHost=null,depthObs=null;
  function svg(tag,attrs,host){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))e.setAttribute(k,v);host?.append(e);return e}
  function clip(defs,id,d){const c=svg('clipPath',{id,clipPathUnits:'userSpaceOnUse'},defs);svg('path',{d},c);return 'url(#'+id+')'}
  function image(host,defs,id,d){return svg('image',{href:A+'original_'+tm+'.webp',x:918,y:285,width:724,height:406,'clip-path':clip(defs,id,d),'data-pg-ride-part':id},host)}
  function load(url){return new Promise((yes,no)=>{const im=new Image;im.onload=yes;im.onerror=no;im.src=url})}
  function clearSlot(s){if(s){s.node.classList.remove('pgSeeLinked');s.node.style.removeProperty('--pg-see-x');s.node.style.removeProperty('--pg-see-y');delete s.node.dataset.pgSeeX;delete s.node.dataset.pgSeeY}}
- function endSlide(){if(!slide)return;const q=slide;slide=null;front?.querySelector('[data-pg-ride-part="pgSlideRail"]')?.removeAttribute('visibility');q.sprite?.remove();q.node.classList.remove('pgSliding');q.node.style.left=q.end[0]+'%';q.node.style.top=q.end[1]+'%';q.done?.()}
- function clear(){++epoch;cancelAnimationFrame(raf);raf=0;endSlide();slots.forEach(clearSlot);slots=[null,null];art?.remove();front?.remove();obs?.disconnect();obs=null;art=front=stage=null;tm='';angle=phase=t0=0}
+ /* The visible slide must share the characters' own stacking context.  Their
+    saved z values are tap order, not spatial depth, so use a visual-only rank.
+    The front contact line comes from the original ladder feet (y=642) and
+    the end of the slide (y=659) in the 1664×936 native painting. */
+ function slideFootLine(fullX){const t=Math.max(0,Math.min(1,(fullX-56.1)/(73.8-56.1)));return (642+(659-642)*t)/H*100}
+ function syncSlideDepth(){
+  if(!depthHost||!slideArt||!depthHost.isConnected)return;
+  if(!depthHost.contains(slideArt))depthHost.prepend(slideArt);
+  const dolls=[...depthHost.querySelectorAll(':scope > .wChar')].sort((a,b)=>(+a.style.zIndex||0)-(+b.style.zIndex||0));
+  const wide=stage?.dataset.wideGrid==='1';
+  dolls.forEach((n,i)=>{
+   const x=parseFloat(n.style.left),y=parseFloat(n.style.top);if(!Number.isFinite(x)||!Number.isFinite(y))return;
+   const fullX=wide?31.25+.375*x:x,near=y>=slideFootLine(fullX),side=n.classList.contains('pgSliding')?'riding':near?'front':'back';
+   const z=(side==='riding'?90:near?30:10)+i;
+   if(n.dataset.pgSlideDepth!==side)n.dataset.pgSlideDepth=side;
+   if(n.style.getPropertyValue('--pg-slide-z')!==String(z))n.style.setProperty('--pg-slide-z',String(z));
+  });
+ }
+ function clearSlideDepth(){
+  depthObs?.disconnect();depthObs=null;slideArt?.remove();slideArt=null;
+  if(depthHost){depthHost.classList.remove('pgSlideDepthLayer');for(const n of depthHost.querySelectorAll(':scope > .wChar')){delete n.dataset.pgSlideDepth;n.style.removeProperty('--pg-slide-z')}}
+  depthHost=null;
+ }
+ function endSlide(){if(!slide)return;const q=slide;slide=null;slideArt?.querySelector('[data-pg-ride-part="pgSlideRail"]')?.removeAttribute('visibility');q.sprite?.remove();q.node.classList.remove('pgSliding');q.node.style.left=q.end[0]+'%';q.node.style.top=q.end[1]+'%';syncSlideDepth();q.done?.()}
+ function clear(){++epoch;cancelAnimationFrame(raf);raf=0;endSlide();slots.forEach(clearSlot);slots=[null,null];clearSlideDepth();art?.remove();front?.remove();obs?.disconnect();obs=null;art=front=stage=null;tm='';angle=phase=t0=0}
  function setup(){
   art=svg('svg',{class:'pgRidesArt',viewBox:'0 0 1664 936',preserveAspectRatio:'none','aria-hidden':'true','data-time':tm},stage);
   front=svg('svg',{class:'pgRidesFront',viewBox:'0 0 1664 936',preserveAspectRatio:'none','aria-hidden':'true'},stage);
@@ -28,8 +52,20 @@ const PlaygroundRides=(()=>{
   const platform='M 929 320 Q 924 297 952 294 L 1027 294 Q 1050 294 1050 318 L 1045 366 Q 1045 378 1029 379 L 946 379 Q 931 376 931 363 Z';
   const chute='M 1000 362 Q 1003 342 1020 348 L 1045 367 Q 1042 350 1057 345 Q 1075 343 1084 372 Q 1109 428 1126 477 Q 1155 562 1189 584 Q 1217 599 1226 628 L 1228 649 Q 1200 663 1139 659 L 1119 633 Q 1068 581 1041 489 L 1011 402 Z';
   const rail='M 1000 362 Q 1003 342 1020 348 Q 1037 359 1055 407 Q 1080 475 1094 522 Q 1111 582 1150 620 Q 1161 637 1153 659 L 1139 659 L 1119 633 Q 1068 581 1041 489 L 1011 402 Z';
-  image(art,d,'pgSlideLadder',ladder);image(art,d,'pgSlidePlatform',platform);image(art,d,'pgSlideChute',chute);
-  image(front,fd,'pgSlideRail',rail);
+  depthHost=stage.querySelector('#wChars');
+  if(depthHost){
+   depthHost.classList.add('pgSlideDepthLayer');
+   slideArt=svg('svg',{class:'pgSlideDepthArt',viewBox:'0 0 1664 936',preserveAspectRatio:'none','aria-hidden':'true'},depthHost);
+   const sd=svg('defs',{},slideArt);
+   image(slideArt,sd,'pgSlideLadder',ladder);image(slideArt,sd,'pgSlidePlatform',platform);image(slideArt,sd,'pgSlideChute',chute);
+   image(slideArt,sd,'pgSlideRail',rail);
+   syncSlideDepth();
+   // Live drag coordinates and rebuilt character nodes must update depth even
+   // when no ride animation is running. The observer never changes save data.
+   depthObs=new MutationObserver(rs=>{if(rs.some(r=>r.target===depthHost||r.target===stage||r.target.matches?.('.wChar')))syncSlideDepth()});
+   depthObs.observe(depthHost,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+   depthObs.observe(stage,{attributes:true,attributeFilter:['data-wide-grid']});
+  }else{image(art,d,'pgSlideLadder',ladder);image(art,d,'pgSlidePlatform',platform);image(art,d,'pgSlideChute',chute)}
   // Beam centre overlapped by the pivot in the original painting: continue the original beam's own texture under the restored axle.
   beam=svg('g',{'data-pg-ride-part':'seesaw-moving'},art);
   const plank='M 1290 608 L 1631 608 L 1631 633 Q 1625 637 1615 637 L 1303 637 Q 1290 633 1290 619 Z';
@@ -79,8 +115,8 @@ const PlaygroundRides=(()=>{
   // The complete channel (including its side rails) is already painted under the rider.
   // Disable only the redundant top rail pass while the character traverses the channel,
   // so it cannot slice the rider's legs/hair. Restore it when the transit ends.
-  front?.querySelector('[data-pg-ride-part="pgSlideRail"]')?.setAttribute('visibility','hidden');
-  n.classList.add('pgSliding');n.style.left=from[0]+'%';n.style.top=from[1]+'%';
+  slideArt?.querySelector('[data-pg-ride-part="pgSlideRail"]')?.setAttribute('visibility','hidden');
+  n.classList.add('pgSliding');n.style.left=from[0]+'%';n.style.top=from[1]+'%';syncSlideDepth();
   slide={node:n,sprite:c,ctx,seat,look,from,end,convert,done,portrait,start:performance.now(),last:-1};
   if(reduced.matches){endSlide();return true}wake();return true
  }

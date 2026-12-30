@@ -67,18 +67,37 @@ window.PlayVenueActors=(()=>{
   }else if(e.venue==='train'){
    yMin=77;yMax=96;
   }else if(e.venue==='amusement'){
-   yMin=76;yMax=96;
+   // The painted foreground flower beds occupy both lower corners; avoid
+   // placing feet in them. The central walkway remains freely draggable.
+   yMin=76;yMax=96;const near=clamp((pos(y)-76)/20,0,1);
+   if(!portrait){xMin=Math.max(margin,17+14*near);xMax=100-xMin}
   }
   return {x:clamp(pos(x),xMin,xMax),y:clamp(pos(y),yMin,yMax)}
  }
+ function amusementFootprints(stage){return [...stage.querySelectorAll('.apWheel,.apCarousel,.apParkBench,.apCandyCart')].map(n=>{const b=n.getBoundingClientRect(),start=n.classList.contains('apCarousel') ? .79 : n.classList.contains('apWheel') ? .92 : .77;return {left:b.left+b.width*.07,right:b.right-b.width*.07,top:b.top+b.height*start,bottom:b.bottom+2,width:b.width,height:b.height}}).filter(b=>b.width&&b.height)}
  function newPos(e,stage,type,index){
   const portrait=matchMedia('(orientation:portrait)').matches,short=!portrait&&innerHeight<480;
   let slots=[13,37,63,87];
   if(e.venue==='capsule')slots=short?[9,17,25,30]:portrait?[14,86,17,83]:[16,84,26,74];
-  if(e.venue==='arcade')slots=[10,31,69,90];if(e.venue==='train')slots=[25,49,74,50];
+  if(e.venue==='amusement')slots=[30,43,57,70];if(e.venue==='arcade')slots=[10,31,69,90];if(e.venue==='train')slots=[25,49,74,50];
   if(type==='props'){slots=e.venue==='capsule'?(short?[22,28,15,30]:portrait?[24,78,10,90]:[29,71,10,90]):[25,51,76,40];}
   const y=(type==='props'?(short&&e.venue==='arcade'?84:89):(e.venue==='train'?88:94))-Math.floor(index/slots.length)*4;
-  return floor(e,stage,type,slots[index%slots.length],y)
+  const desired=floor(e,stage,type,slots[index%slots.length],y);
+  if(e.venue!=='amusement')return desired;
+  const layer=stage.querySelector('.pva-layer'),r=layer?.getBoundingClientRect();
+  if(!layer||!r?.width||!r?.height)return desired;
+  const vw=Math.min(innerWidth,innerHeight),aw=type==='props'?clamp(vw*.07,33,61):clamp(vw*.11,44,92),ah=type==='props'?aw:aw*1.5;
+  const placed=[...layer.querySelectorAll('.pva-actor:not(.apRiding)')].filter(n=>!n.hidden&&getComputedStyle(n).visibility==='visible').map(n=>n.getBoundingClientRect()).filter(b=>b.width&&b.height);
+  const footprints=amusementFootprints(stage),labels=[...stage.querySelectorAll('.apRideTag')].map(n=>n.getBoundingClientRect()).filter(b=>b.width&&b.height);
+  let best=null,score=Infinity;
+  for(let cy=76;cy<=96;cy+=4)for(let cx=16;cx<=84;cx+=3){
+   const q=floor(e,stage,type,cx,cy,aw),px=r.left+q.x*r.width/100,py=r.top+q.y*r.height/100;
+   const overlap=placed.reduce((sum,b)=>sum+Math.max(0,Math.min(px+aw*.5+4,b.right)-Math.max(px-aw*.5-4,b.left))*Math.max(0,Math.min(py+3,b.bottom)-Math.max(py-ah-3,b.top)),0);
+   const d=(q.x-desired.x)**2+(q.y-desired.y)**2;
+   const blocked=footprints.some(b=>px>b.left&&px<b.right&&py>b.top&&py<b.bottom)||labels.some(b=>px+aw/2>b.left-3&&px-aw/2<b.right+3&&py>b.top-3&&py-ah<b.bottom+3);
+   const cost=(blocked?1e6:0)+overlap*4+d;if(cost<score){best=q;score=cost}
+  }
+  return best||desired;
  }
  function trainSeatAt(stage,ev,page,item){
   const r=stage.getBoundingClientRect();if(!r.width||!r.height)return null;
@@ -96,8 +115,9 @@ window.PlayVenueActors=(()=>{
   // A standing doll may visually overlap scenery, but not action labels.
   const targets=e.venue==='amusement'?[...stage.querySelectorAll('.apRideTag')]:e.venue==='capsule'?[...stage.querySelectorAll('.capsuleKnob,.capsuleCoinSlot:not(:disabled),.capsuleChute:not([hidden])')]:[];
   const boxes=targets.map(b=>b.getBoundingClientRect()).filter(b=>b.width&&b.height);
-  const safe=q=>{const px=r.left+q.x*r.width/100,py=r.top+q.y*r.height/100;return !boxes.some(b=>px+actor.width/2>b.left-3&&px-actor.width/2<b.right+3&&py>b.top-3&&py-actor.height<b.bottom+3)};
-  if(boxes.length&&!safe(p)){
+  const footprints=e.venue==='amusement'?amusementFootprints(stage):[];
+  const safe=q=>{const px=r.left+q.x*r.width/100,py=r.top+q.y*r.height/100;return !boxes.some(b=>px+actor.width/2>b.left-3&&px-actor.width/2<b.right+3&&py>b.top-3&&py-actor.height<b.bottom+3)&&!footprints.some(b=>px>b.left&&px<b.right&&py>b.top&&py<b.bottom)};
+  if((boxes.length||footprints.length)&&!safe(p)){
    let best=null,score=Infinity;
    for(let dx=-25;dx<=25;dx+=2)for(let dy=-14;dy<=14;dy+=2){const q=floor(e,stage,type,p.x+dx,p.y+dy,actor.width);if(!safe(q))continue;const d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<score){best=q;score=d}}if(best)p=best
   }
@@ -121,7 +141,11 @@ window.PlayVenueActors=(()=>{
   }
  }
  function actorLook(id){try{return (typeof sharedSlots==='function'?sharedSlots():runtime()?.commonAvatars||{})[id]||null}catch(_){return null}}
- function charTarget(layer,ev){return [...layer.querySelectorAll('.pva-character')].reverse().find(n=>{const r=n.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom})||null}
+ function charTarget(layer,ev){const ground=[...layer.querySelectorAll('.pva-character:not(.apRiding)')].filter(n=>!n.hidden&&getComputedStyle(n).visibility==='visible').sort((a,b)=>(Number(b.style.zIndex)||0)-(Number(a.style.zIndex)||0)).find(n=>{const r=n.getBoundingClientRect();return r.width&&r.height&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom});
+  if(ground)return ground;
+  if(layer.dataset.venue==='amusement'&&typeof StarlightAmusement!=='undefined'){const id=StarlightAmusement.targetCharacter?.(ev,layer.parentNode);if(id)return holderFor(layer,id)}
+  return null
+ }
  function holderFor(layer,id){return [...layer.querySelectorAll('.pva-character')].find(n=>n.dataset.actorId===id)||null}
  function heldFor(p,cid){return p?.props?.find(o=>o.heldBy===cid&&HeldObjectMotion.isToy(getSpec(o.id)))||null}
  function updateCharImage(layer,cid){
@@ -141,6 +165,7 @@ window.PlayVenueActors=(()=>{
   const cid=target.dataset.actorId,base=actorLook(cid);if(!HeldObjectMotion.resolve(base,spec))return false;
   releaseHeld(p,cid);item.heldBy=cid;persist();refresh(e);
   const fresh=e.layers.get(stage)?.querySelector('.pva-character[data-actor-id="'+CSS.escape(cid)+'"]');
+  if(e.venue==='amusement'&&typeof StarlightAmusement!=='undefined'&&StarlightAmusement.mountedReaction?.(cid,spec.pose==='hug'?'꼭 안았어요! ♥':'들었어요! ♥'))return true;
   if(fresh){HeldObjectMotion.animate(fresh,base,spec,{className:'pva-take-motion',hideClass:'pva-takingObject',valid:()=>item.heldBy===cid&&fresh.isConnected});
    const bubble=html('span','pva-fed-bubble',spec.pose==='hug'?'꼭 안아 줘! ♥':'들었어요! ✨');fresh.append(bubble);setTimeout(()=>bubble.remove(),1200)}
   return true
@@ -148,12 +173,13 @@ window.PlayVenueActors=(()=>{
  function consumeAt(e,layer,node,item,stage,release){
   let spec;try{spec=WPROP[item.id]}catch(_){}
   if(!stock()||!consumable(spec))return false;
-  const target=[...layer.querySelectorAll('.pva-character')].find(n=>{const r=n.getBoundingClientRect();return release.clientX>=r.left&&release.clientX<=r.right&&release.clientY>=r.top&&release.clientY<=r.bottom});
+  const target=charTarget(layer,release);
   if(!target)return false;
   const page=layer.dataset.page,p=pageSet(e.venue,page);
   if(!p||!Array.isArray(p.props)||!p.props.includes(item))return false;
   const cid=target.dataset.actorId;p.props=p.props.filter(o=>o!==item);persist();if(typeof sfx!=='undefined')sfx.snackBite?.(spec.kind==='drink');refresh(e);
   const fresh=e.layers.get(stage)?.querySelector('.pva-character[data-actor-id="'+CSS.escape(cid)+'"]');
+  if(e.venue==='amusement'&&typeof StarlightAmusement!=='undefined'&&StarlightAmusement.mountedReaction?.(cid,spec.kind==='drink'?'꿀꺽! ♥':'냠냠! ♥'))return true;
   if(fresh){fresh.classList.add('pva-fed');const bubble=html('span','pva-fed-bubble',spec.kind==='drink'?'꿀꺽! ♥':'냠냠! ♥');fresh.append(bubble);setTimeout(()=>{bubble.remove();fresh.classList.remove('pva-fed')},1000)}
   return true
  }
@@ -165,7 +191,7 @@ window.PlayVenueActors=(()=>{
  function dragActor(e,layer,node,item,stage,kind){
   let drag=null;
   node.addEventListener('pointerdown',ev=>{
-   if(!ev.isPrimary||ev.button!==0||e.picker)return;ev.preventDefault();ev.stopPropagation();node.focus({preventScroll:true});
+   if(!ev.isPrimary||ev.button!==0||e.picker||drag)return;ev.preventDefault();ev.stopPropagation();if(e.venue==='amusement')e.dragging=(e.dragging||0)+1;node.focus({preventScroll:true});
    const r=layer.getBoundingClientRect(),n=node.getBoundingClientRect();
    drag={id:ev.pointerId,dx:ev.clientX-(n.left+n.width/2),dy:ev.clientY-n.bottom,r,last:{x:item.x,y:item.y},moved:false,sx:ev.clientX,sy:ev.clientY,heldBy:kind==='props'?item.heldBy:null};
    node.classList.add('pva-dragging');try{node.setPointerCapture(ev.pointerId)}catch(_){}
@@ -180,7 +206,7 @@ window.PlayVenueActors=(()=>{
    drag.last=setActorPos(e,layer,node,item,stage,kind,x,y)
   },{passive:false});
   const end=(ev,cancel=false)=>{
-   if(!drag||drag.id!==ev.pointerId)return;ev.preventDefault();ev.stopPropagation();const d=drag;drag=null;highlightPouch(e);node.classList.remove('pva-dragging');
+   if(!drag||drag.id!==ev.pointerId)return;ev.preventDefault();ev.stopPropagation();const d=drag;drag=null;if(e.venue==='amusement'){e.dragging=Math.max(0,(e.dragging||1)-1);if(!e.dragging&&e.refreshPending)queueMicrotask(()=>{if(e.refreshPending&&!e.dragging)refresh(e)})}highlightPouch(e);node.classList.remove('pva-dragging');
    if(node.hasPointerCapture?.(ev.pointerId))try{node.releasePointerCapture(ev.pointerId)}catch(_){}
    if(!cancel&&d.moved){
     const pouch=kind==='chars'&&e.toolbar?.querySelector('.pva-char-button')?.getBoundingClientRect();
@@ -199,6 +225,10 @@ window.PlayVenueActors=(()=>{
     }
     if(kind==='props'&&consumeAt(e,layer,node,item,stage,ev))return;
     if(kind==='props'&&holdAt(e,layer,node,item,stage,ev))return;
+    if(e.venue==='amusement'&&kind==='chars'&&typeof StarlightAmusement!=='undefined'&&StarlightAmusement.dropCharacter?.(item.id,ev,stage)){
+      // Retain the legal original ground position for a natural dismount.
+      setActorPos(e,layer,node,item,stage,kind,item.x,item.y);return
+    }
     if(e.venue==='train'&&kind==='chars'){
       const p=pageSet(e.venue,layer.dataset.page),seat=trainSeatAt(stage,ev,p,item);
       if(seat){item.trainSeat=seat.id;item.x=seat.x;item.y=seat.y;persist();refresh(e);return}
@@ -224,7 +254,13 @@ window.PlayVenueActors=(()=>{
  }
  function renderPage(e,stageRec){
   const {node:stage,key}=stageRec;let layer=e.layers.get(stage);
-  if(!layer||!layer.isConnected){layer=html('div','pva-layer');layer.dataset.page=key;layer.dataset.venue=e.venue;layer.setAttribute('aria-label','꺼내 놓은 캐릭터와 소품');stage.append(layer);e.layers.set(stage,layer)}
+  if(e.venue==='amusement'){
+   const existing=[...stage.querySelectorAll(':scope > .pva-layer')];
+   if(!layer?.isConnected||layer.parentNode!==stage)layer=existing[0]||null;
+   for(const old of existing)if(old!==layer)old.remove();
+  }
+  if(!layer||!layer.isConnected){layer=html('div','pva-layer');layer.dataset.page=key;layer.dataset.venue=e.venue;layer.setAttribute('aria-label','꺼내 놓은 캐릭터와 소품');stage.append(layer)}
+  e.layers.set(stage,layer);
   layer.replaceChildren();
   const p=pageSet(e.venue,key);if(!p)return;pvaPreparePlacedToys(e,p);
   const chars=new Map(slotList().map(c=>[c.id,c])),props=new Map(propList(e.venue).map(c=>[c.id,c]));
@@ -246,6 +282,8 @@ window.PlayVenueActors=(()=>{
  }
  function refresh(e){
   if(!e.host.isConnected)return;
+  if(e.venue==='amusement'&&e.dragging){e.refreshPending=true;return}
+  e.refreshPending=false;
   for(const s of stageList(e.host,e.venue))renderPage(e,s);
   updateToolbar(e)
  }
@@ -321,8 +359,12 @@ window.PlayVenueActors=(()=>{
   if(!e.toolbar?.isConnected){e.picker=null;e.mode=null;makeToolbar(e)}
   const stages=stageList(e.host,e.venue),keys=new Set(stages.map(s=>s.node));
   for(const [stage] of e.layers)if(!keys.has(stage))e.layers.delete(stage);
-  for(const s of stages){if(!e.layers.get(s.node)?.isConnected)renderPage(e,s)}
-  const active=activeStage(e)?.key;if(active!==e.activeKey){e.activeKey=active;if(e.picker)closePicker(e)}
+  for(const s of stages){
+   const layer=e.layers.get(s.node);
+   if(e.venue==='amusement'&&layer?.isConnected)for(const old of s.node.querySelectorAll(':scope > .pva-layer'))if(old!==layer)old.remove();
+   if(!layer?.isConnected||layer.parentNode!==s.node)renderPage(e,s)
+  }
+  const active=activeStage(e)?.key;if(active!==e.activeKey){e.activeKey=active;if(e.picker)closePicker(e);if(e.venue==='amusement'&&active!=null){const current=stages.find(s=>s.key===active);if(current)renderPage(e,current);updateToolbar(e)}}
  }
  function attach(host,venue,options={}){
   if(!host||!validVenues.has(venue))return false;

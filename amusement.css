@@ -171,3 +171,36 @@
 @media(orientation:portrait){#starlightAmusement .apParkBench{right:23%;bottom:26%;width:clamp(100px,31vw,135px);height:auto}}
 /* Portrait: keep the cart on the paving and out of the carousel entrance hitbox. */
 @media(orientation:portrait){#starlightAmusement .apCandyCart{right:22%;bottom:16%;width:clamp(105px,34vw,145px);height:auto;aspect-ratio:639/700}#starlightAmusement .apCarousel{z-index:7}}
+
+/* v2.0.6 ride audit: clear all rider sightlines and isolate start/stop from
+   the rotating machinery. Visible state and hit targets share the same layer. */
+#starlightAmusement .apTrack.apDragging{transition:none;cursor:grabbing}
+#starlightAmusement .apWheelSupport{z-index:2}
+#starlightAmusement .apGondola{width:14.2%;height:14.8%;z-index:3}
+#starlightAmusement .apGondola .apCabinPassenger{width:64%;height:53%;top:34%;left:18%;bottom:auto;object-position:center bottom;clip-path:inset(0 1% 13% 1%)}
+#starlightAmusement[data-ride-view] .apRideTag{display:none}
+#starlightAmusement[data-ride-view] .apRide{cursor:default}
+#starlightAmusement[data-ride-view] .apFooter{left:0;right:0;max-width:none;width:auto;pointer-events:none;bottom:max(5px,env(safe-area-inset-bottom));height:42px}
+#starlightAmusement[data-ride-view] .apFriends{position:absolute;left:max(6px,env(safe-area-inset-left));bottom:0;width:calc(50% - 66px);max-width:calc(50% - 66px);pointer-events:auto;overflow:hidden}
+#starlightAmusement[data-ride-view] .apFriendList{touch-action:pan-x;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+#starlightAmusement[data-ride-view] .apFriendList::-webkit-scrollbar{display:none}
+#starlightAmusement[data-ride-view] .apFooter .apControls{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:0;width:112px;max-width:112px;pointer-events:auto}
+#starlightAmusement[data-ride-view] .apAction{padding:5px 9px;min-height:39px;background:#fff8ed;box-shadow:0 2px 7px #67528b42;border-radius:15px}
+#starlightAmusement[data-ride-view] .apAction[aria-pressed=true]{background:#f8e0e8}
+#starlightAmusement[data-ride-view=wheel] .apWheel{bottom:14%;height:75%}
+#starlightAmusement[data-ride-view=carousel] .apCarousel{bottom:14%;height:77%}
+#starlightAmusement .apHorsePassenger,#starlightAmusement .apHorseFarPassenger,#starlightAmusement[data-ride-view] .apHorsePassenger,#starlightAmusement[data-ride-view] .apHorseFarPassenger{width:56%}
+@media(orientation:portrait){#starlightAmusement[data-ride-view] .apFooter{bottom:48px;height:42px}#starlightAmusement[data-ride-view] .apFriends{width:calc(50% - 60px);max-width:calc(50% - 60px)}#starlightAmusement[data-ride-view=wheel] .apWheel{height:min(79%,98vw);bottom:27%}#starlightAmusement[data-ride-view=carousel] .apCarousel{height:min(79%,91vw);bottom:28%}}
+@media(orientation:landscape) and (max-width:720px){#starlightAmusement[data-ride-view] .apFooter .apControls{width:80px;max-width:80px}#starlightAmusement[data-ride-view] .apFriends{width:calc(50% - 50px);max-width:calc(50% - 50px)}#starlightAmusement[data-ride-view] .pva-toolbar .pva-tool{padding:4px 6px;gap:3px;font-size:11px}#starlightAmusement[data-ride-view] .pva-toolbar{gap:3px}}
+#starlightAmusement .apMountedReaction{position:absolute;transform:translate(-50%,-100%);padding:4px 8px;border-radius:12px;border:1px solid #e1b5d1;background:#fff6ee;color:#ab6998;font:800 12px system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:30;animation:pvaFeedFloat 1.2s ease-out}
+#starlightAmusement .apStage .pva-layer{bottom:35px}
+@media(orientation:portrait){#starlightAmusement .apStage .pva-layer{bottom:86px}}
+/* Mobile Safari: invisible actors and inactive-page layers must not retain a
+   composited bitmap. Avoid the GPU-pinned translated track and per-doll filters.
+   Background pages still slide smoothly, but the inactive actors do not paint. */
+#starlightAmusement .apTrack{will-change:auto}
+#starlightAmusement .apPage{contain:paint}
+#starlightAmusement .apPage[inert] > .pva-layer{display:none!important}
+#starlightAmusement .pva-layer .apRiding{display:none!important}
+#starlightAmusement .pva-layer .pva-actor{filter:none!important}
+#starlightAmusement .apTrack{transform:translateX(0%)}

@@ -8,3 +8,9 @@
 #wStage .pgSliding .wCharIn{transform:none!important;animation:none!important}
 #wStage .pgSlideSprite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #wStage .pgSliding .wDress:has(.pgSlideSprite[data-ready]) .wCommonBody{visibility:hidden}
+/* One true slide layer between the rear and foreground dolls.  This uses the
+   same physical native grid as the background despite the narrower save layer. */
+#wStage .pgSlideDepthArt{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;display:block;z-index:20}
+#wStage[data-wide-grid="1"] .pgSlideDepthArt{left:-83.3333333333%;right:auto;width:266.6666666667%}
+#wStage .pgSlideDepthLayer > .wChar{z-index:var(--pg-slide-z,10)!important}
+#wStage .pgSlideDepthLayer > .wChar.pgSliding{z-index:99!important}
