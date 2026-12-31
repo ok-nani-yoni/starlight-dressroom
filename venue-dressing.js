@@ -19,8 +19,27 @@ const VenueDressing=(()=>{
  const catalog=()=>[...Object.values(configs),boy].map(c=>({id:'venue:'+c.value,kind:'venue',value:c.value,name:c.name,category:'시설 의상',src:wardrobeSrc(c.value)}));
  const owned=kind=>variants(kind).some(c=>ownValue(c.value));
  const state=sc=>{let d=sc.venueDressingV1;if(!d||d.v!==1||!d.worn||!d.restored||!d.outfits)d=sc.venueDressingV1={v:1,worn:{},outfits:{},restored:{}};return d};
+ // Track the physical source slot per character, separate from the globally shared unlock.
+ const savedTowels=sc=>{
+  const d=state(sc);
+  if(!d.towelSlots||typeof d.towelSlots!=='object'||Array.isArray(d.towelSlots))d.towelSlots={};
+  const valid=new Set(SpaWhole.stocks.map(q=>q.id)),used=new Set();
+  const isWorn=id=>d.worn[id]===true||d.worn[id]==='spa_towel';
+  for(const [cid,slot] of Object.entries(d.towelSlots)){
+   if(!isWorn(cid)||!valid.has(slot)||used.has(slot))delete d.towelSlots[cid];else used.add(slot);
+  }
+  // Migrate existing worn towels from v2.0.12 without changing looks or original outfit.
+  const order=['purple-r1',...SpaWhole.stocks.map(q=>q.id).filter(id=>id!=='purple-r1')];
+  for(const cid of Object.keys(d.worn))if(isWorn(cid)&&!d.towelSlots[cid]){
+   const slot=order.find(id=>!used.has(id));if(slot){d.towelSlots[cid]=slot;used.add(slot)}
+  }
+  return d.towelSlots;
+ };
+ const towelTaken=sc=>Object.values(savedTowels(sc));
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const freshDrops=new WeakSet();
+ // Keep the physical outfit visible above the lower-right pouch buttons.
+ const safeSpaFloor=(kind,x,y)=>kind==='spa'&&x>=72?Math.min(y,84):y;
  const topFolds=new Set(['white','cream','blue','uniform','hoodie','star','school_blazer']);
  const bottomFolds=new Set(['shorts_white','shorts','skirt_uniform','shorts_hoodie','skirt_star','school_slacks']);
  const newTopFolds=new Set(["marine_tee","sage_knit","peach_cardigan","denim_crop","forest_rugby","mustard_linen","red_varsity","lilac_puff","navy_plaid","yellow_rain"]),newBottomFolds=new Set(["denim_rollup","olive_cargo","navy_pleat","mustard_long","pink_balloon","charcoal_wide","cherry_gingham","grey_sport","lilac_taper","cream_scallop"]),newDressFolds=new Set(["dress_gingham","dress_mint","dress_navy","dress_peach","dress_denim","dress_ballet","dress_flower","dress_coat","dress_burgundy","dress_stripe"]);
@@ -46,17 +65,18 @@ const VenueDressing=(()=>{
  const active=(kind,sc,cid)=>variants(kind).some(q=>q.value===variant(kind,sc,cid)&&ownValue(q.value));
  const appliedLook=(kind,sc,cid,raw)=>{if(!raw||!configs[kind]||!active(kind,sc,cid))return raw;const next={...raw,dress:'off'};if(kind==='school')Object.assign(next,{top:variant(kind,sc,cid)===boy.value?'school_blazer':'uniform',bottom:variant(kind,sc,cid)===boy.value?'school_slacks':'skirt_uniform'});return next};
  const look=(sc,cid,raw)=>{if(!raw)return raw;const d=state(sc),r=d.restored[cid];return r&&(r.globalSig===sig(raw)||(!raw.dress||raw.dress==='off')&&r.globalSig===legacySig(raw))?{...raw,...r.look}:raw};
- function wear(kind,sc,cid,raw,x=48,y=84,value=configs[kind]?.value){
+ function wear(kind,sc,cid,raw,x=48,y=84,value=configs[kind]?.value,stockSlot=null){
   if(!variants(kind).some(q=>q.value===value&&ownValue(value))||!cid||!raw||!raw.created)return false;
   const d=state(sc);if(d.worn[cid])return false;
-  d.worn[cid]=value;d.outfits[cid]={owner:cid,look:clothes(look(sc,cid,raw)),place:'floor',x:clamp(x+9,8,83),y:clamp(y,configs[kind].floor,91)};freshDrops.add(d.outfits[cid]);delete d.restored[cid];return true;
+  if(kind==='spa'&&stockSlot){const m=savedTowels(sc);if(!SpaWhole.stocks.some(q=>q.id===stockSlot)||Object.values(m).includes(stockSlot))return false;m[cid]=stockSlot;}
+  const dx=clamp(x+9,8,83),dy=safeSpaFloor(kind,dx,clamp(y,configs[kind].floor,91));d.worn[cid]=value;d.outfits[cid]={owner:cid,look:clothes(look(sc,cid,raw)),place:'floor',x:dx,y:dy};freshDrops.add(d.outfits[cid]);delete d.restored[cid];if(kind==='spa')savedTowels(sc);return true;
  }
  function restore(kind,sc,cid,raw){
   const d=state(sc),o=d.outfits[cid];if(!d.worn[cid]||!o||!raw)return false;
-  d.restored[cid]={look:{dress:'off',...o.look},globalSig:sig(raw)};delete d.worn[cid];delete d.outfits[cid];return true;
+  d.restored[cid]={look:{dress:'off',...o.look},globalSig:sig(raw)};delete d.worn[cid];delete d.outfits[cid];if(kind==='spa'&&d.towelSlots)delete d.towelSlots[cid];return true;
  }
  let host=null,current=null,drag=null;
- function dropDrag(){if(!drag)return;drag.b.style.opacity='';drag.ghost.remove();drag=null;}
+ function dropDrag(){if(!drag)return;drag.b.style.opacity='';drag.ghost.remove();if(drag.item.slot&&current)SpaWhole.setTowelsTaken(artHost,towelTaken(current.sc));drag=null;}
  function clear(){dropDrag();host?.remove();host=null;current=null;artHost?.remove();artHost=null;artKey='';readyArt=Promise.resolve(true);}
  function outfitArt(o){
   // One physical folded bundle for a complete previous outfit. Overalls are
@@ -85,8 +105,15 @@ const VenueDressing=(()=>{
   host.replaceChildren();if(kind==='school'&&!painted)return;if(!painted){const shelf=picture(PATH+'shelf.webp');shelf.className='vd-shelf';Object.assign(shelf.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'});host.append(shelf);}
   const available=variants(kind).filter(q=>ownValue(q.value));if(fit[kind]){
   const whole=wholeSpa(kind,options),f=fitFor(kind,options),sz=(b)=>{b.style.width=f.size[0]+'%';b.style.height=f.size[1]+'%';b.querySelector('.vd-name')?.remove()};
-  if(available.length){const b=button({value:available[0].value},picture(whole?SpaWhole.towel:wardrobeSrc(available[0].value)),...f.wear,'vd-wardrobe');sz(b);if(whole){b.dataset.spaPrintedTowel='1';b.style.width=f.printedSize[0]+'%';b.style.height=f.printedSize[1]+'%'}}
-  for(const o of Object.values(d.outfits)){const shelf=o.place==='shelf',pos=shelf?f.slots[o.slot||0]:[o.x,o.y];const b=button(o,outfitArt(o),...pos,shelf?'vd-stored':'vd-floor');if(shelf)sz(b)}
+  if(whole){
+   const used=towelTaken(options.sc);SpaWhole.setTowelsTaken(artHost,used);
+   if(available.length)for(const slot of SpaWhole.stocks)if(!used.includes(slot.id)){
+    const b=button({value:available[0].value,slot:slot.id},picture(SpaWhole.sprite(slot)),...slot.center,'vd-wardrobe');
+    b.dataset.spaPrintedTowel='1';b.dataset.spaSlot=slot.id;b.style.width=slot.size[0]+'%';b.style.height=slot.size[1]+'%';
+   }
+  }else if(available.length){const b=button({value:available[0].value},picture(wardrobeSrc(available[0].value)),...f.wear,'vd-wardrobe');sz(b)}
+
+  for(const o of Object.values(d.outfits)){const shelf=o.place==='shelf',pos=shelf?f.slots[o.slot||0]:[o.x,safeSpaFloor(kind,o.x,o.y)];const b=button(o,outfitArt(o),...pos,shelf?'vd-stored':'vd-floor');if(shelf)sz(b)}
   return
  }if(available.length){available.forEach((q,i)=>{const b=button({value:q.value},picture(wardrobeSrc(q.value)),left+width*(available.length===1?.5:i===0?.25:.75),top+height*.20,'vd-wardrobe');if(available.length>1)b.classList.add('vd-choice');if(kind==='school'){b.style.width=Math.max(3,width*.41)+'%';b.style.height=Math.max(3,height*.45)+'%'}})}
   else if(painted&&kind!=='school'){const lock=document.createElement('button');lock.className='hospital-wardrobe-locked';lock.type='button';lock.textContent='🔒';lock.title='캡슐에서 환자복 획득 후 사용할 수 있어요.';lock.setAttribute('aria-label',lock.title);lock.style.left=(left+width*.5)+'%';lock.style.top=(top+height*.2)+'%';lock.addEventListener('click',e=>{e.stopPropagation();current?.toast(lock.title)});host.append(lock)}
@@ -101,12 +128,12 @@ const VenueDressing=(()=>{
    if(!restore(o.kind,o.sc,cid,raw))return false;o.onRestore(ce);o.toast('원래 옷으로 갈아입었어요.');
   }else{
    if(!o.canWear(ce))return false;
-   if(!wear(o.kind,o.sc,cid,raw,o.fullX(ce.x),ce.y,item.value||configs[o.kind].value)){o.toast('이미 입고 있거나 아직 얻지 못한 옷이에요.');return false}o.toast((variants(o.kind).find(q=>q.value===item.value)?.name||configs[o.kind].name)+'을 입었어요!');
+   if(!wear(o.kind,o.sc,cid,raw,o.fullX(ce.x),ce.y,item.value||configs[o.kind].value,item.slot||null)){o.toast('이미 입고 있거나 아직 얻지 못한 옷이에요.');return false}o.toast((variants(o.kind).find(q=>q.value===item.value)?.name||configs[o.kind].name)+'을 입었어요!');
   }
   o.save();o.refresh(ce);update();return true;
  }
  function start(e,item,b){
-  if(!current||drag||e.button!==0)return;e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect(),ghost=b.cloneNode(true);ghost.classList.add('vd-ghost');Object.assign(ghost.style,{position:'fixed',left:r.left+r.width/2+'px',top:r.top+r.height/2+'px',width:r.width+'px',height:r.height+'px'});document.body.append(ghost);b.style.opacity='0';drag={item,b,ghost,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  if(!current||drag||e.button!==0)return;e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect(),ghost=b.cloneNode(true);ghost.classList.add('vd-ghost');Object.assign(ghost.style,{position:'fixed',left:r.left+r.width/2+'px',top:r.top+r.height/2+'px',width:r.width+'px',height:r.height+'px'});document.body.append(ghost);b.style.opacity='0';if(item.slot)SpaWhole.setTowelsTaken(artHost,[...towelTaken(current.sc),item.slot]);drag={item,b,ghost,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
  }
  function move(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();drag.moved||=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7;drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}
  function end(e,cancel=false){
@@ -118,7 +145,7 @@ const VenueDressing=(()=>{
   const r=o.stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,cfg=configs[o.kind],d=state(o.sc),item=d.outfits[p.item.owner];if(!item)return;
   const [l,t,w,h]=bounds(o.kind,o.stage);
   if(x>=l-2&&x<=l+w+2&&y>=t&&y<=t+h){const used=new Set(Object.values(d.outfits).filter(k=>k.owner!==item.owner&&k.place==='shelf').map(k=>k.slot));const slot=[0,1,2].find(i=>!used.has(i));if(slot!==undefined){item.place='shelf';item.slot=slot}else{o.toast('선반이 다 찼어요. 바닥에 놓아주세요.');return}}
-  else{item.place='floor';item.x=clamp(x,8,83);item.y=clamp(y,cfg.floor,91)}
+  else{item.place='floor';item.x=clamp(x,8,83);item.y=safeSpaFloor(o.kind,item.x,clamp(y,cfg.floor,91))}
   o.save();update();
  }
  window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',end);window.addEventListener('pointercancel',e=>end(e,true));

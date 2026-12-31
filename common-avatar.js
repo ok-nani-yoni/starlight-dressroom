@@ -215,12 +215,26 @@ function garment(top,shortHem=false){
   draw('leg_l',look,pose);draw('leg_r',look,pose);if(!towel&&longPart(look)){draw(longPart(look)+'_l',look,pose);draw(longPart(look)+'_r',look,pose)}
   if(!towel){draw('socks_'+look.socks,look,pose);draw('shoes_'+look.shoes,look,pose)}
   if(!towel){if(look.bottom==='overalls'){ctx.save();ctx.beginPath();ctx.rect(0,1080,1033,442);ctx.clip();draw('overalls',look,pose);ctx.restore()}else draw(look.bottom,look,pose)}
+  if(towel===true||towel==='spa'){
+   // Draw only the neutral neck/shoulder bridge above the opaque wrapped towel,
+   // matching the existing painted arm colour. No exposed torso detail.
+   const delta=skinPalette[look.skin]?.delta||[0,0,0],rgba=[251,200,177].map((v,i)=>clip(v+delta[i]));
+   ctx.save();ctx.fillStyle='rgb('+rgba.join(',')+')';ctx.strokeStyle='#60432d';ctx.lineWidth=12;ctx.lineJoin='round';
+   ctx.beginPath();ctx.moveTo(453,700);ctx.lineTo(579,700);ctx.lineTo(580,733);
+   ctx.quadraticCurveTo(623,739,649,764);ctx.quadraticCurveTo(662,779,663,823);
+   ctx.lineTo(369,823);ctx.quadraticCurveTo(370,780,383,765);ctx.quadraticCurveTo(412,740,452,733);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  }
   draw('arm_l',look,pose);draw('arm_r',look,pose);
   if(towel&&towel!==true&&towel!=='spa'){VenueDressing.drawUniform(ctx,towel)}else if(towel){
-   // Neutral opaque towel, following the same body silhouette; body is never unclothed.
-   ctx.fillStyle='#eaf5f6';ctx.strokeStyle='#60432d';ctx.lineWidth=13;ctx.lineJoin='round';
-   ctx.beginPath();ctx.moveTo(385,729);ctx.quadraticCurveTo(516,752,648,729);ctx.lineTo(700,1162);ctx.quadraticCurveTo(519,1212,332,1162);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.strokeStyle='#b8dce1';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(384,766);ctx.quadraticCurveTo(519,790,650,766);ctx.stroke();
+   // Strapless opaque folded bath towel: straight upper chest edge, full modest
+   // coverage to the existing hem and a subtle overlap seam.
+   ctx.save();ctx.strokeStyle='#60432d';ctx.lineWidth=13;ctx.lineJoin='round';ctx.lineCap='round';
+   const fabric=ctx.createLinearGradient(373,0,664,0);fabric.addColorStop(0,'#c8e5e7');fabric.addColorStop(.24,'#eef8f8');fabric.addColorStop(.62,'#e7f5f5');fabric.addColorStop(1,'#c8e5e7');
+   ctx.fillStyle=fabric;ctx.beginPath();ctx.moveTo(377,791);ctx.quadraticCurveTo(516,802,656,791);ctx.quadraticCurveTo(660,902,677,1155);ctx.quadraticCurveTo(519,1191,355,1155);ctx.quadraticCurveTo(370,902,377,791);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.strokeStyle='#a9d1d5';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(379,828);ctx.quadraticCurveTo(516,839,654,828);ctx.stroke();
+   ctx.strokeStyle='#b8dadd';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(596,832);ctx.quadraticCurveTo(600,984,616,1163);ctx.stroke();
+   ctx.strokeStyle='#f9ffff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(388,811);ctx.quadraticCurveTo(516,821,644,811);ctx.stroke();
+   ctx.restore();
   }else{
    draw('base_torso',look,pose);
    if(look.top==='white'){fittedShirt(ctx,colored('shirt_white',look),rig.parts.shirt_white,look.bottom!=='overalls');draw('sleeve_white_l',look,pose);draw('sleeve_white_r',look,pose)}

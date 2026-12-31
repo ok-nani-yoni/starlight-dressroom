@@ -26,3 +26,6 @@
 .spaWholeStar{position:absolute;width:clamp(1px,.22vw,2.6px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff5d8;box-shadow:0 0 4px #dceaff;opacity:.65;animation:spaWholeStar 3.7s var(--spa-star-delay) ease-in-out infinite}
 @keyframes spaWholeStar{0%,100%{opacity:.36}55%{opacity:.94}}
 @media(prefers-reduced-motion:reduce){.spaWholeStar{animation:none}}
+
+.spaTowelRowPatch{position:absolute;object-fit:fill;opacity:0;pointer-events:none;user-select:none}
+.spaTowelRowPatch.isTaken{opacity:1}
