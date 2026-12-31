@@ -38,17 +38,20 @@ const CapsuleGacha=(()=>{
  const remaining=()=>catalog().filter(p=>!rewardOwned(p));
  const realBalance=()=>Math.max(0,Math.floor(Number(S.admin?(S.coinsReal??S.coins):S.coins)||0));
  const setBalance=n=>{if(S.admin)S.coinsReal=n;else S.coins=n};
+ const keyBalance=()=>Math.max(0,Math.floor(Number(S.keys)||0));
  function grant(g,reward){if(!g.owned.includes(reward.id))g.owned.push(reward.id);if(reward.kind==='prop'&&!S.world.owned.includes(reward.value))S.world.owned.push(reward.value);if(reward.kind==='venue'&&['school_uniform','school_uniform_boy'].includes(reward.value))for(const k of reward.value==='school_uniform'?['part:top:uniform','part:bottom:skirt_uniform']:['part:top:school_blazer','part:bottom:school_slacks'])if(!g.owned.includes(k))g.owned.push(k);}
- function acquire(phase=null){
+ function acquire(phase=null,payment='coin'){
+   if(payment!=='coin'&&payment!=='key')return {error:'invalid'};
    const g=state();if(g.pending)return {error:'pending'};const pool=remaining();if(!pool.length)return {error:'complete'};
-   const amount=realBalance();if(amount<COST)return {error:'insufficient'};
+   const amount=realBalance(),keys=keyBalance(),keyBefore=S.keys;
+   if(payment==='key'?keys<1:amount<COST)return {error:'insufficient'};
    const eligible=pool.filter(p=>p.kind!=='slot'||p.value===AvatarSlots.capacity()+1);if(!eligible.length)return {error:'complete'};
    const reward=eligible[Math.floor(Math.random()*eligible.length)],snapshot=JSON.stringify(g),ownedBefore=[...S.world.owned],balanceBefore=amount,capacityBefore=S.avatarSlotCapacity;
    if(reward.kind==='slot'&&!AvatarSlots.expandByOne({persist:false}))return {error:'complete'};
-   setBalance(amount-COST);grant(g,reward);
-   g.pending={id:reward.id,at:Date.now(),...(phase==='armed'?{phase}: {})};g.history.push({id:reward.id,at:g.pending.at});
+   if(payment==='key')S.keys=keys-1;else setBalance(amount-COST);grant(g,reward);
+   g.pending={id:reward.id,at:Date.now(),payment,...(phase==='armed'?{phase}: {})};g.history.push({id:reward.id,at:g.pending.at,source:payment==='key'?'key':'coin',cost:payment==='key'?0:COST,...(payment==='key'?{keyCost:1}:{})});
    // Save ownership, balance and pending reveal in one write, not during animation.
-   try{store.setItem(KEY_SAVE(),JSON.stringify(S));}catch(e){S[KEY]=JSON.parse(snapshot);S.world.owned=ownedBefore;S.avatarSlotCapacity=capacityBefore;setBalance(balanceBefore);return {error:'storage'}}
+   try{store.setItem(KEY_SAVE(),JSON.stringify(S));}catch(e){S[KEY]=JSON.parse(snapshot);S.world.owned=ownedBefore;S.avatarSlotCapacity=capacityBefore;setBalance(balanceBefore);S.keys=keyBefore;return {error:'storage'}}
    renderWallet();return {reward};
  }
  const KEY_SAVE=()=>window.__STARLIGHT_SAVE_KEY__||'starlight-dressroom-v3';
@@ -110,7 +113,7 @@ const CapsuleGacha=(()=>{
  }
  function draw(){
    if(!overlay)return;overlay.replaceChildren();const g=state(),left=remaining().length,total=catalog().length;armed=g.pending?.phase==='armed';
-   const top=html('header','capsuleTop');top.append(mkButton('‹ 지도','capsuleBack',close),html('h2','capsuleTitle','별빛 캡슐 가게'),html('div','capsuleWallet','🪙 '+realBalance()+' 코인'));overlay.append(top);
+   const top=html('header','capsuleTop');top.append(mkButton('‹ 지도','capsuleBack',close),html('h2','capsuleTitle','별빛 캡슐 가게'),html('div','capsuleWallet','🪙 '+realBalance()+' · 🔑 '+keyBalance()));overlay.append(top);
    const shop=html('div','capsuleInterior');shop.append(capsuleScenery());
    const body=html('div','capsuleMachine');const im=html('img','capsuleMachineArt');im.src='assets/capsule/machine.webp';im.alt='캡슐 뽑기 기계';body.append(im);
    const bodyHit=mkButton('','capsuleMachineHit',openCoinPopup);bodyHit.setAttribute('aria-label','캡슐 뽑기 기계');bodyHit.disabled=!!g.pending||turning||left===0;body.append(bodyHit);
@@ -123,17 +126,21 @@ const CapsuleGacha=(()=>{
  } 
  function openCoinPopup(){
    if(!overlay||turning||paying||state().pending||!remaining().length||overlay.querySelector('.capsuleCoinPopup,.capsuleResult'))return;
-   const panel=html('div','capsuleCoinPopup');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','캡슐 동전 넣기');
+   const panel=html('div','capsuleCoinPopup');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','캡슐 뽑기 결제');
    const card=html('div','capCoinCard');const dismiss=()=>{panel.remove();overlay?.querySelector('.capsuleCoinSlot')?.focus()};
    const closeBtn=mkButton('×','capCoinClose',dismiss);closeBtn.setAttribute('aria-label','닫기');card.append(closeBtn);
-   const coin=mkButton('🪙 5코인 넣기','capsuleCoin',()=>{
-     if(paying||!panel.isConnected||state().pending)return;paying=true;coin.disabled=true;
-     const result=acquire('armed');paying=false;
-     if(result.error){coin.disabled=realBalance()<COST;return}
-     sfx.capsuleInsert?.();draw();const m=overlay?.querySelector('.capsuleMachine');const coinArt=html('i','capsuleSlotCoin','★');m?.append(coinArt);coinArt.addEventListener('animationend',()=>coinArt.remove(),{once:true});setTimeout(()=>coinArt.remove(),550);overlay?.querySelector('.capsuleKnob')?.focus();
-   });
-   coin.disabled=realBalance()<COST;card.append(coin);if(coin.disabled)card.append(html('small','capCoinLow','코인이 부족해요'));
-   panel.append(card);panel.addEventListener('click',e=>{if(e.target===panel)dismiss()});panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss()}else if(e.key==='Tab'){const nodes=[...card.querySelectorAll('button:not(:disabled)')];if(nodes.length===1||e.shiftKey&&document.activeElement===nodes[0]||!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[e.shiftKey?nodes.length-1:0]?.focus()}}});overlay.append(panel);(coin.disabled?closeBtn:coin).focus();
+   function pay(payment,button){
+     if(paying||!panel.isConnected||state().pending)return;paying=true;button.disabled=true;
+     const result=acquire('armed',payment);paying=false;
+     if(result.error){button.disabled=payment==='key'?keyBalance()<1:realBalance()<COST;if(result.error==='storage')note.textContent='저장하지 못했어요. 다시 시도해 주세요.';return}
+     sfx.capsuleInsert?.();draw();const m=overlay?.querySelector('.capsuleMachine');const coinArt=html('i','capsuleSlotCoin'+(payment==='key'?' capsuleSlotKey':''),payment==='key'?'🔑':'★');m?.append(coinArt);coinArt.addEventListener('animationend',()=>coinArt.remove(),{once:true});setTimeout(()=>coinArt.remove(),550);overlay?.querySelector('.capsuleKnob')?.focus();
+   }
+   const coin=mkButton('🪙 5코인 넣기','capsuleCoin',()=>pay('coin',coin));
+   const key=mkButton('🔑 열쇠 1개 사용','capsuleCoin capsuleKey',()=>pay('key',key));
+   coin.disabled=realBalance()<COST;key.disabled=keyBalance()<1;
+   const note=html('small','capCoinLow','보유 열쇠 '+keyBalance()+'개'+(coin.disabled&&key.disabled?' · 코인 또는 열쇠가 필요해요':''));
+   card.append(coin,key,note);
+   panel.append(card);panel.addEventListener('click',e=>{if(e.target===panel)dismiss()});panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss()}else if(e.key==='Tab'){const nodes=[...card.querySelectorAll('button:not(:disabled)')];if(nodes.length===1||e.shiftKey&&document.activeElement===nodes[0]||!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[e.shiftKey?nodes.length-1:0]?.focus()}}});overlay.append(panel);(!key.disabled?key:!coin.disabled?coin:closeBtn).focus();
 
  }
  function layoutBalls(node,animate=false){

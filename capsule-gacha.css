@@ -171,3 +171,6 @@
 .capsulePrizeCard:not(.capsuleBookCard) .capBurst i{font-size:clamp(16px,3vw,27px);filter:drop-shadow(0 0 4px #ffe4a6);animation-duration:1.25s}
 .capsuleResult .capsulePrizeCard:not(.capsuleBookCard):before{animation-duration:1.35s}
 @media(prefers-reduced-motion:reduce){.capsulePrizeCard:not(.capsuleBookCard) .capBurst i,.capsuleResult .capsulePrizeCard:not(.capsuleBookCard):before{animation:none}}
+
+/* v2.0.14: shared golden-key alternative, no extra coin payment. */
+.capCoinCard .capsuleKey{background:#f7e9b9;border-color:#cfa25d;color:#835b25}.capCoinCard .capsuleKey:disabled{opacity:.52;cursor:not-allowed}.capsuleSlotCoin.capsuleSlotKey{background:transparent;border-color:transparent;font-style:normal;font-size:clamp(12px,2vw,24px)}

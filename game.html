@@ -2135,7 +2135,7 @@ window.StarTransition=(()=>{
     <img class="startLogo" src="assets/ui/start/starlight_title_logo_fast.webp" fetchpriority="high" alt="별빛 드레스룸" draggable="false">
     <button type="button" class="startButton" id="startPlay">시작</button>
   </div>
-  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.13</span></footer>
+  <footer class="startCredit"><span>제작자: 사이먼</span><span>v2.0.14</span></footer>
 </div>
 
 <script>
@@ -2234,8 +2234,8 @@ window.StarTransition=(()=>{
 <link rel="stylesheet" href="hospital-layered.css?v=chair-walk3"><script src="hospital-layered.js?v=chair-walk3"></script>
 <script src="common-avatar.js?v=2.0.13-spa-wrap"></script>
 <link rel="stylesheet" href="plaza-sit.css?v=2.0.0"><script src="plaza-sit.js?v=2.0.0"></script>
-<link rel="stylesheet" href="capsule-gacha.css?v=2.0.0">
-<script src="capsule-gacha.js?v=2.0.9"></script>
+<link rel="stylesheet" href="capsule-gacha.css?v=2.0.14">
+<script src="capsule-gacha.js?v=2.0.14"></script>
 <script src="play-street.js?v=2.0.8-pd4"></script>
 <script src="avatar-drag.js?v=2.0.0"></script>
 <link rel="stylesheet" href="avatar-slots.css?v=2.0.0">
@@ -9543,7 +9543,7 @@ function danceBarreHTML(ce){
       return {type:'prop', id:p.id, name:p.name, emoji:p.emoji, src:p.src, isNew};
     }
     if(r<0.8){ const n=3+Math.floor(Math.random()*7); S.coins+=n; return {type:'coin', n, name:`코인 ${n}개`, emoji:'🪙'}; }
-    if(r<0.94){ S.keys+=1; return {type:'key', n:1, name:'황금 열쇠 1개', emoji:'🔑'}; }
+    if(r<0.94){ S.keys+=1; return {type:'key', n:1, name:'캡슐 열쇠 1개', emoji:'🔑'}; }
     S.coins+=15; return {type:'coin', n:15, name:'코인 15개 잭팟!', emoji:'🪙', jackpot:true};
   }
   function openGift(btn){
@@ -9566,7 +9566,7 @@ function danceBarreHTML(ce){
       const fx=$w('wFx'); const card=document.createElement('div'); card.className='wReward';
       card.innerHTML = (r.type==='prop' ? `<img class="rImg" src="${r.src}" alt="">` : `<div class="rIco">${r.emoji}</div>`)
         + `<div class="rTxt">짜잔! ${r.name}${r.type==='prop'?' 획득!':''}</div>`
-        + `<div class="rSub">${r.type==='prop' ? (r.isNew?'새 소품이에요! 🎉':'소품 주머니에 쏙!') : (r.type==='key'?'보물상자를 열 수 있어요!':'주머니가 두둑해졌어요!')}</div>`;
+        + `<div class="rSub">${r.type==='prop' ? (r.isNew?'새 소품이에요! 🎉':'소품 주머니에 쏙!') : (r.type==='key'?'캡슐 가게에서 무료로 한 번 돌려요!':'주머니가 두둑해졌어요!')}</div>`;
       fx.appendChild(card);
       if(r.type==='prop') setTimeout(()=>{ spawnProp(r.id, 40+Math.random()*20, 78+Math.random()*8); }, 350);
       if(r.type==='coin'||r.type==='key') fxFloat(`+${r.n} ${r.emoji}`, 50, 36, '');
@@ -9590,7 +9590,7 @@ function danceBarreHTML(ce){
     const grid = list.length
       ? `<div class="wShelfGrid">${list.map(x=>`<div class="wShelfIt">${x.src?`<span class="sI"><img src="${x.src}" alt=""></span>`:`<span class="sI">${x.emoji}</span>`}<span class="sN">${x.name}</span><span class="sC">×${x.n}</span></div>`).join('')}</div>`
       : `<p>아직 받은 선물이 없어요.<br>큰 선물 상자를 눌러 깜짝 선물을 열어 봐!</p>`;
-    modal(`<h2>🧺 선물 보관 선반</h2><p>지금까지 <b>${w.gifts||0}</b>개의 선물 상자를 열었어요!</p><p>오늘 남은 선물: <b>${giftRemaining(w)} / ${GIFT_DAILY_LIMIT}</b>회 · 매일 자정에 다시 열려요.</p>${grid}
+    modal(`<h2>🧺 선물 보관 선반</h2><p>지금까지 <b>${w.gifts||0}</b>개의 선물 상자를 열었어요!</p><p>오늘 남은 선물: <b>${giftRemaining(w)} / ${GIFT_DAILY_LIMIT}</b>회 · 매일 자정에 다시 열려요.</p><p>🔑 보유 열쇠 <b>${S.keys}</b>개 · 열쇠 1개로 캡슐 한 번!</p>${grid}
 `, [{label:'닫기'}]);
   }
 
